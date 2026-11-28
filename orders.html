@@ -671,6 +671,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .oj-hz.oj-flow::before{display:none;} .oj-flow .oj-step.hz{position:relative;} .oj-flow .oj-step.hz .oj-nd{position:relative;left:0;top:0;z-index:2;}
   .oj-flow .oj-step.hz::before{content:"";position:absolute;left:15px;right:-10px;top:14px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);z-index:1;} .oj-flow .oj-step.hz:nth-of-type(4n)::before{right:15px;}
   .oj-flow .fd-send{grid-column:1 / -1;margin:0;} @media(max-width:900px){.oj-flow .oj-step.hz::before{display:none;}}
+  /* the ONE Orders cube (PO · SO · FO eyes) takes the two slots PO and SO took (owner 2026-11-28): nothing else in the row moves, and the row ends fall on the cubes that end a row */ @media(min-width:901px){.oj-flow .oj-step.docs-wide{grid-column:span 2;} .oj-flow:has(> .oj-step.docs-wide) .oj-step.hz:nth-of-type(4n)::before{right:-10px;} .oj-flow:has(> .oj-step.docs-wide) .oj-step.hz:nth-of-type(4n+3)::before{right:15px;}}
   /* EVERYTHING IN ONE SCREEN, no scroll (owner 2026-11-24: "todo cabe en una pantalla sin necesidad de scroll"): on a computer the Workflow is compact — smaller circles, cubes and left cards — so the twelve cubes and the order card fit together */
   @media (min-width:901px){
     #orderDetailBox{padding-top:6px;padding-bottom:6px;}
@@ -3136,7 +3137,7 @@ function renderJourney(o, attentionOrderNumbers){
     if (hzDoc) spine += `<div class="oj-hz${isPhaseOpen ? ' open' : ''}">`;
     let releaseBesideWire = false;
     idxs.forEach(i => {
-      const x = steps[i];
+      let x = steps[i];
       if (x.label === 'Docs 2 Factoring' && o.financing && o.financing.financing_method === 'summar'){ const f = factoringHzHtml(o, rows, isPhaseOpen, true); flow += f.cards + f.note; flowBar = f.bar; return; } // the four documents as cards side by side, the same as the Orders row (owner 2026-11-23)
       if (x.label === 'Pay Plant' && o.financing && o.financing.financing_method === 'summar'){
         const rel = idxs.map(k => steps[k]).find(z => z.label === 'Send Release #' && !z.na); // the Release cubes sit on the same row, beside Wire Factoring (owner 2026-11-24)
@@ -3146,9 +3147,24 @@ function renderJourney(o, attentionOrderNumbers){
       if (x.label === 'Send Release #' && !x.na){ if (!releaseBesideWire) flow += releaseHzHtml(o, x, isPhaseOpen, true); return; } // Release 2 Carrier as the same card, the same size, the same pill button as Wire Factoring (owner 2026-11-24: "cuadros iguales")
       const cube = hz4 || (x.na && x.label === 'Send Release #'); // a load with no carrier of ours: Release is N/A, drawn as the same cube in the same grid (owner 2026-11-24: "mejor NA")
       if (cube && x.label === 'Signature') return; // no cube for it (owner 2026-11-28: a signed order leaves Workflow for Pay & Receive, so the cube was never seen filled): the customer signs by his link; "signed another way" is a button of the Invoice cube
+      // ONE CUBE FOR PO, SO AND FO (owner 2026-11-28: "no hay razon para 3 cubos… un solo cubo con ojos · si la orden no tiene FO solo quedan dos ojos"): the three steps stay what they are (same order, same ring count, same Next button, same send paths); only the drawing is one cube, with one eye per document that exists. Each eye opens the same preview-and-send screen the old cubes opened (Download / Email / WhatsApp / Resend live inside it).
+      let docsEyes = '';
+      if (hzDoc){
+        if (i !== idxs[0]) return;
+        const ds = idxs.map(k => steps[k]).filter(s => !s.na), cur = ds.find(s => s.now), pend = ds.find(s => !s.done && s.info);
+        const DOC_KIND = { PO: ['Purchase Order', o.po_sent_at], SO: ['Sales Order', o.so_sent_at], FO: ['Freight Order', o.fo_sent_at] };
+        const docFiles = (typeof orderDocsFileCache === 'undefined' ? null : orderDocsFileCache.get(o.order_number)) || [];
+        docsEyes = `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;">${ds.map(s => {
+          const [nameFull, sentAt] = DOC_KIND[s.label] || [s.label, null];
+          const made = docFiles.some(f => f.name.startsWith(`${s.label}-BT-${btNum(o.order_number)}`));
+          const st = sentAt ? 'Sent ' + new Date(sentAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : (made ? 'Generated, not sent' : 'Not generated');
+          return `<button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="${escapeHtml(nameFull + '\n' + st)}" aria-label="${escapeHtml(nameFull)}" onclick="event.stopPropagation();openDocPreview('${s.label}','${o.order_number}')">${typeof PREVIEW_ICON === 'undefined' ? '' : PREVIEW_ICON}</button>`;
+        }).join('')}</div>`;
+        x = { ...steps[idxs[0]], label: 'Orders', done: ds.every(s => s.done), now: !!cur, onClickRaw: cur ? cur.onClickRaw : null, actionTitle: cur ? (cur.actionTitle || (typeof stepName === 'function' ? stepName : (l => l))(cur.label, o)) : '', info: pend ? pend.info : '', dateStr: ds.every(s => s.done) ? ds[ds.length - 1].dateStr : '', redo: '' };
+      }
       const z = x.done ? 'done' : x.now ? 'now' : 'wait';
       const isOpen = z === 'now' || opened.has(i);
-      let inner = own[x.label] || '';
+      let inner = hzDoc ? docsEyes : (own[x.label] || '');
       if (i === payIdx) inner += rows.payment;
       if (x.label === 'Pay Plant') inner += (rows.summarOk || '') + rows.proforma + (rows.bankReceipt || '');
       if (x.na) inner = `<div class="oj-note">N/A — this load has no ${x.label === 'FO' ? 'freight order' : 'carrier'} of ours.</div>`;
@@ -3913,7 +3929,14 @@ function factoringHzHtml(o, rows, open, cardsOnly){
     : (sc.length && pf.length ? `<button type="button" class="oj-send" onclick="sendFactoringDocsClick('${on}')" aria-label="Send 2 Factoring"><span class="oj-send-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : `<div class="oj-note">${!pf.length ? "Waiting for the plant's proforma." : 'Upload the Sales Confirmation to send.'}</div>`);
   // Send 2 Factoring keeps doing what it did; the capsule is now a small check-style circle at the far RIGHT end of the cubes' timeline, the same look as the four checks; hovering it says Send 2 Factoring (owner 2026-11-24: "que tal los 4 checks igual que tiene cada cubo pero en el extremo derecho chiquito y si me paro dice send to factoring")
   const isBtn = send.startsWith('<button');
-  if (cardsOnly){ const four = card('Purchase Order', true, day(o.po_sent_at), row(`<a href="#" class="doc-row-link" onclick="event.stopPropagation();openDocPreview('PO','${on}');return false;">Purchase Order</a>`, eyePrev('PO'), ''), `sendDocToAnyEmail('PO','${on}')`) + card('Sales Order', true, day(o.so_sent_at), row(`<a href="#" class="doc-row-link" onclick="event.stopPropagation();openDocPreview('SO','${on}');return false;">Sales Order</a>`, eyePrev('SO'), ''), `sendDocToAnyEmail('SO','${on}')`) + fileCard('Sales Confirmation', sc, 'sales_confirmation') + fileCard('Proforma', pf, 'proforma'); return { cards: four, bar: isBtn ? `<span class="fd-bar${open ? '' : ' pc'}" data-tip="Send 2 Factoring">${send}</span>` : '', note: isBtn ? '' : `<section class="fd-send${open ? '' : ' pc'}">${send}</section>` }; } // the same four cards, handed back to be part of the one grid of cubes
+  if (cardsOnly){
+    // ONE CUBE FOR PO, SO (AND FO) (owner 2026-11-28: "no hay razon para 3 cubos… un solo cubo con ojos · si la orden no tiene FO solo quedan dos ojos"): one cube titled Orders, one eye per document; each eye opens the same preview-and-send screen the old cubes' eyes opened. The e-mail to ANY address (touching the PO or SO cube did it) stays: ONE e-mail button, and standing on it opens the other (the fold of the other cubes). It takes the two slots PO and SO took, so nothing else in the row moves.
+    const docEye = (kind, name, at) => `<button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="${esc(name + '\n' + (at ? 'Sent ' + day(at) : 'Not sent yet'))}" aria-label="${esc(name)}" onclick="event.stopPropagation();openDocPreview('${kind}','${on}')">${PREVIEW_ICON}</button>`;
+    const docMail = (kind, name) => `<button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="${esc(kind)} e-mail" aria-label="${esc(name)} to any e-mail" onclick="event.stopPropagation();sendDocToAnyEmail('${kind}','${on}')">${typeof EMAIL_ICON === 'undefined' ? '✉' : EMAIL_ICON}</button>`;
+    const ordersEyes = docEye('PO', 'Purchase Order', o.po_sent_at) + docEye('SO', 'Sales Order', o.so_sent_at) + (o.has_freight_order ? docEye('FO', 'Freight Order', o.fo_sent_at) : '');
+    const ordersMails = `<span class="eye-stack">${docMail('PO', 'Purchase Order')}<span class="eye-more">${docMail('SO', 'Sales Order')}</span></span>`;
+    const ordersCube = card('Orders', true, day(o.po_sent_at), `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${ordersEyes}<span style="align-self:center;opacity:.45;">|</span>${ordersMails}</div>`).replace('<div class="oj-step ', '<div class="oj-step docs-wide ');
+    const four = ordersCube + fileCard('Sales Confirmation', sc, 'sales_confirmation') + fileCard('Proforma', pf, 'proforma'); return { cards: four, bar: isBtn ? `<span class="fd-bar${open ? '' : ' pc'}" data-tip="Send 2 Factoring">${send}</span>` : '', note: isBtn ? '' : `<section class="fd-send${open ? '' : ' pc'}">${send}</section>` }; } // the same four cards, handed back to be part of the one grid of cubes
   return `<div class="fd-wrap"><div class="oj-hz hz4 hz4-top${open ? ' open' : ''}">`
     + card('Purchase Order', true, day(o.po_sent_at), row(`<a href="#" class="doc-row-link" onclick="event.stopPropagation();openDocPreview('PO','${on}');return false;">Purchase Order</a>`, eyePrev('PO'), ''), `sendDocToAnyEmail('PO','${on}')`)
     + card('Sales Order', true, day(o.so_sent_at), row(`<a href="#" class="doc-row-link" onclick="event.stopPropagation();openDocPreview('SO','${on}');return false;">Sales Order</a>`, eyePrev('SO'), ''), `sendDocToAnyEmail('SO','${on}')`)
