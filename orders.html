@@ -687,6 +687,11 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
     #orderDetailBox .oj-hz.hz4 .oj-step.hz .oj-jb,#orderDetailBox .oj-step.hz .oj-jb{padding:0 10px 8px;} #orderDetailBox .oj-step.hz .oj-jb .doc-row{padding:5px 8px;gap:6px;} #orderDetailBox .oj-hz .oj-step.hz .doc-row .btn{padding:3px 8px !important;} #orderDetailBox .oj-hz.hz4 .oj-step.hz .pay-amt{font-size:14px;margin:0 0 2px;}
     #orderDetailBox .oj-hz.hz4 .oj-step.hz .oj-jc{min-height:clamp(0px,calc((100vh - 206px) / 3),230px);display:flex;flex-direction:column;justify-content:flex-start;} /* titles line up across a row whatever each cube holds */ #orderDetailBox .oj-step.hz .oj-note{font-size:11px;} #orderDetailBox .oj-step.hz .oj-cta{padding:6px 12px;font-size:12px;}
   }
+  /* ORDERED AND CENTERED (owner 2026-11-28: "no cambies nada, solo ordena bien este, centrado etc"): nothing is renamed, moved between steps or removed. On a computer the cubes keep their four-across size, but a last row with fewer cubes (Invoice alone) sits CENTERED under the others instead of hanging at the left, and the order card is centered beside the block of cubes instead of hugging the top. */
+  @media(min-width:901px){
+    .oj-flow{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;--ojg:10px;gap:var(--ojg);} .oj-flow > .oj-step.hz{width:calc((100% - 3 * var(--ojg)) / 4);flex:0 0 auto;} .oj-flow > .fd-send{flex:0 0 100%;}
+    #orderDetailBox .oj-flow{--ojg:8px;} #orderDetailBox .oj{align-items:center;}
+  }
   .oj-hz.hz4.hz1{grid-template-columns:minmax(0,1fr);max-width:640px;} .oj-hz.hz4.hz1::before{display:none;}
   .oj-step.hz.blinkcard .oj-jc{animation:ojCardBlink 1.4s ease-in-out infinite;} @keyframes ojCardBlink{0%,100%{box-shadow:0 0 0 0 rgba(63,203,126,0);}50%{box-shadow:0 0 26px 1px rgba(63,203,126,.55);}}
   .pay-amt{font:700 22px 'IBM Plex Mono',monospace;color:#fff;margin:2px 0 10px;} .pay-acts{display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
