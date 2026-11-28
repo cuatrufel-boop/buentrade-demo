@@ -215,6 +215,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .oc-pill i{width:8px;height:8px;border-radius:50%;background:currentColor;}
   .oc-pill.road{color:#7CF0AE;border-color:rgba(63,203,126,.7);background:linear-gradient(90deg,rgba(63,203,126,.22),rgba(63,203,126,.08));animation:ocBlink 1.2s infinite;}
   .oc-pill.road i{animation:ocDot 1.2s infinite;}
+  .oc-pill.stg{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);} .oc-pill.stg i{animation:ocDot 2.4s infinite;} .oc-pill.stg.act{color:#7CF0AE;border-color:rgba(63,203,126,.7);background:rgba(63,203,126,.12);} .oc-pill.stg.act i{animation:ocDot 1.4s infinite;}
   .oc-pill.wait{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
   .oc-pill.wait i{animation:ocDot 2.4s infinite;}
   .oc-pill.plant{color:var(--amber);border-color:rgba(255,200,118,.55);background:rgba(255,200,118,.09);}
@@ -2923,7 +2924,9 @@ function ocRibbonModel(o, journey, nameOf){
   const cur = segs.findIndex(g => g.state !== 'd');
   const nx = (journey || []).find(x => x.now);
   const next = nx ? (nx.onClickRaw ? { kind: 'act', text: nx.actionTitle || nameOf(nx.label) } : { kind: 'ev', text: nx.info || 'waiting' }) : null;
-  return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next };
+  const FULL = { 'Sales Conf.': 'Sales Confirmation', 'Appt.': 'Appointment' }; // the status of the order IS the stage it is in (owner 2026-11-28: "los status de las órdenes… waiting pickup no va con wire")
+  const stage = cur < 0 ? null : { name: FULL[segs[cur].name] || segs[cur].name, state: segs[cur].state };
+  return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next, stage };
 }
 function ocRibbonHtml(m){
   if (!m || m.segs.length < 2) return '';
@@ -2962,10 +2965,12 @@ function renderOrderRow(o, attentionOrderNumbers){
   const deCity = `<div class="oc-city"><div class="t">${OC_ICO.shield}<b>${escapeHtml(borderTxt)}</b></div><small>${escapeHtml(delivered ? 'Delivered · ' + (orderCustomsName[o.order_number] || 'customs') : (orderCustomsName[o.order_number] || 'Customs'))}</small></div>`;
   let ribbonModel = null, ribbon = '';
   try { ribbonModel = ocRibbonModel(o, renderUnifiedTimeline(o, attentionOrderNumbers || new Set()).journey, (typeof stepName === 'function' ? stepName : (l => l))); ribbon = ocRibbonHtml(ribbonModel); } catch (e) { ribbon = ''; } // if the steps cannot be read the card keeps the line and the truck it always had
+  // the status pill says the STAGE the order is in (Wire, Proforma, Sales Confirmation…), the same one the ribbon marks; Delivered and On road keep their words; "waiting pickup" / "plant delivers" no longer contradict the ribbon (the plant-delivers notice stays on the pick-up box)
+  const stagePill = ribbon && !delivered && !onRoad && ribbonModel && ribbonModel.stage ? `<span class="oc-pill stg ${ribbonModel.stage.state === 'a' ? 'act' : ''}"><i></i>${escapeHtml(ribbonModel.stage.name.toUpperCase())}</span>` : '';
   return `<div class="oc ${onRoad ? 'live' : ''}" data-order="${escapeHtml(o.order_number)}">
     <div class="oc-tk p">${ocBox('PICKUP', OC_ICO.up, pu, puCls, puRel, shade ? 'DEL. BORDER' : '')}${puCity}</div>
     <div class="oc-meta"><span class="on" onclick="openOrderDetail('${o.order_number}')" title="View order">${escapeHtml(o.order_number)}</span>
-      <h3 onclick="openOrderDetail('${o.order_number}')" title="View order">${escapeHtml(o.customer_name || '—')} ${pill}</h3>
+      <h3 onclick="openOrderDetail('${o.order_number}')" title="View order">${escapeHtml(o.customer_name || '—')} ${stagePill || pill}</h3>
       <div class="sub">${escapeHtml(productName || '—')}</div>
       <div class="oc-route">
         <div class="oc-rl">
