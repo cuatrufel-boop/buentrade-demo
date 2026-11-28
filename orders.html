@@ -2555,9 +2555,10 @@ function orderDocRows(o, nextActionLabel){
     const waG = 'padding:6px 10px;color:#4ADE80 !important;border-color:rgba(74,222,128,.55) !important;background:rgba(74,222,128,.14) !important;';
     const cubeSend = (who, what, icon, st) => `<button class="btn secondary cube-tip" style="${st || 'padding:6px 10px;'}" data-tip="${who}" aria-label="${who}" onclick="event.stopPropagation();invoiceCubeAct('${o.order_number}','${cubeInv ? cubeInv.url : ''}','${cubeInv ? cubeInv.name : ''}','${what}')">${icon}</button>`;
     const cubeMails = cubeInv && !o.invoice_signed_at ? [cubeSend('Client', 'email', typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON), cubeSend('Customs', 'customs', typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)] : [];
+    const cubeSigned = cubeInv && !o.invoice_signed_at && o.invoice_sent_at ? `<button class="btn secondary cube-tip" style="padding:6px 10px;" data-tip="Signed another way" aria-label="Signed another way" onclick="event.stopPropagation();signatureInfoClick('${o.order_number}')">${typeof SIGN_ICON === 'undefined' ? '' : SIGN_ICON}</button>` : ''; // the Sign & Close cube is gone: if the customer signed by another way, the trader records it here
     const cubeWa = cubeInv && !o.invoice_signed_at ? cubeSend('WhatsApp', 'whatsapp', typeof WA_ICON === 'undefined' ? '' : WA_ICON, waG) : '';
     const cubeMailHtml = cubeMails.length > 1 ? `<span class="eye-stack">${cubeMails[0]}<span class="eye-more">${cubeMails.slice(1).join('')}</span></span>` : cubeMails.join('');
-    const invoiceCubeEye = (cubeEyeItems.length || cubeQtEye) ? `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cubeEyeItems.length > 1 ? `<span class="eye-stack">${cubeEyeBtn(cubeEyeItems[0])}<span class="eye-more">${cubeEyeItems.slice(1).map(cubeEyeBtn).join('')}</span></span>` : (cubeEyeItems.length ? cubeEyeBtn(cubeEyeItems[0]) : '')}${cubeQtEye}${cubeMailHtml}${cubeWa}</div>` : '';
+    const invoiceCubeEye = (cubeEyeItems.length || cubeQtEye) ? `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cubeEyeItems.length > 1 ? `<span class="eye-stack">${cubeEyeBtn(cubeEyeItems[0])}<span class="eye-more">${cubeEyeItems.slice(1).map(cubeEyeBtn).join('')}</span></span>` : (cubeEyeItems.length ? cubeEyeBtn(cubeEyeItems[0]) : '')}${cubeQtEye}${cubeMailHtml}${cubeWa}${cubeSigned}</div>` : '';
     const invoiceActions = invoiceFiles.length
       ? `<button class="btn secondary" style="padding:6px 10px;" onclick="openInvoicePreview('${o.order_number}','${invoiceFiles[0].url}','${invoiceFiles[0].name}')" title="Preview & send">${PREVIEW_ICON}</button>`
       : '';
@@ -3144,6 +3145,7 @@ function renderJourney(o, attentionOrderNumbers){
       } // Pay 2 Factoring as the same four cards (owner 2026-11-23: "quita lo que hay ahí hoy y hazlo")
       if (x.label === 'Send Release #' && !x.na){ if (!releaseBesideWire) flow += releaseHzHtml(o, x, isPhaseOpen, true); return; } // Release 2 Carrier as the same card, the same size, the same pill button as Wire Factoring (owner 2026-11-24: "cuadros iguales")
       const cube = hz4 || (x.na && x.label === 'Send Release #'); // a load with no carrier of ours: Release is N/A, drawn as the same cube in the same grid (owner 2026-11-24: "mejor NA")
+      if (cube && x.label === 'Signature') return; // no cube for it (owner 2026-11-28: a signed order leaves Workflow for Pay & Receive, so the cube was never seen filled): the customer signs by his link; "signed another way" is a button of the Invoice cube
       const z = x.done ? 'done' : x.now ? 'now' : 'wait';
       const isOpen = z === 'now' || opened.has(i);
       let inner = own[x.label] || '';
