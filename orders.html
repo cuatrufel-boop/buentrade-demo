@@ -692,6 +692,14 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
     .oj-flow{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;--ojg:10px;gap:var(--ojg);} .oj-flow > .oj-step.hz{width:calc((100% - 3 * var(--ojg)) / 4);flex:0 0 auto;} .oj-flow > .fd-send{flex:0 0 100%;}
     #orderDetailBox .oj-flow{--ojg:8px;} #orderDetailBox .oj{align-items:center;}
   }
+  /* THE BATON (owner 2026-11-28, "ok ejecuta A" after the blink mock-ups): a cube that must DO something breathes green and its number rings; a cube that is only WAITING for something to arrive (the plant's reply, Summar's OK…) breathes blue; when a cube is finished a comet of light runs along the thread to the next one, which ignites when it lands. Markup is unchanged: only these rules and journeyBaton() below. */
+  .oj-step.hz.blinkcard .oj-jc{animation:ojBatonB 1.6s ease-in-out infinite;} @keyframes ojBatonB{0%,100%{box-shadow:0 0 0 1px rgba(63,203,126,.5),0 0 18px -2px rgba(63,203,126,.4);}50%{box-shadow:0 0 0 2px rgba(63,203,126,.95),0 0 46px 2px rgba(63,203,126,.7);}}
+  .oj-step.hz.blinkcard .oj-nd{animation:ojNdRing 1.6s ease-out infinite;} @keyframes ojNdRing{0%{box-shadow:0 0 0 0 rgba(63,203,126,.8);}100%{box-shadow:0 0 0 14px rgba(63,203,126,0);}}
+  .oj-step.hz.now:not(.blinkcard) .oj-jc{animation:ojBreatheBlue 2.6s ease-in-out infinite;} @keyframes ojBreatheBlue{50%{box-shadow:0 0 0 1px rgba(90,170,255,.55),0 0 30px -4px rgba(90,170,255,.55);}}
+  .oj-step.hz.now:not(.blinkcard) .oj-nd{animation:ojNdRingB 2.6s ease-out infinite;} @keyframes ojNdRingB{0%{box-shadow:0 0 0 0 rgba(90,170,255,.7);}100%{box-shadow:0 0 0 12px rgba(90,170,255,0);}}
+  .oj-step.hz.oj-baton-wait .oj-jc,.oj-step.hz.oj-baton-wait .oj-nd{animation:none !important;}
+  .oj-baton{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:30;}
+  @media (prefers-reduced-motion:reduce){.oj-step.hz.blinkcard .oj-jc,.oj-step.hz.blinkcard .oj-nd,.oj-step.hz.now:not(.blinkcard) .oj-jc,.oj-step.hz.now:not(.blinkcard) .oj-nd{animation:none;}}
   .oj-hz.hz4.hz1{grid-template-columns:minmax(0,1fr);max-width:640px;} .oj-hz.hz4.hz1::before{display:none;}
   .oj-step.hz.blinkcard .oj-jc{animation:ojCardBlink 1.4s ease-in-out infinite;} @keyframes ojCardBlink{0%,100%{box-shadow:0 0 0 0 rgba(63,203,126,0);}50%{box-shadow:0 0 26px 1px rgba(63,203,126,.55);}}
   .pay-amt{font:700 22px 'IBM Plex Mono',monospace;color:#fff;margin:2px 0 10px;} .pay-acts{display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
@@ -3028,6 +3036,47 @@ function cubeEyesOnly(html){
 }
 const HZ_TITLES = { PO: 'Purchase Order', SO: 'Sales Order', FO: 'Freight Order' }; // owner 2026-11-23: the Orders cards carry the full names, not PO / SO / FO
 function fmtTimeHM(t){ const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return String(t || ''); const h = Number(m[1]); return (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'AM' : 'PM'); } // '17:00' -> '5:00 PM'
+// THE BATON (owner 2026-11-28, "ok ejecuta A"). Read-only toward the order: it only LOOKS at which cubes are done / next after every draw. When a cube has just become done and another one is next,
+// a comet of light runs from its number to the next one's along the thread (a straight line inside a row, through the gutters when the next cube is on the next row); the next cube starts to blink when the comet lands.
+// First draw of an order, a phone, or "reduce motion": nothing runs (the cubes simply show their state).
+const journeyBatonPrev = new Map(); // order_number -> ['done'|'now'|'wait', …] in the order the cubes are drawn
+function journeyBatonPlan(prev, now){
+  if (!prev || prev.length !== now.length) return null;
+  let from = -1; now.forEach((z, i) => { if (z === 'done' && prev[i] !== 'done') from = i; });
+  if (from < 0) return null;
+  for (let i = from + 1; i < now.length; i++) if (now[i] !== 'done') return { from, to: i };
+  return null;
+}
+function journeyBatonRoute(a, b, width){ // a, b = { x, y } centers of the two numbers; width = width of the thread area
+  if (Math.abs(a.y - b.y) < 10) return `M${a.x} ${a.y} H${b.x}`;
+  const right = width + 6, gutter = b.y - 16;
+  return `M${a.x} ${a.y} H${right} V${gutter} H${-6} V${b.y} H${b.x}`;
+}
+function journeyBaton(orderNumber){
+  const box = document.getElementById('orderDetailBody'); if (!box) return;
+  const spine = box.querySelector('.oj-spine'); if (!spine) return;
+  const steps = [...spine.querySelectorAll('.oj-step.hz')];
+  const now = steps.map(el => el.classList.contains('done') ? 'done' : el.classList.contains('now') ? 'now' : 'wait');
+  const plan = journeyBatonPlan(journeyBatonPrev.get(orderNumber), now);
+  journeyBatonPrev.set(orderNumber, now);
+  if (!plan || window.innerWidth < 901 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  journeyBatonRun(spine, steps[plan.from], steps[plan.to]);
+}
+function journeyBatonRun(spine, fromEl, toEl){
+  const nd = el => el.querySelector('.oj-nd'); if (!nd(fromEl) || !nd(toEl) || !spine.animate) return;
+  const sr = spine.getBoundingClientRect(), ctr = el => { const r = nd(el).getBoundingClientRect(); return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2 }; };
+  const a = ctr(fromEl), b = ctr(toEl), NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'oj-baton'); svg.setAttribute('width', spine.clientWidth); svg.setAttribute('height', spine.clientHeight);
+  const path = document.createElementNS(NS, 'path'); path.setAttribute('d', journeyBatonRoute(a, b, spine.clientWidth)); path.setAttribute('fill', 'none'); path.setAttribute('stroke', '#8dffc1'); path.setAttribute('stroke-width', '4'); path.setAttribute('stroke-linecap', 'round'); path.style.filter = 'drop-shadow(0 0 6px #3FCB7E) drop-shadow(0 0 14px #3FCB7E)';
+  const ring = document.createElementNS(NS, 'circle'); ring.setAttribute('cx', a.x); ring.setAttribute('cy', a.y); ring.setAttribute('r', 12); ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#3FCB7E'); ring.setAttribute('stroke-width', '3'); ring.style.transformBox = 'fill-box'; ring.style.transformOrigin = 'center';
+  svg.appendChild(path); svg.appendChild(ring); spine.appendChild(svg);
+  const len = path.getTotalLength(), dur = Math.max(700, Math.min(2400, len * 1.4));
+  path.style.strokeDasharray = `70 ${len}`;
+  toEl.classList.add('oj-baton-wait'); // the next cube holds its blink until the comet lands
+  ring.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 900, easing: 'ease-out' });
+  const run = path.animate([{ strokeDashoffset: 70 }, { strokeDashoffset: -len }], { duration: dur, easing: 'ease-in-out' });
+  const end = () => { toEl.classList.remove('oj-baton-wait'); svg.remove(); }; run.onfinish = end; setTimeout(() => { if (svg.isConnected) end(); }, dur + 400);
+}
 function renderJourney(o, attentionOrderNumbers){
   const tl = renderUnifiedTimeline(o, attentionOrderNumbers);
   let steps = tl.journey;
@@ -3277,7 +3326,9 @@ async function openOrderDetail(orderNumber){
   const attentionOrderNumbers = new Set(computeAttentionItems().map(it => it.order_number));
   // owner 2026-11-24 ("quitalo de aqui y ahi poner workflow" · "con este diseno"): the order's number now lives big in the left card; the title says Workflow in the BuenTrade wordmark design (white + light blue, bold)
   document.getElementById('orderDetailTitle').innerHTML = `<span class="wf-word">Work<span>flow</span></span>`; // only the word: the customer is a row of the left card (owner 2026-11-24: "el cliente ponlo en la ficha, no ahi, ahi deja solo workflow")
+  journeyBatonPrev.delete(orderNumber); // opening an order never replays a baton
   document.getElementById('orderDetailBody').innerHTML = renderOrderCardBody(o, attentionOrderNumbers);
+  journeyBaton(orderNumber);
   document.getElementById('orderDetailOverlay').style.display = 'flex';
   document.body.style.overflow = 'hidden';
   await ensureOrderDocsFiles(orderNumber);
@@ -3294,6 +3345,7 @@ function refreshOpenOrderDetail(attentionOrderNumbers){
   if (!o) { closeOrderDetail(); return; }
   const attn = attentionOrderNumbers || new Set(computeAttentionItems().map(it => it.order_number));
   document.getElementById('orderDetailBody').innerHTML = renderOrderCardBody(o, attn);
+  journeyBaton(o.order_number);
 }
 
 function findStatusOrder(orderNumber){
