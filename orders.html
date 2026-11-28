@@ -197,6 +197,20 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .oc-tk.d .oc-city .t svg{color:var(--green-bright);}
   .oc-city.plant .t svg{color:var(--ink-soft);}
   .oc-city small{font:500 10.5px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  /* THE STAGE RIBBON (owner 2026-11-28): nine segments instead of the plain line; same truck, same pin and shield */
+  .oc-rib{position:relative;display:grid;grid-template-columns:repeat(var(--n,9),1fr);gap:5px;align-items:center;height:40px;margin:0 4px;}
+  .oc-sg{position:relative;height:12px;border-radius:7px;background:rgba(255,255,255,.12);}
+  .oc-sg.d{background:linear-gradient(90deg,#3FCB7E,#5fe3a0);}
+  .oc-sg.a{background:#0d3a34;border:1.5px solid #3FCB7E;animation:ocSgG 1.4s infinite;} .oc-sg.e{background:#0f2a5a;border:1.5px solid #5AAAFF;animation:ocSgB 2.4s infinite;}
+  @keyframes ocSgG{0%,100%{box-shadow:0 0 0 0 rgba(63,203,126,.8);}50%{box-shadow:0 0 0 7px rgba(63,203,126,0);}} @keyframes ocSgB{0%,100%{box-shadow:0 0 0 0 rgba(90,170,255,.8);}50%{box-shadow:0 0 0 7px rgba(90,170,255,0);}}
+  .oc-sg span{position:absolute;top:19px;left:50%;transform:translateX(-50%);font:600 10px Inter,sans-serif;color:var(--ink-soft);white-space:nowrap;} .oc-sg.d span{color:#9fe8bd;} .oc-sg.a span,.oc-sg.e span{color:#fff;}
+  .oc-sg[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 24px);left:50%;transform:translateX(-50%) translateY(4px);white-space:pre;font:600 11.5px Inter,sans-serif;color:#fff;background:#0b1a36;border:1px solid rgba(90,170,255,.6);border-radius:9px;padding:6px 11px;opacity:0;pointer-events:none;transition:.15s;z-index:30;text-align:center;line-height:1.4;} .oc-sg[data-tip]:hover::after{opacity:1;transform:translateX(-50%);}
+  .oc-rt{position:absolute;top:-31px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--blue-bright);background:#0b2150;color:var(--blue-bright);box-shadow:0 0 0 6px rgba(90,170,255,.2);z-index:3;font-size:17px;} .oc-rt.ok{border-color:var(--green-bright);color:var(--green-bright);box-shadow:0 0 0 6px rgba(63,203,126,.16);}
+  .oc-rt svg{width:20px;height:20px;}
+  .oc-nx{margin-top:6px;} .oc-np{display:inline-flex;align-items:center;gap:8px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;padding:5px 12px;border-radius:99px;border:1px solid;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+  .oc-np i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;} .oc-np.act{color:#bff7d8;border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);animation:ocSgG 1.4s infinite;} .oc-np.ev{color:#bfe0ff;border-color:rgba(90,170,255,.7);background:rgba(90,170,255,.13);animation:ocSgB 2.4s infinite;}
+  @media(max-width:700px){.oc-sg span{display:none;} .oc-rib{height:30px;} .oc-nx{margin-top:2px;}}
+  @media (prefers-reduced-motion:reduce){.oc-sg.a,.oc-sg.e,.oc-np{animation:none;}}
   .oc-pill{display:inline-flex;align-items:center;gap:7px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;padding:3px 10px;border-radius:20px;border:1px solid;}
   .oc-pill i{width:8px;height:8px;border-radius:50%;background:currentColor;}
   .oc-pill.road{color:#7CF0AE;border-color:rgba(63,203,126,.7);background:linear-gradient(90deg,rgba(63,203,126,.22),rgba(63,203,126,.08));animation:ocBlink 1.2s infinite;}
@@ -2880,6 +2894,43 @@ function ocPlantHover(o){
 function ocRail(steps){
   return `<div class="oc-rail">${steps.map((s, i) => (i ? `<u class="${steps[i - 1].done ? 'd' : ''}"></u>` : '') + `<i class="${s.done ? 'd' : s.current ? 'c' : ''}" data-t="${escapeHtml((typeof stepName === 'function' ? stepName : (l => l))(s.label))}"></i>`).join('')}</div>`;
 }
+// THE STAGE RIBBON (owner 2026-11-28, "1 · Stage ribbon hazlo"): on the Orders list the line between the pick-up pin and the delivery shield is the Workflow itself — one segment per cube the Workflow shows
+// (Orders · Sales Conf. · Proforma · Wire · Release · Appt. · Pickup · Customs · Invoice), read from the SAME steps the Workflow uses, so the two can never disagree. A done segment is green, the one that needs him breathes green,
+// the one waiting for something to arrive breathes blue, the rest are grey; the truck sits on the stage the order is in; a pill under it says what is next. Hover a segment for its name and state.
+function ocRibbonModel(o, journey, nameOf){
+  nameOf = nameOf || (l => l);
+  const by = l => (journey || []).find(x => x.label === l);
+  const st = x => x.done ? 'd' : x.now ? (x.onClickRaw ? 'a' : 'e') : 'w';
+  const tipOf = (name, state, x) => name + '\n' + ({ d: '✓ done', a: 'your turn: ' + ((x && (x.actionTitle || nameOf(x.label))) || ''), e: 'waiting: ' + ((x && x.info) || 'for it to arrive'), w: 'not yet' }[state]);
+  const segs = [], add = (name, state, x) => segs.push({ name, state, tip: tipOf(name, state, x) });
+  const docs = ['PO', 'SO', 'FO'].map(by).filter(Boolean);
+  if (docs.length){ const open = docs.find(x => !x.done); add('Orders', open ? st(open) : 'd', open); }
+  const df = by('Docs 2 Factoring');
+  if (df){
+    if (o && o.financing && o.financing.financing_method === 'summar'){
+      const sc = ((o.received_documents || []).some(d => d.kind === 'sales_confirmation')), pf = (o.proforma_invoices || []).length > 0;
+      if (df.done){ add('Sales Conf.', 'd'); add('Proforma', 'd'); }
+      else {
+        const missing = [!sc && 'Sales Conf.', !pf && 'Proforma'].filter(Boolean), first = missing[0];
+        add('Sales Conf.', sc ? 'd' : (first === 'Sales Conf.' && df.now ? 'e' : 'w'), df);
+        add('Proforma', pf ? (!missing.length && df.now && df.onClickRaw ? 'a' : 'd') : (first === 'Proforma' && df.now ? 'e' : 'w'), df);
+      }
+    } else add(nameOf('Docs 2 Factoring'), st(df), df);
+  }
+  const pay = by('Pay Plant'), ps = by('Plant status');
+  if (pay){ const eff = ps && !ps.done && !pay.done ? { ...pay, now: ps.now || pay.now, onClickRaw: ps.now ? ps.onClickRaw : pay.onClickRaw, actionTitle: ps.now ? ps.actionTitle : pay.actionTitle, info: pay.info || ps.info } : pay; add('Wire', st(eff), eff); }
+  [['Send Release #', 'Release'], ['Confirm PU', 'Appt.'], ['Pick up', 'Pickup'], ['Sent to customs', 'Customs'], ['Invoice', 'Invoice']].forEach(([l, n]) => { const x = by(l); if (x) add(n, st(x), x); });
+  const cur = segs.findIndex(g => g.state !== 'd');
+  const nx = (journey || []).find(x => x.now);
+  const next = nx ? (nx.onClickRaw ? { kind: 'act', text: nx.actionTitle || nameOf(nx.label) } : { kind: 'ev', text: nx.info || 'waiting' }) : null;
+  return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next };
+}
+function ocRibbonHtml(m){
+  if (!m || m.segs.length < 2) return '';
+  const trk = `<div class="oc-rt ${m.allDone ? 'ok' : ''}">${m.allDone ? OC_ICO.check : OC_ICO.truck}</div>`;
+  return `<div class="oc-rib" style="--n:${m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}" data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}</div>`;
+}
+function ocNextPill(m){ return m && m.next ? `<div class="oc-nx"><span class="oc-np ${m.next.kind}"><i></i>NEXT · ${escapeHtml(m.next.text)}</span></div>` : ''; }
 function renderOrderRow(o, attentionOrderNumbers){
   const delivered = o.load_status === 'delivered';
   const onRoad = !delivered && o.load_status === 'picked_up'; // the load left the plant: the card says ON ROAD, blinking
@@ -2909,6 +2960,8 @@ function renderOrderRow(o, attentionOrderNumbers){
     ? `<div class="oc-city plant"><small>${escapeHtml(ocPlantShort(o))}</small></div>`
     : `<div class="oc-city"><div class="t">${OC_ICO.pin}<b>${escapeHtml(city || 'City not set')}</b></div><small>${escapeHtml(ocPlantShort(o))}</small></div>`;
   const deCity = `<div class="oc-city"><div class="t">${OC_ICO.shield}<b>${escapeHtml(borderTxt)}</b></div><small>${escapeHtml(delivered ? 'Delivered · ' + (orderCustomsName[o.order_number] || 'customs') : (orderCustomsName[o.order_number] || 'Customs'))}</small></div>`;
+  let ribbonModel = null, ribbon = '';
+  try { ribbonModel = ocRibbonModel(o, renderUnifiedTimeline(o, attentionOrderNumbers || new Set()).journey, (typeof stepName === 'function' ? stepName : (l => l))); ribbon = ocRibbonHtml(ribbonModel); } catch (e) { ribbon = ''; } // if the steps cannot be read the card keeps the line and the truck it always had
   return `<div class="oc ${onRoad ? 'live' : ''}" data-order="${escapeHtml(o.order_number)}">
     <div class="oc-tk p">${ocBox('PICKUP', OC_ICO.up, pu, puCls, puRel, shade ? 'DEL. BORDER' : '')}${puCity}</div>
     <div class="oc-meta"><span class="on" onclick="openOrderDetail('${o.order_number}')" title="View order">${escapeHtml(o.order_number)}</span>
@@ -2917,9 +2970,10 @@ function renderOrderRow(o, attentionOrderNumbers){
       <div class="oc-route">
         <div class="oc-rl">
           <div class="oc-node o ${shade ? 'dim' : ''}">${shade ? OC_ICO.truck : OC_ICO.pin}</div>
-          <div class="oc-lane"><div class="fill ${fillCls}" style="width:${pct}%"></div><div class="tr ${trCls}" style="left:${pct}%"><div class="b">${delivered ? OC_ICO.check : OC_ICO.truck}</div></div></div>
+          ${ribbon || `<div class="oc-lane"><div class="fill ${fillCls}" style="width:${pct}%"></div><div class="tr ${trCls}" style="left:${pct}%"><div class="b">${delivered ? OC_ICO.check : OC_ICO.truck}</div></div></div>`}
           <div class="oc-node d ${onRoad ? 'ping' : ''}">${OC_ICO.shield}</div>
         </div>
+        ${ribbon ? ocNextPill(ribbonModel) : ''}
       </div></div>
     <div class="oc-tk d">${ocBox('DELIVERY', OC_ICO.down, de, deCls, deRel, '')}${deCity}</div>
   </div>`;
