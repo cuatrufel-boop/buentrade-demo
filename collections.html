@@ -853,7 +853,7 @@ async function loadCollections(){
   // the customer's signature on the Invoice (= proof of delivery). A load enters here only once it is
   // delivered AND its invoice is signed — never before, so no unfinished load and no step of the
   // Orders flow is repeated here. From here on it has its own flow (see flow()).
-  LOADS = LOADS.filter(L => (L.delivered_at || L.status === 'delivered') && L.invoice_signed_at);
+  LOADS = LOADS.filter(L => (L.delivered_at || L.status === 'delivered') && L.invoice_signed_at && L.folder_backup_ok !== false); // enters Pay & Receive only when every document of the order is proven in its Mac folder (owner 2026-11-28); a server that does not say it yet (undefined) changes nothing
   draw(); renderDetail();
 }
 
