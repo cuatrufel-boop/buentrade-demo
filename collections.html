@@ -1791,8 +1791,9 @@ BuenTrade Team`;
   const wa = `Hola ${contact}! Te recordamos que el pago de tu carga ${L.order_number} por ${monto} vence el ${fecha}. Si ya lo hiciste, compártenos el comprobante por favor. ¡Gracias!`;
   try {
     let channel;
-    if (to){ await bcSendEmailApi({ fromAlias: 'offers', to: [to], cc, subject, text, attachments: [], waInfo: phone ? { phone, message: wa } : null, fromDisplay: 'Offers BuenTrade <offers@buentradegroup.com>', title: 'Payment reminder' }); channel = 'email'; }
-    else if (phone){ const r2 = await bcOpenWaOnlyModal({ phone, message: wa, title: 'Payment reminder' }); if (!r2 || !r2.sent) return; channel = 'whatsapp'; }
+    // the reminder goes by WhatsApp to the person who pays (his payments contact first), owner 2026-11-29; the e-mail is only the way when no WhatsApp / phone is on file
+    if (phone){ const r2 = await bcOpenWaOnlyModal({ phone, message: wa, title: 'Payment reminder' }); if (!r2 || !r2.sent) return; channel = 'whatsapp'; }
+    else if (to){ await bcSendEmailApi({ fromAlias: 'offers', to: [to], cc, subject, text, attachments: [], waInfo: null, fromDisplay: 'Offers BuenTrade <offers@buentradegroup.com>', title: 'Payment reminder' }); channel = 'email'; }
     else return showToast('No contact on file', `${L.client} has no email or WhatsApp in Clients.`, true);
     // step 4 of the flow is done once the reminder actually went out
     await callApi('shipments-apply-payment', { kind: 'flow_step', step: 'customer_reminder_sent', idempotency_key: `rem-${L.order_number}-${Date.now()}`, actor: currentActor(), order_number: L.order_number, detail: { channel, amount: r.amount, due: ymd(r.due) } });
@@ -2146,6 +2147,36 @@ async function proofReply(orderNumber, key){
     await loadCollections(); showToast('Proof sent', `${orderNumber} — ${inv.payee_name}`);
   } catch (e) { if (!e.cancelled) showToast('Proof not sent', e.message, true); }
 }
+// THE CUSTOMER'S PROOF OF PAYMENT (owner 2026-11-29): it arrives by e-mail (the reader keeps it) or by WhatsApp (uploaded here); then Summar is told the customer paid, with the proof attached, so Summar makes its payment to BuenTrade
+async function uploadProof(orderNumber, input){
+  const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+  try {
+    const file_base64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+    const ext = (f.name.match(/\.[A-Za-z0-9]+$/) || [''])[0] || (f.type === 'application/pdf' ? '.pdf' : '');
+    await callApi('shipments-mark-doc-sent', { actor: currentActor(), order_number: orderNumber, doc_type: 'received_file', kind: 'customer_payment_proof', file_name: `Customer_Payment_Proof_${orderNumber}${ext}`, file_base64, content_type: f.type || null, from_party: 'customer', from_name: 'Uploaded in Pay & Receive' });
+    await loadCollections(); showToast('Proof saved', orderNumber);
+  } catch (e) { showToast('Proof not saved', e.message, true); }
+}
+async function tellSummar(orderNumber){
+  const L = LOADS.find(x => x.order_number === orderNumber), proof = L && (prData.provider_docs || []).filter(d => d.shipment_id === L.id && d.kind === 'customer_payment_proof').pop();
+  if (!proof) return showToast('Tell Summar', 'Upload the customer’s proof first.', true);
+  const monto = fmtMoney(L.sale);
+  const text = `Hola Andrés,
+
+${L.client} nos confirmó el pago de la factura INV-${L.order_number} por ${monto}. Te adjuntamos el comprobante.
+
+Por favor revisa que ya esté reflejado y, cuando lo veas, genera el pago del remanente a BuenTrade.
+
+Gracias,
+BuenTrade Team`;
+  try {
+    const blob = await (await fetch(proof.storage_url)).blob();
+    const content = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+    await bcSendEmailApi({ fromAlias: 'purchasing', to: [BC_SUMMAR_EMAIL], cc: [], subject: `${L.order_number} — Pago del cliente recibido`, text, attachments: [{ filename: proof.file_name, content, contentType: blob.type || 'application/pdf' }], allowAttach: true, waInfo: null, fromDisplay: 'Purchasing BuenTrade <purchasing@buentradegroup.com>', title: 'Tell Summar the customer paid' });
+    await callApi('shipments-apply-payment', { kind: 'flow_step', step: 'summar_told_paid', idempotency_key: `told-${orderNumber}`, actor: currentActor(), order_number: orderNumber, detail: { to: BC_SUMMAR_EMAIL, proof: proof.file_name } });
+    await loadCollections(); showToast('Summar told', `${orderNumber} — ${L.client}`);
+  } catch (e) { if (!e.cancelled) showToast('Summar not told', e.message, true); }
+}
 async function prMailDoc(i){
   const d = prDocReg[i]; if (!d) return;
   try {
@@ -2165,6 +2196,7 @@ function prDocsFor(L, s){
   if (s.key === 'customs') return [...prov('customs_invoice'), ...inv('customs')];
   if (s.key === 'carrier' || s.key === 'freight_bill' || s.key === 'carrier_pay') return [...prov('carrier_invoice'), ...inv('freight')];
   if (s.key === 'reminder') return signed; // the invoice being collected: once, on the Collect cube
+  if (s.key === 'client') return prov('customer_payment_proof'); // the customer's proof that it paid (e-mail, WhatsApp or uploaded)
   return [];
 }
 function prWorkflowHtml(L, fl){
@@ -2182,20 +2214,26 @@ function prWorkflowHtml(L, fl){
     const amt = amtV ? `<div class="pay-amt">${fmtMoney(amtV)}</div>` : '';
     const dueC = day(L.payment_due_date) || (cx && cx.due), lateC = dueC && dueC < TODAY;
     const pressure = s.key === 'client' && !s.done && dueC ? `<div class="oj-note pr-push" style="color:${lateC ? '#FF9C8A' : 'var(--amber)'};"><b>${escapeHtml(prRelDay(dueC))}</b>${c && c.per ? `<span>each day late costs ${fmtMoney(c.per)}</span>` : ''}</div>` : '';
-    const mnote = s.key === 'margin' && mp ? `<div class="oj-note">${s.done ? 'Final margin' : 'Expected · closes when all is paid'}</div>` : '';
+    // at the end the interest is recalculated with the REAL days (Summar's fee: the base up to day 30, every day after it costs): the margin is the real one
+    const sdM = s.key === 'margin' && L.fin === 'summar' ? summarDays(L) : null;
+    const feeNote = sdM && mp ? `<div class="oj-note">Summar fee ${fmtMoney(mp.finance)} · ${sdM.days} days${sdM.real ? '' : ' so far'}${sdM.days > 30 ? ` · ${sdM.days - 30} late` : ''}</div>` : '';
+    const mnote = s.key === 'margin' && mp ? `<div class="oj-note">${s.done ? 'Final margin' : 'Expected · closes when all is paid'}</div>${feeNote}` : '';
     const eyes = prDocBtns(prDocsFor(L, s)); // the documents of the cube, filed by the mail readers or by hand: one eye and one green e-mail each
     // where a cube that joins a bill and a payment stands, in one plain line; an e-mail that COMES carries its action: while it has not arrived the cube waits for it, blinking, and the reader fills the cube when it does
     // every cube of money going OUT acts at the bank, every e-mail going OUT is the green blinking logo
     const partNote = s.parts && !s.done && s.parts[0].done ? (s.parts[1].inv ? (s.parts[1].inv.status === 'approved' ? 'Invoice approved · ready to pay' : 'Their invoice is in review') : (s.key === 'carrier' ? 'Waiting for their invoice' : '')) : '';
     const stage = partNote ? `<div class="oj-note">${partNote}</div>` : '';
-    const waitMail = !s.done && !s.locked && (s.key === 'balance' || s.key === 'rem' || (s.key === 'customs' && s.parts[0].done && !s.parts[1].inv)), mailWho = s.parts ? 'their invoice' : 'Summar';
-    const inPill = waitMail ? `<div class="pr-in">${MAILIN_ICON}<span>Waiting for ${mailWho} e-mail</span></div>` : '';
+    // the customer's payment (Summar loads): its proof comes by e-mail or WhatsApp; when it is here it goes to Summar so Summar makes its payment (owner 2026-11-29)
+    const custProof = s.key === 'client' && L.fin === 'summar' && !s.done && !s.locked ? (prData.provider_docs || []).some(d => d.shipment_id === L.id && d.kind === 'customer_payment_proof') : null, told = s.key === 'client' ? flowDone(L, 'summar_told_paid') : null;
+    const waitMail = !s.done && !s.locked && (s.key === 'balance' || s.key === 'rem' || (s.key === 'customs' && s.parts[0].done && !s.parts[1].inv) || custProof === false), mailWho = s.parts ? 'their invoice' : s.key === 'client' ? 'the customer’s proof' : 'Summar';
+    const inPill = waitMail ? `<div class="pr-in">${MAILIN_ICON}<span>Waiting for ${mailWho}${s.key === 'client' ? ' (e-mail / WhatsApp)' : ' e-mail'}</span></div>` : '';
+    const clientAct = custProof === null ? null : !custProof ? `<label class="wa-btn" style="cursor:pointer;" title="The customer sent it by WhatsApp or e-mail: upload it">↑ Upload proof<input type="file" accept="image/*,.pdf,application/pdf" style="display:none;" onchange="uploadProof('${on}',this)"></label>` : !told ? `<button class="wa-btn pr-mail-out" onclick="event.stopPropagation();tellSummar('${on}')">Tell Summar</button>` : `<div class="oj-note" style="color:#3FCB7E;width:100%;">✓ Summar told ${fmtDateStr(day(told.done_at))}</div>${stepAction(L, A)}`;
     const qtEye = s.key === 'margin' && L.sent_offer_id ? `<div class="doc-row pr-doc"><span class="doc-row-label">QT</span><span class="pr-doc-b"><button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="QT" title="Open the QT" aria-label="Open the QT" onclick="event.stopPropagation();openLoadQT('${on}')">${PREVIEW_ICON}</button></span></div>` : '';
     const got = !s.done && s.key !== 'rem' && s.x && s.x.recs && s.x.recs.length && s.x.recorded ? `<div class="oj-note" style="color:#3FCB7E;">received ${fmtMoney(s.x.recorded)} so far</div>` : ''; // a payment in parts (Summar pays the balance first, the rest later) shows what already came
     // once the provider is paid, the payment goes back as a reply to ITS invoice e-mail with the screenshot of the bank (owner 2026-11-29): the green blinking e-mail until it went
     const proofKey = s.key === 'customs' ? 'customs_proof_sent' : s.key === 'carrier' ? 'freight_proof_sent' : null, pInv = proofKey && s.parts ? s.parts[1].inv : null, pDone = proofKey ? flowDone(L, proofKey) : null;
     const proofAct = s.done && pInv && pInv.mail_from ? (pDone ? `<div class="oj-note" style="color:#3FCB7E;">✓ Proof sent ${fmtDateStr(day(pDone.done_at))}</div>` : `<div class="pr-act" style="display:flex;justify-content:center;"><button class="wa-btn pr-mail-out" onclick="event.stopPropagation();proofReply('${on}','${s.key}')">Reply with screenshot</button></div>`) : '';
-    const act = s.done || s.key === 'margin' ? proofAct : (isCur || isWait || s.locked || s.early) ? `<div class="pr-act" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, A)}</div>` : '';
+    const act = s.done || s.key === 'margin' ? proofAct : clientAct != null ? `<div class="pr-act" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${clientAct}</div>` : (isCur || isWait || s.locked || s.early) ? `<div class="pr-act" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, A)}</div>` : '';
     const click = isCur || (s.done && (A.key === 'customs_bill' || A.key === 'freight_bill' || s.parts)) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.parts && s.done ? s.parts[0].key : A.key}')"` : '';
     return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${stage}${inPill}${mnote}${pressure}${got}${eyes}${qtEye}${act}</div></div></div>`;
   };
