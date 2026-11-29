@@ -1154,7 +1154,7 @@ async function loadCollections(){
     plant: (r.plant_name || '').trim(), product: r.product, fin: r.financing_method === 'summar' ? 'summar' : 'direct', payment_days: r.summar_payment_days,
     sale: r.sale_amount != null ? Number(r.sale_amount) : null,
     cost: r.plant_cost != null ? Number(r.plant_cost) : (r.offer_cost != null ? Number(r.offer_cost) : null),
-    offer_cost: r.offer_cost, cost_per_lb: r.cost_per_lb, real_weight: r.real_weight,
+    offer_cost: r.offer_cost, cost_per_lb: r.cost_per_lb, purchase_price: r.purchase_price, real_weight: r.real_weight,
     us_freight_amount: r.us_freight_amount, extra_costs_total: Number(r.extra_costs_total || 0),
     freight: r.freight_rate != null ? { carrier: r.carrier_name, rate: Number(r.freight_rate) } : null,
     inspection: Number(r.inspection_amount || 0),
@@ -1375,7 +1375,9 @@ const owedNow = x => x.where === 'orders' ? true : delivered(x.L);
 // carries Summar's fee instead of our own interest.
 function profitOf(L){
   if (!L.sale) return null;
-  const purchase = (L.real_weight != null && L.cost_per_lb != null) ? Number(L.real_weight) * Number(L.cost_per_lb) : (L.offer_cost != null ? Number(L.offer_cost) : L.cost);
+  // what we PAY THE PLANT: the real weight × the price per lb of the purchase (owner 2026-11-28: "mi margen deben ser 3000"; on 1002 the offer's cost_per_lb is 1.33 but the plant's price, its PO and its invoice are 1.26 — using 1.33 overstated the purchase by $2,798 and showed a profit of $144 instead of ≈ $2,940)
+  const lbPrice = L.purchase_price != null ? Number(L.purchase_price) : (L.cost_per_lb != null ? Number(L.cost_per_lb) : null);
+  const purchase = (L.real_weight != null && lbPrice != null) ? Number(L.real_weight) * lbPrice : (L.offer_cost != null ? Number(L.offer_cost) : L.cost);
   if (purchase == null) return null;
   const st = steps(L), paidOf = k => { const x = st.find(s => s.key === k); return x && x.done && x.recs.length ? x.recorded : null; };
   const total$ = a => a.reduce((n, x) => n + Number(x.amount), 0);
