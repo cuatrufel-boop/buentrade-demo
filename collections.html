@@ -1171,7 +1171,7 @@ async function loadCollections(){
   prData.customer_payments.forEach(r => { r.bank_entry_date = dateOnly(r.bank_entry_date); });
   TODAY = day(prData.today); INTEREST_ANNUAL = Number(prData.interest_rate_annual || 0.15);
   LOADS = prData.loads.map(r => ({
-    id: r.id, order_number: r.order_number, status: r.status, sent_offer_id: r.sent_offer_id || null, qt_sale: r.qt_sale != null ? Number(r.qt_sale) : null, qt_pay_days: r.qt_pay_days != null && r.qt_pay_days !== '' ? Number(r.qt_pay_days) : null, qt_lumper: Number(r.qt_lumper || 0),
+    id: r.id, order_number: r.order_number, status: r.status, sent_offer_id: r.sent_offer_id || null, so_sale: r.so_sale != null ? Number(r.so_sale) : null, qt_sale: r.qt_sale != null ? Number(r.qt_sale) : null, qt_pay_days: r.qt_pay_days != null && r.qt_pay_days !== '' ? Number(r.qt_pay_days) : null, qt_lumper: Number(r.qt_lumper || 0),
     customer_id: r.customer_id, client: (r.customer_name || '').trim(), credit_limit: r.credit_limit, client_days: r.customer_payment_days,
     customer_email: r.customer_email, customer_whatsapp: r.customer_whatsapp, customer_contact_name: r.customer_contact_name,
     plant: (r.plant_name || '').trim(), product: r.product, fin: r.financing_method === 'summar' ? 'summar' : 'direct', payment_days: r.summar_payment_days,
@@ -1344,9 +1344,11 @@ function summarDays(L){
   if (deliv) return { days: Math.max(planned, Math.round((TODAY - deliv) / 86400000)), soFar: Math.max(0, Math.round((TODAY - deliv) / 86400000)), planned };
   return { days: planned, planned };
 }
-function summarFeeFor(L, days){ return L.sale ? L.sale * (SUMMAR_RATES.transitFeePct + SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_RATES.extraDayFeePct) / 100 : null; }
+// what Summar FINANCES is the invoice it was sold at the start (the Sales Order: 40,000 lb), not the weight the customs counted (owner 2026-11-28: "ellos finanzan el peso de 40.000 no el real… buentrade asume la diferencia"): its 80% advance, the 20% it returns and its fee are all on that amount; the customer still pays the real invoice
+const finBase = L => (L.fin === 'summar' && L.so_sale != null && Number(L.so_sale) > 0) ? Number(L.so_sale) : L.sale;
+function summarFeeFor(L, days){ return finBase(L) ? finBase(L) * (SUMMAR_RATES.transitFeePct + SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_RATES.extraDayFeePct) / 100 : null; }
 function summarFee(L){ return summarFeeFor(L, summarDays(L).days); }
-const summarPerDay = L => L.sale ? L.sale * SUMMAR_RATES.extraDayFeePct / 100 : 0;
+const summarPerDay = L => finBase(L) ? finBase(L) * SUMMAR_RATES.extraDayFeePct / 100 : 0;
 function steps(L){
   const out = [];
   const delivery = day(L.delivered_at) || day(L.delivery_date);
@@ -1358,7 +1360,7 @@ function steps(L){
       amount: done || amount == null ? amount : Math.max(0, Math.round((amount - paid) * 100) / 100) });
   };
   if (L.fin === 'summar'){
-    const gap = (L.cost && L.sale) ? Math.max(0, Math.round((L.cost - 0.8 * L.sale) * 100) / 100) : null;
+    const gap = (L.cost && finBase(L)) ? Math.max(0, Math.round((L.cost - 0.8 * finBase(L)) * 100) / 100) : null;
     add('gap', 'out', 'orders', 'Wire to Summar', 'Summar', MONEY_ICON, gap, beforePickup, gap === 0 || L.summar_payment_sent_at, gap === 0 ? 'Not needed — Summar\u2019s 80% covers the cost' : 'Cost − 80% of sale · done in Orders');
     add('plant', 'info', 'orders', 'Summar pays plant', L.plant || 'Plant', PLANT_ICON, L.cost, beforePickup, L.plant_paid_at, 'Summar\u2019s money, shown for reference');
   } else {
@@ -1378,7 +1380,7 @@ function steps(L){
   if (L.fin === 'summar'){
     const plannedDays = L.payment_days ?? L.client_days ?? 30;
     const fee = summarFeeFor(L, plannedDays), r = recordsFor(L, 'summar_remanente');
-    add('rem', 'in', 'here', 'Summar remanente', 'Summar', RECEIPT_ICON, L.sale ? Math.round((0.2 * L.sale - fee) * 100) / 100 : null, delivery, r.some(x => x.settles), `20% of sale − Summar fee ${fmtMoney(fee)} (${plannedDays} days)`, r);
+    add('rem', 'in', 'here', 'Summar remanente', 'Summar', RECEIPT_ICON, finBase(L) ? Math.round((0.2 * finBase(L) - fee) * 100) / 100 : null, delivery, r.some(x => x.settles), `20% of sale − Summar fee ${fmtMoney(fee)} (${plannedDays} days)`, r);
     const cps = recordsFor(L, 'client_paid_summar'), sDue = delivery ? addDays(delivery, COLLECT_FROM_DAY) : null;
     add('client', 'watch', 'here', 'Client pays Summar', L.client, RECEIPT_ICON, L.sale, sDue, cps.length > 0, 'Summar collects · after day 30 each day costs us ' + fmtMoney(summarPerDay(L)), cps);
   } else {
@@ -1591,7 +1593,7 @@ function prMapHtml(L, fl){
   const st = steps(L), get = k => st.find(x => x.key === k), fk = k => fl.f.find(x => x.key === k), p = profitOf(L), plan = qtPlanMargin(L);
   const ev = [], add = o => ev.push({ ord: ev.length, ...o });
   const sold = day(L.order_created_at || L.offer_sent_at);
-  add({ date: sold, title: 'Sold & bought', done: true, k: L.sale != null ? `Sale ${fmtMoney(L.sale)}` : '' });
+  add({ date: sold, title: 'Sold & bought', done: true, k: finBase(L) != null ? `Sale ${fmtMoney(finBase(L))}` : '' });
   const gap = get('gap'), plant = get('plant');
   if (gap && gap.amount) add({ date: gap.done ? day(L.summar_payment_sent_at) : gap.due, title: 'You wire your part to Summar', dir: 'out', amt: gap.amount, done: gap.done });
   if (plant) add({ date: plant.done ? day(L.plant_paid_at) : plant.due, title: L.fin === 'summar' ? 'Summar pays the plant' : 'You pay the plant', dir: L.fin === 'summar' ? 'info' : 'out', amt: plant.amount, done: plant.done });
@@ -1608,8 +1610,8 @@ function prMapHtml(L, fl){
   let cash = 0;
   const cell = e => { const out = e.dir === 'out', inn = e.dir === 'in';
     if (e.amt != null){ if (out) cash -= e.amt; else if (inn) cash += e.amt; }
-    const cls = `mm-c ${e.done ? 'done' : ''} ${e.dir || ''} ${!e.done && e.key === 'client' ? (e.late ? 'late push' : 'push') : ''}`;
-    return `<div class="${cls}"><div class="d">${e.date ? fmtDateStr(e.date) : 'no date'}</div><div class="t">${escapeHtml(e.title)}</div>${e.amt != null ? `<div class="a">${out ? '−' : inn ? '+' : ''}${fmtMoney(e.amt)}</div>` : ''}${e.push ? `<div class="push-note">${escapeHtml(e.push)}</div>` : e.k ? `<div class="k">${escapeHtml(e.k)}</div>` : ''}${out || inn ? `<div class="k">cash ${cash < 0 ? '−' : cash > 0 ? '+' : ''}${fmtMoney(Math.abs(cash))}</div>` : ''}</div>`; };
+    const cls = `mm-c ${e.done ? 'done' : ''} ${e.dir || ''} ${!e.done && e.key === 'client' ? (e.late ? 'late push' : 'push') : !e.done && e.date && e.date < TODAY ? 'late' : ''}`;
+    return `<div class="${cls}"><div class="d">${e.date ? fmtDateStr(e.date) : 'no date'}</div><div class="t">${escapeHtml(e.title)}</div>${e.amt != null ? `<div class="a">${out ? '−' : inn ? '+' : ''}${fmtMoney(e.amt)}</div>` : ''}${e.push ? `<div class="push-note">${escapeHtml(e.push)}</div>` : !e.done && e.date && e.date < TODAY ? `<div class="push-note">${escapeHtml(prRelDay(e.date))}</div>` : e.k ? `<div class="k">${escapeHtml(e.k)}</div>` : ''}${out || inn ? `<div class="k">cash ${cash < 0 ? '−' : cash > 0 ? '+' : ''}${fmtMoney(Math.abs(cash))}</div>` : ''}</div>`; };
   const cells = [...dated, ...undated].map(cell).join('');
   const diff = p && plan != null ? Math.round((p.profit - plan) * 100) / 100 : null;
   const margin = `<div class="mm-c margin ${fl.allDone ? 'done' : 'wait'}"><div class="d">${fl.allDone ? 'Final margin' : 'Margin when everything is paid'}</div><div class="a" style="font-size:24px;">${p ? fmtMoney(p.profit) : '—'}</div>${plan != null ? `<div class="k">QT planned ${fmtMoney(plan)}${diff != null ? ` · ${diff >= 0 ? '+' : '−'}${fmtMoney(Math.abs(diff))}` : ''}</div>` : ''}</div>`;
