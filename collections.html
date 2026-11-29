@@ -2216,7 +2216,8 @@ function prWorkflowHtml(L, fl){
     const pressure = s.key === 'client' && !s.done && dueC ? `<div class="oj-note pr-push" style="color:${lateC ? '#FF9C8A' : 'var(--amber)'};"><b>${escapeHtml(prRelDay(dueC))}</b>${c && c.per ? `<span>each day late costs ${fmtMoney(c.per)}</span>` : ''}</div>` : '';
     // at the end the interest is recalculated with the REAL days (Summar's fee: the base up to day 30, every day after it costs): the margin is the real one
     const sdM = s.key === 'margin' && L.fin === 'summar' ? summarDays(L) : null;
-    const feeNote = sdM && mp ? `<div class="oj-note">Summar fee ${fmtMoney(mp.finance)} · ${sdM.days} days${sdM.real ? '' : ' so far'}${sdM.days > 30 ? ` · ${sdM.days - 30} late` : ''}</div>` : '';
+    const lateD = sdM ? (sdM.real ? Math.max(0, sdM.days - 30) : Math.max(0, (sdM.soFar || 0) - 30)) : 0; // late = days past 30 that really happened, never the planned ones
+    const feeNote = sdM && mp ? `<div class="oj-note">Summar fee ${fmtMoney(mp.finance)} · ${sdM.real ? sdM.days + ' days' : 'plan ' + sdM.days + ' days'}${lateD ? ` · ${lateD} late` : ''}</div>` : '';
     const mnote = s.key === 'margin' && mp ? `<div class="oj-note">${s.done ? 'Final margin' : 'Expected · closes when all is paid'}</div>${feeNote}` : '';
     const eyes = prDocBtns(prDocsFor(L, s)); // the documents of the cube, filed by the mail readers or by hand: one eye and one green e-mail each
     // where a cube that joins a bill and a payment stands, in one plain line; an e-mail that COMES carries its action: while it has not arrived the cube waits for it, blinking, and the reader fills the cube when it does
