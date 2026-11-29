@@ -834,6 +834,29 @@
 .oc-money{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font:600 12px 'IBM Plex Mono',monospace;color:var(--ink-soft);} .oc-money b{color:#fff;font-weight:700;} .oc-money .o b{color:var(--amber);} .oc-money .i b{color:#3FCB7E;}
 .oc.late{border-color:rgba(196,67,46,.6);box-shadow:0 24px 60px -24px rgba(196,67,46,.5);}
 .prwf + .load-detail{margin-top:22px;}
+/* THE MONEY MAP (owner 2026-11-28): what already happened is filled in, what is pending is left to push */
+.mm{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);padding:18px 18px 16px;}
+.mm-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.mm-h b{font-family:'Space Grotesk',sans-serif;font-size:16px;letter-spacing:.01em;}
+.mm-h span{font-size:12px;color:var(--muted);}
+.mm-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.mm-c{position:relative;border:1px dashed rgba(255,255,255,.22);border-radius:12px;padding:10px 12px 11px;background:transparent;min-height:104px;display:flex;flex-direction:column;gap:3px;}
+.mm-c .d{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+.mm-c .t{font-size:12.5px;font-weight:600;line-height:1.25;}
+.mm-c .a{font:700 17px 'Space Grotesk',sans-serif;margin-top:auto;}
+.mm-c .k{font-size:11px;color:var(--muted);}
+.mm-c.done{border-style:solid;border-color:rgba(63,203,126,.45);background:rgba(63,203,126,.08);}
+.mm-c.done.out{border-color:rgba(232,181,76,.5);background:rgba(232,181,76,.08);}
+.mm-c.done.info{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04);}
+.mm-c.in .a{color:#3FCB7E;} .mm-c.out .a{color:var(--amber);}
+.mm-c.push{border:1.5px solid #5AAAFF;background:rgba(90,170,255,.1);animation:ojBreatheBlue 2.2s ease-in-out infinite;}
+.mm-c.late{border-color:#FF9C8A;background:rgba(255,156,138,.1);}
+.mm-c .push-note{font-size:11.5px;font-weight:600;color:#9CC9FF;line-height:1.3;}
+.mm-c.late .push-note{color:#FF9C8A;}
+.mm-c.margin{border:1.5px solid rgba(63,203,126,.6);background:rgba(63,203,126,.1);grid-column:span 2;}
+.mm-c.margin.wait{border-style:dashed;}
+.mm-cmp{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted);}
+.mm-cmp b{color:var(--ink);font-family:'Space Grotesk',sans-serif;}
 .prwf .oj-jb .oj-note{font-size:11px;color:var(--ink-soft);text-align:center;line-height:1.35;}
 .prwf .oj-jb .wa-btn{font-size:12px;padding:6px 12px;}
 </style>
@@ -1148,7 +1171,7 @@ async function loadCollections(){
   prData.customer_payments.forEach(r => { r.bank_entry_date = dateOnly(r.bank_entry_date); });
   TODAY = day(prData.today); INTEREST_ANNUAL = Number(prData.interest_rate_annual || 0.15);
   LOADS = prData.loads.map(r => ({
-    id: r.id, order_number: r.order_number, status: r.status, sent_offer_id: r.sent_offer_id || null,
+    id: r.id, order_number: r.order_number, status: r.status, sent_offer_id: r.sent_offer_id || null, qt_sale: r.qt_sale != null ? Number(r.qt_sale) : null, qt_pay_days: r.qt_pay_days != null && r.qt_pay_days !== '' ? Number(r.qt_pay_days) : null, qt_lumper: Number(r.qt_lumper || 0),
     customer_id: r.customer_id, client: (r.customer_name || '').trim(), credit_limit: r.credit_limit, client_days: r.customer_payment_days,
     customer_email: r.customer_email, customer_whatsapp: r.customer_whatsapp, customer_contact_name: r.customer_contact_name,
     plant: (r.plant_name || '').trim(), product: r.product, fin: r.financing_method === 'summar' ? 'summar' : 'direct', payment_days: r.summar_payment_days,
@@ -1218,15 +1241,21 @@ function flow(L){
     f.push({ key: 'customs_pay', label: 'Pay Customs', icon: MONEY_ICON, x: customs, done: customs.done, date: customs.done ? recDate(customs) : customs.due, from: customs.due });
   }
   if (freight) f.push({ key: 'freight_bill', label: 'Freight Bill', icon: TRUCK_ICON, x: freight, done: !!fc || freight.done, date: fc ? day(fc.done_at) : null });
-  if (rem) f.push({ key: 'rem', label: 'Summar Remanente', icon: RECEIPT_ICON, x: rem, done: rem.done, date: rem.done ? recDate(rem) : rem.due });
+  // owner 2026-11-28, the flow of 1002 in time: Summar's BALANCE comes first (the Avance e-mail, e.g. 24-nov), the customer pays Summar by its due date, and Summar's LAST payment arrives after that; the Margin closes the load
+  const recsByDay = rem && rem.recs ? rem.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))) : [];
+  if (rem) f.push({ key: 'balance', label: 'Summar Balance', icon: RECEIPT_ICON, x: rem, done: recsByDay.length > 0, date: recsByDay.length ? day(recsByDay[0].bank_entry_date) : null, amt: recsByDay.length ? Number(recsByDay[0].amount) : null });
   f.push({ key: 'reminder', label: 'Collect', icon: EMAIL_ICON_PR, x: client, done: !!rs || client.done, date: rs ? day(rs.done_at) : collectOn, from: collectOn });
-  f.push({ key: 'client', label: L.fin === 'summar' ? 'Client Paid Summar' : 'Customer Paid', icon: MONEY_ICON, x: client, done: client.done, date: client.done ? recDate(client) : client.due });
+  f.push({ key: 'client', label: L.fin === 'summar' ? 'Client Paid Summar' : 'Customer Paid', icon: MONEY_ICON, x: client, done: client.done, date: client.done ? recDate(client) : (day(L.payment_due_date) || client.due) }); // the day the customer's 30 days END (12/23), not the day the reminders start
   if (freight) f.push({ key: 'carrier_pay', label: 'Pay Carrier', icon: MONEY_ICON, x: freight, done: freight.done, date: freight.done ? recDate(freight) : freight.due, from: freight.due });
+  if (rem) f.push({ key: 'rem', label: 'Summar Last Payment', icon: RECEIPT_ICON, x: rem, done: rem.done, date: rem.done ? recDate(rem) : (day(L.payment_due_date) || client.due) });
+  f.push({ key: 'margin', label: 'Margin', icon: MONEY_ICON, x: null, done: f.every(z => z.done), date: null });
   const byKey = k => f.find(x => x.key === k), ok = k => !byKey(k) || byKey(k).done;
   const billsOk = ok('customs_bill') && ok('freight_bill');
   for (const s of f){
     if (s.key === 'freight_bill'){ s.locked = !ok('customs_bill'); s.why = 'Confirm the Customs Bill first.'; }
-    if (s.key === 'rem'){ s.locked = !billsOk; s.why = 'Confirm the bills first.'; }
+    if (s.key === 'balance'){ s.locked = false; }
+    if (s.key === 'rem'){ s.locked = !billsOk || !ok('client'); s.why = !billsOk ? 'Confirm the bills first.' : 'Summar pays the last part after the customer pays Summar.'; }
+    if (s.key === 'margin'){ s.locked = true; s.why = 'Closes when everything above is paid.'; }
     if (s.key === 'customs_pay' || s.key === 'carrier_pay'){
       const bill = s.key === 'customs_pay' ? 'customs_bill' : 'freight_bill', terms = s.key === 'customs_pay' ? termsText(L.customs_agency_days, 0) : termsText(L.carrier_days, FREIGHT_DAYS);
       const kind = s.key === 'customs_pay' ? 'customs' : 'freight';
@@ -1240,8 +1269,8 @@ function flow(L){
       s.early = ok(bill) && (approved ? (!!s.from && TODAY < s.from) : !s.perLoad);
       s.dueText = !approved ? (s.perLoad ? 'Approve their invoice in the bill first.' : `Waiting for ${s.x.who}'s invoice for the period.`) : `Due ${fmtDateStr(s.from)} (${terms.toLowerCase()})`;
     }
-    if (s.key === 'reminder'){ s.locked = !billsOk || !ok('rem') || (s.from && TODAY < s.from); s.why = !billsOk || !ok('rem') ? 'Do the steps before first.' : `Collect from ${fmtDateStr(s.from)} (day ${COLLECT_FROM_DAY}).`; }
-    if (s.key === 'client'){ s.locked = !billsOk || !ok('rem'); s.why = 'Do the steps before first.'; }
+    if (s.key === 'reminder'){ s.locked = !billsOk || !ok('balance') || (s.from && TODAY < s.from); s.why = !billsOk || !ok('balance') ? 'Do the steps before first.' : `Collect from ${fmtDateStr(s.from)} (day ${COLLECT_FROM_DAY}).`; }
+    if (s.key === 'client'){ s.locked = !billsOk || !ok('balance'); s.why = 'Do the steps before first.'; }
   }
   const current = f.find(s => !s.done && !s.locked && !s.early) || null;
   const waiting = current ? null : f.find(s => !s.done && !s.early) || f.find(s => !s.done) || null;
@@ -1262,7 +1291,7 @@ function stepAction(L, s){
     // (it covers every load of the period; paying it marks this step on all of them)
     if (s.inv) return `<button class="wa-btn" onclick="event.stopPropagation();invReviewOpen('${s.inv.id}')">Review Their Invoice →</button>`;
     return `<button class="wa-btn" onclick="event.stopPropagation();invCreateOpen('${jsArg(s.x.who)}','${s.key === 'customs_pay' ? 'customs' : 'freight'}')">Add Their Invoice →</button>`; }
-  if (s.key === 'rem' || s.key === 'client') return actBtn(s.x, true);
+  if (s.key === 'balance' || s.key === 'rem' || s.key === 'client') return actBtn(s.x, true);
   if (s.key === 'reminder') return `<button class="wa-btn" onclick="event.stopPropagation();sendReminder('${L.order_number}')">Send Reminder</button>`;
   return '';
 }
@@ -1471,7 +1500,7 @@ function clockBand(L){
     </div></div>`;
 }
 // Orders' ring + phases + phase row, over this flow's steps
-const PHASES = [['Bills', ['customs_bill', 'customs_pay', 'freight_bill']], ['Summar', ['rem']], ['Collect', ['reminder', 'client']], ['Closing', ['carrier_pay']]];
+const PHASES = [['Bills', ['customs_bill', 'customs_pay', 'freight_bill']], ['Summar', ['balance', 'rem']], ['Collect', ['reminder', 'client']], ['Closing', ['carrier_pay', 'margin']]];
 const phaseSel = new Map();
 function phaseLane(L, fl){
   const total = fl.f.length, done = fl.f.filter(s => s.done).length, pct = total ? Math.round(done / total * 100) : 0, R = 34, C = 2 * Math.PI * R, nxt = fl.current || fl.waiting;
@@ -1550,13 +1579,49 @@ function openLoadQT(orderNumber){
   ov.style.display = 'flex';
 }
 function closeLoadQT(){ const ov = document.getElementById('qtOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; } }
+// the QT's own plan for this load: the numbers the trader sold with (sale, plant cost, freight, inspection, its charges) and the Summar fee at the QT's days (owner 2026-11-28: "que el margen de como el QT inicial")
+function qtPlanMargin(L){
+  if (L.qt_sale == null || L.offer_cost == null) return null;
+  const days = L.qt_pay_days ?? L.payment_days ?? 30, charges = (prData.charges || []).filter(r => r.order_number === L.order_number).reduce((n, r) => n + Number(r.amount || 0), 0);
+  const fee = L.fin === 'summar' ? L.qt_sale * (SUMMAR_RATES.transitFeePct + SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_RATES.extraDayFeePct) / 100 : 0;
+  return Math.round((L.qt_sale - Number(L.offer_cost) - Number(L.us_freight_amount || 0) - Number(L.inspection || 0) - charges - fee) * 100) / 100;
+}
+// THE MONEY MAP (owner 2026-11-28: "lo que ya ocurrio queda llenado y lo pendiente queda para presionarlo"): every movement of the load in date order, what already happened filled in with its amount, what is pending left open to push (the customer's payment first), ending at the margin
+function prMapHtml(L, fl){
+  const st = steps(L), get = k => st.find(x => x.key === k), fk = k => fl.f.find(x => x.key === k), p = profitOf(L), plan = qtPlanMargin(L);
+  const ev = [], add = o => ev.push({ ord: ev.length, ...o });
+  const sold = day(L.order_created_at || L.offer_sent_at);
+  add({ date: sold, title: 'Sold & bought', done: true, k: L.sale != null ? `Sale ${fmtMoney(L.sale)}` : '' });
+  const gap = get('gap'), plant = get('plant');
+  if (gap && gap.amount) add({ date: gap.done ? day(L.summar_payment_sent_at) : gap.due, title: 'You wire your part to Summar', dir: 'out', amt: gap.amount, done: gap.done });
+  if (plant) add({ date: plant.done ? day(L.plant_paid_at) : plant.due, title: L.fin === 'summar' ? 'Summar pays the plant' : 'You pay the plant', dir: L.fin === 'summar' ? 'info' : 'out', amt: plant.amount, done: plant.done });
+  add({ date: day(L.delivered_at), title: 'Delivered', done: !!L.delivered_at });
+  const bal = fk('balance'); if (bal) add({ date: bal.date, title: 'Summar sends the balance', dir: 'in', amt: bal.done ? bal.amt : null, done: bal.done, push: !bal.done ? 'Waiting for Summar’s Avance e-mail' : '' });
+  const cl = fk('client'), dueC = day(L.payment_due_date) || (get('client') && get('client').due), c = clock(L);
+  if (cl){ const lateC = !cl.done && dueC && dueC < TODAY, per = c && c.per ? c.per : 0;
+    add({ date: dueC, title: L.fin === 'summar' ? 'Customer pays Summar' : 'Customer pays you', dir: 'info', amt: L.sale, done: cl.done, late: lateC, key: 'client',
+      push: cl.done ? '' : `${dueC ? prRelDay(dueC) : 'Due date missing'}${per ? ` · every day late costs you ${fmtMoney(per)}` : ''}` }); }
+  const fr = fk('carrier_pay'), fx = get('freight'); if (fr && fx) add({ date: fr.date, title: 'You pay the carrier', dir: 'out', amt: fr.done && fx.recs.length ? fx.recorded : fx.amount, done: fr.done, k: fx.who });
+  const cu = fk('customs_pay'), cx2 = get('customs'); if (cu && cx2) add({ date: cu.date, title: 'You pay customs', dir: 'out', amt: cu.done && cx2.recs.length ? cx2.recorded : cx2.amount, done: cu.done, k: cx2.who });
+  const last = fk('rem'), lr = get('rem'); if (last && lr){ const recs = lr.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))); add({ date: last.date, title: 'Summar sends the last payment', dir: 'in', amt: last.done ? Number(recs[recs.length - 1].amount) : lr.amount, done: last.done }); }
+  const dated = ev.filter(e => e.date).sort((a, b) => a.date - b.date || a.ord - b.ord), undated = ev.filter(e => !e.date);
+  let cash = 0;
+  const cell = e => { const out = e.dir === 'out', inn = e.dir === 'in';
+    if (e.amt != null){ if (out) cash -= e.amt; else if (inn) cash += e.amt; }
+    const cls = `mm-c ${e.done ? 'done' : ''} ${e.dir || ''} ${!e.done && e.key === 'client' ? (e.late ? 'late push' : 'push') : ''}`;
+    return `<div class="${cls}"><div class="d">${e.date ? fmtDateStr(e.date) : 'no date'}</div><div class="t">${escapeHtml(e.title)}</div>${e.amt != null ? `<div class="a">${out ? '−' : inn ? '+' : ''}${fmtMoney(e.amt)}</div>` : ''}${e.push ? `<div class="push-note">${escapeHtml(e.push)}</div>` : e.k ? `<div class="k">${escapeHtml(e.k)}</div>` : ''}${out || inn ? `<div class="k">cash ${cash < 0 ? '−' : cash > 0 ? '+' : ''}${fmtMoney(Math.abs(cash))}</div>` : ''}</div>`; };
+  const cells = [...dated, ...undated].map(cell).join('');
+  const diff = p && plan != null ? Math.round((p.profit - plan) * 100) / 100 : null;
+  const margin = `<div class="mm-c margin ${fl.allDone ? 'done' : 'wait'}"><div class="d">${fl.allDone ? 'Final margin' : 'Margin when everything is paid'}</div><div class="a" style="font-size:24px;">${p ? fmtMoney(p.profit) : '—'}</div>${plan != null ? `<div class="k">QT planned ${fmtMoney(plan)}${diff != null ? ` · ${diff >= 0 ? '+' : '−'}${fmtMoney(Math.abs(diff))}` : ''}</div>` : ''}</div>`;
+  return `<div class="mm"><div class="mm-h"><b>Money map</b><span>filled = already happened · open = pending, push it</span></div><div class="mm-row">${cells}${margin}</div></div>`;
+}
 function renderDetail(){
   if (!detailOrder) return;
   const L = LOADS.find(x => x.order_number === detailOrder); if (!L) return closeDetail();
   const fl = flow(L);
   document.getElementById('orderDetailTitle').innerHTML = `<span class="wf-word">Pay &amp; <span>Receive</span></span>`;
   const box = document.getElementById('orderDetailBox'); box.style.maxWidth = '1180px';
-  box.innerHTML = prWorkflowHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${clockBand(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
+  box.innerHTML = prWorkflowHtml(L, fl) + prMapHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${clockBand(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
   prBaton(L.order_number);
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
@@ -2028,14 +2093,19 @@ function prWorkflowHtml(L, fl){
   const cube = s => {
     const isCur = s === fl.current, isWait = !isCur && s === fl.waiting, z = s.done ? 'done' : (isCur || isWait) ? 'now' : 'wait';
     const chip = z === 'done' ? '<span class="oj-chip done">✓ Done</span>' : z === 'now' ? `<span class="oj-chip now"><i></i>${isCur ? 'Next' : 'Waiting'}</span>` : '<span class="oj-chip wait">Waiting</span>';
-    const amtV = s.x && s.x.amount != null ? ((s.done && s.x.recs && s.x.recs.length ? s.x.recorded : s.x.amount) || 0) : null;
+    const lastRec = s.key === 'rem' && s.done && s.x.recs && s.x.recs.length ? s.x.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))).pop() : null; // the last payment shows its own record, the balance has its own cube
+    const mp = s.key === 'margin' ? profitOf(L) : null;
+    const amtV = s.key === 'balance' ? (s.done ? s.amt : null) : s.key === 'margin' ? (mp ? mp.profit : null) : lastRec ? Number(lastRec.amount) : s.x && s.x.amount != null ? ((s.done && s.x.recs && s.x.recs.length ? s.x.recorded : s.x.amount) || 0) : null;
     const amt = amtV ? `<div class="pay-amt">${fmtMoney(amtV)}</div>` : '';
-    const sDocs = s.key === 'rem' ? (prData.summar_docs || []).filter(d => d.shipment_id === L.id) : []; // Summar's advance statement and wire, filed by the mail reader: one eye each
+    const dueC = day(L.payment_due_date) || (cx && cx.due), lateC = dueC && dueC < TODAY;
+    const pressure = s.key === 'client' && !s.done && dueC ? `<div class="oj-note" style="color:${lateC ? '#FF9C8A' : 'var(--amber)'};">Customer pays by ${fmtDateStr(dueC)} · ${escapeHtml(prRelDay(dueC))}${c && c.per ? ` · each day late costs ${fmtMoney(c.per)}` : ''}</div>` : '';
+    const mnote = s.key === 'margin' && mp ? `<div class="oj-note">${s.done ? 'Final margin' : 'Expected margin if everything arrives as planned'}</div>` : '';
+    const sDocs = s.key === 'balance' ? (prData.summar_docs || []).filter(d => d.shipment_id === L.id) : []; // Summar's advance statement and wire, filed by the mail reader: one eye each
     const eyes = sDocs.length ? `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${sDocs.map(d => `<a class="btn secondary eye-tip" style="padding:6px 10px;" href="${escapeHtml(d.storage_url)}" target="_blank" rel="noopener" title="${escapeHtml(d.file_name)}" aria-label="${escapeHtml(d.file_name)}" onclick="event.stopPropagation()">${PREVIEW_ICON}</a>`).join('')}</div>` : '';
     const got = !s.done && s.x && s.x.recs && s.x.recs.length && s.x.recorded ? `<div class="oj-note" style="color:#3FCB7E;">received ${fmtMoney(s.x.recorded)} so far</div>` : ''; // a payment in parts (Summar pays the balance first, the rest later) shows what already came
     const act = s.done ? '' : (isCur || isWait || s.locked || s.early) ? `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, s)}</div>` : '';
     const click = isCur || (s.done && (s.key === 'customs_bill' || s.key === 'freight_bill')) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.key}')"` : '';
-    return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${got}${eyes}${act}</div></div></div>`;
+    return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${mnote}${pressure}${got}${eyes}${act}</div></div></div>`;
   };
   const fact = (k, v) => `<div class="oj-fact"><span>${k}</span><b>${v}</b></div>`;
   const nextBtn = nx && fl.current ? `<button class="oj-cta wide" onclick="stepClick('${on}','${nx.key}')">${escapeHtml(nx.label)} →</button>` : '';
