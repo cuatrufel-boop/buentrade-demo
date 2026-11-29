@@ -1148,7 +1148,7 @@ async function loadCollections(){
   prData.customer_payments.forEach(r => { r.bank_entry_date = dateOnly(r.bank_entry_date); });
   TODAY = day(prData.today); INTEREST_ANNUAL = Number(prData.interest_rate_annual || 0.15);
   LOADS = prData.loads.map(r => ({
-    id: r.id, order_number: r.order_number, status: r.status,
+    id: r.id, order_number: r.order_number, status: r.status, sent_offer_id: r.sent_offer_id || null,
     customer_id: r.customer_id, client: (r.customer_name || '').trim(), credit_limit: r.credit_limit, client_days: r.customer_payment_days,
     customer_email: r.customer_email, customer_whatsapp: r.customer_whatsapp, customer_contact_name: r.customer_contact_name,
     plant: (r.plant_name || '').trim(), product: r.product, fin: r.financing_method === 'summar' ? 'summar' : 'direct', payment_days: r.summar_payment_days,
@@ -1539,6 +1539,15 @@ function docsSection(L){
   const rows = row('Invoice (signed)', L.invoice_url, `Signed ${when}${L.invoice_signed_by ? ' · ' + escapeHtml(L.invoice_signed_by) : ''}`) + row('Signature evidence', L.invoice_certificate_url, 'Certificate');
   return rows ? `<div class="docs-panel-heading">${DOC_ICON.replace('<svg ', '<svg style="width:14px;height:14px;" ')} Documents</div><div class="docs-panel-grid">${rows}</div>` : '';
 }
+// THE QT FROM PAY & RECEIVE (owner 2026-11-28: "por que no puedo ver el qt"): the same Quote button as the Workflow's left card; it opens the QT of the load's offer on top of the page.
+function openLoadQT(orderNumber){
+  const L = LOADS.find(x => x.order_number === orderNumber); if (!L || !L.sent_offer_id) return showToast('QT', 'This load has no linked offer.', true);
+  let ov = document.getElementById('qtOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'qtOverlay'; ov.style.cssText = 'position:fixed;inset:0;z-index:7000;background:#0A2547;display:flex;flex-direction:column;'; document.body.appendChild(ov); }
+  ov.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(0,0,0,.25);"><b style="font:700 16px 'Space Grotesk',sans-serif;">QT — ${escapeHtml(orderNumber)}</b><button class="btn secondary" onclick="closeLoadQT()" aria-label="Close">✕ Close</button></div><iframe src="trading-tool.html?${new URLSearchParams({ offerId: L.sent_offer_id, embed: '1', v: String(Date.now()) }).toString()}" style="flex:1;width:100%;border:0;"></iframe>`;
+  ov.style.display = 'flex';
+}
+function closeLoadQT(){ const ov = document.getElementById('qtOverlay'); if (ov){ ov.style.display = 'none'; ov.innerHTML = ''; } }
 function renderDetail(){
   if (!detailOrder) return;
   const L = LOADS.find(x => x.order_number === detailOrder); if (!L) return closeDetail();
@@ -2033,7 +2042,7 @@ function prWorkflowHtml(L, fl){
       <div class="oj-card"><div class="oj-ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" stroke="rgba(255,255,255,.1)"/><circle cx="75" cy="75" r="${R}" stroke="#5AAAFF" stroke-linecap="round" stroke-dasharray="${CC.toFixed(1)}" stroke-dashoffset="${(CC * (1 - pct)).toFixed(1)}"/></svg><div class="c"><b>${Math.round(pct * 100)}%</b><span class="oj-k">${done} of ${total}</span></div></div>
         <div class="oj-next"><div class="oj-k">${fl.current ? 'Next' : fl.allDone ? 'Done' : 'Waiting'}</div><b>${nx ? escapeHtml(nx.label) : 'Load closed'}</b>${!fl.current && nx && nx.why ? `<div class="oj-note">Waiting — ${escapeHtml(nx.why)}</div>` : ''}</div>${nextBtn}</div>
       <div class="oj-card"><div class="oj-orderid"><span>Order</span><b>${escapeHtml(on)}</b></div>
-        ${fact('Customer', escapeHtml(L.client || '—'))}${fact('Product', escapeHtml(L.product || '—'))}${fact('Plant', escapeHtml(L.plant || '—'))}${fact('Delivered', dl ? fmtDateStr(dl) : '—')}${fact('Customer pays by', day(L.payment_due_date) ? fmtDateStr(day(L.payment_due_date)) : cx && cx.due ? fmtDateStr(cx.due) : '—')}${fact('Remind from (day 29)', cx && cx.due ? fmtDateStr(cx.due) : '—')}${fact('Financing', L.fin === 'summar' ? 'Summar' : 'Direct')}
+        ${fact('Customer', escapeHtml(L.client || '—'))}${fact('Product', escapeHtml(L.product || '—'))}${fact('Plant', escapeHtml(L.plant || '—'))}${fact('Delivered', dl ? fmtDateStr(dl) : '—')}${fact('Customer pays by', day(L.payment_due_date) ? fmtDateStr(day(L.payment_due_date)) : cx && cx.due ? fmtDateStr(cx.due) : '—')}${fact('Remind from (day 29)', cx && cx.due ? fmtDateStr(cx.due) : '—')}${fact('Financing', L.fin === 'summar' ? 'Summar' : 'Direct')}${L.sent_offer_id ? `<div class="oj-fact"><span>Quote</span><button class="oj-ghost" style="padding:4px 12px;" onclick="openLoadQT('${on}')" title="Open QT">QT</button></div>` : ''}
         ${fact('OUT pending', `<span style="color:var(--amber)">${fmtMoney(mon.outPend)}</span>`)}${fact('IN pending', `<span style="color:#3FCB7E">${fmtMoney(mon.inPend)}</span>`)}${c && !c.done ? fact('Summar fee so far', fmtMoney(c.fee)) : ''}</div>
       <div class="oj-legend"><span><i style="background:#3FCB7E"></i>done</span><span><i style="background:#5AAAFF"></i>next</span><span><i style="background:rgba(255,255,255,.3)"></i>waiting</span></div>
     </div>
