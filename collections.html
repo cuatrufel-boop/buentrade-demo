@@ -2142,7 +2142,7 @@ async function proofReply(orderNumber, key){
   if (!inv || !inv.mail_from) return showToast('Reply', 'This invoice did not come by e-mail.', true);
   const subject = /^\s*re\s*:/i.test(inv.mail_subject || '') ? inv.mail_subject : 'Re: ' + (inv.mail_subject || `Invoice ${inv.invoice_number}`);
   try {
-    await bcSendEmailApi({ fromAlias: 'logistics', to: [inv.mail_from], cc: [], subject, text: 'Payment screenshot attached.', attachments: [], allowAttach: true, waInfo: null, fromDisplay: 'Logistics BuenTrade <logistics@buentradegroup.com>', title: 'Reply with the payment screenshot' });
+    await bcSendEmailApi({ fromAlias: 'logistics', to: [inv.mail_from], cc: [], subject, text: `Hello,\n\nThe payment for invoice ${inv.invoice_number} (${orderNumber}) has been sent. The bank screenshot is attached.\n\nThank you,\nBuenTrade Team`, attachments: [], allowAttach: true, waInfo: null, fromDisplay: 'Logistics BuenTrade <logistics@buentradegroup.com>', title: 'Reply with the payment screenshot' });
     await callApi('shipments-apply-payment', { kind: 'flow_step', step: kind === 'customs' ? 'customs_proof_sent' : 'freight_proof_sent', idempotency_key: `proof-${orderNumber}-${kind}`, actor: currentActor(), order_number: orderNumber, detail: { to: inv.mail_from, invoice: inv.invoice_number } });
     await loadCollections(); showToast('Proof sent', `${orderNumber} — ${inv.payee_name}`);
   } catch (e) { if (!e.cancelled) showToast('Proof not sent', e.message, true); }
