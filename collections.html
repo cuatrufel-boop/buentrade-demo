@@ -1595,7 +1595,8 @@ function prMapHtml(L, fl){
   const sold = day(L.order_created_at || L.offer_sent_at);
   add({ date: sold, title: 'Sold & bought', done: true, k: finBase(L) != null ? `Sale ${fmtMoney(finBase(L))}` : '' });
   const gap = get('gap'), plant = get('plant');
-  if (gap && gap.amount) add({ date: gap.done ? day(L.summar_payment_sent_at) : gap.due, title: 'You wire your part to Summar', dir: 'out', amt: gap.amount, done: gap.done });
+  const gapDone = gap && (gap.done || !!L.plant_paid_at); // Summar cannot pay the plant before our part reaches it: once the plant is paid, the wire is behind us even if Orders never marked it
+  if (gap && gap.amount) add({ date: gap.done ? day(L.summar_payment_sent_at) : gap.due, title: 'You wire your part to Summar', dir: 'out', amt: gap.amount, done: gapDone });
   if (plant) add({ date: plant.done ? day(L.plant_paid_at) : plant.due, title: L.fin === 'summar' ? 'Summar pays the plant' : 'You pay the plant', dir: L.fin === 'summar' ? 'info' : 'out', amt: plant.amount, done: plant.done });
   add({ date: day(L.delivered_at), title: 'Delivered', done: !!L.delivered_at });
   const bal = fk('balance'); if (bal) add({ date: bal.date, title: 'Summar sends the balance', dir: 'in', amt: bal.done ? bal.amt : null, done: bal.done, push: !bal.done ? 'Waiting for Summar’s Avance e-mail' : '' });
