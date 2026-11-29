@@ -2019,10 +2019,12 @@ function prWorkflowHtml(L, fl){
     const chip = z === 'done' ? '<span class="oj-chip done">✓ Done</span>' : z === 'now' ? `<span class="oj-chip now"><i></i>${isCur ? 'Next' : 'Waiting'}</span>` : '<span class="oj-chip wait">Waiting</span>';
     const amtV = s.x && s.x.amount != null ? ((s.done && s.x.recs && s.x.recs.length ? s.x.recorded : s.x.amount) || 0) : null;
     const amt = amtV ? `<div class="pay-amt">${fmtMoney(amtV)}</div>` : '';
+    const sDocs = s.key === 'rem' ? (prData.summar_docs || []).filter(d => d.shipment_id === L.id) : []; // Summar's advance statement and wire, filed by the mail reader: one eye each
+    const eyes = sDocs.length ? `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${sDocs.map(d => `<a class="btn secondary eye-tip" style="padding:6px 10px;" href="${escapeHtml(d.storage_url)}" target="_blank" rel="noopener" title="${escapeHtml(d.file_name)}" aria-label="${escapeHtml(d.file_name)}" onclick="event.stopPropagation()">${PREVIEW_ICON}</a>`).join('')}</div>` : '';
     const got = !s.done && s.x && s.x.recs && s.x.recs.length && s.x.recorded ? `<div class="oj-note" style="color:#3FCB7E;">received ${fmtMoney(s.x.recorded)} so far</div>` : ''; // a payment in parts (Summar pays the balance first, the rest later) shows what already came
     const act = s.done ? '' : (isCur || isWait || s.locked || s.early) ? `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, s)}</div>` : '';
     const click = isCur || (s.done && (s.key === 'customs_bill' || s.key === 'freight_bill')) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.key}')"` : '';
-    return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${got}${act}</div></div></div>`;
+    return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${got}${eyes}${act}</div></div></div>`;
   };
   const fact = (k, v) => `<div class="oj-fact"><span>${k}</span><b>${v}</b></div>`;
   const nextBtn = nx && fl.current ? `<button class="oj-cta wide" onclick="stepClick('${on}','${nx.key}')">${escapeHtml(nx.label)} →</button>` : '';
