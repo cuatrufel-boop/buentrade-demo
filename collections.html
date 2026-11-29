@@ -2135,6 +2135,17 @@ function prDocBtns(docs){
   return list.map(d => { const i = prDocReg.push(d) - 1, nm = escapeHtml(d.name || 'Document');
     return `<div class="doc-row pr-doc"><span class="doc-row-label">${escapeHtml(prDocLabel(d.name || ''))}</span><span class="pr-doc-b"><a class="btn secondary eye-tip" style="padding:6px 10px;" href="${escapeHtml(d.url)}" target="_blank" rel="noopener" title="${nm}" aria-label="${nm}" onclick="event.stopPropagation()">${PREVIEW_ICON}</a><button class="btn secondary eye-tip" style="${PR_MAIL_STYLE}" data-tip="E-mail" title="E-mail ${nm}" aria-label="E-mail ${nm}" onclick="event.stopPropagation();prMailDoc(${i})">${EMAIL_ICON_PR}</button></span></div>`; }).join('');
 }
+// THE PROOF OF PAYMENT: a reply to the provider's own invoice e-mail (its address and its subject were kept when the invoice came in), the screenshot of the bank attached from the computer; sent only when the trader presses Send, then the step is recorded
+async function proofReply(orderNumber, key){
+  const L = LOADS.find(x => x.order_number === orderNumber), kind = key === 'customs' ? 'customs' : 'freight', inv = L && invoiceFor(L, kind);
+  if (!inv || !inv.mail_from) return showToast('Reply', 'This invoice did not come by e-mail.', true);
+  const subject = /^\s*re\s*:/i.test(inv.mail_subject || '') ? inv.mail_subject : 'Re: ' + (inv.mail_subject || `Invoice ${inv.invoice_number}`);
+  try {
+    await bcSendEmailApi({ fromAlias: 'logistics', to: [inv.mail_from], cc: [], subject, text: 'Payment screenshot attached.', attachments: [], allowAttach: true, waInfo: null, fromDisplay: 'Logistics BuenTrade <logistics@buentradegroup.com>', title: 'Reply with the payment screenshot' });
+    await callApi('shipments-apply-payment', { kind: 'flow_step', step: kind === 'customs' ? 'customs_proof_sent' : 'freight_proof_sent', idempotency_key: `proof-${orderNumber}-${kind}`, actor: currentActor(), order_number: orderNumber, detail: { to: inv.mail_from, invoice: inv.invoice_number } });
+    await loadCollections(); showToast('Proof sent', `${orderNumber} — ${inv.payee_name}`);
+  } catch (e) { if (!e.cancelled) showToast('Proof not sent', e.message, true); }
+}
 async function prMailDoc(i){
   const d = prDocReg[i]; if (!d) return;
   try {
@@ -2181,7 +2192,10 @@ function prWorkflowHtml(L, fl){
     const inPill = waitMail ? `<div class="pr-in">${MAILIN_ICON}<span>Waiting for ${mailWho} e-mail</span></div>` : '';
     const qtEye = s.key === 'margin' && L.sent_offer_id ? `<div class="doc-row pr-doc"><span class="doc-row-label">QT</span><span class="pr-doc-b"><button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="QT" title="Open the QT" aria-label="Open the QT" onclick="event.stopPropagation();openLoadQT('${on}')">${PREVIEW_ICON}</button></span></div>` : '';
     const got = !s.done && s.key !== 'rem' && s.x && s.x.recs && s.x.recs.length && s.x.recorded ? `<div class="oj-note" style="color:#3FCB7E;">received ${fmtMoney(s.x.recorded)} so far</div>` : ''; // a payment in parts (Summar pays the balance first, the rest later) shows what already came
-    const act = s.done || s.key === 'margin' ? '' : (isCur || isWait || s.locked || s.early) ? `<div class="pr-act" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, A)}</div>` : '';
+    // once the provider is paid, the payment goes back as a reply to ITS invoice e-mail with the screenshot of the bank (owner 2026-11-29): the green blinking e-mail until it went
+    const proofKey = s.key === 'customs' ? 'customs_proof_sent' : s.key === 'carrier' ? 'freight_proof_sent' : null, pInv = proofKey && s.parts ? s.parts[1].inv : null, pDone = proofKey ? flowDone(L, proofKey) : null;
+    const proofAct = s.done && pInv && pInv.mail_from ? (pDone ? `<div class="oj-note" style="color:#3FCB7E;">✓ Proof sent ${fmtDateStr(day(pDone.done_at))}</div>` : `<div class="pr-act" style="display:flex;justify-content:center;"><button class="wa-btn pr-mail-out" onclick="event.stopPropagation();proofReply('${on}','${s.key}')">Reply with screenshot</button></div>`) : '';
+    const act = s.done || s.key === 'margin' ? proofAct : (isCur || isWait || s.locked || s.early) ? `<div class="pr-act" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, A)}</div>` : '';
     const click = isCur || (s.done && (A.key === 'customs_bill' || A.key === 'freight_bill' || s.parts)) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.parts && s.done ? s.parts[0].key : A.key}')"` : '';
     return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${stage}${inPill}${mnote}${pressure}${got}${eyes}${qtEye}${act}</div></div></div>`;
   };
