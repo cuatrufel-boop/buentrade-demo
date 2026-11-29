@@ -839,8 +839,8 @@
 .prwf .oj-hz.hz4 .oj-step.hz .oj-jb{flex:1;gap:8px;}
 .prwf .oj-jb .pr-act{margin-top:auto;padding-top:4px;width:100%;}
 .prwf .oj-jb .pr-act .wa-btn{width:100%;white-space:normal;line-height:1.2;font-size:12px;padding:8px 6px;}
-.prwf .oj-jb .pr-doc{align-self:stretch;justify-content:space-between;flex-wrap:nowrap;}
-.prwf .oj-step.hz .pr-doc .doc-row-label{flex-basis:auto;font-size:12px;}
+.prwf .oj-jb .pr-doc{align-self:stretch;flex-direction:column;align-items:center;gap:6px;}
+.prwf .oj-step.hz .pr-doc .doc-row-label{flex:0 0 auto;text-align:center;font-size:12px;}
 .pr-doc-b{display:inline-flex;gap:6px;}
 .pr-in{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 10px;border:1.5px dashed #5AAAFF;border-radius:10px;color:#9CC9FF;font-size:11.5px;font-weight:600;line-height:1.2;animation:ojBreatheBlue 2.2s ease-in-out infinite;}
 .pr-in svg{width:16px;height:16px;flex-shrink:0;}
@@ -2081,12 +2081,27 @@ function ocBox(label, icon, d, cls, rel, flag){
 }
 const prRelDay = d => { if (!d) return ''; const n = Math.round((d - TODAY) / 86400000); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 0 ? Math.abs(n) + ' days late' : 'in ' + n + ' days'; };
 // the stage ribbon (the same drawing as the Orders list): one segment per step of the money flow
+// THE CUBES of a load, in the order of time after the invoice is signed (owner 2026-11-29: "no pierdas el flujo que te di… mejora el flujo en los tiempos en cubos limpios"): Customs → Summar Balance → Collect → Client Paid → Pay Carrier → Summar Last Payment → Margin.
+// The bill and the payment of customs, and of the carrier, are ONE cube each: the bill is confirmed, their invoice arrives, it is approved and paid — the steps stay what they are in flow(), only the drawing joins them.
+function prCubes(fl){
+  const out = fl.f.slice();
+  const join = (billKey, payKey, key, label, icon, anchorBill) => {
+    const b = out.find(z => z.key === billKey), p = out.find(z => z.key === payKey); if (!b || !p) return;
+    const act = b.done ? p : b, m = { key, label, icon, x: p.x, done: p.done, date: p.date, parts: [b, p], act, locked: act.locked, why: act.why, early: act.early };
+    const anchor = anchorBill ? b : p, other = anchorBill ? p : b;
+    out[out.indexOf(anchor)] = m; out.splice(out.indexOf(other), 1);
+  };
+  join('customs_bill', 'customs_pay', 'customs', 'Customs', CUSTOMS_ICON, true);
+  join('freight_bill', 'carrier_pay', 'carrier', 'Pay Carrier', TRUCK_ICON, false);
+  return out;
+}
 function prRibbonModel(L, fl){
-  const cur = fl.current, wait = fl.waiting;
-  const segs = fl.f.map(s => { const state = s.done ? 'd' : s === cur ? 'a' : s === wait ? 'e' : 'w';
+  const cur = fl.current, wait = fl.waiting, cubes = prCubes(fl);
+  const segs = cubes.map(s => { const A = s.act || s, state = s.done ? 'd' : A === cur ? 'a' : A === wait ? 'e' : 'w';
     return { name: s.label, state, tip: s.label + '\n' + ({ d: '✓ done' + (s.date ? ' ' + fmtDateStr(s.date) : ''), a: 'your turn', e: 'waiting: ' + (s.why || 'for its turn'), w: 'not yet' }[state]) }; });
   const idx = segs.findIndex(g => g.state !== 'd'), nx = cur || wait;
-  return { segs, cur: idx < 0 ? segs.length - 1 : idx, allDone: idx < 0, next: nx ? (cur ? { kind: 'act', text: nx.label } : { kind: 'ev', text: nx.why || nx.label }) : null, stage: nx ? { name: nx.label, state: cur ? 'a' : 'e' } : null };
+  const nc = nx ? cubes.find(z => (z.act || z) === nx) : null, ncLabel = nc ? nc.label : (nx ? nx.label : '');
+  return { segs, cur: idx < 0 ? segs.length - 1 : idx, allDone: idx < 0, next: nx ? (cur ? { kind: 'act', text: ncLabel } : { kind: 'ev', text: nx.why || ncLabel }) : null, stage: nx ? { name: ncLabel, state: cur ? 'a' : 'e' } : null };
 }
 function ocRibbonHtml(m){
   if (!m || m.segs.length < 2) return '';
@@ -2135,18 +2150,15 @@ function prDocsFor(L, s){
   const inv = k => { const i = invoiceFor(L, k); return i && i.file_url ? [{ name: `Invoice ${i.invoice_number || ''}.pdf`.replace(' .', '.'), url: i.file_url }] : []; };
   const prov = k => (prData.provider_docs || []).filter(d => d.shipment_id === L.id && d.kind === k).map(d => ({ name: d.file_name, url: d.storage_url }));
   const signed = [L.invoice_url && { name: `INV-${L.order_number}-signed.pdf`, url: L.invoice_url }, L.invoice_certificate_url && { name: `CERT-${L.order_number}.pdf`, url: L.invoice_certificate_url }].filter(Boolean);
-  if (s.key === 'balance') return (prData.summar_docs || []).filter(d => d.shipment_id === L.id).map(d => ({ name: d.file_name, url: d.storage_url }));
+  if (s.key === 'balance') return (prData.summar_docs || []).filter(d => d.shipment_id === L.id && !/\.txt$/i.test(d.file_name)).map(d => ({ name: d.file_name, url: d.storage_url })); // the statement and the wire; the e-mail's own text stays in the folder
   if (s.key === 'customs') return [...prov('customs_invoice'), ...inv('customs')];
-  if (s.key === 'freight_bill' || s.key === 'carrier_pay') return [...prov('carrier_invoice'), ...inv('freight')];
-  if (s.key === 'reminder' || s.key === 'client') return signed;
+  if (s.key === 'carrier' || s.key === 'freight_bill' || s.key === 'carrier_pay') return [...prov('carrier_invoice'), ...inv('freight')];
+  if (s.key === 'reminder') return signed; // the invoice being collected: once, on the Collect cube
   return [];
 }
 function prWorkflowHtml(L, fl){
   prDocReg.length = 0;
-  // the customs bill and the customs payment are ONE cube (owner 2026-11-29: "los 350 de aduana van en uno solo"): the bill is confirmed, the agency's invoice arrives by e-mail and is filed, it is approved and paid — each action inside leads to the next
-  const cb = fl.f.find(z => z.key === 'customs_bill'), cp = fl.f.find(z => z.key === 'customs_pay');
-  const f = fl.f.filter(z => z !== cb && z !== cp);
-  if (cb && cp) f.splice(fl.f.indexOf(cb), 0, { key: 'customs', label: 'Customs', icon: CUSTOMS_ICON, x: cp.x, done: cp.done, date: cp.date, parts: [cb, cp], act: cb.done ? cp : cb, locked: (cb.done ? cp : cb).locked, why: (cb.done ? cp : cb).why, early: (cb.done ? cp : cb).early });
+  const f = prCubes(fl);
   const total = f.length, done = f.filter(s => s.done).length, pct = total ? done / total : 0, R = 66, CC = 2 * Math.PI * R, nx = fl.current || fl.waiting, on = L.order_number, mon = loadMoney(L);
   const cx = steps(L).find(z => z.key === 'client'), dl = day(L.delivered_at), c = clock(L);
   const cube = s => {
@@ -2161,20 +2173,20 @@ function prWorkflowHtml(L, fl){
     const pressure = s.key === 'client' && !s.done && dueC ? `<div class="oj-note pr-push" style="color:${lateC ? '#FF9C8A' : 'var(--amber)'};"><b>${escapeHtml(prRelDay(dueC))}</b>${c && c.per ? `<span>each day late costs ${fmtMoney(c.per)}</span>` : ''}</div>` : '';
     const mnote = s.key === 'margin' && mp ? `<div class="oj-note">${s.done ? 'Final margin' : 'Expected · closes when all is paid'}</div>` : '';
     const eyes = prDocBtns(prDocsFor(L, s)); // the documents of the cube, filed by the mail readers or by hand: one eye and one green e-mail each
-    // the three steps INSIDE the customs cube: the bill, their invoice (it arrives by e-mail), the payment
-    const stage = s.parts ? (() => { const [b, p] = s.parts, at = s.done ? 4 : !b.done ? 1 : p.inv && p.inv.status === 'approved' ? 3 : 2, names = ['Bill', 'Invoice', 'Paid'];
-      return `<div class="pr-stg">${names.map((n, k) => `<span class="${k + 1 < at ? 'd' : k + 1 === at ? 'a' : ''}">${k + 1 < at ? '✓ ' : ''}${n}</span>`).join('')}</div>${at === 2 && p.inv ? '<div class="oj-note">their invoice is in review</div>' : ''}`; })() : '';
-    // an e-mail that COMES carries its action: while it has not arrived the cube waits for it, blinking, and the reader fills the cube when it does; every cube of money going OUT acts at the bank, every e-mail going OUT is the green blinking logo
-    const waitMail = !s.done && !s.locked && (s.key === 'balance' || s.key === 'rem' || (s.parts && s.parts[0].done && !s.parts[1].inv)), mailWho = s.parts ? 'their invoice' : 'Summar';
+    // where a cube that joins a bill and a payment stands, in one plain line; an e-mail that COMES carries its action: while it has not arrived the cube waits for it, blinking, and the reader fills the cube when it does
+    // every cube of money going OUT acts at the bank, every e-mail going OUT is the green blinking logo
+    const partNote = s.parts && !s.done && s.parts[0].done ? (s.parts[1].inv ? (s.parts[1].inv.status === 'approved' ? 'Invoice approved · ready to pay' : 'Their invoice is in review') : (s.key === 'carrier' ? 'Waiting for their invoice' : '')) : '';
+    const stage = partNote ? `<div class="oj-note">${partNote}</div>` : '';
+    const waitMail = !s.done && !s.locked && (s.key === 'balance' || s.key === 'rem' || (s.key === 'customs' && s.parts[0].done && !s.parts[1].inv)), mailWho = s.parts ? 'their invoice' : 'Summar';
     const inPill = waitMail ? `<div class="pr-in">${MAILIN_ICON}<span>Waiting for ${mailWho} e-mail</span></div>` : '';
     const qtEye = s.key === 'margin' && L.sent_offer_id ? `<div class="doc-row pr-doc"><span class="doc-row-label">QT</span><span class="pr-doc-b"><button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="QT" title="Open the QT" aria-label="Open the QT" onclick="event.stopPropagation();openLoadQT('${on}')">${PREVIEW_ICON}</button></span></div>` : '';
     const got = !s.done && s.key !== 'rem' && s.x && s.x.recs && s.x.recs.length && s.x.recorded ? `<div class="oj-note" style="color:#3FCB7E;">received ${fmtMoney(s.x.recorded)} so far</div>` : ''; // a payment in parts (Summar pays the balance first, the rest later) shows what already came
     const act = s.done || s.key === 'margin' ? '' : (isCur || isWait || s.locked || s.early) ? `<div class="pr-act" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, A)}</div>` : '';
-    const click = isCur || (s.done && (A.key === 'customs_bill' || A.key === 'freight_bill' || s.parts)) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.parts && s.done ? 'customs_bill' : A.key}')"` : '';
+    const click = isCur || (s.done && (A.key === 'customs_bill' || A.key === 'freight_bill' || s.parts)) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.parts && s.done ? s.parts[0].key : A.key}')"` : '';
     return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${stage}${inPill}${mnote}${pressure}${got}${eyes}${qtEye}${act}</div></div></div>`;
   };
   const fact = (k, v) => `<div class="oj-fact"><span>${k}</span><b>${v}</b></div>`;
-  const nxLabel = nx ? ((cb && cp && (nx === cb || nx === cp)) ? 'Customs' : nx.label) : '';
+  const nxCube = nx ? f.find(z => (z.act || z) === nx) : null, nxLabel = nxCube ? nxCube.label : (nx ? nx.label : '');
   const nextBtn = nx && fl.current ? `<button class="oj-cta wide" onclick="stepClick('${on}','${nx.key}')">${escapeHtml(nxLabel)} →</button>` : '';
   return `<div class="oj prwf">
     <div class="oj-side">
