@@ -1997,7 +1997,7 @@ function ocNextPill(m){ return m && m.next ? `<div class="oc-nx"><span class="oc
 // OUTSIDE — the card of a load
 function prCard(L){
   const fl = flow(L), m = prRibbonModel(L, fl), c = clock(L), mon = loadMoney(L), closed = isClosed(L), cx = steps(L).find(z => z.key === 'client');
-  const dl = day(L.delivered_at), due = cx && cx.due, late = !closed && isLate(L);
+  const dl = day(L.delivered_at), due = day(L.payment_due_date) || (cx && cx.due), late = !closed && isLate(L); // the day the customer's 30 days END (the invoice's due date, e.g. 12/23), not the day we start reminding (day 29)
   const pill = closed ? `<span class="oc-pill ok">${OC_ICO.check} CLOSED</span>` : m.stage ? `<span class="oc-pill stg ${m.stage.state === 'a' ? 'act' : ''}"><i></i>${escapeHtml(m.stage.name.toUpperCase())}</span>` : '';
   const fee = c && !c.done ? `<span>Summar fee so far <b>${fmtMoney(c.fee)}</b>${c.per ? ` <b>+${fmtMoney(c.per)}/day</b>` : ''}</span>` : '';
   return `<div class="oc ${late ? 'late' : ''}" data-order="${escapeHtml(L.order_number)}" onclick="openDetail('${L.order_number}')" style="cursor:pointer;">
@@ -2019,9 +2019,10 @@ function prWorkflowHtml(L, fl){
     const chip = z === 'done' ? '<span class="oj-chip done">✓ Done</span>' : z === 'now' ? `<span class="oj-chip now"><i></i>${isCur ? 'Next' : 'Waiting'}</span>` : '<span class="oj-chip wait">Waiting</span>';
     const amtV = s.x && s.x.amount != null ? ((s.done && s.x.recs && s.x.recs.length ? s.x.recorded : s.x.amount) || 0) : null;
     const amt = amtV ? `<div class="pay-amt">${fmtMoney(amtV)}</div>` : '';
+    const got = !s.done && s.x && s.x.recs && s.x.recs.length && s.x.recorded ? `<div class="oj-note" style="color:#3FCB7E;">received ${fmtMoney(s.x.recorded)} so far</div>` : ''; // a payment in parts (Summar pays the balance first, the rest later) shows what already came
     const act = s.done ? '' : (isCur || isWait || s.locked || s.early) ? `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, s)}</div>` : '';
     const click = isCur || (s.done && (s.key === 'customs_bill' || s.key === 'freight_bill')) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.key}')"` : '';
-    return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${act}</div></div></div>`;
+    return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${got}${act}</div></div></div>`;
   };
   const fact = (k, v) => `<div class="oj-fact"><span>${k}</span><b>${v}</b></div>`;
   const nextBtn = nx && fl.current ? `<button class="oj-cta wide" onclick="stepClick('${on}','${nx.key}')">${escapeHtml(nx.label)} →</button>` : '';
@@ -2030,7 +2031,7 @@ function prWorkflowHtml(L, fl){
       <div class="oj-card"><div class="oj-ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" stroke="rgba(255,255,255,.1)"/><circle cx="75" cy="75" r="${R}" stroke="#5AAAFF" stroke-linecap="round" stroke-dasharray="${CC.toFixed(1)}" stroke-dashoffset="${(CC * (1 - pct)).toFixed(1)}"/></svg><div class="c"><b>${Math.round(pct * 100)}%</b><span class="oj-k">${done} of ${total}</span></div></div>
         <div class="oj-next"><div class="oj-k">${fl.current ? 'Next' : fl.allDone ? 'Done' : 'Waiting'}</div><b>${nx ? escapeHtml(nx.label) : 'Load closed'}</b>${!fl.current && nx && nx.why ? `<div class="oj-note">Waiting — ${escapeHtml(nx.why)}</div>` : ''}</div>${nextBtn}</div>
       <div class="oj-card"><div class="oj-orderid"><span>Order</span><b>${escapeHtml(on)}</b></div>
-        ${fact('Customer', escapeHtml(L.client || '—'))}${fact('Product', escapeHtml(L.product || '—'))}${fact('Plant', escapeHtml(L.plant || '—'))}${fact('Delivered', dl ? fmtDateStr(dl) : '—')}${fact('Customer pays', cx && cx.due ? fmtDateStr(cx.due) : '—')}${fact('Financing', L.fin === 'summar' ? 'Summar' : 'Direct')}
+        ${fact('Customer', escapeHtml(L.client || '—'))}${fact('Product', escapeHtml(L.product || '—'))}${fact('Plant', escapeHtml(L.plant || '—'))}${fact('Delivered', dl ? fmtDateStr(dl) : '—')}${fact('Customer pays by', day(L.payment_due_date) ? fmtDateStr(day(L.payment_due_date)) : cx && cx.due ? fmtDateStr(cx.due) : '—')}${fact('Remind from (day 29)', cx && cx.due ? fmtDateStr(cx.due) : '—')}${fact('Financing', L.fin === 'summar' ? 'Summar' : 'Direct')}
         ${fact('OUT pending', `<span style="color:var(--amber)">${fmtMoney(mon.outPend)}</span>`)}${fact('IN pending', `<span style="color:#3FCB7E">${fmtMoney(mon.inPend)}</span>`)}${c && !c.done ? fact('Summar fee so far', fmtMoney(c.fee)) : ''}</div>
       <div class="oj-legend"><span><i style="background:#3FCB7E"></i>done</span><span><i style="background:#5AAAFF"></i>next</span><span><i style="background:rgba(255,255,255,.3)"></i>waiting</span></div>
     </div>
