@@ -703,6 +703,10 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rq-pal-av img{width:100%;height:100%;object-fit:contain;}
   .rq-pal-skel{display:inline-block;width:76px;height:22px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:rqPalSh 1.2s linear infinite;}
   @keyframes rqPalSh{to{background-position:-200% 0;}}
+  .rq-pal-nvar{display:block;font:600 11px 'IBM Plex Mono',monospace;color:var(--amber);margin-top:3px;}
+  .rq-pal-vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .rq-pal-var{font:600 11.5px 'Space Grotesk',sans-serif;color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;cursor:pointer;}
+  .rq-pal-var:hover{border-color:var(--blue-bright);} .rq-pal-var.on{border-color:var(--amber);color:var(--amber);background:rgba(255,200,118,.14);} .rq-pal-var.picked::before{content:'✓ ';color:#3FCB7E;}
   .rq-pal-pill{display:inline-block;font:700 11px 'IBM Plex Mono',monospace;padding:3px 9px;border-radius:20px;border:1px solid transparent;white-space:nowrap;background:transparent;}
   .rq-pal-pill.g{color:#3FCB7E;border-color:rgba(63,203,126,.4);}
   .rq-pal-pill.a{color:#FFC876;border-color:rgba(255,200,118,.4);}
@@ -6385,7 +6389,7 @@ function rqPalNightHtml(x){
     <div class="rq-pal-night${L.sm ? ' sm' : ''}${L.xs ? ' xs' : ''}${needed ? ' need' : ''}" data-w="${W}" data-h="${H}" style="width:${W}px;max-width:100%;height:${H}px;--bd:${Math.round(Math.max(W, H) * 1.05)}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${rings}${spokes}<g class="rq-pal-loads"></g><g class="rq-pal-pins"></g></svg><div class="rq-pal-lhtml"></div><div class="rq-pal-nbeam"></div><div class="rq-pal-core ${frozen ? '' : 'fresh'}">${frozen ? RQ_SNOWFLAKE_SVG : RQ_SUN_SVG}</div>${fichas}${needed ? '<div class="rq-pal-need pkg-tag-blink">Pick the customer who asked for it to continue.</div>' : ''}</div>
   </div>
   <div class="rq-pal-side rq-pal-dside">
-    <div class="rq-pal-lab">Plants with it <b>${plants.length}</b></div>${priceRows}${chips ? `<div class="rq-pal-lab sp2">${chips}</div>` : ''}
+    <div class="rq-pal-lab">Plants with it <b>${plants.length}</b></div>${priceRows}${chips ? `<div class="rq-pal-lab sp2">${chips}</div>` : ''}${rqPalVariantsHtml(pid)}
   </div>`;
 }
 // THE NIGHT IS THE WHOLE WINDOW (owner 2026-11-17: "quedó bien acomodado, una tarjeta pegada en vez de ser toda la pantalla"): the stars and the land are drawn on ONE canvas behind the whole Find Product window (search, product, plants, footer are over it);
@@ -6490,7 +6494,7 @@ function rqPalDetailHtml(pid, changed){
   </div>
   <div class="rq-pal-side${B.length > (cap < 12 ? 5 : 7) ? ' rq-pal-dense' : ''}${plants.filter(x => x.priced).length > (cap < 12 ? 3 : 6) ? ' rq-pal-dense2' : ''}">
     <div class="rq-pal-lab">Who buys it <b>${B.length}</b></div><div class="rq-pal-buyers">${buyRows}</div>
-    <div class="rq-pal-lab sp">Plants with it <b>${plants.length}</b></div>${plantRows}
+    <div class="rq-pal-lab sp">Plants with it <b>${plants.length}</b></div>${plantRows}${rqPalVariantsHtml(pid)}
   </div>`;
 }
 function rqPalRenderDetail(){
@@ -6525,7 +6529,7 @@ function rqPalRenderDetail(){
 function rqPalSetHi(pid){
   if (!pid || pid === rqPalHi) return;
   rqPalHi = pid;
-  document.querySelectorAll('#rq_palette_results .rq-pal-row').forEach(el => el.classList.toggle('hi', el.dataset.key === pid));
+  document.querySelectorAll('#rq_palette_results .rq-pal-row').forEach(el => el.classList.toggle('hi', (el.dataset.keys || el.dataset.key).split(',').includes(pid)));
   rqPalRenderDetail();
 }
 function rqPalRetry(){
@@ -6744,6 +6748,45 @@ function rqPalLoadsRun(g, hh, L, st){
 }
 // ===== FIND PRODUCT, NIGHT: THE REAL MAP AND THE LOADS END
 
+// ONE TILE PER PRODUCT, ITS VARIANTS AT THE END (owner 2026-11-30: "no puede salir un producto tantas veces, nunca lo voy a encontrar; debe salir uno solo y después sacar las variantes"): Brisket Bones / Full Cut / Wide were three tiles.
+// The product is the catalog's own cut (name_en: "Brisket Bones", "Loin", "Bellies") of one animal; the variants are its other products (subcategory, temperature, pack). Nothing is renamed or merged in the catalog.
+// A product with a single variant is the same tile as always. The variants wait at the end of the right panel, where one is looked at.
+function rqPalFamKey(v){ return String(v.full_name_en || v.name || '').split(' ')[0] + '|' + (v.name_en || v.name || '?'); }
+function rqPalFamOf(v){ const k = rqPalFamKey(v); return products.filter(x => rqPalFamKey(x) === k).sort((a, b) => String(a.subcategory_en || '').localeCompare(String(b.subcategory_en || '')) || String(a.full_name_en || a.name).localeCompare(String(b.full_name_en || b.name))); }
+function rqPalFamGroups(rows){
+  const m = new Map();
+  rows.forEach(r => { const k = rqPalFamKey(r.p); if (!m.has(k)) m.set(k, { r, ids: rqPalFamOf(r.p).map(x => x.id) }); });
+  return [...m.values()];
+}
+// The tile picks ONE variant, the one being looked at (else the best match): the "who asked for it" gate and every send stay per product, exactly as before. Another variant is picked by looking at it (the chips at the end of the panel)
+// and clicking the customer, which already picks that product by itself.
+function rqPalFamClick(repId, idsCsv){ rqToggleProductFilter(String(idsCsv).split(',').includes(rqPalHi) ? rqPalHi : repId); }
+function rqPalVarLabel(v){
+  const tmp = temperatures.find(t => t.id === v.temperature_id), pkg = packagings.find(k => k.id === v.packaging_id);
+  return (v.subcategory_en || 'Standard') + ' · ' + [tmp && (tmp.name_en || tmp.name), pkg && (pkg.name_en || pkg.name)].filter(Boolean).join(' ');
+}
+function rqPalVariantsHtml(pid){
+  const p = products.find(x => x.id === pid); if (!p) return '';
+  const fam = rqPalFamOf(p); if (fam.length < 2) return '';
+  return `<div class="rq-pal-lab sp2">Variants <b>${fam.length}</b></div><div class="rq-pal-vars">${fam.map(v => `<button type="button" class="rq-pal-var${v.id === pid ? ' on' : ''}${rqActiveProductFilterIds.includes(v.id) ? ' picked' : ''}" data-v="${v.id}" onclick="rqPalSetHi('${v.id}')">${escapeHtml(rqPalVarLabel(v))}</button>`).join('')}</div>`;
+}
+function rqPalFamRowHtml(g, R){
+  const v = g.r.p, fam = g.ids.map(id => products.find(x => x.id === id)).filter(Boolean);
+  if (fam.length < 2) return rqPalRowHtml(g.r, R);
+  const species = String(v.full_name_en || '').split(' ')[0], spec = (species + ' ' + (v.name_en || v.name)).trim(), es = [v.name, v.category].filter(Boolean).join(' ');
+  const nPick = g.ids.filter(id => rqActiveProductFilterIds.includes(id)).length, active = nPick > 0;
+  const frozen = fam.some(x => rqTempIsFrozen(x)), mixed = frozen && fam.some(x => !rqTempIsFrozen(x));
+  const rel = Math.max(10, Math.min(100, Math.round(g.r.s / (Math.max(1, R.qts.length) * 105) * 100)));
+  const buyers = new Map(); g.ids.forEach(id => rqPalBuyersOf(id).forEach(c => buyers.set(c.id, c)));
+  const B = [...buyers.values()].sort((a, b) => String(a.trade_name).localeCompare(String(b.trade_name)));
+  const stack = !B.length ? (rqPalBuyers.at ? '<span class="rq-pal-pill n">no buyers yet</span>' : (rqPalBuyers.failed ? '' : '<span class="rq-pal-skel"></span>')) : `<span class="rq-pal-stack">${B.slice(0, 4).map(rqPalAvatar).join('')}${B.length > 4 ? `<span class="rq-pal-more">+${B.length - 4}</span>` : ''}</span>`;
+  return `<div class="rq-result-variant rq-pal-row rq-pal-fam${active ? ' picked' : ''}${g.ids.includes(rqPalHi) ? ' hi' : ''}" data-key="${v.id}" data-keys="${g.ids.join(',')}" onclick="rqPalFamClick('${v.id}','${g.ids.join(',')}')">
+    <div class="rq-result-icon ${frozen ? 'frozen' : 'fresh'}">${frozen ? RQ_SNOWFLAKE_SVG : RQ_SUN_SVG}</div>
+    <div class="rq-pal-nm"><span class="rq-result-spec">${rqPalHl(spec, R.qts)}</span>${es ? `<span class="rq-pal-es">${rqPalHl(es, R.qts)}</span>` : ''}<span class="rq-pal-nvar">${fam.length} variants${nPick ? ' · ' + nPick + ' picked' : ''}</span><span class="rq-pal-rel" title="Relevance ${rel}%"><u style="width:${rel}%"></u></span></div>
+    <div>${stack}</div>
+    <button type="button" class="rq-result-add-btn${active ? ' added' : ''}" title="View this product across Ready/Expired/Updating" tabindex="-1">${RQ_VIEW_ARROW_SVG}</button>
+  </div>`;
+}
 function rqPalRowHtml(r, R){
   const v = r.p, spec = v.full_name_en || v.name_en || v.name, active = rqActiveProductFilterIds.includes(v.id), frozen = rqTempIsFrozen(v);
   const rel = Math.max(10, Math.min(100, Math.round(r.s / (Math.max(1, R.qts.length) * 105) * 100)));
@@ -6802,11 +6845,11 @@ async function rqRenderGroupedResults(){
       countEl.textContent = label;
       countEl.classList.add('show');
     }
-    if (!flat.some(r => r.p.id === rqPalHi)) rqPalHi = flat[0].p.id; // the first result is the one shown at the right until the mouse or the arrows say another
-    const cuts = new Set(R.strict.map(r => (r.p.name_en || r.p.name || '?') + '|' + (r.p.subcategory_en || ''))).size;
-    box.innerHTML = (R.strict.length ? `<div class="rq-results-summary"><b>${R.strict.length}</b> variant${R.strict.length === 1 ? '' : 's'} across <b>${cuts}</b> cut${cuts === 1 ? '' : 's'}</div>` : '')
-      + `<div class="rq-pal-list">${R.strict.map(r => rqPalRowHtml(r, R)).join('')}`
-      + (R.fuzzy.length ? `<div class="rq-pal-sec fz">Close matches · typo-tolerant</div>${R.fuzzy.map(r => rqPalRowHtml(r, R)).join('')}` : '')
+    if (!flat.some(r => r.p.id === rqPalHi || rqPalFamKey(r.p) === (rqPalHi ? rqPalFamKey(products.find(x => x.id === rqPalHi) || {}) : ''))) rqPalHi = flat[0].p.id; // the first result is the one shown at the right until the mouse or the arrows say another
+    const gs = rqPalFamGroups(R.strict), gf = rqPalFamGroups(R.fuzzy).filter(g => !gs.some(x => rqPalFamKey(x.r.p) === rqPalFamKey(g.r.p)));
+    box.innerHTML = (R.strict.length ? `<div class="rq-results-summary"><b>${gs.length}</b> product${gs.length === 1 ? '' : 's'} · <b>${R.strict.length}</b> variant${R.strict.length === 1 ? '' : 's'}</div>` : '')
+      + `<div class="rq-pal-list">${gs.map(g => rqPalFamRowHtml(g, R)).join('')}`
+      + (gf.length ? `<div class="rq-pal-sec fz">Close matches · typo-tolerant</div>${gf.map(g => rqPalFamRowHtml(g, R)).join('')}` : '')
       + `</div>`;
     rqPalRenderDetail();
   }
