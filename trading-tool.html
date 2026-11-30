@@ -2079,6 +2079,7 @@ let ttFreightLocations = [];
 let ttFreightRates = [];
 let ttRegionTerms = []; // plant zone words → cities (plant_region_terms), e.g. Smithfield "Midwest" (2026-10-05)
 let ttFreightSelectedId = '';
+let ttFreightBorderZero = false; // a FOB price the trader chose to run at "Del Border $0" (owner 2026-11-30: both options always offered, never blocked)
 let ttFreightDdownOpen = false;
 let ttFreightDdownRect = null; // button's screen position when opened — see ttToggleFreightDdown
 // window.__ttFreightRateId — same read pattern as window.__calc: a top-level `let` never becomes
@@ -2157,6 +2158,7 @@ function ttFreightDdownHtml(){
   }
   // the price's pickup city is ALWAYS visible, also while no carrier is picked (owner 2026-11-04: "sigue sin subir PU location" — Indiana, Pork Stomachs: Delphi had three carrier rates, the picker said only "Pick US freight")
   if (!selected && __qp.get('fob') === '1' && locations.length === 1 && locations[0].location_name) nameText = locations[0].location_name; // ONLY the city, never "Pick US freight — city": the longer text widened the picker and pushed the whole Direct Costs column off-center (owner 2026-11-05)
+  if (!selected && ttFreightBorderZero) nameText = 'Del Border';
   const freightEl = document.getElementById('freight');
   const amount = freightEl ? (parseFloat(freightEl.value) || 0) : 0;
   // No "average" fallback, ever — explicit, repeated instruction: a real per-carrier rate or
@@ -2182,14 +2184,14 @@ function ttFreightDdownHtml(){
         <span class="rq-ddown-option-sub" style="margin-top:0;">No rate on file yet</span>
       </div>`;
   }).join('');
-  // A FOB price always carries US freight (user 2026-10-05) — "Del Border" ($0) is only for a price already delivered to the border.
+  // Both options are always offered (owner 2026-11-30: Seaboard sends Del Border by default but sometimes FOB): "Del Border" ($0) or a FOB city/carrier with its freight.
   const fob = __qp.get('fob') === '1';
   const optionsHtml = `
-    ${fob ? '' : `<div class="rq-ddown-option${!selected ? ' selected' : ''}" onclick="ttPickFreightRate('')">
+    <div class="rq-ddown-option${(!selected && (!fob || ttFreightBorderZero)) ? ' selected' : ''}" onclick="ttPickFreightRate('')">
       <span class="rq-ddown-option-name">Del Border</span>
       <span class="rq-ddown-option-price">$0</span>
-    </div>`}
-    ${locations.length ? `${fob ? '' : '<div class="rq-ddown-divider"></div>'}${locationOptionsHtml}` : `<div class="rq-ddown-empty">No locations on file yet for this plant.</div>`}
+    </div>
+    ${locations.length ? `<div class="rq-ddown-divider"></div>${locationOptionsHtml}` : `<div class="rq-ddown-empty">No locations on file yet for this plant.</div>`}
   `;
   // position:fixed panel, positioned in screen coordinates from ttFreightDdownRect (captured in
   // ttToggleFreightDdown right before this re-render) — NOT relative to the button, since Direct
@@ -2239,6 +2241,7 @@ function ttDropStaleFreight(){
 }
 function ttPickFreightRate(value){
   ttFreightSelectedId = value;
+  ttFreightBorderZero = (value === '');
   // 'LOC:<location_id>' is a known city with no carrier rate on file — not a real provider_rates
   // row, so (same FK-safety reasoning as the old 'AVERAGE' sentinel) it never goes out as the id.
   window.__ttFreightRateId = value.startsWith('LOC:') ? null : value;
@@ -2265,6 +2268,7 @@ function ttNotifyFreightChanged(){
 // to mirror the value across itself instead of just reading it back.
 function ttFreightManualEdit(value){
   document.getElementById('freight').value = value;
+  if ((parseFloat(value) || 0) > 0) ttFreightBorderZero = false;
   calc();
   ttNotifyFreightChanged();
 }
@@ -2401,6 +2405,7 @@ function ttGetState(){
     products: products.map(p => ({ name: p.name, weight: p.weight, weightManual: !!p.weightManual, cost: p.cost, sellBorder: p.sellBorder, sellManual: !!p.sellManual, sellMx: p.sellMx, sellMxManual: !!p.sellMxManual })),
     inputs,
     freight_pick: ttFreightSelectedId || '',
+    border_zero: !!ttFreightBorderZero,
     fx_manual: !!fxRateManuallySet,
     fx_rate: fxRateManuallySet ? (document.getElementById('fxRate') || {}).value || '' : null,
   };
@@ -2428,6 +2433,7 @@ function ttApplyState(st){
     const shared = document.getElementById('sharedCostsSection');
     if (shared) shared.style.display = '';
     ttPendingFreightPick = typeof st.freight_pick === 'string' ? st.freight_pick : null;
+    ttFreightBorderZero = !!st.border_zero && !st.freight_pick;
     buildProductRows();
     ttApplyPendingFreightPick();
     ttDropStaleFreight();

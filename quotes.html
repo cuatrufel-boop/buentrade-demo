@@ -7780,12 +7780,7 @@ function rqBuildToolUrl(p){
 // rqToggleCalculator on the plant whose calculator is open, which saves the price and closes the overlay.
 async function rqConfirmPriceFromTool(){
   const p = rqSelectedPlants.find(x => x.rqCalculatorOpen);
-  // FOB always carries US freight (user 2026-10-05: "siempre que es FOB TIENE que traer flete americano")
-  if (p && !p.rqFreightIncluded){
-    const iframe = document.getElementById('rq_iframe_' + p.id);
-    const fr = iframe && iframe.contentWindow && iframe.contentWindow.document.getElementById('freight');
-    if (fr && !(parseFloat(fr.value) > 0)){ await btAlert('This price is FOB — pick the US freight in Direct Costs before confirming.'); return; }
-  }
+  // FOB or Del Border both confirm (owner 2026-11-30): freight $0 = Del Border, a carrier rate = FOB with its freight — nothing blocks.
   if (p){
     const pesosFor = p.rqPesosFor, pid = p.rqProductId;
     await rqCloseCalculator(p.id, { confirm: true }); // confirmed pricing, kept until the numbers or the plant's price change
