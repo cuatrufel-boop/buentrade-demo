@@ -2547,6 +2547,8 @@ async function ttLoadPlantProductVersion(){
     // A price that is DELIVERED to the border (Quotes sends fob=0) has its freight inside the price: a version saved while the price was still FOB
     // must not bring its US freight back (Seaboard Jowl showed $5,700 on top of the delivered $1.15 — user 2026-10-12).
     if (__qp.get('fob') === '0'){ if (st.inputs) st.inputs.freight = '0'; st.freight_pick = ''; }
+    // A NEW price that names no pickup city (owner 2026-11-30, Seaboard Snouts: the FOB $0.87 had Guymon picked, the next email's price came with no city and the QT still showed .97 from Guymon): the carrier picked for the old price is not carried over — nothing to pick from until the price says where it ships from
+    if (newPlantPrice && __qp.get('fob') !== '0' && !__qp.get('shipLocationId') && !__qp.get('shipRegion')){ if (st.inputs) st.inputs.freight = '0'; st.freight_pick = ''; st.border_zero = false; }
     ttApplyState(st);
     // still confirmed only for the plant price it was confirmed at (the numbers are checked again at the next save)
     ttConfirmed = (!newPlantPrice && st.confirmed && Number(st.confirmed.price) === Number(row.current_price)) ? st.confirmed : null;
