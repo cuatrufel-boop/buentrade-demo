@@ -704,6 +704,42 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rq-pal-skel{display:inline-block;width:76px;height:22px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:rqPalSh 1.2s linear infinite;}
   @keyframes rqPalSh{to{background-position:-200% 0;}}
   .rq-pal-nvar{display:block;font:600 11px 'IBM Plex Mono',monospace;color:var(--amber);margin-top:3px;}
+  /* ===== Find Product, plain (owner 2026-12-01): search + the cards of Orders, no radar, no map ===== */
+  html body .rq-palette-box.rq-pal2.rq-pal-plain{display:block;max-width:880px;}
+  html body .rq-palette-box.rq-pal2.rq-pal-open.rq-pal-plain{display:block;width:100%;max-width:880px;min-height:0;height:auto;}
+  html body .rq-pal-plain #rq_palette_results{max-height:calc(100vh - 250px);overflow-y:auto;padding:2px 4px 2px 2px;}
+  html body .rq-pal-plain .rq-pal-detail{display:none;}
+  html body .rq-pal-plain .rq-pal-list{display:grid;gap:12px;}
+  html body .rq-pal-plain .rqp{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:20px;align-items:center;text-align:left;padding:14px 22px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;transform:none;}
+  html body .rq-pal-plain .rqp:hover,html body .rq-pal-plain .rqp.hi{border-color:rgba(90,170,255,.55);transform:none;}
+  html body .rq-pal-plain .rqp.kbd-active{box-shadow:0 0 0 2px rgba(90,170,255,.4),0 0 24px rgba(90,170,255,.28);}
+  html body .rq-pal-plain .rqp.picked{border-color:rgba(63,203,126,.85);background:linear-gradient(180deg,rgba(63,203,126,.12),rgba(63,203,126,.03));}
+  html body .rq-pal-plain .rqp>*{min-width:0;}
+  html body .rq-pal-plain .rqp-tk{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
+  html body .rq-pal-plain .rqp-box{width:100%;padding:8px 6px 9px;border-radius:12px;border:1.5px solid rgba(90,170,255,.35);background:rgba(90,170,255,.07);text-align:center;font-family:'IBM Plex Mono',monospace;}
+  html body .rq-pal-plain .rqp-box .k{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#9fd0ff;}
+  html body .rq-pal-plain .rqp-box .d,html body .rq-pal-plain .rqp-box .big{font:700 22px 'Space Grotesk',sans-serif;line-height:1.1;color:#fff;margin-top:2px;}
+  html body .rq-pal-plain .rqp-box .m{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:rgba(255,255,255,.55);text-transform:uppercase;margin-top:2px;}
+  html body .rq-pal-plain .rqp-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);}
+  html body .rq-pal-plain .rqp-box.amber .k{color:#FFC876;}
+  html body .rq-pal-plain .rqp-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);}
+  html body .rq-pal-plain .rqp-box.shade .k,html body .rq-pal-plain .rqp-box.shade .d{color:rgba(255,255,255,.55);}
+  html body .rq-pal-plain .rqp-city{display:flex;flex-direction:column;align-items:center;gap:1px;font:600 13px Inter,sans-serif;color:#fff;}
+  html body .rq-pal-plain .rqp-city svg{width:15px;height:15px;color:#FFC876;}
+  html body .rq-pal-plain .rqp-city b{font-weight:600;}
+  html body .rq-pal-plain .rqp-city small{font:500 10.5px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.55);}
+  html body .rq-pal-plain .rqp-meta .on{font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:rgba(255,255,255,.55);}
+  html body .rq-pal-plain .rqp-meta h3{margin:3px 0 2px;font:600 20px 'Space Grotesk',sans-serif;line-height:1.2;overflow-wrap:anywhere;}
+  html body .rq-pal-plain .rqp-meta .sub{font:500 13px Inter,sans-serif;color:rgba(255,255,255,.55);}
+  html body .rq-pal-plain .rqp-nx{margin-top:10px;}
+  html body .rq-pal-plain .rqp-np{display:inline-flex;align-items:center;gap:8px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;padding:5px 12px;border-radius:99px;border:1px solid;white-space:nowrap;}
+  html body .rq-pal-plain .rqp-np i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;}
+  html body .rq-pal-plain .rqp-np.act{color:#bff7d8;border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);}
+  html body .rq-pal-plain .rqp-np.ev{color:#bfe0ff;border-color:rgba(90,170,255,.7);background:rgba(90,170,255,.13);}
+  html body .rq-pal-plain .rqp-pick{display:inline-block;padding:6px 18px;border-radius:9px;border:1.5px solid rgba(90,170,255,.5);background:rgba(90,170,255,.1);color:#9CC9FF;font:600 12.5px Inter,sans-serif;}
+  html body .rq-pal-plain .rqp.picked .rqp-pick{border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);color:#bff7d8;}
+  html body .rq-pal-plain .rqp mark.rq-match{padding:0 2px;border-radius:4px;}
+  @media (max-width:760px){html body .rq-pal-plain .rqp{grid-template-columns:96px minmax(0,1fr);}html body .rq-pal-plain .rqp-tk.d{display:none;}}
   .rq-pal-vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
   .rq-pal-var{font:600 11.5px 'Space Grotesk',sans-serif;color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;cursor:pointer;}
   .rq-pal-var:hover{border-color:var(--blue-bright);} .rq-pal-var.on{border-color:var(--amber);color:var(--amber);background:rgba(255,200,118,.14);} .rq-pal-var.picked::before{content:'✓ ';color:#3FCB7E;}
@@ -6741,6 +6777,7 @@ function rqPalDetailHtml(pid, changed){
 function rqPalRenderDetail(){
   const host = document.getElementById('rq_pal_detail');
   if (!host) return;
+  if (RQ_PAL_PLAIN){ if (host.innerHTML){ host.innerHTML = ''; host.dataset.html = ''; } host.classList.remove('rq-pal-dgrid'); const bx = document.querySelector('.rq-palette-box'); if (bx){ bx.classList.remove('rq-pal-solo', 'rq-pal-night', 'rq-pal-night-on'); bx.classList.add('rq-pal-plain'); } return; } // no radar, no map
   const po = document.getElementById('rq_palette_overlay');
   if (!po || po.style.display === 'none'){ if (host.innerHTML){ host.innerHTML = ''; host.dataset.html = ''; } host.classList.remove('rq-pal-dgrid'); { const bx = document.querySelector('.rq-palette-box'); if (bx) bx.classList.remove('rq-pal-solo', 'rq-pal-night-on'); } rqPalLastPid = null; rqPalIdlePop = true; return; }
   if (!rqPalHi){ // nothing to show yet (nothing typed, or no match): the radar idles, turning, showing where the customers are — the window is the new one from the first click
@@ -7012,6 +7049,7 @@ function rqPalVariantsHtml(pid){
   return `<div class="rq-pal-lab sp2">Variants <b>${fam.length}</b></div><div class="rq-pal-vars">${fam.map(v => `<button type="button" class="rq-pal-var${v.id === pid ? ' on' : ''}${rqActiveProductFilterIds.includes(v.id) ? ' picked' : ''}" data-v="${v.id}" onclick="rqPalSetHi('${v.id}')">${escapeHtml(rqPalVarLabel(v))}</button>`).join('')}</div>`;
 }
 function rqPalFamRowHtml(g, R){
+  if (RQ_PAL_PLAIN) return g.ids.map(id => products.find(x => x.id === id)).filter(Boolean).map(x => rqPalCardHtml(x, R)).join('');
   const v = g.r.p, fam = g.ids.map(id => products.find(x => x.id === id)).filter(Boolean);
   if (fam.length < 2) return rqPalRowHtml(g.r, R);
   const species = String(v.full_name_en || '').split(' ')[0], spec = (species + ' ' + (v.name_en || v.name)).trim(), es = [v.name, v.category].filter(Boolean).join(' ');
@@ -7028,7 +7066,24 @@ function rqPalFamRowHtml(g, R){
     <button type="button" class="rq-result-add-btn${active ? ' added' : ''}" title="View this product across Ready/Expired/Updating" tabindex="-1">${RQ_VIEW_ARROW_SVG}</button>
   </div>`;
 }
+// ===== FIND PRODUCT, PLAIN (owner 2026-12-01: "quita esto, es un paso adicional: solo search y buscar producto, algo fácil y limpio" — and the cards of Orders) =====
+// The window is the search and the products, nothing else: no radar, no map, no night view. One card per variant, in the recipe of the Orders cards: the best plant price in an amber box (dashed when no plant has a price),
+// a pill that says how many plants have it, and how many customers buy it. LAYOUT ONLY: the click is the same one the tile had (rqToggleProductFilter: the pick, "Who asked for it?", Done), the arrows and Enter move over the same
+// `.rq-result-variant` tiles. false = the window with the radar and the map, exactly as it was.
+const RQ_PAL_PLAIN = true;
+function rqPalCardHtml(v, R){
+  const spec = v.full_name_en || v.name_en || v.name, active = rqActiveProductFilterIds.includes(v.id), frozen = rqTempIsFrozen(v);
+  const priced = rqPalPlantRows(v.id).filter(x => x.priced), best = priced.length ? Math.min(...priced.map(x => Number(x.r.current_price))) : null;
+  const B = rqPalBuyersOf(v.id), nB = B.length ? String(B.length) : (rqPalBuyers.at ? '0' : '…');
+  const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+  return `<div class="rq-result-variant rqp${active ? ' picked' : ''}${v.id === rqPalHi ? ' hi' : ''}" data-key="${v.id}" onclick="rqToggleProductFilter('${v.id}')">
+    <div class="rqp-tk"><div class="rqp-box ${best != null ? 'amber' : 'shade'}"><div class="k">BEST PRICE</div><div class="d">${best != null ? '$' + Number(best).toFixed(2) : '—'}</div><div class="m">per lb</div></div><div class="rqp-city">${pin}<b>${priced.length} plant${priced.length === 1 ? '' : 's'}</b><small>${priced.length ? 'have a price' : 'no price'}</small></div></div>
+    <div class="rqp-meta"><span class="on">${frozen ? 'FROZEN' : 'FRESH'} · PRODUCT</span><h3>${rqPalHl(spec, R.qts)}</h3>${v.full_name_es ? `<div class="sub">${rqPalHl(v.full_name_es, R.qts)}</div>` : ''}<div class="rqp-nx">${priced.length ? `<span class="rqp-np act"><i></i>${priced.length} PLANT${priced.length === 1 ? '' : 'S'} WITH A PRICE</span>` : '<span class="rqp-np ev"><i></i>NO PRICE YET · ASK THE PLANTS</span>'}</div></div>
+    <div class="rqp-tk d"><div class="rqp-box"><div class="k">CUSTOMERS</div><div class="big">${nB}</div><div class="m">buy it</div></div><span class="rqp-pick">${active ? '✓ Picked' : 'Pick'}</span></div>
+  </div>`;
+}
 function rqPalRowHtml(r, R){
+  if (RQ_PAL_PLAIN) return rqPalCardHtml(r.p, R);
   const v = r.p, spec = v.full_name_en || v.name_en || v.name, active = rqActiveProductFilterIds.includes(v.id), frozen = rqTempIsFrozen(v);
   const rel = Math.max(10, Math.min(100, Math.round(r.s / (Math.max(1, R.qts.length) * 105) * 100)));
   // the whole tile is the click target (rqToggleProductFilter: add/remove it — the palette stays open so several can be picked; Done closes), the same action as before; the button is only a visual affordance (tabindex -1, arrow keys are how keyboard users reach it)
