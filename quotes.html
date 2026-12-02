@@ -876,6 +876,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rqcl .oc-rt .qtt{display:block;line-height:1;font:700 14px/1 'Space Grotesk',sans-serif;letter-spacing:.02em;color:#cfe6ff;margin-top:-1px;}
   .rqcl .oc-rt.ok{border-color:#3FCB7E;box-shadow:0 0 0 4px rgba(63,203,126,.22),0 0 18px rgba(63,203,126,.55);}
   .rqcl .oc-rt.ok .qtt{color:#9ff0c0;}
+  .rqcl .oc-rt .qtt.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;}
   .rqcl .oc-rt .tick{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;background:#3FCB7E;color:#04281a;display:grid;place-items:center;}
   .rqcl .oc-rt .tick svg{width:12px;height:12px;stroke-width:3.4;}
   .rqcl .oc.allok{border-color:rgba(63,203,126,.65);box-shadow:0 0 0 1px rgba(63,203,126,.25),0 14px 30px -18px rgba(63,203,126,.5);}
@@ -5039,7 +5040,8 @@ function rqCleanCardsHtml(c){
   // the bar of steps: a step is { k: label, full: its words, done, val, call, w: waiting (not clickable) }; the marker "QT" sits on the first step still to do (on the last one, with a tick, when all are done)
   const ribbon = segs => {
     const all = segs.length > 0 && segs.every(s => s.done), cur = segs.findIndex(s => !s.done && !s.w), mark = all ? segs.length - 1 : (cur < 0 ? 0 : cur);
-    const trk = `<div class="oc-rt ${all ? 'ok' : ''}"><span class="qtt">QT</span>${all ? `<span class="tick">${I.check}</span>` : ''}</div>`;
+    // the marker says QT only on a step that opens a QT; a step that asks the plant (a message) carries the envelope, so "QT" never leads to messaging (owner 2026-12-02: "el QT me lleva a messaging no al QT")
+    const trk = `<div class="oc-rt ${all ? 'ok' : ''}">${!all && segs[mark] && segs[mark].msg ? `<span class="qtt ic">${I.mail}</span>` : '<span class="qtt">QT</span>'}${all ? `<span class="tick">${I.check}</span>` : ''}</div>`;
     return { all, cur, html: `<div class="oc-rib" style="--n:${segs.length}">${segs.map((s, j) => `<div class="oc-sg ${s.done ? 'd' : j === cur ? 'a' : s.w ? 'e' : ''}${s.w ? ' w' : ''}" data-tip="${esc(s.full + (s.done ? ' · ' + s.val + ' — open its QT again' : s.w ? '' : ' — ' + (s.act || 'open the QT')))}"${s.w ? '' : ` onclick="${s.call}"`}><span>${esc(s.k)}${s.done && s.val ? ' · ' + esc(s.val) : ''}</span>${j === mark ? trk : ''}</div>`).join('')}</div>` };
   };
   const city = r => r.city ? `<div class="oc-city"><div class="t">${I.pin}<b>${esc(r.city)}</b></div><small>${esc(r.plant.name.trim())}</small></div>` : `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`;
@@ -5075,17 +5077,17 @@ function rqCleanCardsHtml(c){
   });
   // ----- an old price: ask the plant for an update, or confirm the old one on purpose in its QT -----
   stale.filter(r => !order.length || order.some(cu => !r.sentTo.some(y => y.id === cu.id))).forEach(r => {
-    const rb = ribbon([{ k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update' }, { k: 'Old price', full: 'Confirm the old price on purpose', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }]);
+    const rb = ribbon([{ k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update', msg: true }, { k: 'Old price', full: 'Confirm the old price on purpose', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }]);
     cards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} OLD PRICE</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
       sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · old price from ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · ASK THE PLANT FOR AN UPDATE'), right: shadeBox(I.down + ' SALE', 'Old price') }));
   });
   // ----- the plants without a price: ask, ask for a load, remind, or waiting -----
   pending.forEach(r => {
     const line = r.kind === 'na' ? `N/A since ${rqFmtDate(r.naSince)}` : r.kind === 'possible' ? `Not asked yet${r.city ? ' · pickup ' + esc(r.city) : ''}` : r.kind === 'waiting' ? `Asked ${r.hours < 1 ? 'just now' : r.hours + 'h ago'}` : `Asked, no reply in ${r.hours}h`;
-    const st = r.kind === 'possible' ? { seg: { k: 'Ask', full: 'Ask the plant for the price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant' }, pill: 'ASK FOR THE PRICE', nx: nxAct('NEXT · ASK THE PLANT') }
-      : r.kind === 'na' ? { seg: { k: 'Ask for a load', full: 'Ask for a load', call: `rqSheetAskLoad('${r.plant.id}','${r.pid}')`, act: 'ask for a load' }, pill: 'N/A', nx: nxAct('NEXT · ASK FOR A LOAD') }
-      : r.kind === 'waiting' ? { seg: { k: 'Waiting', full: 'Waiting for the plant\'s price', w: true }, pill: 'WAITING FOR PRICE', nx: nxEv('WAITING · THE ANSWER COMES BACK THROUGH LIVE QUOTES') }
-      : { seg: { k: 'Update', full: 'Ask the plant again', call: `rqSheetAsk(['${r.plant.id}'], true)`, act: 'ask the plant again' }, pill: 'NO REPLY', nx: nxAct('NEXT · ASK THE PLANT AGAIN') };
+    const st = r.kind === 'possible' ? { seg: { k: 'Ask', full: 'Ask the plant for the price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant', msg: true }, pill: 'ASK FOR THE PRICE', nx: nxAct('NEXT · ASK THE PLANT') }
+      : r.kind === 'na' ? { seg: { k: 'Ask for a load', full: 'Ask for a load', call: `rqSheetAskLoad('${r.plant.id}','${r.pid}')`, act: 'ask for a load', msg: true }, pill: 'N/A', nx: nxAct('NEXT · ASK FOR A LOAD') }
+      : r.kind === 'waiting' ? { seg: { k: 'Waiting', full: 'Waiting for the plant\'s price', w: true, msg: true }, pill: 'WAITING FOR PRICE', nx: nxEv('WAITING · THE ANSWER COMES BACK THROUGH LIVE QUOTES') }
+      : { seg: { k: 'Update', full: 'Ask the plant again', call: `rqSheetAsk(['${r.plant.id}'], true)`, act: 'ask the plant again', msg: true }, pill: 'NO REPLY', nx: nxAct('NEXT · ASK THE PLANT AGAIN') };
     cards.push(card({ left: shadeBox(I.up + ' PLANT', 'No price'), leftCity: `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`, tip: rowTip(r, true), name: r.plant.name.trim(), pill: pillAct(st.pill), sub: line, extra: ansFor(r),
       rib: ribbon([st.seg]).html, nx: st.nx, right: shadeBox(I.down + ' SALE', 'No price'), acts: `<div class="acts">${offSpec(r)}</div>` }));
   });
