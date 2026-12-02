@@ -704,6 +704,13 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rq-pal-skel{display:inline-block;width:76px;height:22px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:rqPalSh 1.2s linear infinite;}
   @keyframes rqPalSh{to{background-position:-200% 0;}}
   .rq-pal-nvar{display:block;font:600 11px 'IBM Plex Mono',monospace;color:var(--amber);margin-top:3px;}
+  /* ===== The numbers of who asked (owner 2026-12-01) ===== */
+  html body .rqn-wrap{margin:0 0 16px;padding:0;border-top:none;}
+  html body .rqn-one{grid-template-columns:1fr;}
+  html body .rqa-card.rqn{cursor:default;grid-template-columns:104px minmax(0,1fr) auto;}
+  html body .rqn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  html body .rqn-vch{display:inline-flex;border:1px solid rgba(255,200,118,.6);border-radius:99px;padding:3px 10px;font:600 11.5px 'IBM Plex Mono',monospace;color:#FFC876;}
+  html body .rqn-in{border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);color:#bff7d8;}
   /* ===== Who asked for it, as cards (owner 2026-12-01) ===== */
   html body .rqa{padding:12px 4px 4px;border-top:1px solid var(--line);}
   html body .rqa-h{margin:2px 2px 10px;font-size:13.5px;}
@@ -4668,6 +4675,38 @@ function rqRenderRequestView(rows){
 // with the two small logos beside its price. Old prices and plants without a price are listed under their own heads with their one action. Nothing is sent or written by this view itself.
 // RQ_FIND_CARDS = false brings the list of cards by state back exactly as it was (rqBrandListHtml). Protected by find-product-cards.test.js.
 const RQ_FIND_CARDS = true;
+// ===== THE NUMBERS OF WHO ASKED (owner 2026-12-01: "después me debe sacar los números para ese cliente, pero la opción para los números de los otros clientes incluyendo pesos, y mandar a todos") =====
+// On the product screen, above the brands: one card per customer who ASKED for the product with HIS numbers — the USD customer the confirmed sale prices of the QT, the pesos customer his own pesos price of his city (the one his QT
+// confirmed) — and, behind one card, the numbers of every other customer who buys it, USD and pesos. VIEW ONLY: every number is a confirmed price already in the table (r.calc.salePerLb / rqPesosConfirmation); nothing is typed,
+// calculated or confirmed here — an unconfirmed price says so and opens its own QT (the same functions the brand cards use). The send stays the one "Send the table" below (Email / WhatsApp / both, the same functions). false = as before.
+const RQ_ASKED_NUMBERS = true;
+let rqNumsOthersOpen = false;
+function rqNumsToggleOthers(){ rqNumsOthersOpen = !rqNumsOthersOpen; rqRenderSheet(); }
+function rqAskedNumbersHtml(pid, sendRows){
+  const owners = (typeof rqSheetCustomersOwning === 'function' ? rqSheetCustomersOwning(pid) : []) || [];
+  const askedL = owners.filter(c => rqSheetIsAsked(c.id, [pid])), others = owners.filter(c => !rqSheetIsAsked(c.id, [pid]));
+  if (!askedL.length) return ''; // nobody is marked (the product came from another door): the screen is as it was
+  const px = n => Number(n).toFixed(4).replace(/(\.\d\d)0+$/, '$1');
+  const conf = sendRows.filter(r => r.calc && r.confirmed && !r.proposed);
+  const card = (c, asked) => {
+    const pes = rqIsPesosCustomer(c), nm = escapeHtml(String(c.trade_name).trim());
+    const items = (pes ? conf.map(r => { const k = rqPesosConfirmation(r.plant.id, pid, c.id); return k ? { n: String(r.plant.name).trim(), v: Number(k.calc.pesosQt.perKg) } : null; }) : conf.map(r => ({ n: String(r.plant.name).trim(), v: Number(r.calc.salePerLb) }))).filter(Boolean).sort((a, b) => b.v - a.v);
+    const low = items.length ? Math.min(...items.map(i => i.v)) : null, fmt = v => pes ? 'MX$ ' + Number(v).toFixed(2) : '$' + px(v);
+    const open = sendRows.length ? (pes ? `rqBrandOpenPesos('${pid}','${(sendRows.find(r => !rqPesosConfirmation(r.plant.id, pid, c.id)) || sendRows[0]).plant.id}','${c.id}')` : `rqConfirmPriceClick(null,'${pid}','${(sendRows.find(r => !(r.calc && r.confirmed && !r.proposed)) || sendRows[0]).plant.id}')`) : '';
+    return `<div class="rqa-card rqn${asked ? ' on' : ''}" data-c="${c.id}">
+      <div class="rqa-box amber"><div class="k">${items.length ? 'FROM' : pes ? 'MX$ / KG' : 'USD / LB'}</div><div class="d">${low != null ? fmt(low) : '—'}</div></div>
+      <div class="rqa-nm"><span class="on">${asked ? 'ASKED FOR IT' : 'BUYS IT'} · ${pes ? 'PESOS' : 'USD'}</span><h4>${nm}</h4>
+        <span class="rqa-np ${items.length ? 'act' : 'ev'}"><i></i>${items.length ? 'CONFIRMED IN THE QT' : (pes ? 'OPEN HIS QT TO CONFIRM THE PESOS PRICE' : 'OPEN THE QT TO CONFIRM THE PRICE')}</span>
+        ${items.length ? `<div class="rqn-chips">${items.map(i => `<span class="rqn-vch">${escapeHtml(i.n)} · ${fmt(i.v)}</span>`).join('')}</div>` : ''}</div>
+      ${items.length ? '<span class="rqa-btn rqn-in">✓ In the table</span>' : open ? `<button type="button" class="rqa-btn" onclick="${open}">Open QT</button>` : '<span></span>'}</div>`;
+  };
+  const nPes = others.filter(c => rqIsPesosCustomer(c)).length;
+  return `<div class="rqa rqn-wrap"><div class="rqa-h"><b>Numbers for ${askedL.length > 1 ? 'the customers who asked' : escapeHtml(String(askedL[0].trade_name).trim())}</b> <span class="muted">the prices he asked for, from the QT</span></div>
+    <div class="rqa-grid rqn-one">${askedL.map(c => card(c, true)).join('')}</div>
+    ${others.length ? (rqNumsOthersOpen ? `<div class="rqa-h" style="margin-top:14px;"><b>Numbers for the other customers · ${others.length}</b> <span class="muted">each in his own currency — USD customers the USD table, pesos customers their own price</span></div><div class="rqa-grid">${others.map(c => card(c, false)).join('')}</div><div style="margin-top:10px;"><button type="button" class="rqa-close" onclick="rqNumsToggleOthers()">hide the others</button></div>`
+      : `<div class="rqa-add" onclick="rqNumsToggleOthers()"><div class="rqa-box shade"><div class="k">ALSO</div><div class="d">${others.length}</div></div><div class="rqa-nm"><span class="on">OTHER CUSTOMERS WHO BUY IT</span><h4>See the numbers for the other customers</h4><span class="rqa-sub">USD and pesos${nPes ? ' · ' + nPes + ' pesos customer' + (nPes === 1 ? '' : 's') + ' with his own price' : ''}</span></div><span class="rqa-btn">Show</span></div>`) : ''}
+  </div>`;
+}
 function rqBrandCardsHtml(x){
   const { pid, sheet, sendRows, stale, pending, order, isPes, mailIco, waIco, remindN, hints, canSend, emailOk, waOk, noEmail, noWa } = x;
   const chips = x.chips || '', addHtml = chips ? '' : (x.addHtml || ''); // the page's own customers box (who gets it, "Only who has not received it", + Add customer); without it the old "+ Add customer" stays
@@ -4787,6 +4826,7 @@ function rqBrandCardsHtml(x){
   return `<div class="rq-req rq-glass rqc">
     <div class="rqc-steps"><span><b>1</b>Open the QT of each brand (USD and pesos) and confirm your price</span><i>→</i><span><b>2</b>Send the table to the customers</span><i>→</i><span><b>3</b>It waits in Offers</span></div>
     <div class="rq-req2-head"><div><div class="rq-req-title">${escapeHtml(rqProductName(pid))}</div></div></div>
+    ${typeof RQ_ASKED_NUMBERS !== 'undefined' && RQ_ASKED_NUMBERS && typeof rqAskedNumbersHtml === 'function' ? rqAskedNumbersHtml(pid, sendRows) : ''}
     <div class="card qbucket">
     <div class="rq-req2-listhead" style="flex-wrap:wrap;gap:10px;border-bottom:none;">
       <input id="rq_brand_q" type="text" placeholder="Search" value="${escapeHtml(rqBrandQ)}" oninput="rqBrandSearch(this.value)" onblur="rqBrandQFocus = false" style="max-width:240px;padding:8px 14px;border-radius:12px;border:1.5px solid rgba(90,170,255,.4);background:rgba(255,255,255,.05);color:#fff;font-size:13px;">
