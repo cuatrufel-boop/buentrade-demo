@@ -780,6 +780,14 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rq-pal-plain #rq_palette_results .rq-results-empty{justify-content:center;color:rgba(255,255,255,.55);}
   html body .rqa-p{margin:4px 0 0;color:rgba(255,255,255,.6);font:500 13px Inter,sans-serif;max-width:760px;}
   html body .rqn-saved{margin:0 0 12px;border:1.5px solid rgba(63,203,126,.7);background:rgba(63,203,126,.1);color:#bff5d6;border-radius:12px;padding:10px 14px;font:500 13px Inter,sans-serif;}
+  /* the customers are NOT inside the product card: their own heading, a gap, no divider line (owner 2026-12-01: "dentro del producto, eso no aprobamos") */
+  html body .rq-pal-plain .rqa{border-top:none;padding:0;margin-top:26px;}
+  html body .rq-pal-plain #rq_sheet_asked{margin-top:0;}
+  html body .rq-pal-plain #rq_sheet_asked > div{border-top:none!important;padding-left:0!important;padding-right:0!important;}
+  /* the numbers of the asked customer take the whole row, like the other cards of the screen */
+  html body .rqa-grid.rqn-one{grid-template-columns:1fr;}
+  /* with the numbers on top the three-pill bar of the old screen is not repeated above them (approved mockup) */
+  html body .rqc:has(.rqn-wrap) > .rqc-steps{display:none;}
   html body .rq-pal-plain .rq-pal-detail{display:none;}
   /* the empty window is only the search: no glow, no dashed box, no footer until a product is on the list (owner 2026-12-01: "esto no") */
   html body .rq-pal-plain .rq-palette-glow{display:none;}
