@@ -704,6 +704,15 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rq-pal-skel{display:inline-block;width:76px;height:22px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:rqPalSh 1.2s linear infinite;}
   @keyframes rqPalSh{to{background-position:-200% 0;}}
   .rq-pal-nvar{display:block;font:600 11px 'IBM Plex Mono',monospace;color:var(--amber);margin-top:3px;}
+  html body .rqn-send{margin:16px 0 12px;border:1.5px solid rgba(63,203,126,.7);background:linear-gradient(180deg,rgba(63,203,126,.12),rgba(63,203,126,.04));border-radius:18px;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+  html body .rqn-sendtxt b{display:block;font:700 18px 'Space Grotesk',sans-serif;}
+  html body .rqn-sendtxt span{display:block;color:rgba(255,255,255,.6);font:500 12.5px Inter,sans-serif;margin-top:2px;}
+  html body .rqn-sendtxt .rqa-close{margin-top:8px;}
+  html body .rqn-btns{display:flex;gap:10px;flex-wrap:wrap;}
+  html body .rqn-b{cursor:pointer;display:inline-flex;align-items:center;gap:8px;border:1.5px solid rgba(63,203,126,.8);background:rgba(63,203,126,.16);color:#bff7d8;border-radius:12px;padding:11px 22px;font:700 14px Inter,sans-serif;}
+  html body .rqn-b.alt{background:none;border-color:rgba(90,170,255,.6);color:#9CC9FF;}
+  html body .rqn-b:disabled{opacity:.4;cursor:default;}
+  html body .rqn-fullbtn{margin:0 0 12px;}
   /* ===== The numbers of who asked (owner 2026-12-01) ===== */
   html body .rqn-wrap{margin:0 0 16px;padding:0;border-top:none;}
   html body .rqn-one{grid-template-columns:1fr;}
@@ -748,6 +757,18 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rq-pal-plain #rq_palette_results{max-height:calc(100vh - 250px);overflow-y:auto;padding:2px 4px 2px 2px;}
   html body .rq-palette-box.rq-pal2.rq-pal-open.rq-pal-plain{max-height:calc(100vh - 24px);overflow-y:auto;}
   html body .rq-pal-plain #rq_sheet_asked{max-height:44vh;overflow-y:auto;}
+  /* the window is the page of the approved mockup (FIND-SEARCH-1-flow): no glass frame, the three steps on top, no counters, no key hints (owner 2026-12-01: "esto no es lo que aprobamos") */
+  html body .rq-palette-overlay:has(.rq-pal-plain){background:radial-gradient(1200px 700px at 50% -10%,#143a86 0%,#0b1d4a 40%,#060b1a 100%);backdrop-filter:none;-webkit-backdrop-filter:none;}
+  html body .rq-palette-box.rq-pal2.rq-pal-plain{background:none;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:6px 0 0;}
+  html body .rq-pal-plain .rqp-steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:2px 0 16px;}
+  html body .rq-pal-plain .rqp-steps span{font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:6px 14px;color:rgba(255,255,255,.5);}
+  html body .rq-pal-plain .rqp-steps span.on{color:#bff7d8;border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.14);}
+  html body .rq-pal-plain .rqp-steps span.done{color:#9CC9FF;border-color:rgba(90,170,255,.6);}
+  html body .rq-pal-plain .rqp-steps b{margin-right:6px;}
+  html body .rq-pal-plain .rq-palette-match-count,html body .rq-pal-plain .rq-results-summary,html body .rq-pal-plain .rq-palette-hints{display:none!important;}
+  html body .rq-pal-plain .rq-palette-footer{justify-content:flex-end;border-top:none;}
+  html body .rq-pal-plain .rq-hero-searchbar{max-width:640px;margin:0 auto 16px;}
+  html body .rqp-steps{display:none;}
   html body .rq-pal-plain .rq-pal-detail{display:none;}
   /* the empty window is only the search: no glow, no dashed box, no footer until a product is on the list (owner 2026-12-01: "esto no") */
   html body .rq-pal-plain .rq-palette-glow{display:none;}
@@ -2001,6 +2022,7 @@ auth.onAuthStateChanged(user => {
   <div class="rq-palette-overlay" id="rq_palette_overlay" style="display:none;" onclick="if(event.target===this) rqCloseSearchPalette();">
     <div class="rq-palette-box rq-pal2">
       <div class="rq-palette-glow" id="rq_palette_glow"></div>
+      <div class="rqp-steps" id="rq_pal_steps"></div>
       <div class="rq-hero-searchbar">
         <svg class="rq-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="rq_product_name" placeholder="Search products…" autocomplete="off" oninput="onRqProductInput()" onkeydown="rqPaletteHandleKey(event)">
@@ -4686,7 +4708,9 @@ const RQ_FIND_CARDS = true;
 // calculated or confirmed here — an unconfirmed price says so and opens its own QT (the same functions the brand cards use). The send stays the one "Send the table" below (Email / WhatsApp / both, the same functions). false = as before.
 const RQ_ASKED_NUMBERS = true;
 let rqNumsOthersOpen = false;
+let rqNumsFull = false; // the full product screen (the brand cards, their QTs and "Send the table") behind its button, as in the approved mockup
 function rqNumsToggleOthers(){ rqNumsOthersOpen = !rqNumsOthersOpen; rqRenderSheet(); }
+function rqNumsToggleFull(){ rqNumsFull = !rqNumsFull; rqRenderSheet(); }
 function rqAskedNumbersHtml(pid, sendRows){
   const owners = (typeof rqSheetCustomersOwning === 'function' ? rqSheetCustomersOwning(pid) : []) || [];
   const askedL = owners.filter(c => rqSheetIsAsked(c.id, [pid])), others = owners.filter(c => !rqSheetIsAsked(c.id, [pid]));
@@ -4828,10 +4852,15 @@ function rqBrandCardsHtml(x){
         <div class="rqc-btns"><button type="button" class="rq-customer-bulk-btn email" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}" onclick="rqRequestSend('email')">${mailIco} Email</button><button type="button" class="rq-customer-bulk-btn whatsapp" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}" onclick="rqRequestSend('whatsapp')">${waIco} WhatsApp</button></div>
         ${readyLines > 0 ? `<button type="button" class="rqc-both" ${canSend && (emailOk || waOk) ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">Both in one window</button>` : ''}</div></div>` : '';
   const nothing = !todayCards.length && !aucRows ? ((sentFold || oldCards.length || posN || waitN) ? '<div class="rq-req-empty">Nothing left to send.</div>' : '<div class="rq-req-empty">Nothing waiting here — what was sent is in Offers, and no plant is waiting for a price.</div>') : '';
+  const numbersHtml = typeof RQ_ASKED_NUMBERS !== 'undefined' && RQ_ASKED_NUMBERS && typeof rqAskedNumbersHtml === 'function' ? rqAskedNumbersHtml(pid, sendRows) : '';
+  // "Send to all": the same Email / WhatsApp / both of "Send the table" (same functions, same conditions), on the customers ticked; one tap adds everyone who buys it (rqReqSelectAll) — nothing is sent to anyone he did not tick
+  const tickedN = numbersHtml ? order.filter(c => rqReqSel.ids && rqReqSel.ids.has(c.id)).length : 0, allTicked = order.length > 0 && tickedN === order.length;
+  const sendAllHtml = !numbersHtml ? '' : `<div class="rqn-send"><div class="rqn-sendtxt"><b>${allTicked ? 'Send to all' : 'Send'} · ${tickedN} customer${tickedN === 1 ? '' : 's'}</b><span>one message = one product · every confirmed price, highest to lowest · each customer gets only his own currency</span>${allTicked ? '' : `<button type="button" class="rqa-close" onclick="rqReqSelectAll()" title="Mark everyone who buys it">+ everyone who buys it (${order.length})</button>`}</div>
+    <div class="rqn-btns"><button type="button" class="rqn-b" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file'}" onclick="rqRequestSend('email')">${mailIco} Email</button><button type="button" class="rqn-b" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file'}" onclick="rqRequestSend('whatsapp')">${waIco} WhatsApp</button><button type="button" class="rqn-b alt" ${canSend && (emailOk || waOk) ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">Both in one window</button></div></div>`;
   return `<div class="rq-req rq-glass rqc">
     <div class="rqc-steps"><span><b>1</b>Open the QT of each brand (USD and pesos) and confirm your price</span><i>→</i><span><b>2</b>Send the table to the customers</span><i>→</i><span><b>3</b>It waits in Offers</span></div>
     <div class="rq-req2-head"><div><div class="rq-req-title">${escapeHtml(rqProductName(pid))}</div></div></div>
-    ${typeof RQ_ASKED_NUMBERS !== 'undefined' && RQ_ASKED_NUMBERS && typeof rqAskedNumbersHtml === 'function' ? rqAskedNumbersHtml(pid, sendRows) : ''}
+    ${numbersHtml}${numbersHtml ? sendAllHtml : ''}${numbersHtml ? `<div class="rqn-fullbtn"><button type="button" class="rqa-close" onclick="rqNumsToggleFull()">${rqNumsFull ? 'Hide' : 'Open'} the full product screen (QT of every brand) ${rqNumsFull ? '▴' : '▾'}</button></div>` : ''}${numbersHtml ? `<div class="rqc-full"${rqNumsFull ? '' : ' style="display:none"'}>` : ''}
     <div class="card qbucket">
     <div class="rq-req2-listhead" style="flex-wrap:wrap;gap:10px;border-bottom:none;">
       <input id="rq_brand_q" type="text" placeholder="Search" value="${escapeHtml(rqBrandQ)}" oninput="rqBrandSearch(this.value)" onblur="rqBrandQFocus = false" style="max-width:240px;padding:8px 14px;border-radius:12px;border:1.5px solid rgba(90,170,255,.4);background:rgba(255,255,255,.05);color:#fff;font-size:13px;">
@@ -4840,7 +4869,7 @@ function rqBrandCardsHtml(x){
       <span class="muted" style="font-size:12.5px;">${[readyLines ? `${readyLines} ready` : '', todayCards.some(h => /data-sec="need"/.test(h)) ? `${todayCards.filter(h => /data-sec="need"/.test(h)).length} needs your price` : '', oldCards.length + posN + waitN ? `${oldCards.length + posN + waitN} waiting on plants` : ''].filter(Boolean).join(' · ')}</span>
     </div></div>
     ${cardsHtml}${nothing}${sendBlock}${hints}${addHtml}${sentFold}
-    </div>
+    </div>${numbersHtml ? '</div>' : ''}
   </div>`;
 }
 
@@ -6880,7 +6909,7 @@ function rqPalDetailHtml(pid, changed){
 function rqPalRenderDetail(){
   const host = document.getElementById('rq_pal_detail');
   if (!host) return;
-  if (RQ_PAL_PLAIN){ if (host.innerHTML){ host.innerHTML = ''; host.dataset.html = ''; } host.classList.remove('rq-pal-dgrid'); const bx = document.querySelector('.rq-palette-box'); if (bx){ bx.classList.remove('rq-pal-solo', 'rq-pal-night', 'rq-pal-night-on'); bx.classList.add('rq-pal-plain'); } return; } // no radar, no map
+  if (RQ_PAL_PLAIN){ if (host.innerHTML){ host.innerHTML = ''; host.dataset.html = ''; } host.classList.remove('rq-pal-dgrid'); const bx = document.querySelector('.rq-palette-box'); if (bx){ bx.classList.remove('rq-pal-solo', 'rq-pal-night', 'rq-pal-night-on'); bx.classList.add('rq-pal-plain'); } const st = document.getElementById('rq_pal_steps'); if (st){ const n = rqActiveProductFilterIds.length ? 2 : 1, h = ['Search', 'Who asked for it?', 'Product screen'].map((t, i) => `<span class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}"><b>${i + 1}</b>${t}</span>`).join(''); if (st.dataset.n !== String(n)){ st.dataset.n = String(n); st.innerHTML = h; } } return; } // no radar, no map
   const po = document.getElementById('rq_palette_overlay');
   if (!po || po.style.display === 'none'){ if (host.innerHTML){ host.innerHTML = ''; host.dataset.html = ''; } host.classList.remove('rq-pal-dgrid'); { const bx = document.querySelector('.rq-palette-box'); if (bx) bx.classList.remove('rq-pal-solo', 'rq-pal-night-on'); } rqPalLastPid = null; rqPalIdlePop = true; return; }
   if (!rqPalHi){ // nothing to show yet (nothing typed, or no match): the radar idles, turning, showing where the customers are — the window is the new one from the first click
@@ -7182,7 +7211,7 @@ function rqPalCardHtml(v, R){
   return `<div class="rq-result-variant rqp${active ? ' picked' : ''}${v.id === rqPalHi ? ' hi' : ''}" data-key="${v.id}" onclick="rqToggleProductFilter('${v.id}')">
     <div class="rqp-tk"><div class="rqp-box ${best != null ? 'amber' : 'shade'}"><div class="k">BEST PRICE</div><div class="d">${best != null ? '$' + Number(best).toFixed(2) : '—'}</div><div class="m">per lb</div></div><div class="rqp-city">${pin}<b>${priced.length} plant${priced.length === 1 ? '' : 's'}</b><small>${priced.length ? 'have a price' : 'no price'}</small></div></div>
     <div class="rqp-meta"><span class="on">${frozen ? 'FROZEN' : 'FRESH'} · PRODUCT</span><h3>${rqPalHl(spec, R.qts)}</h3>${v.full_name_es ? `<div class="sub">${rqPalHl(v.full_name_es, R.qts)}</div>` : ''}<div class="rqp-nx">${priced.length ? `<span class="rqp-np act"><i></i>${priced.length} PLANT${priced.length === 1 ? '' : 'S'} WITH A PRICE</span>` : '<span class="rqp-np ev"><i></i>NO PRICE YET · ASK THE PLANTS</span>'}</div></div>
-    <div class="rqp-tk d"><div class="rqp-box"><div class="k">CUSTOMERS</div><div class="big">${nB}</div><div class="m">buy it</div></div><span class="rqp-pick">${active ? '✓ Picked' : 'Pick'}</span></div>
+    <div class="rqp-tk d"><div class="rqp-box"><div class="k">CUSTOMERS</div><div class="big">${nB}</div><div class="m">buy it</div></div><span class="rqp-pick">${active ? '✓ Picked' : 'Open'}</span></div>
   </div>`;
 }
 function rqPalRowHtml(r, R){
