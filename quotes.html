@@ -704,10 +704,43 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rq-pal-skel{display:inline-block;width:76px;height:22px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:rqPalSh 1.2s linear infinite;}
   @keyframes rqPalSh{to{background-position:-200% 0;}}
   .rq-pal-nvar{display:block;font:600 11px 'IBM Plex Mono',monospace;color:var(--amber);margin-top:3px;}
+  /* ===== Who asked for it, as cards (owner 2026-12-01) ===== */
+  html body .rqa{padding:12px 4px 4px;border-top:1px solid var(--line);}
+  html body .rqa-h{margin:2px 2px 10px;font-size:13.5px;}
+  html body .rqa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  html body .rqa-card,html body .rqa-add{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 16px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));cursor:pointer;text-align:left;}
+  html body .rqa-add{margin-top:10px;border-style:dashed;border-color:rgba(90,170,255,.5);}
+  html body .rqa-card:hover,html body .rqa-add:hover{border-color:rgba(90,170,255,.6);}
+  html body .rqa-card.on{border-color:rgba(63,203,126,.85);box-shadow:0 0 0 1px rgba(63,203,126,.45),0 0 24px -6px rgba(63,203,126,.5);}
+  html body .rqa-box{padding:7px 4px 8px;border-radius:11px;border:1.5px solid rgba(90,170,255,.35);background:rgba(90,170,255,.07);text-align:center;}
+  html body .rqa-box .k{font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#9fd0ff;}
+  html body .rqa-box .d{font:700 17px 'Space Grotesk',sans-serif;color:#fff;line-height:1.15;margin-top:2px;}
+  html body .rqa-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);}
+  html body .rqa-box.amber .k{color:#FFC876;}
+  html body .rqa-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);}
+  html body .rqa-box.shade .k{color:rgba(255,255,255,.55);}
+  html body .rqa-nm{min-width:0;}
+  html body .rqa-nm .on{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:rgba(255,255,255,.55);}
+  html body .rqa-nm h4{margin:2px 0 6px;font:600 16px 'Space Grotesk',sans-serif;overflow-wrap:anywhere;}
+  html body .rqa-sub{font:500 12px Inter,sans-serif;color:rgba(255,255,255,.55);}
+  html body .rqa-np{display:inline-flex;align-items:center;gap:7px;font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.05em;padding:4px 10px;border-radius:99px;border:1px solid;max-width:100%;}
+  html body .rqa-np i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;}
+  html body .rqa-np.act{color:#bff7d8;border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);}
+  html body .rqa-np.ev{color:#bfe0ff;border-color:rgba(90,170,255,.7);background:rgba(90,170,255,.13);}
+  html body .rqa-np.nv{color:rgba(255,255,255,.6);border:1px dashed rgba(255,255,255,.3);}
+  html body .rqa-btn{display:inline-block;padding:6px 14px;border-radius:9px;border:1.5px solid rgba(90,170,255,.5);background:rgba(90,170,255,.1);color:#9CC9FF;font:600 12.5px Inter,sans-serif;white-space:nowrap;}
+  html body .rqa-card.on .rqa-btn{border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);color:#bff7d8;}
+  html body .rqa-more{margin-top:10px;padding:12px;border:1.5px dashed rgba(90,170,255,.5);border-radius:16px;background:rgba(90,170,255,.05);}
+  html body .rqa-bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+  html body .rqa-bar input{flex:1;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(90,170,255,.4);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-size:13.5px;}
+  html body .rqa-close{padding:6px 12px;border-radius:9px;border:1.5px solid rgba(255,255,255,.25);background:none;color:rgba(255,255,255,.7);font:600 12px 'IBM Plex Mono',monospace;cursor:pointer;}
+  @media (max-width:760px){html body .rqa-grid{grid-template-columns:1fr;}}
   /* ===== Find Product, plain (owner 2026-12-01): search + the cards of Orders, no radar, no map ===== */
   html body .rq-palette-box.rq-pal2.rq-pal-plain{display:block;max-width:880px;}
   html body .rq-palette-box.rq-pal2.rq-pal-open.rq-pal-plain{display:block;width:100%;max-width:880px;min-height:0;height:auto;}
   html body .rq-pal-plain #rq_palette_results{max-height:calc(100vh - 250px);overflow-y:auto;padding:2px 4px 2px 2px;}
+  html body .rq-palette-box.rq-pal2.rq-pal-open.rq-pal-plain{max-height:calc(100vh - 24px);overflow-y:auto;}
+  html body .rq-pal-plain #rq_sheet_asked{max-height:44vh;overflow-y:auto;}
   html body .rq-pal-plain .rq-pal-detail{display:none;}
   html body .rq-pal-plain .rq-pal-list{display:grid;gap:12px;}
   html body .rq-pal-plain .rqp{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:20px;align-items:center;text-align:left;padding:14px 22px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;transform:none;}
@@ -4146,6 +4179,30 @@ async function rqSheetAskedOther(){
   const input = document.getElementById('rq_asked_other_q'); if (input) input.focus();
 }
 function rqSheetAskedOtherInput(el){ rqAskedOtherQ = el.value; rqRenderSheetAsked(true); }
+// ===== WHO ASKED FOR IT, AS CARDS (owner 2026-12-01: "deberia sacarme primero los que compran el producto, y después la opción de un nuevo cliente que lo pide, para que no me saque todos los clientes por default") =====
+// Inside the Find Product window only: one card per customer who BUYS the product (and the ones just marked), in the recipe of the Orders cards; a customer who does not buy it yet is one more card away — "A new customer asked
+// for it" opens the search of the other customers. LAYOUT ONLY: the click is the one the chip had (rqSheetToggleAsked — the server already saves who asked as a product he buys), the other-customer search is the same
+// (rqSheetAskedOther / rqSheetAskedOtherInput, the same input id), the gate text and the list are the same. false = the chips as they were. The product screen keeps its "Asked by" chips.
+const RQ_ASKED_CARDS = true;
+function rqAskedCardsHtml(pids, list, byId, needed){
+  const bought = new Set(); pids.forEach(pid => (rqPalBuyers.byPid.get(pid) || []).forEach(c => bought.add(c.id)));
+  const card = c => { const on = rqSheetIsAsked(c.id), pes = rqIsPesosCustomer(c), nw = on && !bought.has(c.id), nm = escapeHtml(String(c.trade_name).trim());
+    return `<div class="rqa-card${on ? ' on' : ''}" data-c="${c.id}" title="${on ? 'Asked for it — click to undo' : 'Click if this customer asked for it'}" ${rqAskedBusy ? 'style="opacity:.6;cursor:default;"' : `onclick="rqSheetToggleAsked('${c.id}')"`}>
+      <div class="rqa-box${pes ? ' amber' : ''}"><div class="k">PAYS IN</div><div class="d">${pes ? 'MXN' : 'USD'}</div></div>
+      <div class="rqa-nm"><span class="on">CUSTOMER</span><h4>${nm}</h4><span class="rqa-np ${on ? 'act' : bought.has(c.id) ? 'ev' : 'nv'}"><i></i>${on ? (nw ? 'ASKED FOR IT · SAVED AS BUYER' : 'ASKED FOR IT') : bought.has(c.id) ? 'BUYS THIS PRODUCT' : 'NOT A BUYER YET'}</span></div>
+      <span class="rqa-btn">${on ? '✓ Asked' : 'Asked it'}</span></div>`; };
+  let other;
+  if (rqAskedOtherOpen){
+    const q = rqAskedOtherQ.trim().toLowerCase();
+    const hits = (rqAllCustomersCache || []).filter(c => !byId.has(c.id) && (!q || String(c.trade_name).toLowerCase().includes(q) || String(c.legal_name || '').toLowerCase().includes(q))).slice(0, 8);
+    other = `<div class="rqa-more"><div class="rqa-bar"><input id="rq_asked_other_q" type="text" placeholder="Search a customer…" value="${escapeHtml(rqAskedOtherQ)}" oninput="rqSheetAskedOtherInput(this)"><button type="button" class="rqa-close" onclick="rqSheetAskedOther()">close</button></div>
+      <div class="rqa-grid">${rqAllCustomersCache ? (hits.length ? hits.map(card).join('') : '<div class="muted" style="font-size:12.5px;">No other customer matches.</div>') : '<div class="muted" style="font-size:12.5px;">Loading…</div>'}</div></div>`;
+  } else other = `<div class="rqa-add" onclick="rqSheetAskedOther()"><div class="rqa-box shade"><div class="k">NEW</div><div class="d">+</div></div><div class="rqa-nm"><span class="on">NOT IN THE LIST?</span><h4>A new customer asked for it</h4><span class="rqa-sub">Search any customer; when you tap him he is saved as a product he buys.</span></div><span class="rqa-btn">+ Add</span></div>`;
+  return `<div class="rqa"><div class="rqa-h"><b>Who asked for it?</b>${list.some(c => rqSheetIsAsked(c.id)) ? '' : ' <span class="muted rq-asked-none">nobody has asked yet</span>'}</div>
+    <div class="rqa-grid">${list.length ? list.map(card).join('') : '<div class="muted" style="font-size:12.5px;grid-column:1/-1;">No customer buys this product yet — add the one who asked.</div>'}</div>
+    ${other}
+    ${needed ? '<div class="pkg-tag-blink" style="font-size:13px;font-weight:600;margin-top:8px;">Pick the customer who asked for it to continue.</div>' : ''}</div>`;
+}
 function rqRenderSheetAsked(keepFocus){
   const pal = document.getElementById('rq_sheet_asked'), reqEl = document.getElementById('rq_request_asked'), po = document.getElementById('rq_palette_overlay');
   const paletteOpen = !!(po && po.style.display && po.style.display !== 'none');
@@ -4168,7 +4225,7 @@ function rqRenderSheetAsked(keepFocus){
     </div>`;
   }
   const needed = rqAskedNeeded && rqPaletteNeedsCustomer();
-  const html = pids.length ? `<div style="padding:12px 18px;border-top:1px solid var(--line);">
+  let html = pids.length ? `<div style="padding:12px 18px;border-top:1px solid var(--line);">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <b style="font-size:13px;margin-right:4px;">Who asked for it?</b>
       ${list.some(c => rqSheetIsAsked(c.id)) ? '' : '<span class="muted rq-asked-none" style="font-size:12px;">nobody has asked yet</span>'}
@@ -4179,6 +4236,7 @@ function rqRenderSheetAsked(keepFocus){
       ${needed ? '<div class="pkg-tag-blink" style="flex-basis:100%;font-size:13px;font-weight:600;">Pick the customer who asked for it to continue.</div>' : ''}
     </div></div>`
     : rqActiveProductFilterIds.length ? `<div style="padding:12px 18px;border-top:1px solid var(--line);"><b style="font-size:13px;">Who asked for it?</b> <span class="muted" style="font-size:13px;">Loading customers…</span></div>` : '';
+  if (RQ_ASKED_CARDS && paletteOpen && el === pal && pids.length) html = rqAskedCardsHtml(pids, list, byId, needed); // the cards (palette only)
   if (el.dataset.html !== html){
     const focused = keepFocus && document.activeElement && document.activeElement.id === 'rq_asked_other_q';
     el.dataset.html = html; el.innerHTML = html;
