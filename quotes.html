@@ -4748,7 +4748,7 @@ const RQ_FIND_CARDS = true;
 // calculated or confirmed here — an unconfirmed price says so and opens its own QT (the same functions the brand cards use). The send stays the one "Send the table" below (Email / WhatsApp / both, the same functions). false = as before.
 const RQ_ASKED_NUMBERS = true;
 let rqNumsOthersOpen = true; // owner 2026-12-01: "no me está mostrando el de pesos" — the pesos customers' cards are on the screen, not behind a button
-let rqNumsFull = false; // the full product screen (the brand cards, their QTs and "Send the table") behind its button, as in the approved mockup
+let rqNumsFull = true; // owner 2026-12-02: "no se parece a Orders, donde están las cards completas, los logos, el QT — todo lo que aprobamos": the full cards (logos, each brand's QT, Send the table) are on the screen; the button only hides them
 function rqNumsToggleOthers(){ rqNumsOthersOpen = !rqNumsOthersOpen; rqRenderSheet(); }
 function rqNumsToggleFull(){ rqNumsFull = !rqNumsFull; rqRenderSheet(); }
 function rqAskedNumbersHtml(pid, sendRows){
