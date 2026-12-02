@@ -2283,6 +2283,7 @@ auth.onAuthStateChanged(user => {
         <button type="button" class="chip on" id="rq_offer_ch_wa" onclick="rqOfferToggle('wa')" title="Show / hide the WhatsApp messages">WhatsApp</button>
         <button type="button" class="chip on" id="rq_offer_ch_em" onclick="rqOfferToggle('em')" title="Show / hide the emails">Email</button>
         <button type="button" class="pkg-trigger-btn rq-em-all" id="rq_offer_sendall" style="display:none;" onclick="rqEmailModalSendAll()">Send All</button>
+        <button type="button" class="pkg-trigger-btn" id="rq_offer_openall" style="display:none;" onclick="rqWaOpenAll()">Open all WhatsApps</button>
         <button type="button" class="tt-overlay-close" onclick="rqOfferWindowClose()" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
     </div>
@@ -4746,7 +4747,7 @@ const RQ_FIND_CARDS = true;
 // confirmed) — and, behind one card, the numbers of every other customer who buys it, USD and pesos. VIEW ONLY: every number is a confirmed price already in the table (r.calc.salePerLb / rqPesosConfirmation); nothing is typed,
 // calculated or confirmed here — an unconfirmed price says so and opens its own QT (the same functions the brand cards use). The send stays the one "Send the table" below (Email / WhatsApp / both, the same functions). false = as before.
 const RQ_ASKED_NUMBERS = true;
-let rqNumsOthersOpen = false;
+let rqNumsOthersOpen = true; // owner 2026-12-01: "no me está mostrando el de pesos" — the pesos customers' cards are on the screen, not behind a button
 let rqNumsFull = false; // the full product screen (the brand cards, their QTs and "Send the table") behind its button, as in the approved mockup
 function rqNumsToggleOthers(){ rqNumsOthersOpen = !rqNumsOthersOpen; rqRenderSheet(); }
 function rqNumsToggleFull(){ rqNumsFull = !rqNumsFull; rqRenderSheet(); }
@@ -10347,7 +10348,7 @@ function rqRenderWaModal(){
   const logo = document.getElementById('rq_wa_logo'); if (logo && !logo.innerHTML) logo.innerHTML = RQ_WA_ICON_LG;
   // The button is the WhatsApp logo alone; its tooltip says what it does. "Make an Offer" only for a batch that logs to sent_offers on open (customer offers) —
   // asking a plant for a price isn't an offer, so that flow keeps "Open WhatsApp".
-  list.innerHTML = rqWaModalItems.map((it, i) => {
+  list.innerHTML = (typeof rqWaOpenAllHtml === 'function' ? rqWaOpenAllHtml() : '') + rqWaModalItems.map((it, i) => {
     const [who, ...rest] = String(it.label).split(' — '), what = rest.join(' — ');
     const tip = it.opened ? 'Reopen WhatsApp' : rqWaModalIsOffer ? 'Make an offer on WhatsApp' : 'Open WhatsApp';
     return `
@@ -10516,6 +10517,54 @@ async function rqWaServerCopy(it){
 // the ficha-card messages have NO button of their own while the prices message sends them all (owner 2026-11-16: "ahora pusiste un botón por marca, te dije un solo mensaje"); after a stopped chain they get theirs back
 function rqWaChainHidesButton(it){ return !!(it && it.chip && !it.chainFree && typeof rqWaModalItems !== 'undefined' && rqWaModalItems.some(x => x.bars && x.pairKey === it.pairKey)); }
 function rqWaChainItems(it){ return it && it.bars && typeof rqWaModalItems !== 'undefined' ? rqWaModalItems.filter(x => x.chip && x.pairKey === it.pairKey) : []; }
+// ONE BUTTON OPENS EVERY WHATSAPP (owner 2026-12-01: "un solo botón me abra todos los whatsapp… todos junto con pesos, pero para que salgan todos tienen que estar confirmados en QT"). Same steps as each green button — this Mac copies the
+// picture, opens the chat, pastes it (Cmd+V only) — one chat after another, waiting for each paste. NEVER Enter: every message stays in its chat for the trader to send. It stops at the first one that does not go as expected (nothing else opens).
+// It is enabled only when every customer who buys the product has his price confirmed in his QT (USD table, or his own pesos QT); otherwise it says who is missing. Only on this Mac (the local server).
+let rqWaAllBusy = false;
+const rqWaAllLeft = () => (typeof rqWaModalItems === 'undefined' ? [] : rqWaModalItems.filter(it => !it.chip && !it.recorded && !it.opened && it.phone));
+function rqWaAllLacking(){
+  try { return (typeof rqOfferOutsiders === 'function' ? rqOfferOutsiders(rqWaModalItems.map(it => ({ key: it.pairKey || it.label }))) : []).filter(o => /confirm/i.test(o.why)).map(o => o.name); } catch (e) { return []; }
+}
+function rqWaOpenAllHtml(){
+  const left = rqWaAllLeft(); if (!rqWaModalIsOffer || left.length < 2 && !rqWaAllBusy) return '';
+  const lacking = rqWaAllLacking(), off = rqWaAllBusy || lacking.length;
+  return `<div class="rq-wa-openall" style="padding:0 0 12px;"><button type="button" class="pkg-trigger-btn" ${off ? 'disabled style="opacity:.5;cursor:default;"' : ''} title="${lacking.length ? 'Confirm the price in the QT first: ' + escapeHtml(lacking.join(', ')) : 'Opens every WhatsApp, one after the other, with its picture pasted — you press Enter in each'}" onclick="rqWaOpenAll()">${rqWaAllBusy ? 'Opening the WhatsApps…' : `Open all ${left.length} WhatsApps`}</button>${lacking.length ? `<span class="muted" style="margin-left:10px;">Confirm in the QT first: ${escapeHtml(lacking.join(', '))}</span>` : ''}</div>`;
+}
+async function rqWaOpenAll(){
+  if (rqWaAllBusy || rqWaChainBusy) return;
+  if (rqWaAllLacking().length) { rqShowNotice('Confirm the price in the QT first: ' + rqWaAllLacking().join(', ')); return; }
+  if (rqWaIsPhone() || typeof location === 'undefined' || !/^(localhost|127\.0\.0\.1|.*\.local)$/.test(location.hostname)) { rqShowNotice('Open all works on the trader\'s Mac. Here, use each green button.'); return; }
+  const seq = rqWaAllLeft();
+  if (!seq.length) return;
+  if (seq.some(x => x.pictureState === 'pending' || x.fichasState === 'pending' || x.linkState === 'pending')) { rqShowNotice('Preparing the prices and the pictures. Wait until everything is ready.'); return; }
+  rqWaAllBusy = true; rqRenderWaModal();
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  let done = 0, why = '';
+  try {
+    const opens = [];
+    const target = { closed: false, close() {}, location: { set href(u) {
+      const m = /^https:\/\/(?:wa\.me\/(\d+)\?|api\.whatsapp\.com\/send\?phone=(\d+)&)text=([\s\S]*)$/.exec(String(u)); let text = ''; try { text = m ? decodeURIComponent(m[3]) : ''; } catch (e) { /* a text that cannot be read opens nothing */ }
+      opens.push(m ? fetch('/__local/wa-open', { method: 'POST', headers: { 'X-BT-Local': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: m[1] || m[2], text }) }).then(r => r.json()).catch(() => ({ ok: false, error: 'no answer from this Mac' })) : Promise.resolve({ ok: false, error: 'the WhatsApp address was not valid' }));
+    } } };
+    for (const x of seq) {
+      const idx = rqWaModalItems.indexOf(x);
+      if (idx < 0) { why = 'the window changed'; break; }
+      x.pasteState = ''; x.pasteError = '';
+      const before = opens.length;
+      rqWaChainTarget = target; rqWaModalOpenOne(idx, false);
+      for (let n = 0; n < 100 && opens.length === before; n++) await wait(100);
+      rqWaChainTarget = null;
+      if (opens.length === before) { why = 'a WhatsApp did not open (read the notice above)'; break; }
+      const opened = await opens[opens.length - 1];
+      if (!opened || !opened.ok) { why = 'the chat was not opened (' + ((opened && opened.error) || 'no answer') + ')'; break; }
+      for (let n = 0; n < 400 && x.pasteState !== 'pasted' && !(x.pasteState === 'manual' && n > 120); n++) await wait(100);
+      if (x.pasteState !== 'pasted') { why = (x.pasteError || 'the picture was not pasted in WhatsApp'); break; }
+      done++; await wait(1500);
+    }
+  } finally { rqWaAllBusy = false; rqWaChainTarget = null; }
+  rqShowNotice(done === seq.length ? `Opened ${done} WhatsApps with the picture pasted. Press Enter in each to send.` : `Stopped after ${done} of ${seq.length}: ${why}. The rest keep their own green button.`);
+  rqRenderWaModal();
+}
 async function rqWaSendChain(i){
   if (rqWaChainBusy) return; // a second click while it runs (or while it asks) does nothing
   const first = rqWaModalItems[i], seq = first ? [first, ...rqWaChainItems(first)] : [];
@@ -10900,6 +10949,8 @@ function rqOfferWindowRender(){
   const notes = ['rq_email_modal_list_note', 'rq_wa_modal_list_note'].map(id => document.getElementById(id)).filter(e => e && e.style.display !== 'none' && e.innerHTML).map(e => e.innerHTML);
   const waLeft = rqWaModalItems.filter(it => !it.recorded);
   if (rqWaModalItems.length > 1 || waLeft.length) notes.unshift(waLeft.length ? `WhatsApp: ${rqWaModalItems.length - waLeft.length} of ${rqWaModalItems.length} sent — press each green button` : `WhatsApp: all ${rqWaModalItems.length} sent ✓`);
+  const oa = document.getElementById('rq_offer_openall');
+  if (oa) { const left = rqWaAllLeft(), lack = rqWaAllLacking(); oa.style.display = rqOfferCh.wa && left.length > 1 ? 'inline-flex' : 'none'; oa.textContent = rqWaAllBusy ? 'Opening the WhatsApps…' : `Open all ${left.length} WhatsApps`; oa.disabled = !!(rqWaAllBusy || lack.length); oa.style.opacity = oa.disabled ? '.5' : ''; oa.title = lack.length ? 'Confirm the price in the QT first: ' + lack.join(', ') : 'Opens every WhatsApp, one after the other, with its picture pasted — you press Enter in each'; if (lack.length) notes.unshift('Confirm in the QT first: ' + escapeHtml(lack.join(', '))); }
   const nb = document.getElementById('rq_offer_modal_notes'); nb.innerHTML = notes.join('<br>'); nb.style.display = notes.length ? '' : 'none';
   const orig = document.getElementById('rq_email_modal_sendall'), all = document.getElementById('rq_offer_sendall');
   all.innerHTML = orig.innerHTML; all.style.display = rqOfferCh.em && rqEmailModalItems.length && orig.style.display !== 'none' ? 'inline-flex' : 'none';
