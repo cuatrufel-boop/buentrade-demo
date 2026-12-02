@@ -5077,9 +5077,10 @@ function rqCleanCardsHtml(c){
   });
   // ----- an old price: ask the plant for an update, or confirm the old one on purpose in its QT -----
   stale.filter(r => !order.length || order.some(cu => !r.sentTo.some(y => y.id === cu.id))).forEach(r => {
-    const rb = ribbon([{ k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update', msg: true }, { k: 'Old price', full: 'Confirm the old price on purpose', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }]);
+    // the QT comes FIRST (and carries the "QT" marker): the first step of a card is the one a tap on the marker reaches (owner 2026-12-02: "el QT me lleva a messaging no al QT")
+    const rb = ribbon([{ k: 'Old price', full: 'Use the old price on purpose: its QT opens', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }, { k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update', msg: true }]);
     cards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} OLD PRICE</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
-      sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · old price from ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · ASK THE PLANT FOR AN UPDATE'), right: shadeBox(I.down + ' SALE', 'Old price') }));
+      sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · old price from ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · OPEN THE QT TO USE THE OLD PRICE'), right: shadeBox(I.down + ' SALE', 'Old price') }));
   });
   // ----- the plants without a price: ask, ask for a load, remind, or waiting -----
   pending.forEach(r => {
