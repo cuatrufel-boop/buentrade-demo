@@ -915,6 +915,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rqcl-out .chip{border-radius:99px;border:1px solid rgba(63,203,126,.6);background:rgba(63,203,126,.12);color:#d8ffe9;padding:5px 12px;font:600 12.5px 'IBM Plex Mono',monospace;}
   .rqcl-out .chip.sp{border-color:rgba(255,200,118,.75);background:rgba(255,200,118,.12);color:#FFC876;}
   .rqcl-out .chip.no{border-color:rgba(255,120,100,.7);background:rgba(255,120,100,.1);color:#ffb3a8;}
+  .rqcl-out .chip.no button.again{cursor:pointer;margin-left:8px;background:none;border:none;border-bottom:1px solid currentColor;color:#ffd0c8;font:600 12px 'IBM Plex Mono',monospace;padding:0;}
   .rqcl-out .btns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;}
   .rqcl-out .btns button{cursor:pointer;font:600 15px 'Space Grotesk',sans-serif;padding:11px 22px;border-radius:12px;border:1.5px solid rgba(63,203,126,.7);background:rgba(63,203,126,.16);color:#d8ffe9;}
   .rqcl-out .btns button.alt{border-color:rgba(90,170,255,.7);background:rgba(90,170,255,.14);color:#cfe6ff;}
@@ -3707,8 +3708,9 @@ function rqOpenSearchPalette(){
 let rqPaletteBackupIds = [];
 // Opening a product from anywhere (Find Product, a table row, a Today link, a Live quotes row) is a fresh send: who is marked is decided again from that opening, never inherited.
 const rqSpecial = {}; // product id → customer id → plant id → the special price (a number with cents) — see rqApplySpecial
+const rqReqResendCust = new Set(); // customers the trader chose to send AGAIN, one by one, with "Send again" on the send screen (owner 2026-11-23: "puedo mandar cuantas veces quiera a un cliente"); the Send panel never repeats a send by itself
 let rqSpecialOn = false, rqSendScreen = false, rqSpecPop = null; // rqSpecialOn: only while a send started from the send screen builds its messages
-function rqResetSpecialSend(){ rqSendScreen = false; rqSpecPop = null; Object.keys(rqSpecial).forEach(k => delete rqSpecial[k]); } // special prices belong to ONE send: they never reach another
+function rqResetSpecialSend(){ rqSendScreen = false; rqSpecPop = null; rqReqResendCust.clear(); Object.keys(rqSpecial).forEach(k => delete rqSpecial[k]); } // special prices belong to ONE send: they never reach another
 function rqResetRequestSelection(){ rqReqSel = { key: '', ids: null }; if (typeof rqResetSpecialSend === 'function') rqResetSpecialSend(); }
 function rqCloseSearchPalette(){
   const overlay = document.getElementById('rq_palette_overlay');
@@ -4792,7 +4794,7 @@ function rqRenderRequestView(rows){
     const only = fromTodayCid ? (lacking.includes(fromTodayCid) ? [fromTodayCid] : lacking) : lacking;
     rqReqSel = { key: rqSheetKey(), ids: new Set(only) };
     // a different set of products is a fresh send: nothing from the last one (expired prices "send anyway", the open "add customer" box, the re-send marks) carries over
-    rqReqOld.clear(); rqReqAddOpen = false; rqReqAddQ = ''; rqReqResendIds = []; rqReqResendKeys.clear();
+    rqReqOld.clear(); rqReqAddOpen = false; rqReqAddQ = ''; rqReqResendIds = []; rqReqResendKeys.clear(); rqReqResendCust.clear();
   }
   if (RQ_BRAND_LIST) rqReqSel.ids = new Set([...rqReqSel.ids, ...rqBrandRecipients(pid).filter(c => !hasAll(c)).map(c => c.id)]); // the list has a line for every customer who lacks a price: they are all ready to receive it (no marking step)
   // A price is "sent" for the people it is going to: when customers are marked to receive it, it counts as sent only if EVERY one of them already has it (user 2026-10-13: Tyson's Inner went to Aqua Terra on
@@ -4848,7 +4850,7 @@ function rqRenderRequestView(rows){
   const readyNew = sendRows.filter(r => r.calc && !r.proposed).length, confirmN = sendRows.length - readyNew;
   const selN = order.filter(c => rqReqSel.ids.has(c.id)).length;
   const resendCs = []; // a price already sent to a customer is never sent to him again (owner 2026-11-02: "no se puede repetir envío"): the product left Quotes and Live and lives in Offers
-  rqReqResendIds = resendCs.map(c => c.id);
+  rqReqResendIds = resendCs.map(c => c.id).concat(order.filter(c => rqReqResendCust.has(c.id)).map(c => c.id)); // + the customers the trader chose to get it AGAIN ("Send again")
   const rowsOk = priced.filter(r => r.calc && r.confirmed && !r.proposed && (!r.stale || inc(r)) && !r.na).length; // every price that can go out
   const readyN = readyNew || (resendCs.length ? rowsOk : 0);
   const everyoneHasIt = !readyNew && rowsOk > 0 && order.length > 0 && order.every(hasAll); // the price is ready and every buyer has it: tap a name to send it again
@@ -4859,7 +4861,7 @@ function rqRenderRequestView(rows){
   const liveRows = priced.filter(r => !r.na && (!r.stale || inc(r)));
   const usdOk = r => !!(r.calc && r.confirmed && !r.proposed);
   const hisRows = c => liveRows.filter(r => isPes(c) ? !r.proposed && !!rqPesosConfirmation(r.plant.id, r.pid, c.id) : usdOk(r)); // a pesos customer needs HIS confirmed QT only (owner 2026-11-19: the plants quote in USD, his QT is his); a USD customer needs the confirmed USD QT
-  const canSendHim = c => { const mine = hisRows(c); return mine.length > 0 && mine.some(r => !r.sentTo.some(x => x.id === c.id)); };
+  const canSendHim = c => { const mine = hisRows(c); return mine.length > 0 && (mine.some(r => !r.sentTo.some(x => x.id === c.id)) || rqReqResendCust.has(c.id)); };
   const markedCs = order.filter(c => rqReqSel.ids.has(c.id));
   const sendable = markedCs.filter(canSendHim);
   const waitingCs = markedCs.filter(c => !sendable.includes(c) && hisRows(c).length === 0); // WAITING = nothing confirmed for him yet (a USD price / his own pesos QT); a customer who already has every ready price is not waiting (owner 2026-11-15: IDE Foods and Real Foods already had Gold Creek's price and the hint said they "stay waiting")
@@ -5107,6 +5109,7 @@ function rqCleanCardsHtml(c){
 // the bar says exactly what goes out and what does not, and why. The buttons call the same rqRequestSend as before, with rqSpecialOn so the special prices reach his text, his picture and the offer recorded for him.
 // VIEW + the special price only: nothing is sent or written until the trader presses a send button and sees each message first.
 let rqSendCards = [];
+function rqSendAgainTo(cid){ rqReqResendCust.add(cid); rqRenderSheet(); } // the trader's choice, for ONE customer who already has every price
 function rqOpenSendScreen(){ rqSendScreen = true; rqSpecPop = null; rqRenderSheet(); }
 function rqCloseSendScreen(){ rqSendScreen = false; rqSpecPop = null; rqRenderSheet(); }
 async function rqSendScreenGo(channel, idx){
@@ -5189,7 +5192,13 @@ function rqSendScreenHtml(c){
   // what goes out and what does not, with the reason — before anything is sent
   const prs = g => g.rows.map(x => fmt(g, x.p).replace('MX$ ', 'MX$ ')).join(' / ');
   const goRow = cards.map(g => `<span class="chip${changed(g) ? ' sp' : ''}">${g.pes ? 'Pesos · ' + esc(g.names[0]) : changed(g) ? 'Special · ' + esc(g.names.join(', ')) : 'USD table · ' + g.ids.length + ' customers'} · ${esc(prs(g))}</span>`).join('');
-  const noRow = noCs.map(cu => `<span class="chip no">${esc(String(cu.trade_name).trim())} — ${isPes(cu) ? 'his pesos price is not confirmed in his QT' : 'no USD price confirmed in its QT'}</span>`).join('');
+  // a marked customer who does not go: either he already HAS every price he would receive (sent before: the rule is never to repeat a send by itself; "Send again" is the trader's choice, rqReqSendAgain, owner 2026-11-23) or his price is not confirmed
+  const hasAll = cu => { const mine = live.filter(r => isPes(cu) ? !!rqPesosConfirmation(r.plant.id, pid, cu.id) : !!(r.calc && r.confirmed)); return mine.length && mine.every(r => r.sentTo.some(x => x.id === cu.id)) ? mine : null; };
+  const noRow = noCs.map(cu => {
+    const nm = esc(String(cu.trade_name).trim()), mine = hasAll(cu);
+    if (mine) { const d = mine.map(r => ((rqSheetState.sentByCustomer[cu.id] || {})[r.plant.id + '|' + pid]) || '').filter(Boolean).sort().pop(); return `<span class="chip no">${nm} — already has this price${d ? ' (sent ' + esc(rqFmtDate(String(d).slice(0, 10))) + ')' : ''} <button type="button" class="again" onclick="rqSendAgainTo('${cu.id}')" title="Send it to him again, on purpose">Send again</button></span>`; }
+    return `<span class="chip no">${nm} — ${isPes(cu) ? 'his pesos price is not confirmed in his QT' : 'no USD price confirmed in its QT'}</span>`;
+  }).join('');
   const nGo = goCs.length, nWa = goCs.filter(cu => rqCanWhatsApp(cu, [pid])).length, nEm = goCs.filter(cu => rqCanEmail(cu, [pid])).length;
   const bar = `<div class="rqcl-out"><div class="row"><span class="lab">Goes out</span>${goRow || '<span class="muted">nothing is ready to go</span>'}</div>${noRow ? `<div class="row"><span class="lab no">Does not go</span>${noRow}</div>` : ''}`
     + `<div class="btns"><button type="button" ${nWa ? '' : 'disabled'} onclick="rqSendScreenGo('whatsapp')">WhatsApp · ${nWa}</button><button type="button" ${nEm ? '' : 'disabled'} onclick="rqSendScreenGo('email')">Email · ${nEm}</button><button type="button" class="alt" ${nGo ? '' : 'disabled'} onclick="rqSendScreenGo('both')">Both</button><span>One message per customer. You see each one before it goes; it is recorded only with “Yes, sent”.</span></div></div>`;
