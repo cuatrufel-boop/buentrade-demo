@@ -894,6 +894,47 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rqcl-send button.alt{border-color:rgba(90,170,255,.7);background:rgba(90,170,255,.14);color:#cfe6ff;}
   .rqcl-send button:disabled{opacity:.4;cursor:default;}
   .rqcl-send .more{border-style:dashed;padding:8px 14px;font-size:13px;}
+  .rqcl .oc.chg{border-color:rgba(255,200,118,.65);box-shadow:0 0 0 1px rgba(255,200,118,.22),0 14px 30px -18px rgba(255,200,118,.45);}
+  .rqcl .oc.no{border-style:dashed;}
+  .rqcl .oc-sg.c{background:#4a3710;border:1.5px solid #FFC876;}
+  .rqcl .oc-sg.c span{color:#FFC876;}
+  .rqcl .sb button.ed{border-color:rgba(255,200,118,.8);background:rgba(255,200,118,.16);color:#FFC876;cursor:pointer;}
+  .rqcl .sb button.ed:hover{background:rgba(255,200,118,.34);}
+  .rqcl .sb button.on{border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);color:#9ff0c0;cursor:pointer;}
+  .rqcl .sb button.off{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:rgba(255,255,255,.35);cursor:default;}
+  .rqcl .cl-bar{display:flex;align-items:center;gap:16px;margin:6px 0 18px;}
+  .rqcl .cl-bar .t{font:600 22px 'Space Grotesk',sans-serif;flex:1;text-align:center;}
+  .rqcl .cl-bar .back{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(90,170,255,.6);background:rgba(90,170,255,.12);color:#bfe0ff;font-size:20px;cursor:pointer;padding:0;}
+  .rqcl .how{border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);padding:12px 18px;margin:0 0 16px;font:500 14px/1.6 Inter,sans-serif;color:#dbe7fb;}
+  .rqcl .how b{color:#FFC876;}
+  .rqcl-out{position:sticky;bottom:14px;z-index:5;margin-top:18px;border-radius:18px;border:1.5px solid rgba(63,203,126,.6);background:linear-gradient(165deg,rgba(14,60,44,.97),rgba(10,30,34,.97));box-shadow:0 12px 30px -12px rgba(0,0,0,.7);padding:14px 20px;}
+  .rqcl-out .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0;font:500 13px Inter,sans-serif;}
+  .rqcl-out .lab{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#8fe3b4;min-width:112px;}
+  .rqcl-out .lab.no{color:#ff9d8f;}
+  .rqcl-out .chip{border-radius:99px;border:1px solid rgba(63,203,126,.6);background:rgba(63,203,126,.12);color:#d8ffe9;padding:5px 12px;font:600 12.5px 'IBM Plex Mono',monospace;}
+  .rqcl-out .chip.sp{border-color:rgba(255,200,118,.75);background:rgba(255,200,118,.12);color:#FFC876;}
+  .rqcl-out .chip.no{border-color:rgba(255,120,100,.7);background:rgba(255,120,100,.1);color:#ffb3a8;}
+  .rqcl-out .btns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;}
+  .rqcl-out .btns button{cursor:pointer;font:600 15px 'Space Grotesk',sans-serif;padding:11px 22px;border-radius:12px;border:1.5px solid rgba(63,203,126,.7);background:rgba(63,203,126,.16);color:#d8ffe9;}
+  .rqcl-out .btns button.alt{border-color:rgba(90,170,255,.7);background:rgba(90,170,255,.14);color:#cfe6ff;}
+  .rqcl-out .btns button:disabled{opacity:.4;cursor:default;}
+  .rqcl-out .btns span{color:var(--ink-soft);font:500 12px Inter,sans-serif;}
+  .rqcl-pbk{position:fixed;inset:0;z-index:60;}
+  .rqcl-pop{position:fixed;z-index:61;width:300px;border-radius:16px;border:1.5px solid rgba(255,200,118,.7);background:#0b1b3a;box-shadow:0 24px 60px -12px #000;padding:14px 16px;}
+  .rqcl-pop .pt{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#9fc4ee;}
+  .rqcl-pop .pn{font:600 18px 'Space Grotesk',sans-serif;margin:4px 0 10px;}
+  .rqcl-pop select{width:100%;padding:9px 10px;border-radius:10px;border:1.5px solid rgba(90,170,255,.6);background:#10213f;color:#fff;font:500 14px Inter,sans-serif;margin:4px 0 10px;}
+  .rqcl-pop .brand{border-top:1px solid rgba(255,255,255,.12);padding-top:8px;margin-top:6px;}
+  .rqcl-pop .brand .bn{display:flex;justify-content:space-between;font:600 15px 'Space Grotesk',sans-serif;}
+  .rqcl-pop .brand .bn span{font:500 12px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  .rqcl-pop .adj{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px 0;}
+  .rqcl-pop .adj button{width:40px;height:40px;border-radius:50%;cursor:pointer;border:1.5px solid rgba(90,170,255,.6);background:rgba(90,170,255,.12);color:#cfe6ff;font:600 20px/1 'Space Grotesk',sans-serif;padding:0;}
+  .rqcl-pop .adj input{width:110px;text-align:center;font:600 22px 'Space Grotesk',sans-serif;padding:8px 4px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;}
+  .rqcl-pop .adj input.chg{border-color:#FFC876;color:#FFC876;}
+  .rqcl-pop .ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .rqcl-pop .ft button{cursor:pointer;background:none;border:none;font:600 12px 'IBM Plex Mono',monospace;color:#9fc4ee;text-decoration:underline;}
+  .rqcl-pop .ft button.ok{background:rgba(63,203,126,.18);border:1.5px solid rgba(63,203,126,.7);color:#d8ffe9;text-decoration:none;border-radius:10px;padding:8px 16px;font:600 14px 'Space Grotesk',sans-serif;}
+
 
   /* ===== Who asked for it, as cards (owner 2026-12-01) ===== */
   html body .rqa{padding:12px 4px 4px;border-top:1px solid var(--line);}
@@ -3664,7 +3705,10 @@ function rqOpenSearchPalette(){
 }
 let rqPaletteBackupIds = [];
 // Opening a product from anywhere (Find Product, a table row, a Today link, a Live quotes row) is a fresh send: who is marked is decided again from that opening, never inherited.
-function rqResetRequestSelection(){ rqReqSel = { key: '', ids: null }; }
+const rqSpecial = {}; // product id → customer id → plant id → the special price (a number with cents) — see rqApplySpecial
+let rqSpecialOn = false, rqSendScreen = false, rqSpecPop = null; // rqSpecialOn: only while a send started from the send screen builds its messages
+function rqResetSpecialSend(){ rqSendScreen = false; rqSpecPop = null; Object.keys(rqSpecial).forEach(k => delete rqSpecial[k]); } // special prices belong to ONE send: they never reach another
+function rqResetRequestSelection(){ rqReqSel = { key: '', ids: null }; if (typeof rqResetSpecialSend === 'function') rqResetSpecialSend(); }
 function rqCloseSearchPalette(){
   const overlay = document.getElementById('rq_palette_overlay');
   const wasOpen = overlay.style.display !== 'none';
@@ -4973,6 +5017,7 @@ const RQ_CL_ICO = {
   down: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
   wa: '<svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.5z"/><path d="M9 9.5c.3 2.2 2.8 4.7 5 5l1.4-1.3-1.8-1-.9.7c-.8-.3-1.6-1.1-1.9-1.9l.7-.9-1-1.8z"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  pen: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
 };
 // the one line saying a customer was just saved as a buyer of this product (the only note of the clean screen; "already a product they buy" is not repeated every time)
 function rqCleanSavedNote(pid){
@@ -5047,11 +5092,116 @@ function rqCleanCardsHtml(c){
   // ----- the send bar: the same Email / WhatsApp / both of "Send the table" (rqRequestSend), to the customers marked -----
   const tickedN = order.filter(cu => rqReqSel.ids && rqReqSel.ids.has(cu.id)).length, allTicked = order.length > 0 && tickedN === order.length;
   const bar = `<div class="rqcl-send"><b>${readyN ? `${allTicked ? 'Send to all' : 'Send'} · ${readyN} confirmed price${readyN > 1 ? 's' : ''} · ${tickedN} customer${tickedN === 1 ? '' : 's'}` : 'Send · confirm a price first'}</b>${allTicked ? '' : `<button type="button" class="more" onclick="rqReqSelectAll()" title="Mark everyone who buys it">+ everyone who buys it (${order.length})</button>`}`
-    + `<button type="button" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqRequestSend('whatsapp')">WhatsApp</button>`
-    + `<button type="button" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqRequestSend('email')">Email</button>`
-    + `<button type="button" class="alt" ${canSend && (emailOk || waOk) && readyLines > 0 ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">Both</button></div>`;
+    + `<button type="button" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqOpenSendScreen()">WhatsApp</button>`
+    + `<button type="button" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqOpenSendScreen()">Email</button>`
+    + `<button type="button" class="alt" ${canSend && (emailOk || waOk) && readyLines > 0 ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqOpenSendScreen()">Both</button></div>`;
   const empty = !cards.length && !aucRows ? '<div class="rq-req-empty">Nothing left to send.</div>' : '';
   return `<div class="rqcl">${rqCleanSavedNote(pid)}${aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : ''}${cards.join('')}${empty}${sentFold}${bar}</div>`;
+}
+// ===== THE SEND SCREEN (owner 2026-12-02: "no hagas nada distinto, construye sin prisa lo que aprobé"; approved mockups/FIND-PRICE-F-cost-sale-edit.html) =====
+// What the three send buttons of the clean product screen open first: ONE Orders card per group of customers who will receive the same prices — the USD customers with the QT price are ONE card (same price for all), each pesos customer
+// has his own — with the PLANT COST on the left and the SALE PRICE he receives on the right; the pencil of a card changes the price of ONE customer (or of the whole card) by centavos, with NO QT (the numbers are already verified);
+// the bar says exactly what goes out and what does not, and why. The buttons call the same rqRequestSend as before, with rqSpecialOn so the special prices reach his text, his picture and the offer recorded for him.
+// VIEW + the special price only: nothing is sent or written until the trader presses a send button and sees each message first.
+let rqSendCards = [];
+function rqOpenSendScreen(){ rqSendScreen = true; rqSpecPop = null; rqRenderSheet(); }
+function rqCloseSendScreen(){ rqSendScreen = false; rqSpecPop = null; rqRenderSheet(); }
+async function rqSendScreenGo(channel, idx){
+  const card = idx == null ? null : rqSendCards[idx];
+  const prev = rqReqSel.ids ? new Set(rqReqSel.ids) : null;
+  if (card) rqReqSel.ids = new Set(card.ids); // the pencil / icons of ONE card send only to the customers of that card
+  rqSpecialOn = true;
+  try { await rqRequestSend(channel); }
+  finally { rqSpecialOn = false; if (card && prev && rqReqSel.ids) rqReqSel.ids = prev; }
+}
+function rqSpecOpen(ev, idx){
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  const card = rqSendCards[idx]; if (!card) return;
+  const r = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
+  rqSpecPop = { idx, who: 'all', tmp: card.rows.map(x => ({ ...x })), top: r ? Math.min(window.innerHeight - 330, r.bottom + 8) : 120, left: r ? Math.max(12, Math.min(window.innerWidth - 332, r.left + r.width / 2 - 150)) : 120 };
+  rqRenderSheet();
+}
+function rqSpecClose(){ rqSpecPop = null; rqRenderSheet(); }
+function rqSpecWho(v){ if (rqSpecPop) { rqSpecPop.who = v; rqRenderSheet(); } }
+function rqSpecBump(j, d){ if (rqSpecPop && rqSpecPop.tmp[j]) { rqSpecPop.tmp[j].p = Math.round(Math.max(0, rqSpecPop.tmp[j].p + d * 0.01) * 100) / 100; rqRenderSheet(); } }
+function rqSpecSet(j, v){ const x = parseFloat(v); if (rqSpecPop && rqSpecPop.tmp[j] && x > 0) { rqSpecPop.tmp[j].p = Math.round(x * 100) / 100; rqRenderSheet(); } }
+function rqSpecBack(){ if (rqSpecPop) { rqSpecPop.tmp.forEach(x => { x.p = x.q; }); rqRenderSheet(); } }
+function rqSpecApply(){
+  const pop = rqSpecPop, card = pop && rqSendCards[pop.idx], pid = rqActiveProductFilterIds[0];
+  if (!card || !pid) { rqSpecClose(); return; }
+  const ids = pop.who === 'all' ? card.ids : [pop.who];
+  ids.forEach(cid => pop.tmp.forEach(x => rqSpecialSet(pid, cid, x.plantId, Math.round(x.p * 100) !== Math.round(x.q * 100) ? Math.round(x.p * 100) / 100 : null)));
+  rqSpecPop = null; rqRenderSheet();
+}
+function rqSendScreenHtml(c){
+  const { pid, order, isPes } = c, esc = escapeHtml, I = RQ_CL_ICO;
+  const f2 = n => Number(n).toFixed(2), r2 = n => Math.round(n * 100) / 100;
+  const live = rqSheetRows().filter(r => r.kind === 'priced' && r.pid === pid && !r.na && !r.proposed && (!r.stale || (typeof rqReqOld !== 'undefined' && rqReqOld.has(r.key))));
+  // the lines one customer receives: a USD customer the confirmed USD price of each brand, a pesos customer the price of HIS own QT; p = what he will receive (the QT price unless a special price was set)
+  const linesOf = cu => live.map(r => {
+    let q = null;
+    if (isPes(cu)) { const k = rqPesosConfirmation(r.plant.id, pid, cu.id); if (k) q = Number(k.calc.pesosQt.perKg); }
+    else if (r.calc && r.confirmed) q = Number(r.calc.salePerLb);
+    if (q == null) return null;
+    const sp = rqSpecialOf(pid, cu.id, r.plant.id);
+    return { plantId: r.plant.id, b: r.plant.name.trim(), q, p: sp > 0 ? sp : q, cost: Number(r.price) };
+  }).filter(Boolean).sort((x, y) => y.q - x.q || x.b.localeCompare(y.b)); // highest → lowest, as the message
+  const marked = order.filter(cu => rqReqSel.ids && rqReqSel.ids.has(cu.id)), ready = new Set(rqReqReadyIds);
+  const goCs = marked.filter(cu => ready.has(cu.id)), noCs = marked.filter(cu => !ready.has(cu.id));
+  const groups = new Map();
+  goCs.forEach(cu => {
+    const rows = linesOf(cu); if (!rows.length) return;
+    const pes = isPes(cu), key = pes ? 'P' + cu.id : 'U|' + rows.map(x => x.plantId + ':' + f2(x.p)).join(',');
+    if (!groups.has(key)) groups.set(key, { pes, ids: [], names: [], rows, cu });
+    const g = groups.get(key); g.ids.push(cu.id); g.names.push(String(cu.trade_name).trim());
+  });
+  const changed = g => g.rows.some(x => r2(x.p) !== r2(x.q));
+  const all = [...groups.values()];
+  const cards = all.filter(g => !g.pes && changed(g)).concat(all.filter(g => !g.pes && !changed(g)), all.filter(g => g.pes && changed(g)), all.filter(g => g.pes && !changed(g)));
+  rqSendCards = cards;
+  const cur = g => g.pes ? 'MX$ ' : '$', fmt = (g, n) => cur(g) + f2(n);
+  const delta = g => { const d = g.rows.map(x => r2(x.p - x.q)).filter(x => x !== 0); if (!d.length) return ''; const mx = d.reduce((a, x) => Math.abs(x) > Math.abs(a) ? x : a, 0); return (mx > 0 ? '+' : '−') + cur(g).trim() + Math.abs(mx).toFixed(2); };
+  const cardHtml = (g, i) => {
+    const ch = changed(g), base = !g.pes && !ch, lo = Math.min(...g.rows.map(x => x.p)), cost = Math.min(...g.rows.map(x => x.cost));
+    const title = g.pes ? g.names[0] : (g.ids.length === 1 ? g.names[0] : 'USD customers');
+    const rib = `<div class="oc-rib" style="--n:${g.rows.length}">${g.rows.map(x => { const x2 = r2(x.p) !== r2(x.q); return `<div class="oc-sg ${x2 ? 'c' : 'd'}" data-tip="${esc(x.b + ' · plant $' + f2(x.cost) + ' → sale ' + fmt(g, x.p) + (x2 ? ' (QT ' + fmt(g, x.q) + ')' : ''))}" onclick="rqSpecOpen(event,${i})"><span>${esc(x.b.split(' ')[0])} · ${esc(fmt(g, x.p))}</span></div>`; }).join('')}</div>`;
+    const who = g.ids.length > 1 ? `<div class="oc-city"><div class="t">${I.shield}<b>${g.ids.length} customers</b></div><small title="${esc(g.names.join(', '))}">${esc(g.names.slice(0, 2).join(', '))}${g.names.length > 2 ? ' …' : ''}</small></div>`
+      : `<div class="oc-city"><div class="t">${I.pin}<b>${esc(g.pes ? rqPesosCityName(g.cu) : 'USD customer')}</b></div><small>${esc(g.names[0].split(' ')[0])}</small></div>`;
+    const waOn = g.ids.some(id => { const cu = order.find(o => o.id === id); return cu && rqCanWhatsApp(cu, [pid]); }), emOn = g.ids.some(id => { const cu = order.find(o => o.id === id); return cu && rqCanEmail(cu, [pid]); });
+    const ic = (on, ch, ico, t) => `<button type="button" class="${on ? 'on' : 'off'}" title="${on ? t : 'No ' + (ch === 'email' ? 'email' : 'WhatsApp') + ' on file'}" ${on ? `onclick="rqSendScreenGo('${ch}',${i})"` : 'disabled'}>${ico}</button>`;
+    return `<div class="oc${ch ? ' chg' : ''}"><div class="oc-tk p"><div class="oc-box"><div class="k">${I.up} PLANT COST</div><div class="d">$${f2(cost)}</div><div class="m">per lb · ${g.rows.length} brand${g.rows.length > 1 ? 's' : ''}</div></div>${who}</div>`
+      + `<div class="oc-meta"><span class="on">${!g.pes && ch && g.ids.length === 1 ? 'SPECIAL PRICE · ' : ''}${base ? 'SAME PRICE FOR ALL' : g.pes ? 'HIS OWN PRICE · PESOS' : 'HIS OWN PRICE · USD'}</span><h3><span>${esc(title)}${g.ids.length > 1 ? ' · ' + g.ids.length : ''}</span> ${ch ? `<span class="oc-pill stg act"><i></i>PRICE CHANGED ${delta(g)}</span>` : `<span class="oc-pill ok">${I.check} QT PRICE</span>`}</h3><div class="sub">${esc(rqProductName(pid))}</div>`
+      + `<div class="oc-route"><div class="oc-rl"><div class="oc-node o">${I.pin}</div>${rib}<div class="oc-node d">${I.shield}</div></div><div class="oc-nx">${ch ? '<span class="oc-np act"><i></i>NEXT · SEND WITH THIS PRICE</span>' : '<span class="oc-np ev"><i></i>SENT WITH THE QT PRICE</span>'}</div></div></div>`
+      + `<div class="oc-tk d"><div class="oc-box ${ch ? 'amber' : 'green'}"><div class="k">${I.down} SALE PRICE</div><div class="d">${esc(fmt(g, lo))}</div><div class="m">${ch ? 'changed' : 'from the QT'}</div></div><div class="sb"><button type="button" class="ed" title="Change the price" onclick="rqSpecOpen(event,${i})">${I.pen}</button>${ic(waOn, 'whatsapp', I.wa, 'WhatsApp — you see it first')}${ic(emOn, 'email', I.mail, 'Email — you see it first')}</div></div></div>`;
+  };
+  // a pesos customer marked whose own QT is not confirmed: his card says so and its step opens HIS pesos QT
+  const noCard = cu => {
+    const firstLacking = live.find(r => !rqPesosConfirmation(r.plant.id, pid, cu.id)), nm = String(cu.trade_name).trim();
+    if (!isPes(cu) || !firstLacking) return '';
+    return `<div class="oc no"><div class="oc-tk p"><div class="oc-box"><div class="k">${I.up} PLANT COST</div><div class="d">$${f2(Math.min(...live.map(r => Number(r.price))))}</div><div class="m">per lb · ${live.length} brand${live.length > 1 ? 's' : ''}</div></div><div class="oc-city"><div class="t">${I.pin}<b>${esc(rqPesosCityName(cu))}</b></div><small>${esc(nm.split(' ')[0])}</small></div></div>`
+      + `<div class="oc-meta"><span class="on">HIS OWN PRICE · PESOS</span><h3><span>${esc(nm)}</span> <span class="oc-pill stg act"><i></i>NEEDS HIS QT</span></h3><div class="sub">${esc(rqProductName(pid))}</div><div class="oc-route"><div class="oc-rl"><div class="oc-node o">${I.pin}</div><div class="oc-rib" style="--n:1"><div class="oc-sg a" data-tip="Open his pesos QT and confirm" onclick="rqBrandOpenPesos('${pid}','${firstLacking.plant.id}','${cu.id}')"><span>${esc(firstLacking.plant.name.trim().split(' ')[0])} · not confirmed</span></div></div><div class="oc-node d">${I.shield}</div></div><div class="oc-nx"><span class="oc-np act"><i></i>NEXT · OPEN HIS PESOS QT</span></div></div></div>`
+      + `<div class="oc-tk d"><div class="oc-box shade"><div class="k">${I.down} SALE PRICE</div><div class="d">—</div><div class="m">not confirmed</div></div><div class="sb"><button type="button" class="off" disabled title="Confirm his pesos price in his QT first">${I.pen}</button><button type="button" class="off" disabled>${I.wa}</button><button type="button" class="off" disabled>${I.mail}</button></div></div></div>`;
+  };
+  const noHtml = noCs.map(noCard).join('');
+  // what goes out and what does not, with the reason — before anything is sent
+  const prs = g => g.rows.map(x => fmt(g, x.p).replace('MX$ ', 'MX$ ')).join(' / ');
+  const goRow = cards.map(g => `<span class="chip${changed(g) ? ' sp' : ''}">${g.pes ? 'Pesos · ' + esc(g.names[0]) : changed(g) ? 'Special · ' + esc(g.names.join(', ')) : 'USD table · ' + g.ids.length + ' customers'} · ${esc(prs(g))}</span>`).join('');
+  const noRow = noCs.map(cu => `<span class="chip no">${esc(String(cu.trade_name).trim())} — ${isPes(cu) ? 'his pesos price is not confirmed in his QT' : 'no USD price confirmed in its QT'}</span>`).join('');
+  const nGo = goCs.length, nWa = goCs.filter(cu => rqCanWhatsApp(cu, [pid])).length, nEm = goCs.filter(cu => rqCanEmail(cu, [pid])).length;
+  const bar = `<div class="rqcl-out"><div class="row"><span class="lab">Goes out</span>${goRow || '<span class="muted">nothing is ready to go</span>'}</div>${noRow ? `<div class="row"><span class="lab no">Does not go</span>${noRow}</div>` : ''}`
+    + `<div class="btns"><button type="button" ${nWa ? '' : 'disabled'} onclick="rqSendScreenGo('whatsapp')">WhatsApp · ${nWa}</button><button type="button" ${nEm ? '' : 'disabled'} onclick="rqSendScreenGo('email')">Email · ${nEm}</button><button type="button" class="alt" ${nGo ? '' : 'disabled'} onclick="rqSendScreenGo('both')">Both</button><span>One message per customer. You see each one before it goes; it is recorded only with “Yes, sent”.</span></div></div>`;
+  // the pencil: the brands of the card with − / + by one centavo; on the USD card "For": all of them or ONE customer
+  let pop = '';
+  if (rqSpecPop && rqSendCards[rqSpecPop.idx]) {
+    const g = rqSendCards[rqSpecPop.idx], pp = rqSpecPop, multi = g.ids.length > 1 && !g.pes;
+    pop = `<div class="rqcl-pbk" onclick="rqSpecClose()"></div><div class="rqcl-pop" style="top:${pp.top}px;left:${pp.left}px" onclick="event.stopPropagation()"><div class="pt">Change the price</div><div class="pn">${esc(g.pes ? g.names[0] : (g.ids.length === 1 ? g.names[0] : 'USD customers'))}${g.ids.length > 1 ? ' · ' + g.ids.length : ''}</div>`
+      + (multi ? `<div class="pt">For</div><select onchange="rqSpecWho(this.value)"><option value="all"${pp.who === 'all' ? ' selected' : ''}>All ${g.ids.length} USD customers</option>${g.ids.map((id, k) => `<option value="${id}"${pp.who === id ? ' selected' : ''}>Only ${esc(g.names[k])}</option>`).join('')}</select>` : '')
+      + pp.tmp.map((x, j) => `<div class="brand"><div class="bn">${esc(x.b)}<span>plant $${f2(x.cost)} · QT ${esc(fmt(g, x.q))}</span></div><div class="adj"><button type="button" onclick="rqSpecBump(${j},-1)">−</button><input class="${r2(x.p) !== r2(x.q) ? 'chg' : ''}" value="${f2(x.p)}" onchange="rqSpecSet(${j},this.value)"><button type="button" onclick="rqSpecBump(${j},1)">+</button></div></div>`).join('')
+      + `<div class="ft"><button type="button" onclick="rqSpecBack()">back to the QT prices</button><button type="button" class="ok" onclick="rqSpecApply()">OK</button></div></div>`;
+  }
+  return `<div class="rqcl cl"><div class="cl-bar"><button type="button" class="back" onclick="rqCloseSendScreen()" title="Back to the product">←</button><span class="t">Send · ${esc(rqProductName(pid))}</span></div>`
+    + `<div class="how"><b>How to read each card.</b> Left box = what the PLANT charges us (cost, from the plant's price). Right box = the SALE PRICE the customer receives (the price you confirmed in the QT). USD customers all get the same price, so they are ONE card; each pesos customer has his own card. <b>To change a price:</b> press the ✎ pencil of the card. On the USD card it asks "for whom": all of them, or ONE customer (he then gets his own card). Nothing changes for the others.</div>`
+    + cards.map(cardHtml).join('') + noHtml + bar + pop + '</div>';
 }
 function rqBrandCardsHtml(x){
   const { pid, sheet, sendRows, stale, pending, order, isPes, mailIco, waIco, remindN, hints, canSend, emailOk, waOk, noEmail, noWa } = x;
@@ -5169,6 +5319,7 @@ function rqBrandCardsHtml(x){
         <div class="rqc-btns"><button type="button" class="rq-customer-bulk-btn email" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}" onclick="rqRequestSend('email')">${mailIco} Email</button><button type="button" class="rq-customer-bulk-btn whatsapp" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}" onclick="rqRequestSend('whatsapp')">${waIco} WhatsApp</button></div>
         ${readyLines > 0 ? `<button type="button" class="rqc-both" ${canSend && (emailOk || waOk) ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">Both in one window</button>` : ''}</div></div>` : '';
   const nothing = !todayCards.length && !aucRows ? ((sentFold || oldCards.length || posN || waitN) ? '<div class="rq-req-empty">Nothing left to send.</div>' : '<div class="rq-req-empty">Nothing waiting here — what was sent is in Offers, and no plant is waiting for a price.</div>') : '';
+  if (typeof RQ_CLEAN_CARDS !== 'undefined' && RQ_CLEAN_CARDS && rqSendScreen && typeof rqSendScreenHtml === 'function') return rqSendScreenHtml({ pid, order, isPes });
   if (typeof RQ_CLEAN_CARDS !== 'undefined' && RQ_CLEAN_CARDS && typeof rqCleanCardsHtml === 'function') return rqCleanCardsHtml({ pid, sorted, stale, pending, order, isPes, sheet, ansFor, rowTip, recent, sentFold, aucRows, canSend, emailOk, waOk, noEmail, noWa }); // owner 2026-12-02: the approved clean screen; RQ_CLEAN_CARDS = false brings the screen before it back
   const numbersHtml = typeof RQ_ASKED_NUMBERS !== 'undefined' && RQ_ASKED_NUMBERS && typeof rqAskedNumbersHtml === 'function' ? rqAskedNumbersHtml(pid, sendRows) : '';
   // "Send to all": the same Email / WhatsApp / both of "Send the table" (same functions, same conditions), on the customers ticked; one tap adds everyone who buys it (rqReqSelectAll) — nothing is sent to anyone he did not tick
@@ -9739,11 +9890,29 @@ function rqUnsentPlantsFor(customerId, sentByCustomer, filterProductIds, filterP
 // that gate passes: every plant this customer is linked to that's priced right now, old and new
 // together, so the newest message is always the complete, ranked picture on its own — nothing
 // earlier ever needs to be dug up to compare and bid.
+// ===== A SPECIAL PRICE FOR ONE CUSTOMER (owner 2026-12-02: "poner más o menos centavos a determinado cliente" at the moment of sending; the numbers are already verified in the QT; approved mockups/FIND-PRICE-F-cost-sale-edit.html) =====
+// The QT price stays the price of everyone; a special price is set on the send screen for ONE customer × brand (USD $/lb or, for a pesos customer, MX$/kg) and changes ONLY that customer's own lines: his text, his picture, the offer recorded for him
+// (sale_per_lb / sale_per_kg_mxn and the totals) — all of them are built from the entry this function returns. It applies ONLY while a send started from the send screen builds its messages (rqSpecialOn), never to a send from anywhere else.
+const rqSpecialOf = (pid, cid, plantId) => ((rqSpecial[pid] || {})[cid] || {})[plantId];
+function rqSpecialSet(pid, cid, plantId, v){
+  if (!(v > 0)) { if (rqSpecial[pid] && rqSpecial[pid][cid]) { delete rqSpecial[pid][cid][plantId]; if (!Object.keys(rqSpecial[pid][cid]).length) delete rqSpecial[pid][cid]; } return; }
+  ((rqSpecial[pid] = rqSpecial[pid] || {})[cid] = rqSpecial[pid][cid] || {})[plantId] = v;
+}
+function rqApplySpecial(customerId, it){
+  if (!rqSpecialOn || !it || !it.plant || !it.calc) return it;
+  const v = rqSpecialOf(it.plant.rqProductId, customerId, it.plant.id);
+  if (!(v > 0)) return it;
+  if (it.calc.mxn) { const m = it.calc.mxn; return { ...it, rqSpecial: true, calc: { ...it.calc, mxn: { ...m, perKg: v, total: m.perKg > 0 ? m.total * v / m.perKg : m.total } } }; }
+  const old = Number(it.calc.salePerLb);
+  return { ...it, rqSpecial: true, calc: { ...it.calc, salePerLb: v, totalSale: old > 0 ? Number(it.calc.totalSale) * v / old : it.calc.totalSale } };
+}
 function rqCustomerOfferPlantsFor(customerId, filterProductIds, filterPlantIds){
   const ownedProductIds = rqCustomerProductIds[customerId];
   // a pesos customer's lines are only the plants confirmed in HIS own QT, in his currency; brands go highest → lowest in that currency
-  return rqPricedPlantsSorted(filterProductIds, filterPlantIds).filter(({ plant }) =>
+  const lines = rqPricedPlantsSorted(filterProductIds, filterPlantIds).filter(({ plant }) =>
     !ownedProductIds || ownedProductIds.has(plant.rqProductId)).map(it => rqWithPesos(customerId, it)).filter(Boolean).sort((a, b) => rqLinePrice(b.calc) - rqLinePrice(a.calc));
+  // a special price of ONE customer (see rqApplySpecial) only while a send from the send screen builds its messages; his lines are put in order again in his own currency
+  return typeof rqSpecialOn !== 'undefined' && rqSpecialOn ? lines.map(it => rqApplySpecial(customerId, it)).sort((a, b) => rqLinePrice(b.calc) - rqLinePrice(a.calc)) : lines;
 }
 
 // Same download-then-drag-in pattern as offers.html's WhatsApp cards — a wa.me link can only
