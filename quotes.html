@@ -724,6 +724,177 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqn-ok:hover{background:rgba(255,200,118,.3);}
   html body .rqn-open{cursor:pointer;background:rgba(90,170,255,.12);border:1.5px solid rgba(90,170,255,.6);color:#bfe0ff;}
   html body .rqn-open:hover{background:rgba(90,170,255,.3);}
+  .oc-list{display:grid;gap:16px;}
+  .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
+  .oc:hover{border-color:rgba(90,170,255,.45);}
+  .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
+  .oc:hover::before{opacity:1;}
+  .oc:hover{z-index:30;}
+  .oc>*{position:relative;min-width:0;}
+  .oc-dt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;padding:8px 6px;border-radius:12px;border:1.5px solid rgba(90,170,255,.35);background:rgba(90,170,255,.07);font-family:'IBM Plex Mono',monospace;}
+  .oc-dt small{font-size:10.5px;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;}
+  .oc-dt b{font:700 22px 'Space Grotesk',sans-serif;line-height:1.05;}
+  .oc-dt.soon{border-color:rgba(255,200,118,.6);background:rgba(255,200,118,.1);color:var(--amber);animation:ocPulse 2s infinite;}
+  .oc-dt.done{border-color:rgba(63,203,126,.45);background:rgba(63,203,126,.07);color:var(--green-bright);}
+  @keyframes ocPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,200,118,.35);}50%{box-shadow:0 0 0 7px rgba(255,200,118,0);}}
+  .oc-rel{font:500 11px 'IBM Plex Mono',monospace;margin-top:3px;display:block;text-align:center;color:var(--ink-soft);}
+  .oc-rel.soon{color:var(--amber);}
+  .oc-meta .on{font:600 13px 'IBM Plex Mono',monospace;color:var(--ink-soft);cursor:pointer;}
+  .oc-meta h3{font:600 20px 'Space Grotesk',sans-serif;margin:2px 0;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .oc-meta .sub{margin:0;color:var(--ink-soft);}
+  .oc-plant{position:relative;display:inline-flex;align-items:center;gap:7px;color:var(--ink-soft);cursor:default;border-bottom:1px dashed rgba(255,255,255,.3);padding-bottom:1px;}
+  .oc-plant:hover{color:var(--ink);}
+  .oc-pop{position:absolute;left:0;top:calc(100% + 10px);z-index:20;min-width:250px;padding:14px 16px;border-radius:14px;border:1.5px solid rgba(255,200,118,.5);background:rgba(8,20,42,.96);box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 30px rgba(255,200,118,.1);opacity:0;transform:translateY(-4px);pointer-events:none;transition:.18s;color:var(--ink);text-align:left;}
+  .oc-pop.gr{border-color:rgba(63,203,126,.55);box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 30px rgba(63,203,126,.12);}
+  .oc-plant:hover .oc-pop{opacity:1;transform:none;}
+  .oc-pop .k{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;}
+  .oc-pop .v{font:700 19px 'Space Grotesk',sans-serif;margin:3px 0 8px;display:flex;align-items:center;gap:8px;color:var(--amber);}
+  .oc-pop.gr .v{color:var(--green-bright);}
+  .oc-pop .s{font:500 12px Inter,sans-serif;color:var(--ink-soft);display:flex;gap:7px;align-items:center;}
+  .oc svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  .oc-route{margin-top:16px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;}
+  .oc-stop{display:flex;align-items:center;gap:10px;}
+  .oc-stop .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px solid;font-size:16px;}
+  .oc-stop.p .dot{color:var(--amber);border-color:rgba(255,200,118,.6);background:rgba(255,200,118,.08);}
+  .oc-stop.c .dot{color:var(--green-bright);border-color:rgba(63,203,126,.6);background:rgba(63,203,126,.08);}
+  .oc-stop b{display:block;font:600 14px Inter,sans-serif;line-height:1.15;}
+  .oc-stop small{font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  .oc-stop.c{text-align:right;flex-direction:row-reverse;}
+  .oc-lane{position:relative;height:40px;display:flex;align-items:center;}
+  .oc-lane::before{content:"";position:absolute;left:0;right:0;height:4px;border-radius:6px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
+  .oc-lane::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.2);}
+  .oc-lane .fill{position:absolute;left:0;z-index:1;height:4px;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#FFC876,#5AAAFF 55%,#3FCB7E);box-shadow:0 0 22px rgba(90,170,255,.7);transition:width 2.2s cubic-bezier(.2,.8,.2,1);}
+  .oc-lane .fill.mv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 8px,transparent 8px 20px);animation:ocRoad 1s linear infinite;mix-blend-mode:overlay;}
+  .oc-lane .fill.full{background:linear-gradient(90deg,#FFC876,#3FCB7E);box-shadow:0 0 22px rgba(63,203,126,.7);}
+  .oc-lane .fill.hide{display:none;}
+  @keyframes ocRoad{to{background-position:20px 0;}}
+  .oc-lane .tr{position:absolute;top:50%;z-index:3;transform:translate(-50%,-50%);transition:left 2.2s cubic-bezier(.2,.8,.2,1);}
+  .oc-lane .tr .b{position:relative;z-index:2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#0b1a36;border:2px solid var(--blue-bright);color:var(--blue-bright);box-shadow:0 0 26px rgba(90,170,255,.6);}
+  .oc-lane .tr.go .b{border-color:#7CF0AE;color:#7CF0AE;animation:ocBob 1.2s ease-in-out infinite,ocBlink 1.2s infinite;}
+  .oc-lane .tr.go::before{content:"";position:absolute;left:34px;top:50%;width:90px;height:44px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(255,240,190,.45),transparent);clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);filter:blur(2px);animation:ocBeam 1.2s ease-in-out infinite;}
+  .oc-lane .tr.go::after{content:"";position:absolute;right:38px;top:50%;width:70px;height:2px;transform:translateY(-50%);z-index:1;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 14px,transparent 14px 22px);-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000);animation:ocSpeed .5s linear infinite;}
+  .oc-lane .tr.wait .b{border-color:rgba(90,170,255,.55);}
+  .oc-lane .tr.wait .b::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--blue-bright);animation:ocRing 2.2s ease-out infinite;}
+  .oc-lane .tr.dim .b{border:2px dashed rgba(255,255,255,.35);color:var(--ink-soft);box-shadow:none;background:#0d1730;}
+  @keyframes ocBob{0%,100%{transform:translateY(-1px);}50%{transform:translateY(1px);}}
+  @keyframes ocBeam{0%,100%{opacity:.9;}50%{opacity:.45;}}
+  @keyframes ocSpeed{to{background-position:-22px 0;}}
+  @keyframes ocRing{0%{transform:scale(1);opacity:.8;}100%{transform:scale(1.9);opacity:0;}}
+  @keyframes ocBlink{0%,100%{box-shadow:0 0 0 0 rgba(63,203,126,.6);opacity:1;}50%{box-shadow:0 0 0 8px rgba(63,203,126,0);opacity:.6;}}
+  @keyframes ocDot{0%,100%{opacity:1;}50%{opacity:.15;}}
+  .oc-lane .tr.ok .b{border-color:var(--green-bright);color:var(--green-bright);box-shadow:0 0 26px rgba(63,203,126,.6);}
+  .oc-act{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:190px;}
+  .oc-act small{font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  .oc-btn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;font:600 12.5px Inter,sans-serif;border:1.5px solid;transition:.15s;white-space:nowrap;}
+  .oc-btn.b{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
+  .oc-btn.b:hover{background:rgba(90,170,255,.26);border-color:var(--blue-bright);}
+  .oc-btn.a{color:#1a1203;border-color:transparent;background:linear-gradient(90deg,#FFC876,#FFE0A8);box-shadow:0 8px 24px -8px rgba(255,200,118,.8);}
+  .oc-btn.a:hover{transform:translateY(-1px);box-shadow:0 12px 28px -8px rgba(255,200,118,.9);}
+  .oc-done{display:inline-flex;align-items:center;gap:8px;font:600 12.5px Inter,sans-serif;color:var(--green-bright);}
+  .oc-rail{display:flex;align-items:center;margin-top:3px;}
+  .oc-rail i{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.25);position:relative;flex-shrink:0;cursor:help;}
+  .oc-rail i.d{background:var(--green-bright);border-color:var(--green-bright);}
+  .oc-rail i.c{border-color:var(--blue-bright);background:var(--blue-bright);animation:ocPing 1.8s infinite;}
+  .oc-rail u{height:2px;width:8px;background:rgba(255,255,255,.15);flex-shrink:0;}
+  .oc-rail u.d{background:var(--green-bright);}
+  @keyframes ocPing{0%{box-shadow:0 0 0 0 rgba(90,170,255,.55);}100%{box-shadow:0 0 0 9px rgba(90,170,255,0);}}
+  .oc-rail i[data-t]:hover::after{content:attr(data-t);position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:500 10.5px 'IBM Plex Mono',monospace;background:#0b1730;border:1px solid var(--line);border-radius:6px;padding:3px 7px;white-space:nowrap;z-index:5;}
+  @property --oca{syntax:'<angle>';initial-value:0deg;inherits:false;}
+  .oc.live{border-color:rgba(63,203,126,.35);box-shadow:0 24px 70px -22px rgba(63,203,126,.35),inset 0 1px 0 rgba(255,255,255,.08);}
+  .oc.live::after{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--oca),transparent 0 62%,rgba(63,203,126,.95) 82%,rgba(160,255,200,1) 88%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ocSpin 5s linear infinite;}
+  @keyframes ocSpin{to{--oca:360deg;}}
+  .oc-tk{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;}
+  .oc-box{position:relative;width:100%;padding:6px 6px 7px;border-radius:12px;border:1px solid rgba(90,170,255,.4);overflow:hidden;background:linear-gradient(165deg,rgba(90,170,255,.20),rgba(90,170,255,.04) 70%);box-shadow:0 6px 18px -10px rgba(90,170,255,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  .oc-box::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:ocShine 5.5s ease-in-out infinite;}
+  @keyframes ocShine{0%,70%{left:-80%;}100%{left:140%;}}
+  .oc-box .k{display:flex;align-items:center;justify-content:center;gap:4px;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--blue-bright);}
+  .oc-box .m{font:400 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;margin-top:1px;}
+  .oc-box .d{font:600 26px/1.05 'Space Grotesk',sans-serif;margin:2px 0 0;letter-spacing:-.02em;}
+  .oc-box .w{font:400 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase;}
+  .oc-box .r{display:block;margin-top:3px;font:400 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  .oc-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);box-shadow:0 6px 18px -10px rgba(255,200,118,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  .oc-box.amber .k,.oc-box.amber .r{color:var(--amber);}
+  .oc-box.green{border-color:rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);box-shadow:0 6px 18px -10px rgba(63,203,126,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  .oc-box.green .k,.oc-box.green .r{color:var(--green-bright);}
+  .oc-box.pulse{animation:ocBoxPulse 2.2s infinite;}
+  @keyframes ocBoxPulse{0%,100%{box-shadow:0 6px 18px -10px rgba(255,200,118,.5),0 0 0 0 rgba(255,200,118,.4);}50%{box-shadow:0 6px 18px -10px rgba(255,200,118,.5),0 0 0 7px rgba(255,200,118,0);}}
+  .oc-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);box-shadow:none;padding-bottom:17px;}
+  .oc-box.shade::before{display:none;}
+  .oc-box.shade .k{color:var(--ink-soft);}
+  .oc-box.shade .d{color:rgba(255,255,255,.55);text-shadow:none;}
+  .oc-flag{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);white-space:nowrap;font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#0A2547;background:linear-gradient(90deg,#FFC876,#FFE2AE);border-radius:8px 8px 0 0;padding:2px 8px 1px;box-shadow:0 0 18px rgba(255,200,118,.6);}
+  .oc-city{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;}
+  .oc-city{width:100%;}
+  .oc-city .t{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;}
+  .oc-city b{font:500 12px Inter,sans-serif;line-height:1.2;min-width:0;overflow-wrap:anywhere;}
+  .oc-city small{max-width:112px;}
+  .oc-city .t svg{font-size:15px;color:var(--amber);}
+  .oc-tk.d .oc-city .t svg{color:var(--green-bright);}
+  .oc-city.plant .t svg{color:var(--ink-soft);}
+  .oc-city small{font:500 10.5px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  .oc-rib{position:relative;display:grid;grid-template-columns:repeat(var(--n,9),1fr);gap:5px;align-items:center;height:40px;margin:0 4px;}
+  .oc-sg{position:relative;height:12px;border-radius:7px;background:rgba(255,255,255,.12);}
+  .oc-sg.d{background:linear-gradient(90deg,#3FCB7E,#5fe3a0);}
+  .oc-sg.a{background:#0d3a34;border:1.5px solid #3FCB7E;animation:ocSgG 1.4s infinite;} .oc-sg.e{background:#0f2a5a;border:1.5px solid #5AAAFF;animation:ocSgB 2.4s infinite;}
+  @keyframes ocSgG{0%,100%{box-shadow:0 0 0 0 rgba(63,203,126,.8);}50%{box-shadow:0 0 0 7px rgba(63,203,126,0);}} @keyframes ocSgB{0%,100%{box-shadow:0 0 0 0 rgba(90,170,255,.8);}50%{box-shadow:0 0 0 7px rgba(90,170,255,0);}}
+  .oc-sg span{position:absolute;top:19px;left:50%;transform:translateX(-50%);font:600 10px Inter,sans-serif;color:var(--ink-soft);white-space:nowrap;} .oc-sg.d span{color:#9fe8bd;} .oc-sg.a span,.oc-sg.e span{color:#fff;}
+  .oc-sg[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 24px);left:50%;transform:translateX(-50%) translateY(4px);white-space:pre;font:600 11.5px Inter,sans-serif;color:#fff;background:#0b1a36;border:1px solid rgba(90,170,255,.6);border-radius:9px;padding:6px 11px;opacity:0;pointer-events:none;transition:.15s;z-index:30;text-align:center;line-height:1.4;} .oc-sg[data-tip]:hover::after{opacity:1;transform:translateX(-50%);}
+  .oc-rt{position:absolute;top:-31px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--blue-bright);background:#0b2150;color:var(--blue-bright);box-shadow:0 0 0 6px rgba(90,170,255,.2);z-index:3;font-size:17px;} .oc-rt.ok{border-color:var(--green-bright);color:var(--green-bright);box-shadow:0 0 0 6px rgba(63,203,126,.16);}
+  .oc-rt svg{width:20px;height:20px;}
+  .oc-nx{margin-top:6px;} .oc-np{display:inline-flex;align-items:center;gap:8px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;padding:5px 12px;border-radius:99px;border:1px solid;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+  .oc-np i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;} .oc-np.act{color:#bff7d8;border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);animation:ocSgG 1.4s infinite;} .oc-np.ev{color:#bfe0ff;border-color:rgba(90,170,255,.7);background:rgba(90,170,255,.13);animation:ocSgB 2.4s infinite;}
+  @media(max-width:700px){.oc-sg span{display:none;} .oc-rib{height:30px;} .oc-nx{margin-top:2px;}}
+  @media (prefers-reduced-motion:reduce){.oc-sg.a,.oc-sg.e,.oc-np{animation:none;}}
+  .oc-pill{display:inline-flex;align-items:center;gap:7px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;padding:3px 10px;border-radius:20px;border:1px solid;}
+  .oc-pill i{width:8px;height:8px;border-radius:50%;background:currentColor;}
+  .oc-pill.road{color:#7CF0AE;border-color:rgba(63,203,126,.7);background:linear-gradient(90deg,rgba(63,203,126,.22),rgba(63,203,126,.08));animation:ocBlink 1.2s infinite;}
+  .oc-pill.road i{animation:ocDot 1.2s infinite;}
+  .oc-pill.stg{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);} .oc-pill.stg i{animation:ocDot 2.4s infinite;} .oc-pill.stg.act{color:#7CF0AE;border-color:rgba(63,203,126,.7);background:rgba(63,203,126,.12);} .oc-pill.stg.act i{animation:ocDot 1.4s infinite;}
+  .oc-pill.wait{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
+  .oc-pill.wait i{animation:ocDot 2.4s infinite;}
+  .oc-pill.plant{color:var(--amber);border-color:rgba(255,200,118,.55);background:rgba(255,200,118,.09);}
+  .oc-pill.ok{color:var(--green-bright);border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.1);}
+  .oc-route{display:block;margin-top:14px;}
+  .oc-rhead{display:flex;justify-content:space-between;font:400 10.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;}
+  .oc-rhead b{color:rgba(255,255,255,.88);font-weight:500;}
+  .oc-rhead .g{color:var(--green-bright);}
+  .oc-rl{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;}
+  .oc-node{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1.5px solid;font-size:17px;background:#0b1a36;}
+  .oc-node.o{color:var(--amber);border-color:rgba(255,200,118,.7);box-shadow:0 0 22px rgba(255,200,118,.3);}
+  .oc-node.d{color:var(--green-bright);border-color:rgba(63,203,126,.7);box-shadow:0 0 22px rgba(63,203,126,.3);}
+  .oc-node.d.ping::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--green-bright);animation:ocRing 2.4s ease-out infinite;}
+  .oc-node.dim{opacity:.55;border-style:dashed;}
+  @media(max-width:900px){.oc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pu del" "meta meta";gap:18px;}.oc-tk.p{grid-area:pu;}.oc-tk.d{grid-area:del;}.oc-meta{grid-area:meta;}.oc-rhead{flex-wrap:wrap;gap:4px 14px;}}
+
+  /* THE CLEAN PRODUCT SCREEN (owner 2026-12-02, approved mockups/FIND-PRODUCT-CLEAN.html): the Orders card, copied from orders.html (the .oc rules above), plus the QT marker, the send icons and the send bar of the mockup */
+  .rqcl{--green-bright:#3FCB7E;--amber:#FFC876;--mx:50%;--my:50%;max-width:1240px;margin:0 auto;padding:6px 0 90px;}
+  .rqcl .oc{margin-bottom:14px;}
+  .rqcl .oc-sg{cursor:pointer;}
+  .rqcl .oc-sg:hover{filter:brightness(1.4);}
+  .rqcl .oc-sg.w{cursor:default;}
+  .rqcl .oc-sg span{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .rqcl .oc-rt .qtt{display:block;line-height:1;font:700 14px/1 'Space Grotesk',sans-serif;letter-spacing:.02em;color:#cfe6ff;margin-top:-1px;}
+  .rqcl .oc-rt.ok{border-color:#3FCB7E;box-shadow:0 0 0 4px rgba(63,203,126,.22),0 0 18px rgba(63,203,126,.55);}
+  .rqcl .oc-rt.ok .qtt{color:#9ff0c0;}
+  .rqcl .oc-rt .tick{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;background:#3FCB7E;color:#04281a;display:grid;place-items:center;}
+  .rqcl .oc-rt .tick svg{width:12px;height:12px;stroke-width:3.4;}
+  .rqcl .oc.allok{border-color:rgba(63,203,126,.65);box-shadow:0 0 0 1px rgba(63,203,126,.25),0 14px 30px -18px rgba(63,203,126,.5);}
+  .rqcl .sb{display:flex;gap:8px;margin-top:2px;}
+  .rqcl .sb button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:rgba(255,255,255,.4);padding:0;}
+  .rqcl .sb button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .rqcl .sb button.on{border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);color:#9ff0c0;}
+  .rqcl .sb button.on:hover{background:rgba(63,203,126,.34);}
+  .rqcl .sb button:not(.on){cursor:default;}
+  .rqcl .oc-tk.d .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .rqcl .oc-tk.d .acts .pkg-trigger-btn,.rqcl .oc-tk.d .acts .qbucket-waiting-row-decline{margin:0;}
+  .rqcl-send{position:sticky;bottom:14px;z-index:5;margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-radius:18px;border:1.5px solid rgba(63,203,126,.6);background:linear-gradient(165deg,rgba(14,60,44,.96),rgba(10,30,34,.96));box-shadow:0 12px 30px -12px rgba(0,0,0,.7);}
+  .rqcl-send b{font:600 18px 'Space Grotesk',sans-serif;flex:1;min-width:160px;}
+  .rqcl-send b small{display:block;font:500 12px 'IBM Plex Mono',monospace;color:var(--ink-soft);margin-top:2px;}
+  .rqcl-send button{cursor:pointer;font:600 15px 'Space Grotesk',sans-serif;padding:11px 22px;border-radius:12px;border:1.5px solid rgba(63,203,126,.7);background:rgba(63,203,126,.16);color:#d8ffe9;}
+  .rqcl-send button.alt{border-color:rgba(90,170,255,.7);background:rgba(90,170,255,.14);color:#cfe6ff;}
+  .rqcl-send button:disabled{opacity:.4;cursor:default;}
+  .rqcl-send .more{border-style:dashed;padding:8px 14px;font-size:13px;}
+
   /* ===== Who asked for it, as cards (owner 2026-12-01) ===== */
   html body .rqa{padding:12px 4px 4px;border-top:1px solid var(--line);}
   html body .rqa-h{margin:2px 2px 10px;font-size:13.5px;}
@@ -4787,6 +4958,101 @@ function rqAskedNumbersHtml(pid, sendRows){
       : `<div class="rqa-add" onclick="rqNumsToggleOthers()"><div class="rqa-box shade"><div class="k">ALSO</div><div class="d">${others.length}</div></div><div class="rqa-nm"><span class="on">OTHER CUSTOMERS WHO BUY IT</span><h4>See the numbers for the other customers</h4><span class="rqa-sub">${others.some(g => g.usd) ? 'the USD table' : ''}${others.some(g => g.usd) && nPes ? ' · ' : ''}${nPes ? nPes + ' pesos customer' + (nPes === 1 ? '' : 's') + ' with his own price' : ''}</span></div><span class="rqa-btn">Show</span></div>`) : ''}
   </div>`;
 }
+// ===== THE CLEAN PRODUCT SCREEN (owner 2026-12-02: "ok construye… dame la misma funcionalidad y diseño que aprobé, no otra cosa") =====
+// ONE list of cards, the Orders card (the .oc rules copied from orders.html), exactly as the approved mockups/FIND-PRODUCT-CLEAN.html: the plant price in the left box with its city; in the middle the plant, its state and the bar of steps
+// (USD, then one step per pesos city: tap a step = its QT opens, the QT's own ✓ Confirm Price makes the step green with the price; the "QT" marker moves to the next step); on the right the sale box (green once the USD price is
+// confirmed in the QT), how many customers, and the WhatsApp / Email icons of that brand; one send bar at the bottom. VIEW ONLY: every number comes from the QT, every click calls the function the cards before it called
+// (rqConfirmPriceClick, rqBrandOpenPesos, rqBrandSend, rqRequestSend, rqReqSelectAll, rqSheetAsk, rqSheetAskLoad, rqSheetDecline, rqBrandUseOld); nothing is typed, calculated, sent or written here.
+// RQ_CLEAN_CARDS = false brings the screen before it back exactly as it was. Protected by find-product-clean-cards.test.js.
+const RQ_CLEAN_CARDS = true;
+const RQ_CL_ICO = {
+  pin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  shield: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  up: '<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  down: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  wa: '<svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.5z"/><path d="M9 9.5c.3 2.2 2.8 4.7 5 5l1.4-1.3-1.8-1-.9.7c-.8-.3-1.6-1.1-1.9-1.9l.7-.9-1-1.8z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+};
+// the one line saying a customer was just saved as a buyer of this product (the only note of the clean screen; "already a product they buy" is not repeated every time)
+function rqCleanSavedNote(pid){
+  try {
+    const owners = (typeof rqSheetCustomersOwning === 'function' ? rqSheetCustomersOwning(pid) : []) || [];
+    const askedL = owners.filter(c => rqSheetIsAsked(c.id, [pid]));
+    const bought = new Set((typeof rqPalBuyers !== 'undefined' && rqPalBuyers.byPid.get(pid) || []).map(c => c.id));
+    const nb = askedL.filter(c => !bought.has(c.id));
+    return nb.length ? `<div class="rqn-saved"><b>Saved in the profile of ${nb.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}:</b> now a product he buys — every future price of it goes to him.</div>` : '';
+  } catch (e) { return ''; }
+}
+function rqCleanCardsHtml(c){
+  const { pid, sorted, stale, pending, order, isPes, sheet, ansFor, rowTip, recent, sentFold, aucRows, canSend, emailOk, waOk, noEmail, noWa } = c;
+  const esc = escapeHtml, I = RQ_CL_ICO;
+  const px = n => Number(n).toFixed(4).replace(/(\.\d\d)0+$/, '$1'), lb = n => '$' + px(n);
+  const prodName = esc(String(rqProductName(pid) || '').toUpperCase());
+  const dayBox = d => { if (!d) return 'No date'; const dt = new Date(String(d).slice(0, 10) + 'T00:00:00'); return dt.toLocaleDateString('en-US', { month: 'short' }) + ' · ' + dt.toLocaleDateString('en-US', { weekday: 'short' }); };
+  const lacks = (r, cu) => (typeof rqReqResendKeys !== 'undefined' && rqReqResendKeys.has(r.key)) || !r.sentTo.some(y => y.id === cu.id);
+  // the bar of steps: a step is { k: label, full: its words, done, val, call, w: waiting (not clickable) }; the marker "QT" sits on the first step still to do (on the last one, with a tick, when all are done)
+  const ribbon = segs => {
+    const all = segs.length > 0 && segs.every(s => s.done), cur = segs.findIndex(s => !s.done && !s.w), mark = all ? segs.length - 1 : (cur < 0 ? 0 : cur);
+    const trk = `<div class="oc-rt ${all ? 'ok' : ''}"><span class="qtt">QT</span>${all ? `<span class="tick">${I.check}</span>` : ''}</div>`;
+    return { all, cur, html: `<div class="oc-rib" style="--n:${segs.length}">${segs.map((s, j) => `<div class="oc-sg ${s.done ? 'd' : j === cur ? 'a' : s.w ? 'e' : ''}${s.w ? ' w' : ''}" data-tip="${esc(s.full + (s.done ? ' · ' + s.val + ' — open its QT again' : s.w ? '' : ' — ' + (s.act || 'open the QT')))}"${s.w ? '' : ` onclick="${s.call}"`}><span>${esc(s.k)}${s.done && s.val ? ' · ' + esc(s.val) : ''}</span>${j === mark ? trk : ''}</div>`).join('')}</div>` };
+  };
+  const city = r => r.city ? `<div class="oc-city"><div class="t">${I.pin}<b>${esc(r.city)}</b></div><small>${esc(r.plant.name.trim())}</small></div>` : `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`;
+  const card = o => `<div class="oc${o.allok ? ' allok' : ''}"><div class="oc-tk p">${o.left}${o.leftCity}</div><div class="oc-meta"><span class="on">${prodName}</span><h3${o.tip || ''}><span>${esc(o.name)}</span> ${o.pill}</h3><div class="sub">${o.sub}</div>${o.extra || ''}<div class="oc-route"><div class="oc-rl"><div class="oc-node o">${I.pin}</div>${o.rib}<div class="oc-node d">${I.shield}</div></div><div class="oc-nx">${o.nx}</div></div></div><div class="oc-tk d">${o.right}${o.rightCity || ''}${o.acts || ''}</div></div>`;
+  const pillAct = t => `<span class="oc-pill stg act"><i></i>${t}</span>`, nxAct = t => `<span class="oc-np act"><i></i>${t}</span>`, nxEv = t => `<span class="oc-np ev"><i></i>${t}</span>`;
+  const shadeBox = (k, m) => `<div class="oc-box shade"><div class="k">${k}</div><div class="d">—</div><div class="m">${m}</div></div>`;
+  const offSpec = r => `<button type="button" class="qbucket-waiting-row-decline" title="Doesn't produce it — never asked again" onclick="rqSheetDecline('${r.plant.id}','${r.pid}')">✕ Off-Spec</button>`;
+  const cards = []; let readyN = 0, readyLines = 0;
+  // ----- the plants with a price: one card each, best price first -----
+  sorted.forEach(r => {
+    const usdT = order.filter(cu => !isPes(cu) && lacks(r, cu)), pesT = order.filter(cu => isPes(cu) && lacks(r, cu));
+    const ready = !!(r.calc && r.confirmed && !r.proposed), usdAll = order.filter(cu => !isPes(cu));
+    const segs = [];
+    if (usdT.length || !pesT.length) segs.push({ k: 'USD', full: 'USD · ' + usdAll.length + ' customers', done: ready, val: ready ? lb(r.calc.salePerLb) : '', call: `rqConfirmPriceClick(null,'${pid}','${r.plant.id}')` });
+    // the pesos customers of the SAME city are ONE price (one tariff = one price, confirmed once in the QT of any of them)
+    (typeof rqPesosCityGroups === 'function' ? rqPesosCityGroups(pesT) : pesT.map(cu => [cu])).forEach(g => {
+      const cu = g[0], many = g.length > 1, conf = ready ? rqPesosConfirmation(r.plant.id, pid, cu.id) : null, nm = many ? rqPesosCityName(cu) : String(cu.trade_name).trim();
+      segs.push({ k: nm, full: 'Pesos · ' + (many ? nm + ' · ' + g.map(y => String(y.trade_name).trim()).join(' · ') : nm), done: !!conf, val: conf ? 'MX$ ' + Number(conf.calc.pesosQt.perKg).toFixed(2) : '', call: `rqBrandOpenPesos('${pid}','${r.plant.id}','${cu.id}')` });
+    });
+    if (!segs.length) return;
+    const rb = ribbon(segs), delivered = !!(r.link && r.link.freight_included), fresh = r.status === 'new' || r.status === 'proposed';
+    const arr = rqSheetArrival(sheet, r.plant.id), when = r.stale ? `old price from ${rqFmtDate(r.priceDate)}` : arr && arr.arrived_at ? rqFmtArrival(arr.arrived_at) : `price from ${rqFmtDate(r.priceDate)}`;
+    const sub = [delivered ? 'Delivered, freight included' : 'FOB' + (r.freight ? ', freight ' + esc(r.freight.label) : ', freight not included'), esc(when)].join(' · ');
+    const emailOn = ready && usdT.some(cu => rqCanEmail(cu, [pid])), waOn = ready && usdT.some(cu => rqCanWhatsApp(cu, [pid]));
+    const ic = (on, ch, ico, t) => `<button type="button" class="${on ? 'on' : ''}" title="${on ? t : ready ? 'No ' + (ch === 'email' ? 'email' : 'WhatsApp') + ' on file' : 'Confirm the price in its QT first'}" ${on ? `onclick="rqBrandSend('${ch}','${r.key}')"` : 'disabled'}>${ico}</button>`;
+    readyN += segs.filter(s => s.done).length; readyLines += (emailOn || waOn) ? 1 : 0;
+    cards.push(card({ allok: rb.all, left: `<div class="oc-box ${rb.all ? 'green' : 'amber pulse'}"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), name: r.plant.name.trim(),
+      pill: rb.all ? `<span class="oc-pill ok">${I.check} CONFIRMED</span>` : pillAct('NEEDS YOUR PRICE'), sub, extra: ansFor(r), rib: rb.html,
+      nx: rb.all ? nxEv('READY · SENT WITH THE TABLE') : nxAct('NEXT · OPEN THE QT OF ' + esc(segs[rb.cur < 0 ? 0 : rb.cur].k.toUpperCase())),
+      right: ready ? `<div class="oc-box green"><div class="k">${I.down} SALE</div><div class="d">${lb(r.calc.salePerLb)}</div><div class="m">Confirmed</div></div>` : `<div class="oc-box amber"><div class="k">${I.down} SALE</div><div class="d">—</div><div class="m">Not confirmed</div></div>`,
+      rightCity: `<div class="oc-city"><div class="t">${I.shield}<b>${usdAll.length} USD customers</b></div><small>+ ${order.filter(isPes).length} pesos</small></div>`,
+      acts: `<div class="sb">${ic(waOn, 'whatsapp', I.wa, 'Send this offer — WhatsApp (you see it first)')}${ic(emailOn, 'email', I.mail, 'Send this offer — email (you see it first)')}</div>` }));
+  });
+  // ----- an old price: ask the plant for an update, or confirm the old one on purpose in its QT -----
+  stale.filter(r => !order.length || order.some(cu => !r.sentTo.some(y => y.id === cu.id))).forEach(r => {
+    const rb = ribbon([{ k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update' }, { k: 'Old price', full: 'Confirm the old price on purpose', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }]);
+    cards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} OLD PRICE</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
+      sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · old price from ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · ASK THE PLANT FOR AN UPDATE'), right: shadeBox(I.down + ' SALE', 'Old price') }));
+  });
+  // ----- the plants without a price: ask, ask for a load, remind, or waiting -----
+  pending.forEach(r => {
+    const line = r.kind === 'na' ? `N/A since ${rqFmtDate(r.naSince)}` : r.kind === 'possible' ? `Not asked yet${r.city ? ' · pickup ' + esc(r.city) : ''}` : r.kind === 'waiting' ? `Asked ${r.hours < 1 ? 'just now' : r.hours + 'h ago'}` : `Asked, no reply in ${r.hours}h`;
+    const st = r.kind === 'possible' ? { seg: { k: 'Ask', full: 'Ask the plant for the price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant' }, pill: 'ASK FOR THE PRICE', nx: nxAct('NEXT · ASK THE PLANT') }
+      : r.kind === 'na' ? { seg: { k: 'Ask for a load', full: 'Ask for a load', call: `rqSheetAskLoad('${r.plant.id}','${r.pid}')`, act: 'ask for a load' }, pill: 'N/A', nx: nxAct('NEXT · ASK FOR A LOAD') }
+      : r.kind === 'waiting' ? { seg: { k: 'Waiting', full: 'Waiting for the plant\'s price', w: true }, pill: 'WAITING FOR PRICE', nx: nxEv('WAITING · THE ANSWER COMES BACK THROUGH LIVE QUOTES') }
+      : { seg: { k: 'Update', full: 'Ask the plant again', call: `rqSheetAsk(['${r.plant.id}'], true)`, act: 'ask the plant again' }, pill: 'NO REPLY', nx: nxAct('NEXT · ASK THE PLANT AGAIN') };
+    cards.push(card({ left: shadeBox(I.up + ' PLANT', 'No price'), leftCity: `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`, tip: rowTip(r, true), name: r.plant.name.trim(), pill: pillAct(st.pill), sub: line, extra: ansFor(r),
+      rib: ribbon([st.seg]).html, nx: st.nx, right: shadeBox(I.down + ' SALE', 'No price'), acts: `<div class="acts">${offSpec(r)}</div>` }));
+  });
+  // ----- the send bar: the same Email / WhatsApp / both of "Send the table" (rqRequestSend), to the customers marked -----
+  const tickedN = order.filter(cu => rqReqSel.ids && rqReqSel.ids.has(cu.id)).length, allTicked = order.length > 0 && tickedN === order.length;
+  const bar = `<div class="rqcl-send"><b>${readyN ? `${allTicked ? 'Send to all' : 'Send'} · ${readyN} confirmed price${readyN > 1 ? 's' : ''} · ${tickedN} customer${tickedN === 1 ? '' : 's'}` : 'Send · confirm a price first'}</b>${allTicked ? '' : `<button type="button" class="more" onclick="rqReqSelectAll()" title="Mark everyone who buys it">+ everyone who buys it (${order.length})</button>`}`
+    + `<button type="button" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqRequestSend('whatsapp')">WhatsApp</button>`
+    + `<button type="button" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqRequestSend('email')">Email</button>`
+    + `<button type="button" class="alt" ${canSend && (emailOk || waOk) && readyLines > 0 ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">Both</button></div>`;
+  const empty = !cards.length && !aucRows ? '<div class="rq-req-empty">Nothing left to send.</div>' : '';
+  return `<div class="rqcl">${rqCleanSavedNote(pid)}${aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : ''}${cards.join('')}${empty}${sentFold}${bar}</div>`;
+}
 function rqBrandCardsHtml(x){
   const { pid, sheet, sendRows, stale, pending, order, isPes, mailIco, waIco, remindN, hints, canSend, emailOk, waOk, noEmail, noWa } = x;
   const chips = x.chips || '', addHtml = chips ? '' : (x.addHtml || ''); // the page's own customers box (who gets it, "Only who has not received it", + Add customer); without it the old "+ Add customer" stays
@@ -4903,6 +5169,7 @@ function rqBrandCardsHtml(x){
         <div class="rqc-btns"><button type="button" class="rq-customer-bulk-btn email" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}" onclick="rqRequestSend('email')">${mailIco} Email</button><button type="button" class="rq-customer-bulk-btn whatsapp" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}" onclick="rqRequestSend('whatsapp')">${waIco} WhatsApp</button></div>
         ${readyLines > 0 ? `<button type="button" class="rqc-both" ${canSend && (emailOk || waOk) ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">Both in one window</button>` : ''}</div></div>` : '';
   const nothing = !todayCards.length && !aucRows ? ((sentFold || oldCards.length || posN || waitN) ? '<div class="rq-req-empty">Nothing left to send.</div>' : '<div class="rq-req-empty">Nothing waiting here — what was sent is in Offers, and no plant is waiting for a price.</div>') : '';
+  if (typeof RQ_CLEAN_CARDS !== 'undefined' && RQ_CLEAN_CARDS && typeof rqCleanCardsHtml === 'function') return rqCleanCardsHtml({ pid, sorted, stale, pending, order, isPes, sheet, ansFor, rowTip, recent, sentFold, aucRows, canSend, emailOk, waOk, noEmail, noWa }); // owner 2026-12-02: the approved clean screen; RQ_CLEAN_CARDS = false brings the screen before it back
   const numbersHtml = typeof RQ_ASKED_NUMBERS !== 'undefined' && RQ_ASKED_NUMBERS && typeof rqAskedNumbersHtml === 'function' ? rqAskedNumbersHtml(pid, sendRows) : '';
   // "Send to all": the same Email / WhatsApp / both of "Send the table" (same functions, same conditions), on the customers ticked; one tap adds everyone who buys it (rqReqSelectAll) — nothing is sent to anyone he did not tick
   const tickedN = numbersHtml ? order.filter(c => rqReqSel.ids && rqReqSel.ids.has(c.id)).length : 0, allTicked = order.length > 0 && tickedN === order.length;
@@ -10958,7 +11225,7 @@ function rqOfferWindowRender(){
   const waLeft = rqWaModalItems.filter(it => !it.recorded);
   if (rqWaModalItems.length > 1 || waLeft.length) notes.unshift(waLeft.length ? `WhatsApp: ${rqWaModalItems.length - waLeft.length} of ${rqWaModalItems.length} sent — press each green button` : `WhatsApp: all ${rqWaModalItems.length} sent ✓`);
   const oa = document.getElementById('rq_offer_openall');
-  if (oa) { const left = rqWaAllLeft(), lack = rqWaAllLacking(); oa.style.display = rqOfferCh.wa && (left.length > 1 || rqWaAllBusy) ? 'inline-flex' : 'none'; oa.textContent = rqWaAllBusy ? `I sent it — next WhatsApp${rqWaAllPos ? ' (' + rqWaAllPos + ')' : ''}` : `Open all ${left.length} WhatsApps`; oa.onclick = rqWaAllBusy ? () => rqWaAsk() : () => rqWaOpenAll(); oa.disabled = !!(!rqWaAllBusy && lack.length); oa.style.opacity = oa.disabled ? '.5' : ''; oa.title = lack.length ? 'Confirm the price in the QT first: ' + lack.join(', ') : 'Opens every WhatsApp, one after the other, with its picture pasted — you press Enter in each'; if (lack.length) notes.unshift('Confirm in the QT first: ' + escapeHtml(lack.join(', '))); }
+  if (oa && typeof rqWaAllLeft === 'function') { const left = rqWaAllLeft(), lack = rqWaAllLacking(); oa.style.display = rqOfferCh.wa && (left.length > 1 || rqWaAllBusy) ? 'inline-flex' : 'none'; oa.textContent = rqWaAllBusy ? `I sent it — next WhatsApp${rqWaAllPos ? ' (' + rqWaAllPos + ')' : ''}` : `Open all ${left.length} WhatsApps`; oa.onclick = rqWaAllBusy ? () => rqWaAsk() : () => rqWaOpenAll(); oa.disabled = !!(!rqWaAllBusy && lack.length); oa.style.opacity = oa.disabled ? '.5' : ''; oa.title = lack.length ? 'Confirm the price in the QT first: ' + lack.join(', ') : 'Opens every WhatsApp, one after the other, with its picture pasted — you press Enter in each'; if (lack.length) notes.unshift('Confirm in the QT first: ' + escapeHtml(lack.join(', '))); }
   const nb = document.getElementById('rq_offer_modal_notes'); nb.innerHTML = notes.join('<br>'); nb.style.display = notes.length ? '' : 'none';
   const orig = document.getElementById('rq_email_modal_sendall'), all = document.getElementById('rq_offer_sendall');
   all.innerHTML = orig.innerHTML; all.style.display = rqOfferCh.em && rqEmailModalItems.length && orig.style.display !== 'none' ? 'inline-flex' : 'none';
