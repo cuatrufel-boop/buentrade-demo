@@ -790,6 +790,18 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqa-grid.rqn-one{grid-template-columns:1fr;}
   /* with the numbers on top the three-pill bar of the old screen is not repeated above them (approved mockup) */
   html body .rqc:has(.rqn-wrap) > .rqc-steps{display:none;}
+  /* step 1 starts from the protein (option B, owner 2026-12-01) */
+  html body .rq-pal-plain .rqp-hero{text-align:center;margin:6px 0 18px;}
+  html body .rq-pal-plain .rqp-hero h2{margin:0 0 6px;font:700 32px 'Space Grotesk',sans-serif;}
+  html body .rq-pal-plain .rqp-hero p{margin:0;color:rgba(255,255,255,.6);font:500 14px Inter,sans-serif;}
+  html body .rq-pal-plain .rqp-sp{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 24px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;}
+  html body .rq-pal-plain .rqp-sp:hover{border-color:rgba(90,170,255,.55);}
+  html body .rq-pal-plain .rqp-sp .rqp-box .d{font-size:26px;}
+  html body .rq-pal-plain .rqp-back{display:flex;align-items:center;gap:14px;margin:0 0 14px;}
+  html body .rq-pal-plain .rqp-back button,html body .rq-pal-plain .rqp-more button{cursor:pointer;border:1.5px solid rgba(90,170,255,.5);background:rgba(90,170,255,.1);color:#9CC9FF;border-radius:10px;padding:8px 14px;font:600 12.5px Inter,sans-serif;}
+  html body .rq-pal-plain .rqp-back b{font:700 22px 'Space Grotesk',sans-serif;}
+  html body .rq-pal-plain .rqp-back span{color:rgba(255,255,255,.55);font:500 12.5px Inter,sans-serif;}
+  html body .rq-pal-plain .rqp-more{text-align:center;margin:14px 0 4px;}
   html body .rq-pal-plain .rq-pal-detail{display:none;}
   /* the empty window is only the search: no glow, no dashed box, no footer until a product is on the list (owner 2026-12-01: "esto no") */
   html body .rq-pal-plain .rq-palette-glow{display:none;}
@@ -3462,6 +3474,7 @@ function rqOpenSearchPalette(){
     rqUrlPreselect = null; // a Today link's customer belongs to that link, not to the next search
     rqResetRequestSelection();
     rqAskedConfirmed = new Set(); // and who asked is decided again in every search
+    rqPalSpecies = null; // and the first screen is the proteins again
     rqActiveProductFilterIds = [];
     rqPickedPids = []; // a new search starts without the last one's picks
     rqRenderSweepTables();
@@ -7232,6 +7245,30 @@ function rqPalFamRowHtml(g, R){
 // a pill that says how many plants have it, and how many customers buy it. LAYOUT ONLY: the click is the same one the tile had (rqToggleProductFilter: the pick, "Who asked for it?", Done), the arrows and Enter move over the same
 // `.rq-result-variant` tiles. false = the window with the radar and the map, exactly as it was.
 const RQ_PAL_PLAIN = true;
+// ===== FIND PRODUCT, STEP 1 STARTS FROM THE PROTEIN (owner 2026-12-01: "esto no puede salir así, dame algo con diseño BuenTrade" → option B of the mockups FIND-START-*, "b") =====
+// With nothing typed the window is not an empty page: a heading and one Orders-style card per protein (Pork, Chicken, Beef…) with how many of its products have a NEW price (a plant sent one in the last RQ_PRICE_STALE_DAYS days),
+// how many wait for a price, and how many are frozen / fresh. Tapping a protein lists its products as the same cards the search draws (new prices first, lowest first). VIEW ONLY: it reads the plant rows the radar already read.
+let rqPalSpecies = null, rqPalSpeciesAll = false;
+function rqPalSpeciesOf(v){ return String(v.full_name_en || v.name_en || v.name || '').split(' ')[0]; }
+function rqPalPickSpecies(k){ rqPalSpecies = k; rqPalSpeciesAll = false; rqRenderGroupedResults(); }
+function rqPalSpeciesMore(){ rqPalSpeciesAll = true; rqRenderGroupedResults(); }
+function rqPalStartHtml(){
+  const R = { qts: [] };
+  const info = v => { const rows = rqPalPlantRows(v.id), fresh = rows.filter(x => x.priced && !x.stale), best = fresh.length ? Math.min(...fresh.map(x => Number(x.r.current_price))) : null; return { v, fresh: fresh.length > 0, best, waiting: rows.some(x => x.waiting) }; };
+  if (rqPalSpecies){
+    const list = products.filter(v => rqPalSpeciesOf(v) === rqPalSpecies).map(info).sort((a, b) => (b.fresh - a.fresh) || ((a.best == null ? 99 : a.best) - (b.best == null ? 99 : b.best)) || String(a.v.full_name_en || a.v.name).localeCompare(String(b.v.full_name_en || b.v.name)));
+    const shown = rqPalSpeciesAll ? list : list.slice(0, 12);
+    return `<div class="rqp-back"><button type="button" onclick="rqPalPickSpecies(null)">← All proteins</button><b>${escapeHtml(rqPalSpecies)}</b><span>${list.length} products · new prices first, lowest first</span></div>
+      <div class="rq-pal-list">${shown.map(x => rqPalCardHtml(x.v, R)).join('')}</div>${list.length > shown.length ? `<div class="rqp-more"><button type="button" onclick="rqPalSpeciesMore()">Show all ${list.length} ▾</button></div>` : ''}`;
+  }
+  const sp = new Map();
+  products.forEach(v => { const k = rqPalSpeciesOf(v); if (!k) return; const o = sp.get(k) || { n: 0, fresh: 0, wait: 0, fz: 0, fr: 0 }, i = info(v); o.n++; if (i.fresh) o.fresh++; if (i.waiting) o.wait++; if (rqTempIsFrozen(v)) o.fz++; else o.fr++; sp.set(k, o); });
+  const cards = [...sp.entries()].sort((a, b) => b[1].n - a[1].n).map(([k, o]) => `<div class="rqp-sp" data-sp="${escapeHtml(k)}" onclick="rqPalPickSpecies(this.dataset.sp)">
+      <div class="rqp-box ${o.fresh ? 'amber' : 'shade'}"><div class="k">NEW PRICES</div><div class="d">${o.fresh}</div><div class="m">of ${o.n}</div></div>
+      <div class="rqp-meta"><span class="on">PROTEIN</span><h3>${escapeHtml(k)}</h3><div class="sub">${o.n} products · ${o.fz} frozen · ${o.fr} fresh</div><div class="rqp-nx">${o.fresh ? `<span class="rqp-np act"><i></i>${o.fresh} WITH A NEW PRICE</span>` : '<span class="rqp-np ev"><i></i>NO NEW PRICE</span>'}${o.wait ? ` <span class="rqp-np ev"><i></i>${o.wait} WAITING</span>` : ''}</div></div>
+      <span class="rqp-pick">Open</span></div>`).join('');
+  return `<div class="rqp-hero"><h2>What did your customer ask for?</h2><p>Search above, or start from the protein.</p></div><div class="rq-pal-list">${cards}</div>`;
+}
 // "← Search again" (approved mockup): back to the search with the picks kept (a second product can still be picked); picking one again returns to "Who asked for it?"
 function rqPalSearchAgain(){ const bx = document.querySelector('.rq-palette-box'); if (bx) bx.classList.add('rq-pal-searching'); const i = document.getElementById('rq_product_name'); if (i) i.focus(); }
 function rqPalCardHtml(v, R){
@@ -7277,7 +7314,7 @@ async function rqRenderGroupedResults(){
   // (2026-09-26: "si no he escogido producto solo debería sacar search"). The picks still start empty (rqOpenSearchPalette) and emptying the box still does not drop them.
   if (!term){
     if (rqPendingInlineOpenId) await rqCloseCalculator(rqPendingInlineOpenId);
-    if (box) box.innerHTML = `<div class="rq-results-empty">${RQ_SEARCH_ICO_SVG}<div>${RQ_PAL_PLAIN ? 'Type any word, in any order — "ham bone", "papada", "ribs frozen". ↑ ↓ Enter.' : 'Start typing to search the catalog.'}</div></div>`;
+    if (box) box.innerHTML = RQ_PAL_PLAIN ? rqPalStartHtml() : `<div class="rq-results-empty">${RQ_SEARCH_ICO_SVG}<div>Start typing to search the catalog.</div></div>`;
     if (countEl) countEl.classList.remove('show');
     if (pal) pal.classList.add('rq-pal-open');
     rqPalHi = null; rqPalRenderDetail();
