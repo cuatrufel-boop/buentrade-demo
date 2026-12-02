@@ -10787,7 +10787,7 @@ function rqWaChainItems(it){ return it && it.bars && typeof rqWaModalItems !== '
 // ONE BUTTON OPENS EVERY WHATSAPP (owner 2026-12-01: "un solo botón me abra todos los whatsapp… todos junto con pesos, pero para que salgan todos tienen que estar confirmados en QT"). Same steps as each green button — this Mac copies the
 // picture, opens the chat, pastes it (Cmd+V only) — one chat after another, waiting for each paste. NEVER Enter: every message stays in its chat for the trader to send. It stops at the first one that does not go as expected (nothing else opens).
 // It is enabled only when every customer who buys the product has his price confirmed in his QT (USD table, or his own pesos QT); otherwise it says who is missing. Only on this Mac (the local server).
-let rqWaAllBusy = false, rqWaAllStop = false, rqWaAllPos = '';
+let rqWaAllBusy = false, rqWaAllStop = false, rqWaAllNext = false, rqWaAllPos = '';
 const rqWaAllLeft = () => (typeof rqWaModalItems === 'undefined' ? [] : rqWaModalItems.filter(it => !it.chip && !it.recorded && !it.opened && it.phone));
 function rqWaAllLacking(){
   try { return (typeof rqOfferOutsiders === 'function' ? rqOfferOutsiders(rqWaModalItems.map(it => ({ key: it.pairKey || it.label }))) : []).filter(o => /confirm/i.test(o.why)).map(o => o.name); } catch (e) { return []; }
@@ -10795,7 +10795,7 @@ function rqWaAllLacking(){
 function rqWaOpenAllHtml(){
   const left = rqWaAllLeft(); if (!rqWaModalIsOffer || left.length < 2 && !rqWaAllBusy) return '';
   const lacking = rqWaAllLacking(), off = !rqWaAllBusy && lacking.length;
-  if (rqWaAllBusy) return `<div class="rq-wa-openall" style="padding:0 0 12px;"><button type="button" class="pkg-trigger-btn" title="Send it in WhatsApp (Enter), come back and press here: the next chat opens" onclick="rqWaAsk()">I sent it — next WhatsApp${rqWaAllPos ? ' (' + escapeHtml(rqWaAllPos) + ')' : ''}</button> <button type="button" class="chip" onclick="rqWaAllStop = true; rqWaAsk()" title="Stop: no more chats open">Stop</button></div>`;
+  if (rqWaAllBusy) return `<div class="rq-wa-openall" style="padding:0 0 12px;"><button type="button" class="pkg-trigger-btn" title="Open the next WhatsApp now" onclick="rqWaAllNext = true">Next WhatsApp now${rqWaAllPos ? ' (' + escapeHtml(rqWaAllPos) + ')' : ''}</button> <button type="button" class="chip" onclick="rqWaAllStop = true" title="Stop: no more chats open">Stop</button><span class="muted" style="margin-left:10px;">Send it in WhatsApp (Enter), then come back here: the next one opens by itself.</span></div>`;
   return `<div class="rq-wa-openall" style="padding:0 0 12px;"><button type="button" class="pkg-trigger-btn" ${off ? 'disabled style="opacity:.5;cursor:default;"' : ''} title="${lacking.length ? 'Confirm the price in the QT first: ' + escapeHtml(lacking.join(', ')) : 'Opens the first WhatsApp with its picture pasted; when you send it and come back, the next one opens'}" onclick="rqWaOpenAll()">${`Open all ${left.length} WhatsApps`}</button>${lacking.length ? `<span class="muted" style="margin-left:10px;">Confirm in the QT first: ${escapeHtml(lacking.join(', '))}</span>` : ''}</div>`;
 }
 async function rqWaOpenAll(){
@@ -10828,17 +10828,32 @@ async function rqWaOpenAll(){
       for (let n = 0; n < 400 && x.pasteState !== 'pasted' && !(x.pasteState === 'manual' && n > 120); n++) await wait(100);
       if (x.pasteState !== 'pasted') { why = (x.pasteError || 'the picture was not pasted in WhatsApp'); break; }
       done++;
-      // ONE CHAT AT A TIME, THE NEXT ONLY AFTER HE SENT (owner 2026-12-02: "me abre la app una por una y no me deja enviar cada uno"): the app shows one chat; the next opens when he comes back and answers "Did you send the WhatsApp to X?" (or presses "I sent it — next")
+      // ONE CHAT AT A TIME, THE NEXT ONE OPENS WHEN HE COMES BACK TO THE OS (owner 2026-12-02: "dame algo que pueda mandar todas; cada que vuelva a OS abrir el siguiente whatsapp"): the app shows one chat; he sends it, comes back here and the next one opens by itself
+      // (no question in between; "Next WhatsApp now" does it by hand). Nothing is recorded because a chat opened: at the end ONE question asks which were sent ("Yes, all sent" or one by one).
       if (done < seq.length) {
         rqWaAllPos = `${done + 1} of ${seq.length}`; rqRenderWaModal();
-        rqShowNotice(`${String(x.label).split(' — ')[0]} is ready in WhatsApp (${done} of ${seq.length}). Send it, then come back here: the next one opens.`);
-        for (let n = 0; n < 3600 && !rqWaAllStop && rqWaWatching.has(x) && !x.recorded; n++) await wait(500);
+        rqShowNotice(`${String(x.label).split(' — ')[0]} is ready in WhatsApp (${done} of ${seq.length}). Send it, then come back here: the next one opens by itself.`);
+        rqWaAllNext = false; let left = !document.hasFocus();
+        for (let n = 0; n < 3600 && !rqWaAllStop && !rqWaAllNext; n++) { await wait(500); if (!document.hasFocus()) left = true; else if (left) break; }
         if (rqWaAllStop) { why = 'you stopped it'; break; }
       }
     }
   } finally { rqWaAllBusy = false; rqWaAllStop = false; rqWaAllPos = ''; rqWaChainTarget = null; }
   rqShowNotice(done === seq.length ? `All ${done} WhatsApps were opened, one after the other.` : `Stopped after ${done} of ${seq.length}: ${why}. The rest keep their own green button.`);
   rqRenderWaModal();
+  const pendingSent = seq.filter(x => x.opened && !x.recorded && rqWaWatching.has(x));
+  if (pendingSent.length) await rqWaAllConfirmSent(pendingSent);
+}
+// ONE question for the whole batch (nothing is recorded because a chat opened — only his yes): "Yes, all sent" records each one exactly as its own "Yes, sent" does; "Not all" asks one by one, as always.
+async function rqWaAllConfirmSent(list){
+  const names = list.map(x => String(x.label).split(' — ')[0]);
+  if (await btConfirm(`You opened ${list.length} WhatsApp${list.length > 1 ? 's' : ''}: ${names.join(', ')}. Did you send all of them?`, 'Yes, all sent', 'Not all — ask one by one')) {
+    for (const it of list) {
+      rqWaWatching.delete(it); rqWaRecord(it);
+      try { await it.onOpened(); } catch (e) { rqShowNotice(`Sent, but it couldn't be recorded: ${e.message}`); }
+    }
+    rqRenderWaModal();
+  } else await rqWaAsk();
 }
 async function rqWaSendChain(i){
   if (rqWaChainBusy) return; // a second click while it runs (or while it asks) does nothing
@@ -10979,8 +10994,8 @@ function rqWaRecord(it){ // wraps the card's own record once: a timeout stays vi
   };
 }
 window.addEventListener('blur', () => { if (rqWaWatching.size) rqWaLeft = true; });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rqWaWatching.size) rqWaLeft = true; } else if (rqWaLeft) rqWaAsk(); });
-window.addEventListener('focus', () => { if (rqWaLeft && rqWaWatching.size) rqWaAsk(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rqWaWatching.size) rqWaLeft = true; } else if (rqWaLeft && !(typeof rqWaAllBusy !== 'undefined' && rqWaAllBusy)) rqWaAsk(); });
+window.addEventListener('focus', () => { if (rqWaLeft && rqWaWatching.size && !(typeof rqWaAllBusy !== 'undefined' && rqWaAllBusy)) rqWaAsk(); });
 async function rqWaModalClose(){
   if (rqWaWatching.size) await rqWaAsk();
   if (rqWaWatching.size) { rqShowNotice('A WhatsApp offer record is still pending. Retry it before closing this window.'); return; }
@@ -11225,7 +11240,7 @@ function rqOfferWindowRender(){
   const waLeft = rqWaModalItems.filter(it => !it.recorded);
   if (rqWaModalItems.length > 1 || waLeft.length) notes.unshift(waLeft.length ? `WhatsApp: ${rqWaModalItems.length - waLeft.length} of ${rqWaModalItems.length} sent — press each green button` : `WhatsApp: all ${rqWaModalItems.length} sent ✓`);
   const oa = document.getElementById('rq_offer_openall');
-  if (oa && typeof rqWaAllLeft === 'function') { const left = rqWaAllLeft(), lack = rqWaAllLacking(); oa.style.display = rqOfferCh.wa && (left.length > 1 || rqWaAllBusy) ? 'inline-flex' : 'none'; oa.textContent = rqWaAllBusy ? `I sent it — next WhatsApp${rqWaAllPos ? ' (' + rqWaAllPos + ')' : ''}` : `Open all ${left.length} WhatsApps`; oa.onclick = rqWaAllBusy ? () => rqWaAsk() : () => rqWaOpenAll(); oa.disabled = !!(!rqWaAllBusy && lack.length); oa.style.opacity = oa.disabled ? '.5' : ''; oa.title = lack.length ? 'Confirm the price in the QT first: ' + lack.join(', ') : 'Opens every WhatsApp, one after the other, with its picture pasted — you press Enter in each'; if (lack.length) notes.unshift('Confirm in the QT first: ' + escapeHtml(lack.join(', '))); }
+  if (oa && typeof rqWaAllLeft === 'function') { const left = rqWaAllLeft(), lack = rqWaAllLacking(); oa.style.display = rqOfferCh.wa && (left.length > 1 || rqWaAllBusy) ? 'inline-flex' : 'none'; oa.textContent = rqWaAllBusy ? `Next WhatsApp now${rqWaAllPos ? ' (' + rqWaAllPos + ')' : ''}` : `Open all ${left.length} WhatsApps`; oa.onclick = rqWaAllBusy ? () => { rqWaAllNext = true; } : () => rqWaOpenAll(); oa.disabled = !!(!rqWaAllBusy && lack.length); oa.style.opacity = oa.disabled ? '.5' : ''; oa.title = lack.length ? 'Confirm the price in the QT first: ' + lack.join(', ') : 'Opens every WhatsApp, one after the other, with its picture pasted — you press Enter in each'; if (lack.length) notes.unshift('Confirm in the QT first: ' + escapeHtml(lack.join(', '))); }
   const nb = document.getElementById('rq_offer_modal_notes'); nb.innerHTML = notes.join('<br>'); nb.style.display = notes.length ? '' : 'none';
   const orig = document.getElementById('rq_email_modal_sendall'), all = document.getElementById('rq_offer_sendall');
   all.innerHTML = orig.innerHTML; all.style.display = rqOfferCh.em && rqEmailModalItems.length && orig.style.display !== 'none' ? 'inline-flex' : 'none';
