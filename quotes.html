@@ -754,9 +754,9 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   /* ===== Find Product, plain (owner 2026-12-01): search + the cards of Orders, no radar, no map ===== */
   html body .rq-palette-box.rq-pal2.rq-pal-plain{display:block;max-width:880px;}
   html body .rq-palette-box.rq-pal2.rq-pal-open.rq-pal-plain{display:block;width:100%;max-width:880px;min-height:0;height:auto;}
-  html body .rq-pal-plain #rq_palette_results{max-height:calc(100vh - 250px);overflow-y:auto;padding:2px 4px 2px 2px;}
-  html body .rq-palette-box.rq-pal2.rq-pal-open.rq-pal-plain{max-height:calc(100vh - 24px);overflow-y:auto;}
-  html body .rq-pal-plain #rq_sheet_asked{max-height:44vh;overflow-y:auto;}
+  /* no box inside the page: the page itself scrolls (owner 2026-12-01: "está cortado, una tabla metida en la mitad de la página") */
+  html body .rq-palette-overlay:has(.rq-pal-plain){overflow-y:auto;align-items:flex-start;padding:16px 20px 60px;}
+  html body .rq-pal-plain #rq_palette_results,html body .rq-pal-plain #rq_sheet_asked{max-height:none;overflow:visible;}
   /* the window is the page of the approved mockup (FIND-SEARCH-1-flow): no glass frame, the three steps on top, no counters, no key hints (owner 2026-12-01: "esto no es lo que aprobamos") */
   html body .rq-palette-overlay:has(.rq-pal-plain){background:radial-gradient(1200px 700px at 50% -10%,#143a86 0%,#0b1d4a 40%,#060b1a 100%);backdrop-filter:none;-webkit-backdrop-filter:none;}
   html body .rq-palette-box.rq-pal2.rq-pal-plain{background:none;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:6px 0 0;}
@@ -769,6 +769,17 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rq-pal-plain .rq-palette-footer{justify-content:flex-end;border-top:none;}
   html body .rq-pal-plain .rq-hero-searchbar{max-width:640px;margin:0 auto 16px;}
   html body .rqp-steps{display:none;}
+  /* step 2 is the picked product and the customers only; "Search again" brings the search back (approved mockup) */
+  html body .rq-pal-plain:not(.rq-pal-searching):has(.rqp.picked) .rqp:not(.picked){display:none;}
+  html body .rq-pal-plain:not(.rq-pal-searching):has(.rqp.picked) .rq-hero-searchbar{display:none;}
+  html body .rq-palette-box .rqp-again{display:none;}
+  html body .rq-palette-box.rq-pal-plain:has(.rqp.picked) .rqp-again{display:inline-block;padding:8px 14px;border-radius:10px;border:1.5px solid rgba(90,170,255,.5);background:rgba(90,170,255,.1);color:#9CC9FF;font:600 12.5px Inter,sans-serif;cursor:pointer;}
+  html body .rq-palette-box.rq-pal-plain:has(.rqp.picked) .rq-palette-footer{display:flex;justify-content:space-between;}
+  html body .rq-pal-plain .rq-results-empty svg{display:none;}
+  html body .rq-pal-plain #rq_palette_done_count[data-n="0"],html body .rq-pal-plain #rq_palette_done_count[data-n="1"]{display:none;}
+  html body .rq-pal-plain #rq_palette_results .rq-results-empty{justify-content:center;color:rgba(255,255,255,.55);}
+  html body .rqa-p{margin:4px 0 0;color:rgba(255,255,255,.6);font:500 13px Inter,sans-serif;max-width:760px;}
+  html body .rqn-saved{margin:0 0 12px;border:1.5px solid rgba(63,203,126,.7);background:rgba(63,203,126,.1);color:#bff5d6;border-radius:12px;padding:10px 14px;font:500 13px Inter,sans-serif;}
   html body .rq-pal-plain .rq-pal-detail{display:none;}
   /* the empty window is only the search: no glow, no dashed box, no footer until a product is on the list (owner 2026-12-01: "esto no") */
   html body .rq-pal-plain .rq-palette-glow{display:none;}
@@ -2043,6 +2054,7 @@ auth.onAuthStateChanged(user => {
            clicked), Ready/Expired/Waiting included exactly as before; this button adds no new logic,
            only a visible way out besides ESC/click-outside. -->
       <div class="rq-palette-footer">
+        <button type="button" class="rqp-again" onclick="rqPalSearchAgain()">← Search again</button>
         <div class="rq-palette-hints">
           <span><kbd>&uarr;</kbd><kbd>&darr;</kbd>Navigate</span>
           <span><kbd>&crarr;</kbd>Select</span>
@@ -3393,6 +3405,7 @@ function rqUpdatePaletteDoneCount(){
   const el = document.getElementById('rq_palette_done_count');
   if (!el) return;
   el.textContent = rqActiveProductFilterIds.length ? ` (${rqActiveProductFilterIds.length})` : '';
+  el.dataset.n = String(rqActiveProductFilterIds.length); // (the plain window shows "OK" alone for one product and "OK (2)" when two are picked)
   rqSyncPaletteGate();
 }
 // Who asked is never skipped (user 2026-10-13: "no debe dejarme poner Done sin escoger el cliente que lo necesita; si le doy Done, preguntarme por el cliente de nuevo"):
@@ -3925,6 +3938,7 @@ function rqFilterToProduct(productId){
 }
 // From a tile in the Find Product palette: add/remove it — the palette stays open so several can be picked; Done closes.
 function rqToggleProductFilter(productId){
+  { const bx = document.querySelector('.rq-palette-box'); if (bx) bx.classList.remove('rq-pal-searching'); } // a pick returns to "Who asked for it?"
   const i = rqActiveProductFilterIds.indexOf(productId);
   if (i === -1) rqActiveProductFilterIds.push(productId); else rqActiveProductFilterIds.splice(i, 1);
   rqRenderSweepTables();
@@ -4232,7 +4246,7 @@ function rqAskedCardsHtml(pids, list, byId, needed){
     other = `<div class="rqa-more"><div class="rqa-bar"><input id="rq_asked_other_q" type="text" placeholder="Search a customer…" value="${escapeHtml(rqAskedOtherQ)}" oninput="rqSheetAskedOtherInput(this)"><button type="button" class="rqa-close" onclick="rqSheetAskedOther()">close</button></div>
       <div class="rqa-grid">${rqAllCustomersCache ? (hits.length ? hits.map(card).join('') : '<div class="muted" style="font-size:12.5px;">No other customer matches.</div>') : '<div class="muted" style="font-size:12.5px;">Loading…</div>'}</div></div>`;
   } else other = `<div class="rqa-add" onclick="rqSheetAskedOther()"><div class="rqa-box shade"><div class="k">NEW</div><div class="d">+</div></div><div class="rqa-nm"><span class="on">NOT IN THE LIST?</span><h4>A new customer asked for it</h4><span class="rqa-sub">Search any customer; when you tap him he is saved as a product he buys.</span></div><span class="rqa-btn">+ Add</span></div>`;
-  return `<div class="rqa"><div class="rqa-h"><b>Who asked for it?</b>${list.some(c => rqSheetIsAsked(c.id)) ? '' : ' <span class="muted rq-asked-none">nobody has asked yet</span>'}</div>
+  return `<div class="rqa"><div class="rqa-h"><b>Who asked for it?</b>${list.some(c => rqSheetIsAsked(c.id)) ? '' : ' <span class="muted rq-asked-none">nobody has asked yet</span>'}<p class="rqa-p">Tap the customer(s) who asked for this product. When you press OK the system saves it in their profile as a product they buy, so every future price of it goes to them.</p></div>
     <div class="rqa-grid">${list.length ? list.map(card).join('') : '<div class="muted" style="font-size:12.5px;grid-column:1/-1;">No customer buys this product yet — add the one who asked.</div>'}</div>
     ${other}
     ${needed ? '<div class="pkg-tag-blink" style="font-size:13px;font-weight:600;margin-top:8px;">Pick the customer who asked for it to continue.</div>' : ''}</div>`;
@@ -4730,7 +4744,9 @@ function rqAskedNumbersHtml(pid, sendRows){
       ${items.length ? '<span class="rqa-btn rqn-in">✓ In the table</span>' : open ? `<button type="button" class="rqa-btn" onclick="${open}">Open QT</button>` : '<span></span>'}</div>`;
   };
   const nPes = others.filter(c => rqIsPesosCustomer(c)).length;
-  return `<div class="rqa rqn-wrap"><div class="rqa-h"><b>Numbers for ${askedL.length > 1 ? 'the customers who asked' : escapeHtml(String(askedL[0].trade_name).trim())}</b> <span class="muted">the prices he asked for, from the QT</span></div>
+  const boughtIds = new Set((typeof rqPalBuyers !== 'undefined' && rqPalBuyers.byPid.get(pid) || []).map(c => c.id)), newBuyers = askedL.filter(c => !boughtIds.has(c.id));
+  const savedNote = newBuyers.length ? `<div class="rqn-saved"><b>Saved in the profile of ${newBuyers.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}:</b> now a product he buys — every future price of it goes to him.</div>` : `<div class="rqn-saved">Already a product they buy — every future price keeps going to them.</div>`;
+  return `<div class="rqa rqn-wrap">${savedNote}<div class="rqa-h"><b>Numbers for ${askedL.length > 1 ? 'the customers who asked' : escapeHtml(String(askedL[0].trade_name).trim())}</b> <span class="muted">the prices he asked for, from the QT</span></div>
     <div class="rqa-grid rqn-one">${askedL.map(c => card(c, true)).join('')}</div>
     ${others.length ? (rqNumsOthersOpen ? `<div class="rqa-h" style="margin-top:14px;"><b>Numbers for the other customers · ${others.length}</b> <span class="muted">each in his own currency — USD customers the USD table, pesos customers their own price</span></div><div class="rqa-grid">${others.map(c => card(c, false)).join('')}</div><div style="margin-top:10px;"><button type="button" class="rqa-close" onclick="rqNumsToggleOthers()">hide the others</button></div>`
       : `<div class="rqa-add" onclick="rqNumsToggleOthers()"><div class="rqa-box shade"><div class="k">ALSO</div><div class="d">${others.length}</div></div><div class="rqa-nm"><span class="on">OTHER CUSTOMERS WHO BUY IT</span><h4>See the numbers for the other customers</h4><span class="rqa-sub">USD and pesos${nPes ? ' · ' + nPes + ' pesos customer' + (nPes === 1 ? '' : 's') + ' with his own price' : ''}</span></div><span class="rqa-btn">Show</span></div>`) : ''}
@@ -6909,7 +6925,7 @@ function rqPalDetailHtml(pid, changed){
 function rqPalRenderDetail(){
   const host = document.getElementById('rq_pal_detail');
   if (!host) return;
-  if (RQ_PAL_PLAIN){ if (host.innerHTML){ host.innerHTML = ''; host.dataset.html = ''; } host.classList.remove('rq-pal-dgrid'); const bx = document.querySelector('.rq-palette-box'); if (bx){ bx.classList.remove('rq-pal-solo', 'rq-pal-night', 'rq-pal-night-on'); bx.classList.add('rq-pal-plain'); } const st = document.getElementById('rq_pal_steps'); if (st){ const n = rqActiveProductFilterIds.length ? 2 : 1, h = ['Search', 'Who asked for it?', 'Product screen'].map((t, i) => `<span class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}"><b>${i + 1}</b>${t}</span>`).join(''); if (st.dataset.n !== String(n)){ st.dataset.n = String(n); st.innerHTML = h; } } return; } // no radar, no map
+  if (RQ_PAL_PLAIN){ if (host.innerHTML){ host.innerHTML = ''; host.dataset.html = ''; } host.classList.remove('rq-pal-dgrid'); const bx = document.querySelector('.rq-palette-box'); if (bx){ bx.classList.remove('rq-pal-solo', 'rq-pal-night', 'rq-pal-night-on'); bx.classList.add('rq-pal-plain'); if (!rqActiveProductFilterIds.length) bx.classList.remove('rq-pal-searching'); } const db = document.getElementById('rq_palette_done_btn'); if (db && db.firstChild && db.firstChild.nodeValue !== 'OK') db.firstChild.nodeValue = 'OK'; const st = document.getElementById('rq_pal_steps'); if (st){ const n = rqActiveProductFilterIds.length ? 2 : 1, h = ['Search', 'Who asked for it?', 'Product screen'].map((t, i) => `<span class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}"><b>${i + 1}</b>${t}</span>`).join(''); if (st.dataset.n !== String(n)){ st.dataset.n = String(n); st.innerHTML = h; } } return; } // no radar, no map
   const po = document.getElementById('rq_palette_overlay');
   if (!po || po.style.display === 'none'){ if (host.innerHTML){ host.innerHTML = ''; host.dataset.html = ''; } host.classList.remove('rq-pal-dgrid'); { const bx = document.querySelector('.rq-palette-box'); if (bx) bx.classList.remove('rq-pal-solo', 'rq-pal-night-on'); } rqPalLastPid = null; rqPalIdlePop = true; return; }
   if (!rqPalHi){ // nothing to show yet (nothing typed, or no match): the radar idles, turning, showing where the customers are — the window is the new one from the first click
@@ -7203,6 +7219,8 @@ function rqPalFamRowHtml(g, R){
 // a pill that says how many plants have it, and how many customers buy it. LAYOUT ONLY: the click is the same one the tile had (rqToggleProductFilter: the pick, "Who asked for it?", Done), the arrows and Enter move over the same
 // `.rq-result-variant` tiles. false = the window with the radar and the map, exactly as it was.
 const RQ_PAL_PLAIN = true;
+// "← Search again" (approved mockup): back to the search with the picks kept (a second product can still be picked); picking one again returns to "Who asked for it?"
+function rqPalSearchAgain(){ const bx = document.querySelector('.rq-palette-box'); if (bx) bx.classList.add('rq-pal-searching'); const i = document.getElementById('rq_product_name'); if (i) i.focus(); }
 function rqPalCardHtml(v, R){
   const spec = v.full_name_en || v.name_en || v.name, active = rqActiveProductFilterIds.includes(v.id), frozen = rqTempIsFrozen(v);
   const priced = rqPalPlantRows(v.id).filter(x => x.priced), best = priced.length ? Math.min(...priced.map(x => Number(x.r.current_price))) : null;
@@ -7246,7 +7264,7 @@ async function rqRenderGroupedResults(){
   // (2026-09-26: "si no he escogido producto solo debería sacar search"). The picks still start empty (rqOpenSearchPalette) and emptying the box still does not drop them.
   if (!term){
     if (rqPendingInlineOpenId) await rqCloseCalculator(rqPendingInlineOpenId);
-    if (box) box.innerHTML = `<div class="rq-results-empty">${RQ_SEARCH_ICO_SVG}<div>Start typing to search the catalog.</div></div>`;
+    if (box) box.innerHTML = `<div class="rq-results-empty">${RQ_SEARCH_ICO_SVG}<div>${RQ_PAL_PLAIN ? 'Type any word, in any order — "ham bone", "papada", "ribs frozen". ↑ ↓ Enter.' : 'Start typing to search the catalog.'}</div></div>`;
     if (countEl) countEl.classList.remove('show');
     if (pal) pal.classList.add('rq-pal-open');
     rqPalHi = null; rqPalRenderDetail();
