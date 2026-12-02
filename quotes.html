@@ -1597,7 +1597,13 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rq-email-field input,.rq-email-field textarea{width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:7px;font-size:13px;font-family:inherit;}
   .rq-email-field textarea{min-height:100px;resize:vertical;}
   .rq-email-card-actions{display:flex;justify-content:flex-end;margin-top:8px;}
-  /* THE FIND PRODUCT CARDS (owner 2026-12-01, approved mockup FIND-PRODUCT-MOCKUP): one card per brand with its USD and its pesos price side by side; the price is the button of its QT. Layout only — every button is the one the list had (rqBrandCardsHtml). */
+  /* THE FIND PRODUCT CARDS (owner 2026-12-01, approved mockup FIND-PRODUCT-MOCKUP; 12-02 "no tiene nada que ver con lo que aprobamos"): no outer panel (the cards sit on the page like the mockup), one card per brand with its USD and its pesos price side by side, the price is the button of its QT, then ONE "Send the table" block. Layout only — every button is one the list had (rqBrandCardsHtml). */
+  html body .rqc.rq-req{background:none;border:none;box-shadow:none;padding:0;backdrop-filter:none;}
+  html body .rqc .card.qbucket{background:none;border:none;box-shadow:none;padding:0;margin:0;}
+  html body .rqc-steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 14px;}
+  html body .rqc-steps span{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 13px;color:rgba(255,255,255,.55);}
+  html body .rqc-steps span b{color:#9fd0ff;margin-right:6px;}
+  html body .rqc-steps i{font-style:normal;color:rgba(255,255,255,.55);}
   html body .rqc-gh{display:flex;align-items:center;gap:12px;margin:18px 0 10px;padding:9px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02));}
   html body .rqc-gh:first-child{margin-top:4px;}
   html body .rqc-gh.g{border-color:rgba(63,203,126,.5);background:linear-gradient(135deg,rgba(63,203,126,.2),rgba(63,203,126,.04));}
@@ -1613,25 +1619,23 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqc-gt span{font:500 11.5px Inter,sans-serif;color:rgba(255,255,255,.55);}
   html body .rqc-gb{display:flex;gap:8px;align-items:center;}
   html body .rqc-gn{font:700 22px 'IBM Plex Mono',monospace;}
-  html body .rqc-brand{display:grid;grid-template-columns:112px minmax(0,1fr);gap:18px;align-items:start;padding:14px 20px;margin-bottom:12px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);}
+  html body .rqc-brand{display:grid;grid-template-columns:112px minmax(0,1fr) 132px;gap:18px;align-items:center;padding:14px 20px;margin-bottom:12px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);}
   html body .rqc-brand.ready{border-color:rgba(63,203,126,.5);}
   html body .rqc-brand.fresh{border-color:rgba(255,200,118,.5);}
-  html body .rqc-brand.old{opacity:.96;}
   html body .rqc-left{text-align:center;}
   html body .rqc-box{border-radius:12px;border:1px solid rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);padding:7px 6px 8px;}
   html body .rqc-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);}
   html body .rqc-box .k{font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#7CF0AE;}
   html body .rqc-box.amber .k{color:#FFC876;}
-  html body .rqc-box .d{font:600 22px/1.05 'Space Grotesk',sans-serif;margin-top:2px;letter-spacing:-.02em;}
+  html body .rqc-box .d{font:600 24px/1.05 'Space Grotesk',sans-serif;margin-top:2px;letter-spacing:-.02em;}
   html body .rqc-box.amber .d{text-decoration:line-through;text-decoration-color:rgba(255,200,118,.8);color:rgba(255,255,255,.75);}
   html body .rqc-box .m{font:400 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px;}
-  html body .rqc-when{font:500 10.5px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.3;}
   html body .rqc-mid{min-width:0;}
   html body .rqc-name{font:500 12px Inter,sans-serif;color:rgba(255,255,255,.55);}
   html body .rqc-name b{font:600 20px 'Space Grotesk',sans-serif;color:#fff;margin-right:10px;}
   html body .rqc-name span:not(.rq-sheet-pill){margin-left:8px;}
-  html body .rqc-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px;margin-top:8px;}
-  html body .rqc-cell{border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 12px 9px;background:rgba(0,0,0,.14);min-width:0;}
+  html body .rqc-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px;margin-top:10px;}
+  html body .rqc-cell{border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:9px 12px 10px;background:rgba(0,0,0,.14);min-width:0;}
   html body .rqc-cell.ok{border-color:rgba(63,203,126,.55);background:rgba(63,203,126,.07);}
   html body .rqc-cell.need{border-style:dashed;border-color:rgba(90,170,255,.55);}
   html body .rqc-cell.old{border-style:dashed;border-color:rgba(255,200,118,.55);}
@@ -1641,8 +1645,10 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqc-row{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:6px;}
   html body .rqc-st{font:500 11px Inter,sans-serif;color:rgba(255,255,255,.55);}
   html body .rqc-cell.ok .rqc-st{color:#7CF0AE;}
-  html body .rqc-pv{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:5px 14px 5px;border-radius:12px;border:1.5px solid rgba(90,170,255,.65);background:rgba(90,170,255,.14);color:#fff;cursor:pointer;font:inherit;}
-  html body .rqc-pv b{font:700 16px 'IBM Plex Mono',monospace;color:#bfe0ff;}
+  html body .rqc-pair{display:flex;gap:8px;align-items:stretch;}
+  html body .rqc-pv{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 16px 5px;border-radius:12px;border:1.5px solid rgba(90,170,255,.65);background:rgba(90,170,255,.14);color:#fff;cursor:pointer;font:inherit;}
+  html body .rqc-pv b{font:700 20px 'IBM Plex Mono',monospace;color:#bfe0ff;white-space:nowrap;}
+  html body .rqc-cell.need .rqc-pv b{font-size:15px;}
   html body .rqc-pv i{font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;font-style:normal;text-transform:uppercase;color:#9fd0ff;}
   html body .rqc-pv:hover{background:rgba(90,170,255,.3);}
   html body .rqc-cell.ok .rqc-pv{border-color:rgba(63,203,126,.7);background:rgba(63,203,126,.14);}
@@ -1652,11 +1658,12 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqc-pv.exp b{color:#FFC876;text-decoration:line-through;}
   html body .rqc-pv.blink{animation:rqcBlink 1.6s ease-in-out infinite;}
   @keyframes rqcBlink{0%,100%{box-shadow:0 0 0 0 rgba(90,170,255,.45);}50%{box-shadow:0 0 0 6px rgba(90,170,255,0);}}
-  html body .rqc-pair{display:flex;gap:8px;align-items:stretch;}
-  html body .rqc-send{margin-top:0;width:auto;justify-content:center;gap:6px;padding:0 12px;}
-  html body .rqc-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
-  html body .rqc-acts .rqc-send{margin-top:0;width:auto;flex:0 0 auto;padding:8px 18px;}
+  html body .rqc-send{margin-top:0;width:auto;justify-content:center;gap:4px;padding:0 10px;}
   html body .rqc-contact{font:500 11px 'IBM Plex Mono',monospace;color:#9fd0ff;margin-top:8px;}
+  html body .rqc-side{display:flex;flex-direction:column;gap:8px;align-items:stretch;justify-content:center;}
+  html body .rqc-in{display:block;text-align:center;border:1.5px solid rgba(63,203,126,.7);border-radius:12px;padding:9px 8px;font:600 12px Inter,sans-serif;color:#7CF0AE;background:rgba(63,203,126,.14);}
+  html body .rqc-in.no{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.55);background:transparent;}
+  html body .rqc-oldbtn{justify-content:center;gap:6px;padding:7px 10px;white-space:nowrap;}
   html body .rqc-slim{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 14px;margin-bottom:8px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);}
   html body .rqc-slim.na{opacity:.65;}
   html body .rqc-dot{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);}
@@ -1664,7 +1671,21 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqc-sm b{font:600 15px 'Space Grotesk',sans-serif;margin-right:10px;}
   html body .rqc-sm span{font:500 11.5px Inter,sans-serif;color:rgba(255,255,255,.55);}
   html body .rqc-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
-  @media (max-width:760px){html body .rqc-brand{grid-template-columns:1fr;}html body .rqc-left{display:flex;gap:12px;align-items:center;text-align:left;}html body .rqc-left .rqc-box{width:112px;}html body .rqc-cells{grid-template-columns:1fr;}html body .rqc-slim{grid-template-columns:26px minmax(0,1fr);}html body .rqc-act{grid-column:1 / -1;justify-content:flex-start;}}
+  html body .rqc-sendhead{margin-top:26px;}
+  html body .rqc-sendbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:18px 20px;border-radius:20px;border:1.5px solid rgba(63,203,126,.55);background:linear-gradient(135deg,rgba(63,203,126,.13),rgba(63,203,126,.02));box-shadow:0 24px 60px -24px rgba(63,203,126,.4);}
+  html body .rqc-hd{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(255,255,255,.55);margin-bottom:8px;}
+  html body .rqc-tt{width:100%;border-collapse:collapse;font:500 13.5px Inter,sans-serif;}
+  html body .rqc-tt th{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:rgba(255,255,255,.55);text-align:left;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.16);text-transform:uppercase;}
+  html body .rqc-tt td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:600;}
+  html body .rqc-tt td:nth-child(n+2){font-family:'IBM Plex Mono',monospace;font-weight:700;}
+  html body .rqc-tt tr.cheap td{color:#7CF0AE;}
+  html body .rqc-note{font:500 12px Inter,sans-serif;color:rgba(255,255,255,.55);margin-top:8px;}
+  html body .rqc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  html body .rqc-btns .rq-customer-bulk-btn{justify-content:center;padding:11px;}
+  html body .rqc-both{margin-top:8px;background:transparent;border:0;color:#9fd0ff;font:600 12px Inter,sans-serif;text-decoration:underline;text-decoration-style:dotted;cursor:pointer;}
+  html body .rqc-both[disabled]{opacity:.4;cursor:default;}
+  @media (max-width:900px){html body .rqc-sendbox{grid-template-columns:1fr;}}
+  @media (max-width:760px){html body .rqc-brand{grid-template-columns:1fr;}html body .rqc-left{display:flex;gap:12px;align-items:center;text-align:left;}html body .rqc-left .rqc-box{width:112px;}html body .rqc-cells{grid-template-columns:1fr;}html body .rqc-slim{grid-template-columns:26px minmax(0,1fr);}html body .rqc-act{grid-column:1 / -1;justify-content:flex-start;}html body .rqc-side{flex-direction:row;flex-wrap:wrap;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -4523,7 +4544,7 @@ function rqRenderRequestView(rows){
       <input id="rq_req_add_q" type="text" placeholder="Search a customer…" value="${escapeHtml(rqReqAddQ)}" oninput="rqReqAddInput(this)" style="max-width:220px;padding:6px 12px;border-radius:20px;border:1.5px solid rgba(90,170,255,.4);background:rgba(255,255,255,.05);color:#fff;font-size:12.5px;">
       ${rqAllCustomersCache ? (hits.length ? hits.map(c => `<button type="button" class="chip" onclick="rqReqAddCustomer('${c.id}')">${nm(c)}</button>`).join('') : '<span class="muted" style="font-size:12px;">No other customer matches.</span>') : '<span class="muted" style="font-size:12px;">Loading…</span>'}
     </div>`; })() : '');
-  rqSetMsgOriginHtml(el, RQ_BRAND_LIST ? rqBrandListHtml({ pid, sheet, sendRows, sentRows, stale, pending: pending.concat(priced.filter(r => r.na).map(r => ({ ...r, kind: 'na' }))), order, marked: rqReqSel.ids, isPes, mailIco, waIco, askN: askNeedsTop ? askN : 0, remindN: remindIds.length, remindIds, addHtml, hints: hintsHtml, selN, canSend, emailOk, waOk, noEmail, noWa }) : html);
+  rqSetMsgOriginHtml(el, RQ_BRAND_LIST ? rqBrandListHtml({ pid, sheet, sendRows, sentRows, stale, pending: pending.concat(priced.filter(r => r.na).map(r => ({ ...r, kind: 'na' }))), order, marked: rqReqSel.ids, isPes, mailIco, waIco, askN: askNeedsTop ? askN : 0, remindN: remindIds.length, remindIds, addHtml, hints: hintsHtml, selN, canSend, emailOk, waOk, noEmail, noWa, chips }) : html);
   { const ft = document.getElementById('rq_focus_title'); if (ft) ft.textContent = rqProductName(pid); } // the product name sits in the header row of the focus screen (back · name · who asked)
   if (RQ_BRAND_LIST){ el.querySelectorAll(':scope > .rq-picked').forEach(n => n.remove()); if (rqPickedPids.length > 1) el.insertAdjacentHTML('afterbegin', rqPickedChipsHtml()); } // the picked products, above the one in front (the list itself is only rewritten when it changed)
   if (RQ_BRAND_LIST){ rqRenderWaiting(); rqLoadWaiting(); } // the prices waiting for a match for THIS product (owner 2026-11-10), under the chips; the bar is drawn on its own, so the list above is not rewritten
@@ -4533,13 +4554,15 @@ function rqRenderRequestView(rows){
   if (fromToday && !rqPreselectScrolled){ rqPreselectScrolled = true; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); }
 }
 
-// THE FIND PRODUCT CARDS (owner 2026-12-01, from the approved mockup "FIND-PRODUCT-MOCKUP": "construyelo, no dañes nada de funcionalidad de mensajes"). The SAME screen, the SAME data (the argument is exactly what rqBrandListHtml receives) and the SAME functions behind every
-// button — only the layout changes: ONE card per brand with its USD price and its pesos price side by side; the price IS the button of its QT (it opens it, also after confirming); the sale price shows only once confirmed in that QT (nothing is typed or calculated outside the QT);
-// Email / WhatsApp sit inside each price (rqBrandSend, the one offer window with its preview); old prices and plants without a price are listed under their own heads with their one action. Nothing is sent or written by this view itself.
+// THE FIND PRODUCT CARDS (owner 2026-12-01, from the approved mockup "FIND-PRODUCT-MOCKUP": "construyelo, no dañes nada de funcionalidad de mensajes"; 12-02: "no tiene nada que ver con lo que aprobamos"). The SAME screen, the SAME data (the argument is what rqBrandListHtml receives, plus the customers' chips the page already
+// builds) and the SAME functions behind every button — only the layout changes, as in the mockup: ONE card per brand with its USD price and its pesos price side by side, the price IS the button of its QT (it opens it, also after confirming), the sale shows only once confirmed in that QT
+// (nothing is typed or calculated outside the QT), "In the table" says the price goes out; then ONE "Send the table" block: every confirmed price highest → lowest, who gets it (the customers, one tap each) and Email / WhatsApp (rqRequestSend, the one offer window with its preview). A brand can still be sent alone
+// with the two small logos beside its price. Old prices and plants without a price are listed under their own heads with their one action. Nothing is sent or written by this view itself.
 // RQ_FIND_CARDS = false brings the list of cards by state back exactly as it was (rqBrandListHtml). Protected by find-product-cards.test.js.
 const RQ_FIND_CARDS = true;
 function rqBrandCardsHtml(x){
-  const { pid, sheet, sendRows, stale, pending, order, isPes, mailIco, waIco, remindN, addHtml, hints, canSend, emailOk, waOk } = x;
+  const { pid, sheet, sendRows, stale, pending, order, isPes, mailIco, waIco, remindN, hints, canSend, emailOk, waOk, noEmail, noWa } = x;
+  const chips = x.chips || '', addHtml = chips ? '' : (x.addHtml || ''); // the page's own customers box (who gets it, "Only who has not received it", + Add customer); without it the old "+ Add customer" stays
   const sentRows = x.sentRows || [];
   const px = n => Number(n).toFixed(4).replace(/(\.\d\d)0+$/, '$1'); // $0.8600 → 0.86, $0.8568 stays
   const lb = n => '$' + px(n);
@@ -4551,11 +4574,11 @@ function rqBrandCardsHtml(x){
     return `<span style="display:block;margin-top:4px;line-height:1.5;">${list.map(a => { const w = rqAnswerWords(a.excerpt); return `<span class="rq-sheet-pill new" style="margin:0 4px 3px 0;white-space:normal;text-align:left;" title="${escapeHtml(w)}">Answered ${escapeHtml(rqAgo(a.at))} — open the email</span>`; }).join('')}</span>`; };
   const recent = r => r.askedAt && (Date.now() - new Date(r.askedAt).getTime()) < RQ_REQUEST_COOLDOWN_DAYS * 86400000;
   const qq = rqBrandQ.trim().toLowerCase();
-  // ONE send button per price (both logos): it opens the one offer window where each customer has his WhatsApp and his email — exactly the button the list had
+  // a brand alone: the two small logos beside its price open the one offer window (rqBrandSend) — the same button the list had
   const sendBtn = (ready, emailOn, waOn, callFor, who) => { const on = ready && (emailOn || waOn);
-    return `<button type="button" class="rq-customer-bulk-btn whatsapp rqc-send" style="${on ? '' : 'opacity:.35;cursor:default;'}" title="${on ? 'Send ' + who + ' — WhatsApp, email or both, in one window' : ready ? 'No email or WhatsApp on file' : 'Confirm the price in its QT first'}" ${on ? `onclick="${callFor('both')}"` : 'disabled'}>${waIco}${mailIco}<span>Send</span></button>`; };
+    return `<button type="button" class="rq-customer-bulk-btn whatsapp rqc-send" style="${on ? '' : 'opacity:.35;cursor:default;'}" title="${on ? 'Send only ' + who + ' — WhatsApp, email or both, in one window' : ready ? 'No email or WhatsApp on file' : 'Confirm the price in its QT first'}" ${on ? `onclick="${callFor('both')}"` : 'disabled'}>${waIco}${mailIco}</button>`; };
   const contact = r => { const n = String(r.plant.contact_name || '').trim(), e = String(r.plant.email || '').trim(); return n || e ? `<div class="rqc-contact">✉ ${escapeHtml(n)}${n && e ? ' · ' : ''}${escapeHtml(e)}</div>` : ''; };
-  const cell = (kind, label, whoHtml, whoTitle, per, ready, openCall, saleTxt, plantTxt, fresh, sendHtml) => `<div class="rqc-cell ${kind} ${ready ? 'ok' : 'need'}" data-ready="${ready ? 1 : 0}" title="${whoTitle}"><div class="rqc-lab"><span>${label}</span><em>${per}</em></div>${whoHtml}<div class="rqc-row"><span class="rqc-st">${ready ? '✓ confirmed in the QT' : 'needs your price'}</span><div class="rqc-pair"><button type="button" class="rqc-pv${ready ? '' : fresh ? ' blink' : ''}" title="Open its QT${ready ? ' again' : ''}" onclick="${openCall}"><b>${ready ? saleTxt : 'Open the QT'}</b><i>${ready ? 'sale · open the QT' : 'plant price ' + plantTxt}</i></button>${sendHtml}</div></div></div>`;
+  const cell = (kind, label, whoHtml, whoTitle, per, ready, openCall, saleTxt, plantTxt, fresh, sendHtml) => `<div class="rqc-cell ${kind} ${ready ? 'ok' : 'need'}" data-ready="${ready ? 1 : 0}" title="${whoTitle}"><div class="rqc-lab"><span>${label}</span><em>${per}</em></div>${whoHtml}<div class="rqc-row"><span class="rqc-st">${ready ? '✓ confirmed in the QT' : 'needs your price'}</span><div class="rqc-pair"><button type="button" class="rqc-pv${ready ? '' : fresh ? ' blink' : ''}" title="Open its QT${ready ? ' again' : ''}" onclick="${openCall}"><b>${ready ? saleTxt : 'Open the QT'}</b><i>${ready ? 'open the QT ▾' : 'plant price ' + plantTxt}</i></button>${sendHtml}</div></div></div>`;
   const askIds = [...new Set(stale.concat(pending.filter(r => r.kind === 'possible')).filter(r => !recent(r)).map(r => r.plant.id))];
   // ----- the plants with a price to send: one card per brand -----
   const sorted = sendRows.slice().sort((a, b) => (a.border || 0) - (b.border || 0) || a.plant.name.localeCompare(b.plant.name)); // best price first
@@ -4588,12 +4611,13 @@ function rqBrandCardsHtml(x){
     if (!shown.length) return;
     readyLines += shown.filter(k => !/disabled/.test(k.html)).length;
     shownRows.push(r);
-    const allReady = shown.every(k => k.ready);
+    const allReady = shown.every(k => k.ready), anyReady = shown.some(k => k.ready);
     const delivered = !!(r.link && r.link.freight_included);
     todayCards.push(`<div class="rqc-brand ${allReady ? 'ready' : ''}${fresh && !allReady ? ' fresh' : ''}" data-sec="${allReady ? 'ready' : 'need'}">
-      <div class="rqc-left"><div class="rqc-box"><div class="k">${fresh ? 'NEW PRICE' : 'PLANT PRICE'}</div><div class="d">${lb(r.price)}</div><div class="m">per lb · ${delivered ? 'delivered' : 'FOB'}</div></div><div class="rqc-when">${when}</div></div>
-      <div class="rqc-mid"><div class="rqc-name"${rowTip(r)}><b>${escapeHtml(r.plant.name.trim())}</b>${fresh ? ' <span class="rq-sheet-pill new">NEW</span>' : ''}<span>${[r.city ? 'pickup ' + escapeHtml(r.city) : '', r.freight ? 'freight ' + r.freight.label : ''].filter(Boolean).join(' · ')}</span></div>${ansFor(r)}
-        <div class="rqc-cells">${shown.map(k => k.html).join('')}</div>${contact(r)}</div></div>`);
+      <div class="rqc-left"><div class="rqc-box"><div class="k">${fresh ? 'NEW PRICE' : 'PLANT PRICE'}</div><div class="d">${lb(r.price)}</div><div class="m">per lb · ${delivered ? 'delivered' : 'FOB'}</div></div></div>
+      <div class="rqc-mid"><div class="rqc-name"${rowTip(r)}><b>${escapeHtml(r.plant.name.trim())}</b>${fresh ? ' <span class="rq-sheet-pill new">NEW</span>' : ''}<span>${[r.city ? escapeHtml(r.city) : '', delivered ? 'delivered, freight included' : 'FOB' + (r.freight ? ', freight ' + r.freight.label : ', freight not included'), when].filter(Boolean).join(' · ')}</span></div>${ansFor(r)}
+        <div class="rqc-cells">${shown.map(k => k.html).join('')}</div>${contact(r)}</div>
+      <div class="rqc-side"><span class="rqc-in${anyReady ? '' : ' no'}">${anyReady ? '✓ In the table' : 'needs your price'}</span></div></div>`);
   });
   // ----- an old price: its QT (to confirm it on purpose) or ask the plant for an update -----
   const oldCards = [];
@@ -4601,10 +4625,10 @@ function rqBrandCardsHtml(x){
     const who = order.map(c => nameHas(c, r)), have = order.filter(c => r.sentTo.some(y => y.id === c.id)).length;
     const whoHtml = who.length ? sub((typeof RQ_CLIENT_NAMES === 'undefined' || RQ_CLIENT_NAMES) ? `${who.length} customer${who.length > 1 ? 's' : ''} · ${who.join(' · ')}` : (have ? `${have} already ${have === 1 ? 'has' : 'have'} it ✓` : '')) : '';
     oldCards.push(`<div class="rqc-brand old" data-other="1" data-kind="old">
-      <div class="rqc-left"><div class="rqc-box amber"><div class="k">OLD PRICE</div><div class="d">${lb(r.price)}</div><div class="m">per lb · ${r.link && r.link.freight_included ? 'delivered' : 'FOB'}</div></div><div class="rqc-when">old price from ${rqFmtDate(r.priceDate)}</div></div>
-      <div class="rqc-mid"><div class="rqc-name"${rowTip(r)}><b>${escapeHtml(r.plant.name.trim())}</b><span>${r.city ? 'pickup ' + escapeHtml(r.city) : ''}</span></div>${ansFor(r)}
-        <div class="rqc-cells"><div class="rqc-cell old need" data-ready="0" title="${escapeHtml(order.map(c => String(c.trade_name).trim() + (r.sentTo.some(y => y.id === c.id) ? ' ✓' : '')).join(', '))}"><div class="rqc-lab"><span>Old price</span><em>per lb</em></div>${whoHtml}<div class="rqc-row"><span class="rqc-st">expired</span><button type="button" class="rqc-pv exp" title="Open its QT to confirm this old price" onclick="rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')"><b>${lb(r.price)}</b><i>old · open the QT</i></button></div>
-          <div class="rqc-acts"><button type="button" class="pkg-trigger-btn" title="Ask the plant for an updated price" onclick="rqSheetAsk(['${r.plant.id}'])">Update</button><button type="button" class="rq-customer-bulk-btn whatsapp rq-old-send rqc-send" title="Send old price — its QT opens so you confirm your price first, then it goes with the new ones" aria-label="Send old price" onclick="rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')">${waIco}${mailIco}<span>Old</span></button></div></div></div>${contact(r)}</div></div>`);
+      <div class="rqc-left"><div class="rqc-box amber"><div class="k">OLD PRICE</div><div class="d">${lb(r.price)}</div><div class="m">per lb · ${r.link && r.link.freight_included ? 'delivered' : 'FOB'}</div></div></div>
+      <div class="rqc-mid"><div class="rqc-name"${rowTip(r)}><b>${escapeHtml(r.plant.name.trim())}</b><span>${[r.city ? escapeHtml(r.city) : '', 'old price from ' + rqFmtDate(r.priceDate)].filter(Boolean).join(' · ')}</span></div>${ansFor(r)}
+        <div class="rqc-cells"><div class="rqc-cell old need" data-ready="0" title="${escapeHtml(order.map(c => String(c.trade_name).trim() + (r.sentTo.some(y => y.id === c.id) ? ' ✓' : '')).join(', '))}"><div class="rqc-lab"><span>Old price</span><em>per lb</em></div>${whoHtml}<div class="rqc-row"><span class="rqc-st">expired</span><div class="rqc-pair"><button type="button" class="rqc-pv exp" title="Open its QT to confirm this old price" onclick="rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')"><b>${lb(r.price)}</b><i>old · open the QT ▾</i></button></div></div></div></div>${contact(r)}</div>
+      <div class="rqc-side"><button type="button" class="pkg-trigger-btn" title="Ask the plant for an updated price" onclick="rqSheetAsk(['${r.plant.id}'])">Update</button><button type="button" class="rq-customer-bulk-btn whatsapp rq-old-send rqc-oldbtn" title="Send old price — its QT opens so you confirm your price first, then it goes with the new ones" aria-label="Send old price" onclick="rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')">${waIco}${mailIco}<span>Use old price</span></button></div></div>`);
   });
   // ----- the plants without a price: ask, remind, ask for a load, or never ask again -----
   const offSpec = r => `<button type="button" class="qbucket-waiting-row-decline" title="Doesn't produce it — never asked again" onclick="rqSheetDecline('${r.plant.id}','${r.pid}')">✕ Off-Spec</button>`;
@@ -4633,7 +4657,7 @@ function rqBrandCardsHtml(x){
   const bulkBtn = (n, label, call, title) => n > 1 ? `<button type="button" class="pkg-trigger-btn" style="margin-left:0;"${title ? ` title="${title}"` : ''} onclick="${call}">${label} ${n} plants</button>` : '';
   const staleIds = [...new Set(stale.filter(r => !recent(r)).map(r => r.plant.id))], possibleIds = [...new Set(pending.filter(r => r.kind === 'possible' && !recent(r)).map(r => r.plant.id))];
   const gh = (cls, icon, title, n, hint, extra) => n ? `<div class="rqc-gh ${cls}"><span class="rqc-ic">${icon}</span><div class="rqc-gt"><b>${title}</b><span>${hint}</span></div><div class="rqc-gb">${extra || ''}</div><div class="rqc-gn">${n}</div></div>` : '';
-  const IC = { tag: '<svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>', clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', pin: '<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>', hour: '<svg viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 5 5 9s-5 4-5 9M17 3c0 5-5 5-5 9s5 4 5 9"/></svg>' };
+  const IC = { tag: '<svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>', clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', pin: '<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>', hour: '<svg viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 5 5 9s-5 4-5 9M17 3c0 5-5 5-5 9s5 4 5 9"/></svg>', up: '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' };
   const best = shownRows.length ? shownRows[0] : null;
   const posN = slims.possible.length + slims.na.length, waitN = slims.noreply.length + slims.waiting.length;
   const cardsHtml = (aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : '')
@@ -4641,9 +4665,19 @@ function rqBrandCardsHtml(x){
     + gh('a', IC.clock, 'Old prices', oldCards.length, 'expired · confirm one on purpose in its QT, or ask the plant for an update', bulkBtn(staleIds.length, 'Update', askCall(staleIds), 'Ask every plant with an old price for an update — one message per plant, you see it first')) + oldCards.join('')
     + gh('b', IC.pin, 'Possible', posN, 'they have it · no price yet', bulkBtn(possibleIds.length, 'Ask', askCall(possibleIds), 'Ask every plant that was never asked — one message per plant, you see it first')) + slims.possible.join('') + slims.na.join('')
     + gh('m', IC.hour, 'Waiting for a price', waitN, 'asked · the answer comes back through Live quotes', bulkBtn(remindN, 'Update', askCall(x.remindIds, true), 'Ask again every plant that did not answer — one message per plant, you see it first')) + slims.noreply.join('') + slims.waiting.join('');
-  const empty = !todayCards.length && !oldCards.length && !posN && !waitN && !aucRows;
+  // ----- SEND THE TABLE: every confirmed price highest → lowest (what a send carries), who gets it, Email / WhatsApp -----
+  const tRows = sendRows.filter(r => r.calc && r.confirmed && !r.proposed).slice().sort((a, b) => b.calc.salePerLb - a.calc.salePerLb || a.plant.name.localeCompare(b.plant.name));
+  const pesCols = (typeof rqPesosCityGroups === 'function' ? rqPesosCityGroups(order.filter(isPes)) : order.filter(isPes).map(c => [c])).map(g => ({ c: g[0], name: g.length > 1 ? rqPesosCityName(g[0]) : String(g[0].trade_name).trim() }));
+  const tbl = tRows.length ? `<table class="rqc-tt"><thead><tr><th>Brand · highest to lowest</th><th>USD / lb</th>${pesCols.map(p => `<th>${escapeHtml(p.name)} · MX$ / kg</th>`).join('')}</tr></thead><tbody>${tRows.map((r, i) => `<tr class="${i === tRows.length - 1 && tRows.length > 1 ? 'cheap' : ''}"><td>${escapeHtml(r.plant.name.trim())}</td><td>${lb(r.calc.salePerLb)}</td>${pesCols.map(p => { const conf = rqPesosConfirmation(r.plant.id, pid, p.c.id); return `<td>${conf ? Number(conf.calc.pesosQt.perKg).toFixed(2) : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table><div class="rqc-note">The cheapest is in green. Each customer gets only his own currency: the USD column, or his pesos column.</div>`
+    : '<div class="rqc-note">Confirm a price in its QT (tap the price of a brand) and it appears here.</div>';
+  const sendBlock = (todayCards.length || tRows.length) ? `<div class="rqc-gh g rqc-sendhead"><span class="rqc-ic">${IC.up}</span><div class="rqc-gt"><b>Send the table</b><span>one message = one product · every price in the table, highest to lowest</span></div></div>
+    <div class="rqc-sendbox"><div><div class="rqc-hd">THE TABLE THAT GOES OUT</div>${tbl}</div>
+      <div><div class="rqc-hd">WHO GETS IT</div><div class="rq-req2-chips rqc-chips">${chips}</div>
+        <div class="rqc-btns"><button type="button" class="rq-customer-bulk-btn email" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}" onclick="rqRequestSend('email')">${mailIco} Email</button><button type="button" class="rq-customer-bulk-btn whatsapp" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(c => escapeHtml(String(c.trade_name).trim())).join(', ')}" onclick="rqRequestSend('whatsapp')">${waIco} WhatsApp</button></div>
+        ${readyLines > 0 ? `<button type="button" class="rqc-both" ${canSend && (emailOk || waOk) ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">Both in one window</button>` : ''}</div></div>` : '';
   const nothing = !todayCards.length && !aucRows ? ((sentFold || oldCards.length || posN || waitN) ? '<div class="rq-req-empty">Nothing left to send.</div>' : '<div class="rq-req-empty">Nothing waiting here — what was sent is in Offers, and no plant is waiting for a price.</div>') : '';
   return `<div class="rq-req rq-glass rqc">
+    <div class="rqc-steps"><span><b>1</b>Open the QT of each brand (USD and pesos) and confirm your price</span><i>→</i><span><b>2</b>Send the table to the customers</span><i>→</i><span><b>3</b>It waits in Offers</span></div>
     <div class="rq-req2-head"><div><div class="rq-req-title">${escapeHtml(rqProductName(pid))}</div></div></div>
     <div class="card qbucket">
     <div class="rq-req2-listhead" style="flex-wrap:wrap;gap:10px;border-bottom:none;">
@@ -4651,10 +4685,8 @@ function rqBrandCardsHtml(x){
       <div style="display:flex;gap:6px;">${[['all', 'All'], ['usd', 'USD'], ['pesos', 'Pesos']].map(([k, l]) => `<button type="button" class="chip${rqBrandCur === k ? ' on' : ''}" onclick="rqBrandSetCur('${k}')">${l}</button>`).join('')}</div>
       <div class="rq-hdr-actions" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto;">
       <span class="muted" style="font-size:12.5px;">${[readyLines ? `${readyLines} ready` : '', todayCards.some(h => /data-sec="need"/.test(h)) ? `${todayCards.filter(h => /data-sec="need"/.test(h)).length} needs your price` : '', oldCards.length + posN + waitN ? `${oldCards.length + posN + waitN} waiting on plants` : ''].filter(Boolean).join(' · ')}</span>
-      ${readyLines > 0 ? `<div class="rq-req2-btns" style="margin:0;"><button type="button" class="rq-customer-bulk-btn whatsapp" ${canSend && (emailOk || waOk) ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">${waIco}${mailIco} All</button></div>` : ''}
     </div></div>
-    ${cardsHtml}${nothing}${sentFold}
-    ${hints}${addHtml}
+    ${cardsHtml}${nothing}${sendBlock}${hints}${addHtml}${sentFold}
     </div>
   </div>`;
 }
