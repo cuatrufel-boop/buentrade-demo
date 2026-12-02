@@ -1619,7 +1619,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqc-gt span{font:500 11.5px Inter,sans-serif;color:rgba(255,255,255,.55);}
   html body .rqc-gb{display:flex;gap:8px;align-items:center;}
   html body .rqc-gn{font:700 22px 'IBM Plex Mono',monospace;}
-  html body .rqc-brand{display:grid;grid-template-columns:112px minmax(0,1fr) 132px;gap:18px;align-items:center;padding:14px 20px;margin-bottom:12px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);}
+  html body .rqc-brand{display:grid;grid-template-columns:104px minmax(0,1fr) 120px;gap:16px;align-items:center;padding:14px 20px;margin-bottom:12px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);}
   html body .rqc-brand.ready{border-color:rgba(63,203,126,.5);}
   html body .rqc-brand.fresh{border-color:rgba(255,200,118,.5);}
   html body .rqc-left{text-align:center;}
@@ -1634,7 +1634,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqc-name{font:500 12px Inter,sans-serif;color:rgba(255,255,255,.55);}
   html body .rqc-name b{font:600 20px 'Space Grotesk',sans-serif;color:#fff;margin-right:10px;}
   html body .rqc-name span:not(.rq-sheet-pill){margin-left:8px;}
-  html body .rqc-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px;margin-top:10px;}
+  html body .rqc-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:10px;margin-top:8px;}
   html body .rqc-cell{border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:9px 12px 10px;background:rgba(0,0,0,.14);min-width:0;}
   html body .rqc-cell.ok{border-color:rgba(63,203,126,.55);background:rgba(63,203,126,.07);}
   html body .rqc-cell.need{border-style:dashed;border-color:rgba(90,170,255,.55);}
@@ -1642,10 +1642,24 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqc-lab{display:flex;justify-content:space-between;align-items:center;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);}
   html body .rqc-lab em{font-style:normal;color:#9fd0ff;}
   html body .rqc-who{display:block;font:500 11px Inter,sans-serif;color:rgba(255,255,255,.55);margin-top:3px;line-height:1.4;}
-  html body .rqc-row{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:6px;}
+  html body .rqc-row{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin-top:5px;}
   html body .rqc-st{font:500 11px Inter,sans-serif;color:rgba(255,255,255,.55);}
   html body .rqc-cell.ok .rqc-st{color:#7CF0AE;}
-  html body .rqc-pair{display:flex;gap:8px;align-items:stretch;}
+  html body .rqc-brand:not(.old){grid-template-columns:104px minmax(0,1fr);position:relative;}
+  html body .rqc-brand:not(.old) .rqc-side{position:absolute;top:12px;right:18px;flex-direction:row;}
+  html body .rqc-brand:not(.old) .rqc-in{padding:6px 12px;font-size:11.5px;}
+  html body .rqc-brand:not(.old) .rqc-name{padding-right:150px;}
+  html body .rqc-pair .rqc-send{flex-direction:column;gap:3px;width:34px;padding:0;}
+  html body .rqc-pair .rqc-send svg{width:15px;height:15px;}
+  html body .rqc-cell:not(.old) .rqc-pv b{font-size:17px;}
+  html body .rqc-cell.need:not(.old) .rqc-pv b{font-size:14px;}
+  html body .rqc-pv i{white-space:nowrap;font-size:8.5px;letter-spacing:.06em;}
+  html body .rqc-lab{gap:6px;white-space:nowrap;}
+  html body .rqc-lab span{overflow:hidden;text-overflow:ellipsis;}
+  html body .rqc-pair{display:flex;gap:6px;align-items:stretch;}
+  html body .rqc-pair .rqc-pv{flex:1 1 auto;min-width:0;align-items:center;}
+  html body .rqc-pair .rqc-send{flex:0 0 auto;padding:0 8px;}
+  html body .rqc-cell .rqc-who{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 11px Inter,sans-serif;color:rgba(255,255,255,.55);margin-top:2px;}
   html body .rqc-pv{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 16px 5px;border-radius:12px;border:1.5px solid rgba(90,170,255,.65);background:rgba(90,170,255,.14);color:#fff;cursor:pointer;font:inherit;}
   html body .rqc-pv b{font:700 20px 'IBM Plex Mono',monospace;color:#bfe0ff;white-space:nowrap;}
   html body .rqc-cell.need .rqc-pv b{font-size:15px;}
