@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Real ask 2026-09-09 ("ahora en clients"): same dark-native-popup fix as plants.html/
@@ -345,6 +345,88 @@
   .cp-empty-state span{font-size:12.5px;}
 
   #cvMirror{display:none;}
+</style>
+<style>
+  /* ===== Clients: the thin Orders card (owner 2026-12-03, approved mock-up CLIENTS-A) ===== */
+  #customerRows.oc-list{display:grid;gap:16px;}
+  #customerRows .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
+  #customerRows .oc:hover{border-color:rgba(90,170,255,.45);}
+  #customerRows .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
+  #customerRows .oc:hover::before{opacity:1;}
+  #customerRows .oc:hover{z-index:30;}
+  #customerRows .oc>*{position:relative;min-width:0;}
+  #customerRows .oc-meta h3{font:600 20px 'Space Grotesk',sans-serif;margin:2px 0;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  #customerRows .oc svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  #customerRows .oc-btn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;font:600 12.5px Inter,sans-serif;border:1.5px solid;transition:.15s;white-space:nowrap;}
+  #customerRows .oc-btn.b{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
+  #customerRows .oc-btn.b:hover{background:rgba(90,170,255,.26);border-color:var(--blue-bright);}
+  #customerRows .oc-tk{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;}
+  #customerRows .oc-box{position:relative;width:100%;padding:6px 6px 7px;border-radius:12px;border:1px solid rgba(90,170,255,.4);overflow:hidden;background:linear-gradient(165deg,rgba(90,170,255,.20),rgba(90,170,255,.04) 70%);box-shadow:0 6px 18px -10px rgba(90,170,255,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #customerRows .oc-box::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:ocShine 5.5s ease-in-out infinite;}
+  @keyframes ocShine{0%,70%{left:-80%;}100%{left:140%;}}
+  #customerRows .oc-box .k{display:flex;align-items:center;justify-content:center;gap:4px;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--blue-bright);}
+  #customerRows .oc-box .m{font:400 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;margin-top:1px;}
+  #customerRows .oc-box .d{font:600 26px/1.05 'Space Grotesk',sans-serif;margin:2px 0 0;letter-spacing:-.02em;}
+  #customerRows .oc-box .r{display:block;margin-top:3px;font:400 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  #customerRows .oc-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);box-shadow:0 6px 18px -10px rgba(255,200,118,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #customerRows .oc-box.amber .k,#customerRows .oc-box.amber .r{color:var(--amber);}
+  #customerRows .oc-box.green{border-color:rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);box-shadow:0 6px 18px -10px rgba(63,203,126,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #customerRows .oc-box.green .k,#customerRows .oc-box.green .r{color:var(--green-bright);}
+  #customerRows .oc-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);box-shadow:none;padding-bottom:17px;}
+  #customerRows .oc-box.shade::before{display:none;}
+  #customerRows .oc-box.shade .k{color:var(--ink-soft);}
+  #customerRows .oc-box.shade .d{color:rgba(255,255,255,.55);text-shadow:none;}
+  html body #customerListCard{background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none;}
+  #customerRows.oc-list{gap:10px;}
+  #customerRows .oc{--green-bright:#3FCB7E;--amber:#FFC876;grid-template-columns:86px 100px minmax(0,1fr) auto 86px;gap:18px;padding:8px 14px;border-radius:14px;}
+  #customerRows .oc.sel{border-color:rgba(255,200,118,.6);}
+  #customerRows .lg{width:100px;max-width:100%;height:58px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#0A2547;font:700 22px 'Space Grotesk',sans-serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.7);}
+  #customerRows .lg img{max-width:100%;max-height:100%;object-fit:contain;padding:7px;box-sizing:border-box;}
+  #customerRows .oc-meta h3{font-size:17px;margin:0;cursor:default;}
+  #customerRows .oc-meta h3 .name-link{color:#fff;}
+  #customerRows .pkg-plant-sub{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:20px;border:1px solid rgba(90,170,255,.5);background:rgba(90,170,255,.1);color:#5AAAFF;}
+  #customerRows .info{display:flex;gap:18px;flex-wrap:wrap;margin-top:3px;color:var(--ink-soft);font-size:12.5px;}
+  #customerRows .info span{display:inline-flex;align-items:center;gap:6px;}
+  #customerRows .info .pl svg{color:#FFC876;}
+  #customerRows .btns{display:flex;gap:8px;}
+  #customerRows .btns .oc-btn,#customerRows .btns .gap{width:38px;height:34px;padding:0;justify-content:center;box-sizing:border-box;font-size:16px;text-decoration:none;}
+  #customerRows .btns .oc-btn.g{color:#3FCB7E;border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.1);}
+  #customerRows .btns .oc-btn.g:hover{background:rgba(63,203,126,.26);border-color:#3FCB7E;}
+  #customerRows .oc-box{padding:3px 4px 4px;text-align:center;}
+  #customerRows .oc-box .k{font-size:8px;letter-spacing:.12em;}
+  #customerRows .oc-box .d{font-size:19px;margin:0;}
+  #customerRows .oc-box .m,#customerRows .oc-box .r{font-size:8.5px;margin-top:0;}
+  #customerRows button.pbtn{display:block;font-family:inherit;color:#fff;cursor:pointer;transition:transform .12s,border-color .2s;}
+  #customerRows button.pbtn:hover{transform:translateY(-1px);border-color:#FFC876;}
+  #customerRows button.pbtn.pending-match-badge-stale{border-color:rgba(196,67,46,.8);}
+  #customerRows .plist{max-height:320px;overflow:auto;margin:4px 14px 0;padding:4px 16px;border:1px solid rgba(255,200,118,.35);border-radius:12px;background:rgba(255,200,118,.05);}
+  #customerRows .pln{display:grid;grid-template-columns:minmax(0,1fr) 60px 70px;gap:12px;width:100%;padding:7px 0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#fff;font:13px 'Inter',sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+  #customerRows .pln:first-child{border-top:0;}
+  #customerRows .pln:hover{color:#5AAAFF;}
+  #customerRows .pln .dt{font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);text-align:right;}
+  #customerRows .pln b{font:700 13px 'IBM Plex Mono',monospace;text-align:right;}
+  @media(max-width:760px){
+    #customerRows .oc{grid-template-columns:86px minmax(0,1fr) 86px;grid-template-areas:"pu lg del" "meta meta meta" "btn btn btn";gap:10px;padding:10px;}
+    #customerRows .oc-tk.p{grid-area:pu;} #customerRows .lg{grid-area:lg;justify-self:center;} #customerRows .oc-meta{grid-area:meta;} #customerRows .btns{grid-area:btn;} #customerRows .oc-tk.d{grid-area:del;}
+    #customerRows .plist{margin:4px 0 0;padding:4px 10px;}
+  }
+  @media(prefers-reduced-motion:reduce){#customerRows .oc-box::before{animation:none;}}
+
+  #customerRows .oc{grid-template-columns:104px 100px minmax(0,1fr) auto 104px;}
+  #customerRows .oc-box .d{font-size:17px;line-height:1.25;margin-top:2px;}
+  #customerRows .oc-box{padding:7px 4px 6px;}
+  #customerRows .oc-box.red{border-color:rgba(196,67,46,.75);background:rgba(196,67,46,.14);} #customerRows .oc-box.red .k{color:#FF9C8A;}
+  #customerRows .oc-meta h3{font-size:16px;overflow-wrap:anywhere;}
+  #customerRows .cline b{color:#FFC876;font-weight:600;}
+  #customerRows .lg img{width:100%;height:100%;object-fit:contain;min-height:0;}
+  #customerRows .cline{display:flex;align-items:center;gap:10px;margin-top:6px;font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  #customerRows .cbar{width:150px;flex:none;height:7px;border-radius:6px;background:rgba(63,203,126,.28);overflow:hidden;} #customerRows .cbar i{display:block;height:100%;background:#FFC876;border-radius:6px;} #customerRows .cbar.over i{background:#FF9C8A;}
+  @media(max-width:760px){#customerRows .cline{flex-wrap:wrap;gap:5px;} #customerRows .cbar{width:100%;}}
+  #customerRows .info .pl svg{color:#FFC876;} #customerRows .info .sh svg{color:#3FCB7E;}
+  @media(max-width:760px){
+    #customerRows .oc{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pu del" "lg lg" "meta meta" "btn btn";} #customerRows .lg{justify-self:start;}
+  }
+
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -832,16 +914,8 @@ auth.onAuthStateChanged(user => {
            column grow arbitrarily wide on a wide screen, centering the icon pair inside whatever
            leftover gap resulted instead of a tight, consistent-width column. table-layout:fixed
            makes the un-widthed first column absorb 100% of the remainder deterministically. -->
-      <table style="table-layout:fixed;">
-        <!-- Real bug found 2026-09-09 ("las 4 columnas simetricas... no unas a un lado a otras a
-             otro"): 180px was measured against the OLD 2-part location text (city+country); now
-             that Location shows city+state+country, the longest real value ("Mexicali, Baja
-             California, Mexico") needs ~198px and was wrapping to 2 lines in some rows but not
-             others, breaking uniform row height. Measured every customer's actual rendered
-             location text live and sized the column to the true longest one plus padding. -->
-        <thead><tr><th>Customer</th><th style="width:240px;">Location</th><th style="width:150px;">Credit Limit (USD)</th><th style="width:190px;">Can Sell Today</th><th style="width:110px;">Contact</th></tr></thead>
-        <tbody id="customerRows"></tbody>
-      </table>
+      <!-- Clients as thin Orders cards (owner 2026-12-03, approved mock-up CLIENTS-A): room today, logo, name, city and customs, how much of the credit is used, WhatsApp / Email, credit limit. Order as before: city, then name. -->
+      <div id="customerRows" class="oc-list"></div>
     </div>
     <div id="emptyState" class="empty" style="display:none;">No customers yet. Click "+ Add Customer" to create the first one.</div>
   </div>
@@ -1745,49 +1819,64 @@ function renderCustomers(){
   document.getElementById('emptyState').textContent = customers.length && !filtered.length
     ? 'No customers match your search.'
     : 'No customers yet. Click "+ Add Customer" to create the first one.';
-  // Real ask 2026-09-09 ("pon columnas en esta tabla. Customer Location credit limit USD"):
-  // Location and Credit Limit promoted to their own real columns instead of being buried in the
-  // subtitle text; currency/delivery-type/payment-terms/contact-name stay as the smaller subtitle
-  // under the customer name (same "name + secondary facts" pattern as every other converted
-  // table), and the action column keeps both WhatsApp and Email as icon buttons.
-  wrap.innerHTML = filtered.map(c => {
-    // Real bug found 2026-09-09: this never included state, so the many customers with a state
-    // set but no city (Bonnacarne, El Ingrato, Empacadora Murgati, La Blanquita, Los Corrales,
-    // Productos Neza) showed just "Mexico" with no visible change after saving their real state.
-    // Same stateName fallback viewCustomer() already uses (c.state free text, or resolve
-    // c.state_id against the real states catalog).
-    const stateName = c.state || (allStates.find(s => s.id === c.state_id) || {}).name_en || null;
-    const location = [c.city, stateName, countryName(c.country_id)].filter(Boolean).join(', ') || '—';
-    const creditLimit = c.credit_limit != null ? '$' + Number(c.credit_limit).toLocaleString('en-US') : '—';
-    // Real ask 2026-09-09 ("nombre de cliente cambialo por razon social completa... en lugar de
-    // delivered y credit y contacto va a ir el nombre de la aduana y la ciudad donde recibe"):
-    // legal_name replaces trade_name as the primary name; the subtitle now shows the customs
-    // agency + destination city (e.g. "Mcallen · EB International Logistics LLC") instead of
-    // delivery type / payment terms / contact name.
-    const agency = customsAgencies.find(a => a.id === c.customs_agency_provider_id);
-    const sub = [c.usual_destination, agency ? agency.name : null].filter(Boolean).join(' · ');
-    return `<tr>
-      <td>
-        <a class="name-link" onclick="viewCustomer('${c.id}')">${escapeHtml(c.legal_name || c.trade_name || '')}</a>
-        <div class="muted" style="font-size:11.5px;margin-top:2px;">${escapeHtml(sub || '—')}</div>
-      </td>
-      <td class="muted">${escapeHtml(location)}</td>
-      <td class="num">${creditLimit}</td>
-      <td class="num">${(() => { const cr = customerCredit[c.id]; if (!cr) return '<span class="muted">—</span>'; const cs = creditSentence(cr.available_today, cr.avg_load);
-        return `<b style="color:${cs.color};">${cr.available_today < 0 ? 'Over ' + creditUsd(-cr.available_today) : 'Room ' + creditUsd(cr.available_today)}</b>${cs.pay ? `<div class="muted" style="font-size:11px;margin-top:2px;"${(cr.pay_invoices || []).length ? ` title="${escapeHtml(cr.pay_invoices.map(v => `${v.number} ${creditUsd(v.amount)}${v.invoiced ? '' : ' (in transit)'}`).join(' · '))}"` : ''}>Pay ${(cr.pay_invoices || []).length === 1 ? escapeHtml(cr.pay_invoices[0].number) : (cr.pay_invoices || []).length > 1 ? `${cr.pay_invoices.length} loads · ${creditUsd(cr.pay_invoices.reduce((n, v) => n + v.amount, 0))}` : creditUsd(cs.pay)}<br>for 1 more load</div>` : ''}`; })()}</td>
-      <td>
-      <div style="display:flex;justify-content:center;align-items:center;gap:10px;">
-        ${(c.whatsapp || c.phone) ? `<a class="wa-btn" style="padding:6px 10px;" href="https://wa.me/${escapeHtml((c.whatsapp || c.phone).replace(/\D/g,''))}" target="_blank" rel="noopener" title="${escapeHtml(c.whatsapp || c.phone)}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.4c0-4.55 3.7-8.25 8.26-8.25 2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.42 5.84c0 4.55-3.71 8.25-8.26 8.25zm4.52-6.18c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.47-.01-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.16 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.28z"/></svg></a>` : ''}
-        ${c.email ? `<a class="wa-btn outline" style="padding:6px 10px;" href="${escapeHtml('https://mail.google.com/mail/?view=cm&to=' + encodeURIComponent(c.email))}" target="bt_gmail" rel="noopener" title="${escapeHtml(c.email)}"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg></a>` : ''}
-      </div>
-      </td>
-    </tr>`;
-  }).join('');
+  wrap.innerHTML = filtered.map(customerCardHtml).join('');
 }
 
-// Real ask 2026-09-09 ("ahora en clients"): same colored stat-card row as Plants/Products/
-// Logistics — real, already-tracked counts only (Total/With Credit Limit/No Credit Limit/
-// Countries), no invented metrics.
+const CU_ICO = {
+  pin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  shield: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
+  wa: '<svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+  mail: '<svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>',
+};
+// what he can still be sold today and what he has used of his line (the same numbers and rules as before: credit_for_ids + creditSentence)
+function customerCreditParts(c){
+  const cr = customerCredit[c.id];
+  if (!cr) return { room: '<div class="oc-box shade"><div class="k">CAN SELL</div><div class="d">—</div></div>', line: '' };
+  const cs = creditSentence(cr.available_today, cr.avg_load), over = cr.available_today < 0;
+  const room = `<div class="oc-box ${over ? 'red' : 'green'}"><div class="k">${over ? 'OVER' : 'ROOM TODAY'}</div><div class="d">${creditUsd(over ? -cr.available_today : cr.available_today)}</div></div>`;
+  const inv = cr.pay_invoices || [];
+  let pay = '';
+  if (cs.pay){
+    const what = inv.length === 1 ? escapeHtml(inv[0].number) : inv.length > 1 ? `${inv.length} loads · ${creditUsd(inv.reduce((n, v) => n + v.amount, 0))}` : creditUsd(cs.pay);
+    const tip = inv.length ? ` title="${escapeHtml(inv.map(v => `${v.number} ${creditUsd(v.amount)}${v.invoiced ? '' : ' (in transit)'}`).join(' · '))}"` : '';
+    pay = `<b${tip}>Pay ${what} for 1 more load</b>`;
+  }
+  const limit = Number(cr.credit_limit), used = Math.max(0, limit - cr.available_today), pct = limit ? Math.min(100, Math.round(used / limit * 100)) : 0;
+  const after = pay || (cs.sub ? escapeHtml(cs.sub) : '');
+  const line = `<div class="cline"><div class="cbar${over ? ' over' : ''}"><i style="width:${pct}%"></i></div><span>Used ${creditUsd(used)} of ${creditUsd(limit)}${after ? ' · ' + after : ''}</span></div>`;
+  return { room, line };
+}
+function customerCardHtml(c){
+  const stateName = c.state || (allStates.find(s => s.id === c.state_id) || {}).name_en || null;
+  const location = [c.city, stateName, countryName(c.country_id)].filter(Boolean).join(', ') || '—';
+  const agency = customsAgencies.find(a => a.id === c.customs_agency_provider_id);
+  const customs = [c.usual_destination, agency ? agency.name : null].filter(Boolean).join(' · ');
+  const name = c.legal_name || c.trade_name || '';
+  const wa = c.whatsapp || c.phone;
+  const credit = customerCreditParts(c);
+  const limitBox = c.credit_limit != null
+    ? `<div class="oc-box"><div class="k">CREDIT LIMIT</div><div class="d">$${Number(c.credit_limit).toLocaleString('en-US')}</div></div>`
+    : '<div class="oc-box shade"><div class="k">CREDIT LIMIT</div><div class="d">—</div></div>';
+  return `<div class="customer-item"><div class="oc">
+    <div class="oc-tk p">${credit.room}</div>
+    <div class="lg" onclick="viewCustomer('${c.id}')">${c.logo_url ? `<img src="${escapeHtml(c.logo_url)}" alt="">` : escapeHtml((c.trade_name || name || '?').charAt(0))}</div>
+    <div class="oc-meta">
+      <h3><a class="name-link" onclick="viewCustomer('${c.id}')">${escapeHtml(name)}</a></h3>
+      <div class="info"><span class="pl">${CU_ICO.pin}${escapeHtml(location)}</span>${customs ? `<span class="sh">${CU_ICO.shield}${escapeHtml(customs)}</span>` : ''}</div>
+      ${credit.line}
+    </div>
+    <div class="btns">${wa ? `<a class="oc-btn g" href="https://wa.me/${escapeHtml(wa.replace(/\D/g, ''))}" target="_blank" rel="noopener" title="${escapeHtml(wa)}">${CU_ICO.wa}</a>` : '<span class="gap"></span>'}${c.email ? `<a class="oc-btn b" href="${escapeHtml('https://mail.google.com/mail/?view=cm&to=' + encodeURIComponent(c.email))}" target="bt_gmail" rel="noopener" title="${escapeHtml(c.email)}">${CU_ICO.mail}</a>` : '<span class="gap"></span>'}</div>
+    <div class="oc-tk d">${limitBox}</div>
+  </div></div>`;
+}
+document.getElementById('customerRows').addEventListener('mousemove', e => {
+  const card = e.target.closest('.oc');
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - box.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - box.top) + 'px');
+});
+
 function renderCustomerStats(){
   const wrap = document.getElementById('customerStatsRow');
   if (!wrap) return;
