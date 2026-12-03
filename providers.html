@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Real ask 2026-09-09 ("aplicalo en logistics"): same dark-native-popup fix as plants.html —
@@ -293,6 +293,167 @@
   .wa-btn.outline:hover{background:rgba(29,168,81,.18);box-shadow:none;transform:none;}
   .wa-btn svg{width:12px;height:12px;flex-shrink:0;fill:currentColor;}
 </style>
+<style>
+  /* ===== Logistics: approved mock-up LOGISTICS (owner 2026-12-03) ===== */
+
+  /* ===== Plants list: the Orders card, thin (owner 2026-12-03, approved mock-up C) ===== */
+  #providerRows.oc-list{display:grid;gap:16px;}
+  #providerRows .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
+  #providerRows .oc:hover{border-color:rgba(90,170,255,.45);}
+  #providerRows .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
+  #providerRows .oc:hover::before{opacity:1;}
+  #providerRows .oc:hover{z-index:30;}
+  #providerRows .oc>*{position:relative;min-width:0;}
+  #providerRows .oc-meta h3{font:600 20px 'Space Grotesk',sans-serif;margin:2px 0;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  #providerRows .oc svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  #providerRows .oc-btn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;font:600 12.5px Inter,sans-serif;border:1.5px solid;transition:.15s;white-space:nowrap;}
+  #providerRows .oc-btn.b{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
+  #providerRows .oc-btn.b:hover{background:rgba(90,170,255,.26);border-color:var(--blue-bright);}
+  #providerRows .oc-tk{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;}
+  #providerRows .oc-box{position:relative;width:100%;padding:6px 6px 7px;border-radius:12px;border:1px solid rgba(90,170,255,.4);overflow:hidden;background:linear-gradient(165deg,rgba(90,170,255,.20),rgba(90,170,255,.04) 70%);box-shadow:0 6px 18px -10px rgba(90,170,255,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #providerRows .oc-box::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:ocShine 5.5s ease-in-out infinite;}
+  @keyframes ocShine{0%,70%{left:-80%;}100%{left:140%;}}
+  #providerRows .oc-box .k{display:flex;align-items:center;justify-content:center;gap:4px;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--blue-bright);}
+  #providerRows .oc-box .m{font:400 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;margin-top:1px;}
+  #providerRows .oc-box .d{font:600 26px/1.05 'Space Grotesk',sans-serif;margin:2px 0 0;letter-spacing:-.02em;}
+  #providerRows .oc-box .r{display:block;margin-top:3px;font:400 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  #providerRows .oc-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);box-shadow:0 6px 18px -10px rgba(255,200,118,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #providerRows .oc-box.amber .k,#providerRows .oc-box.amber .r{color:var(--amber);}
+  #providerRows .oc-box.green{border-color:rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);box-shadow:0 6px 18px -10px rgba(63,203,126,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #providerRows .oc-box.green .k,#providerRows .oc-box.green .r{color:var(--green-bright);}
+  #providerRows .oc-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);box-shadow:none;padding-bottom:17px;}
+  #providerRows .oc-box.shade::before{display:none;}
+  #providerRows .oc-box.shade .k{color:var(--ink-soft);}
+  #providerRows .oc-box.shade .d{color:rgba(255,255,255,.55);text-shadow:none;}
+  html body #providerListCard{background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none;}
+  #providerRows.oc-list{gap:10px;}
+  #providerRows .oc{--green-bright:#3FCB7E;--amber:#FFC876;grid-template-columns:86px 100px minmax(0,1fr) auto 86px;gap:18px;padding:8px 14px;border-radius:14px;}
+  #providerRows .oc.sel{border-color:rgba(255,200,118,.6);}
+  #providerRows .lg{width:100px;max-width:100%;height:58px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#0A2547;font:700 22px 'Space Grotesk',sans-serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.7);}
+  #providerRows .lg img{max-width:100%;max-height:100%;object-fit:contain;padding:7px;box-sizing:border-box;}
+  #providerRows .oc-meta h3{font-size:17px;margin:0;cursor:default;}
+  #providerRows .oc-meta h3 .name-link{color:#fff;}
+  #providerRows .pkg-plant-sub{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:20px;border:1px solid rgba(90,170,255,.5);background:rgba(90,170,255,.1);color:#5AAAFF;}
+  #providerRows .info{display:flex;gap:18px;flex-wrap:wrap;margin-top:3px;color:var(--ink-soft);font-size:12.5px;}
+  #providerRows .info span{display:inline-flex;align-items:center;gap:6px;}
+  #providerRows .info .pl svg{color:#FFC876;}
+  #providerRows .btns{display:flex;gap:8px;}
+  #providerRows .btns .oc-btn,#providerRows .btns .gap{width:38px;height:34px;padding:0;justify-content:center;box-sizing:border-box;font-size:16px;text-decoration:none;}
+  #providerRows .btns .oc-btn.g{color:#3FCB7E;border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.1);}
+  #providerRows .btns .oc-btn.g:hover{background:rgba(63,203,126,.26);border-color:#3FCB7E;}
+  #providerRows .oc-box{padding:3px 4px 4px;text-align:center;}
+  #providerRows .oc-box .k{font-size:8px;letter-spacing:.12em;}
+  #providerRows .oc-box .d{font-size:19px;margin:0;}
+  #providerRows .oc-box .m,#providerRows .oc-box .r{font-size:8.5px;margin-top:0;}
+  #providerRows button.pbtn{display:block;font-family:inherit;color:#fff;cursor:pointer;transition:transform .12s,border-color .2s;}
+  #providerRows button.pbtn:hover{transform:translateY(-1px);border-color:#FFC876;}
+  #providerRows button.pbtn.pending-match-badge-stale{border-color:rgba(196,67,46,.8);}
+  #providerRows .plist{max-height:320px;overflow:auto;margin:4px 14px 0;padding:4px 16px;border:1px solid rgba(255,200,118,.35);border-radius:12px;background:rgba(255,200,118,.05);}
+  #providerRows .pln{display:grid;grid-template-columns:minmax(0,1fr) 60px 70px;gap:12px;width:100%;padding:7px 0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#fff;font:13px 'Inter',sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+  #providerRows .pln:first-child{border-top:0;}
+  #providerRows .pln:hover{color:#5AAAFF;}
+  #providerRows .pln .dt{font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);text-align:right;}
+  #providerRows .pln b{font:700 13px 'IBM Plex Mono',monospace;text-align:right;}
+  @media(max-width:760px){
+    #providerRows .oc{grid-template-columns:86px minmax(0,1fr) 86px;grid-template-areas:"pu lg del" "meta meta meta" "btn btn btn";gap:10px;padding:10px;}
+    #providerRows .oc-tk.p{grid-area:pu;} #providerRows .lg{grid-area:lg;justify-self:center;} #providerRows .oc-meta{grid-area:meta;} #providerRows .btns{grid-area:btn;} #providerRows .oc-tk.d{grid-area:del;}
+    #providerRows .plist{margin:4px 0 0;padding:4px 10px;}
+  }
+  @media(prefers-reduced-motion:reduce){#providerRows .oc-box::before{animation:none;}}
+  /* ===== Plants list: the Orders card, thin (owner 2026-12-03, approved mock-up C) ===== */
+  #locationRows.oc-list{display:grid;gap:16px;}
+  #locationRows .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
+  #locationRows .oc:hover{border-color:rgba(90,170,255,.45);}
+  #locationRows .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
+  #locationRows .oc:hover::before{opacity:1;}
+  #locationRows .oc:hover{z-index:30;}
+  #locationRows .oc>*{position:relative;min-width:0;}
+  #locationRows .oc-meta h3{font:600 20px 'Space Grotesk',sans-serif;margin:2px 0;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  #locationRows .oc svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  #locationRows .oc-btn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;font:600 12.5px Inter,sans-serif;border:1.5px solid;transition:.15s;white-space:nowrap;}
+  #locationRows .oc-btn.b{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
+  #locationRows .oc-btn.b:hover{background:rgba(90,170,255,.26);border-color:var(--blue-bright);}
+  #locationRows .oc-tk{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;}
+  #locationRows .oc-box{position:relative;width:100%;padding:6px 6px 7px;border-radius:12px;border:1px solid rgba(90,170,255,.4);overflow:hidden;background:linear-gradient(165deg,rgba(90,170,255,.20),rgba(90,170,255,.04) 70%);box-shadow:0 6px 18px -10px rgba(90,170,255,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #locationRows .oc-box::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:ocShine 5.5s ease-in-out infinite;}
+  @keyframes ocShine{0%,70%{left:-80%;}100%{left:140%;}}
+  #locationRows .oc-box .k{display:flex;align-items:center;justify-content:center;gap:4px;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--blue-bright);}
+  #locationRows .oc-box .m{font:400 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;margin-top:1px;}
+  #locationRows .oc-box .d{font:600 26px/1.05 'Space Grotesk',sans-serif;margin:2px 0 0;letter-spacing:-.02em;}
+  #locationRows .oc-box .r{display:block;margin-top:3px;font:400 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  #locationRows .oc-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);box-shadow:0 6px 18px -10px rgba(255,200,118,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #locationRows .oc-box.amber .k,#locationRows .oc-box.amber .r{color:var(--amber);}
+  #locationRows .oc-box.green{border-color:rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);box-shadow:0 6px 18px -10px rgba(63,203,126,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #locationRows .oc-box.green .k,#locationRows .oc-box.green .r{color:var(--green-bright);}
+  #locationRows .oc-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);box-shadow:none;padding-bottom:17px;}
+  #locationRows .oc-box.shade::before{display:none;}
+  #locationRows .oc-box.shade .k{color:var(--ink-soft);}
+  #locationRows .oc-box.shade .d{color:rgba(255,255,255,.55);text-shadow:none;}
+  
+  #locationRows.oc-list{gap:10px;}
+  #locationRows .oc{--green-bright:#3FCB7E;--amber:#FFC876;grid-template-columns:86px 100px minmax(0,1fr) auto 86px;gap:18px;padding:8px 14px;border-radius:14px;}
+  #locationRows .oc.sel{border-color:rgba(255,200,118,.6);}
+  #locationRows .lg{width:100px;max-width:100%;height:58px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#0A2547;font:700 22px 'Space Grotesk',sans-serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.7);}
+  #locationRows .lg img{max-width:100%;max-height:100%;object-fit:contain;padding:7px;box-sizing:border-box;}
+  #locationRows .oc-meta h3{font-size:17px;margin:0;cursor:default;}
+  #locationRows .oc-meta h3 .name-link{color:#fff;}
+  #locationRows .pkg-plant-sub{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:20px;border:1px solid rgba(90,170,255,.5);background:rgba(90,170,255,.1);color:#5AAAFF;}
+  #locationRows .info{display:flex;gap:18px;flex-wrap:wrap;margin-top:3px;color:var(--ink-soft);font-size:12.5px;}
+  #locationRows .info span{display:inline-flex;align-items:center;gap:6px;}
+  #locationRows .info .pl svg{color:#FFC876;}
+  #locationRows .btns{display:flex;gap:8px;}
+  #locationRows .btns .oc-btn,#locationRows .btns .gap{width:38px;height:34px;padding:0;justify-content:center;box-sizing:border-box;font-size:16px;text-decoration:none;}
+  #locationRows .btns .oc-btn.g{color:#3FCB7E;border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.1);}
+  #locationRows .btns .oc-btn.g:hover{background:rgba(63,203,126,.26);border-color:#3FCB7E;}
+  #locationRows .oc-box{padding:3px 4px 4px;text-align:center;}
+  #locationRows .oc-box .k{font-size:8px;letter-spacing:.12em;}
+  #locationRows .oc-box .d{font-size:19px;margin:0;}
+  #locationRows .oc-box .m,#locationRows .oc-box .r{font-size:8.5px;margin-top:0;}
+  #locationRows button.pbtn{display:block;font-family:inherit;color:#fff;cursor:pointer;transition:transform .12s,border-color .2s;}
+  #locationRows button.pbtn:hover{transform:translateY(-1px);border-color:#FFC876;}
+  #locationRows button.pbtn.pending-match-badge-stale{border-color:rgba(196,67,46,.8);}
+  #locationRows .plist{max-height:320px;overflow:auto;margin:4px 14px 0;padding:4px 16px;border:1px solid rgba(255,200,118,.35);border-radius:12px;background:rgba(255,200,118,.05);}
+  #locationRows .pln{display:grid;grid-template-columns:minmax(0,1fr) 60px 70px;gap:12px;width:100%;padding:7px 0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#fff;font:13px 'Inter',sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+  #locationRows .pln:first-child{border-top:0;}
+  #locationRows .pln:hover{color:#5AAAFF;}
+  #locationRows .pln .dt{font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);text-align:right;}
+  #locationRows .pln b{font:700 13px 'IBM Plex Mono',monospace;text-align:right;}
+  @media(max-width:760px){
+    #locationRows .oc{grid-template-columns:86px minmax(0,1fr) 86px;grid-template-areas:"pu lg del" "meta meta meta" "btn btn btn";gap:10px;padding:10px;}
+    #locationRows .oc-tk.p{grid-area:pu;} #locationRows .lg{grid-area:lg;justify-self:center;} #locationRows .oc-meta{grid-area:meta;} #locationRows .btns{grid-area:btn;} #locationRows .oc-tk.d{grid-area:del;}
+    #locationRows .plist{margin:4px 0 0;padding:4px 10px;}
+  }
+  @media(prefers-reduced-motion:reduce){#locationRows .oc-box::before{animation:none;}}
+
+  #providerRows .oc,#locationRows .oc{grid-template-columns:104px 100px minmax(0,1fr) auto 104px;}
+  #providerRows .oc-box,#locationRows .oc-box{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;}
+  #providerRows .oc-box .d,#locationRows .oc-box .d{font-size:18px;margin:2px 0 0;white-space:nowrap;}
+  #providerRows .oc-box .d.small{font-size:13px;white-space:normal;line-height:1.15;}
+  #providerRows .oc-meta h3{font-size:17px;margin:0;}
+  #providerRows .lg img{width:100%;height:100%;object-fit:contain;min-height:0;box-sizing:border-box;}
+  #locationRows{margin-top:14px;} #locationRows .oc{grid-template-columns:104px 200px minmax(0,1fr) 104px;}
+  #locationRows .city{font:600 17px 'Space Grotesk',sans-serif;}
+  #locationRows .prices{display:flex;gap:10px;flex-wrap:wrap;}
+  #locationRows .pr{display:inline-flex;flex-direction:column;align-items:center;min-width:104px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  #locationRows .pr b{font:700 15px 'Space Grotesk',sans-serif;color:#fff;margin-top:1px;}
+  #locationRows .pr.ok{border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.08);} #locationRows .pr.stale{border-color:rgba(255,200,118,.55);background:rgba(255,200,118,.08);} #locationRows .pr.none{border-style:dashed;} #locationRows .pr.none b{color:var(--ink-soft);}
+  #locationRows button.pr{font-family:'IBM Plex Mono',monospace;cursor:pointer;background:transparent;}
+  #locationRows button.pr.ok{background:rgba(63,203,126,.08);} #locationRows button.pr.stale{background:rgba(255,200,118,.08);}
+  #locationRows button.pr:hover{border-color:#5AAAFF;}
+  #locationRows .pr.edit{border-color:#5AAAFF;border-style:solid;background:rgba(90,170,255,.12);}
+  #locationRows .pr.edit form{display:flex;gap:6px;margin-top:3px;}
+  #locationRows .pr.edit input{width:86px;height:28px;border-radius:7px;border:1px solid var(--line);background:#0b1a36;color:#fff;text-align:right;padding:0 8px;font:700 14px 'Space Grotesk',sans-serif;}
+  #locationRows .pr.edit button{height:28px;border-radius:7px;border:1.5px solid rgba(63,203,126,.6);background:rgba(63,203,126,.15);color:#3FCB7E;font:600 12px Inter,sans-serif;cursor:pointer;padding:0 10px;}
+  html body #locationsListCard{background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none;}
+  #providerRows .lg.dark{background:#0F2149;}
+  #providerRows .btns .oc-btn.send{width:auto;padding:0 14px;font-size:12.5px;color:#FFC876;border-color:rgba(255,200,118,.55);background:rgba(255,200,118,.1);}
+  #providerRows .btns .oc-btn.send:hover{background:rgba(255,200,118,.24);}
+  #providerRows .btns .oc-btn.send.off{opacity:.4;cursor:default;}
+
+
+  #locationRows.oc-list{margin-top:14px;}
+  #locationRows .pr.edit button.no{border-color:var(--line);background:transparent;color:var(--ink-soft);}
+</style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
 <body>
@@ -454,6 +615,7 @@ auth.onAuthStateChanged(user => {
       <input type="text" id="searchBox" placeholder="Search" oninput="renderProviders()" class="pv-search-input">
     </div>
     <button class="btn" onclick="openNewProviderForm()">+ Add Provider</button>
+    <button type="button" class="btn secondary" id="sendAllTablesBtn" onclick="sendCarrierRateTable(null)">Send table to all carriers</button>
   </div>
   <div class="card" id="providerListCard">
     <div class="table-scroll">
@@ -461,10 +623,8 @@ auth.onAuthStateChanged(user => {
            column grow arbitrarily wide on a wide screen, centering the icon pair inside whatever
            leftover gap resulted instead of a tight, consistent-width column. table-layout:fixed
            makes the un-widthed first column absorb 100% of the remainder deterministically. -->
-      <table style="table-layout:fixed;">
-        <thead><tr><th>Provider</th><th style="width:110px;">Contact</th></tr></thead>
-        <tbody id="providerRows"></tbody>
-      </table>
+      <!-- Carriers / Customs Agencies as thin Orders cards (owner 2026-12-03, approved mock-up LOGISTICS) -->
+      <div id="providerRows" class="oc-list"></div>
     </div>
     <div id="emptyMsg" class="empty" style="display:none;">No providers found.</div>
   </div>
@@ -479,22 +639,15 @@ auth.onAuthStateChanged(user => {
   <div class="card" id="locationsListCard" style="display:none;">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
       <strong style="font-size:15px;">Locations Catalog</strong>
-      <button class="btn secondary small" style="margin-left:auto;" onclick="sendCarrierRateTable(null)">Send to all carriers</button>
-      <button class="btn secondary small" onclick="startAddLocationMaster()">+ Add New City to Catalog</button>
+      <button class="btn secondary small" style="margin-left:auto;" onclick="startAddLocationMaster()">+ Add New City to Catalog</button>
     </div>
     <!-- Real fix 2026-09-09: a 4th carrier made the two action buttons + "Asked Nd ago" crammed
          into each table header cell genuinely break the table's own design (columns squeezed,
          headers wrapping to 3+ lines). Actions get their own row of compact cards here instead —
          the table itself goes back to just City + coverage per carrier, like it was before any
          button lived in it. -->
-    <div id="carrierActionRow" class="loc-carrier-actions"></div>
-    <div class="table-scroll">
-      <table>
-        <colgroup><col class="loc-city-col"></colgroup>
-        <thead><tr id="locationsHeadRow"><th class="loc-city-head">City</th></tr></thead>
-        <tbody id="locationRows"></tbody>
-      </table>
-    </div>
+    <!-- Locations: prices only, one card per city; touching a price types it by hand -->
+    <div id="locationRows" class="oc-list"></div>
     <div id="locationsEmptyMsg" class="empty" style="display:none;">No locations in the catalog yet.</div>
   </div>
 
@@ -846,96 +999,53 @@ let locationsAddingNew = false;
 // grid this pass doesn't touch) — this table gets its own small "add new" row builder instead.
 function renderLocationsList(){
   const wrap = document.getElementById('locationRows');
-  const headRow = document.getElementById('locationsHeadRow');
-  const actionRow = document.getElementById('carrierActionRow');
   document.getElementById('locationsEmptyMsg').style.display = allLocations.length ? 'none' : 'block';
   const carriers = providers.filter(p => (providerRolesMap[p.id] || []).includes('carrier'));
-  const colCount = 1 + carriers.length;
+  const form = locationsAddingNew ? `<table style="width:100%;"><tbody>${renderNewLocationTableRow(1)}</tbody></table>` : '';
+  const sorted = [...allLocations].sort((a, b) => (a.state || '').localeCompare(b.state || '') || (a.city || '').localeCompare(b.city || ''));
+  wrap.innerHTML = form + sorted.map(loc => locationCardHtml(loc, carriers)).join('');
+  const input = wrap.querySelector('.pr.edit input');
+  if (input){ input.focus(); input.select(); }
+}
 
-  if (!carriers.length){
-    actionRow.innerHTML = '';
-    headRow.innerHTML = '<th class="loc-city-head">City</th>';
-    wrap.innerHTML = (locationsAddingNew ? renderNewLocationTableRow(colCount) : '')
-      + allLocations.map(loc => `<tr><td>${escapeHtml(loc.city)} ${escapeHtml(loc.state)}</td></tr>`).join('');
+const lgBox = (cls, label, value, small) => `<div class="oc-box ${cls}"><div class="k">${label}</div><div class="d${small ? ' small' : ''}">${value}</div></div>`;
+let editingCell = null; // "locationId|providerId" of the price being typed
+const usRate = (providerId, locationId) => allRates.find(r => r.provider_id === providerId && r.service_type === 'us_freight' && r.location_id === locationId);
+function locationCardHtml(loc, carriers){
+  let priced = 0;
+  const prices = carriers.map(c => {
+    const rate = usRate(c.id, loc.id), key = loc.id + '|' + c.id;
+    if (rate) priced++;
+    if (editingCell === key) return `<span class="pr edit">${escapeHtml(c.name)}<form onsubmit="saveLocationRate(event,'${loc.id}','${c.id}');return false;"><input data-money value="${rate && rate.rate != null ? rate.rate : ''}" placeholder="Rate"><button type="submit">Save</button><button type="button" class="no" onclick="editLocationRate(null)">✕</button></form></span>`;
+    if (!rate) return `<button type="button" class="pr none" onclick="editLocationRate('${key}')" title="Type this rate">${escapeHtml(c.name)}<b>+ Rate</b></button>`;
+    const stale = (rateAgeDays(rate.confirmed_at || rate.updated_at) || 0) > RATE_STALE_DAYS;
+    return `<button type="button" class="pr ${stale ? 'stale' : 'ok'}" onclick="editLocationRate('${key}')" title="Change this rate">${escapeHtml(c.name)}<b>$${Number(rate.rate).toLocaleString('en-US')}</b></button>`;
+  }).join('');
+  return `<div class="oc loc"><div class="oc-tk p">${lgBox('', 'STATE', escapeHtml(loc.state || '—'))}</div><div class="city">${escapeHtml(loc.city)}</div><div class="prices">${prices}</div><div class="oc-tk d">${lgBox(priced === carriers.length && priced ? 'green' : priced ? 'amber' : 'shade', 'PRICED', priced + ' / ' + carriers.length)}</div></div>`;
+}
+function editLocationRate(key){ editingCell = key; renderLocationsList(); }
+// a rate typed by hand (owner 2026-12-03): same checks and same save as the carrier's own rate list; the QT takes the cheapest rate of the city
+async function saveLocationRate(e, locationId, providerId){
+  e.preventDefault();
+  const input = e.target.querySelector('input');
+  if (!btMoney.check(input)) return; // blank or 0 never saves as a rate (js/money-field.js)
+  const rate = parseFloat(input.value) || 0;
+  const loc = allLocations.find(l => l.id === locationId);
+  const carrier = providers.find(p => p.id === providerId);
+  const prev = usRate(providerId, locationId);
+  const before = prev && prev.rate != null ? Number(prev.rate) : null;
+  if (before !== rate && !(await btMoney.confirmChange([{ label: `${loc.city} ${loc.state} · ${carrier.name}`, before, after: rate }]))) return;
+  try {
+    const result = await callApi('provider-rates-set', { actor: currentActor(), provider_id: providerId, service_type: 'us_freight', origin: `${loc.city} ${loc.state}`, rate, location_id: locationId });
+    const idx = allRates.findIndex(r => r.id === result.provider_rate.id);
+    if (idx >= 0) allRates[idx] = result.provider_rate; else allRates.push(result.provider_rate);
+  } catch (err) {
+    await btAlert('Error saving: ' + err.message);
     return;
   }
-
-  // Each carrier's own header shows its coverage fraction — the gap ("Key Global has 13/28") is
-  // visible here without opening that carrier's own US Freight tab.
-  const coverage = carriers.map(c => allLocations.filter(loc =>
-    allRates.some(r => r.provider_id === c.id && r.service_type === 'us_freight' && r.location_id === loc.id)
-  ).length);
-  headRow.innerHTML = '<th class="loc-city-head">City</th>' + carriers.map((c, i) => `
-    <th><span class="loc-carrier-name">${escapeHtml(c.name)}</span><span class="loc-carrier-coverage">${coverage[i]}<small> / ${allLocations.length}</small></span></th>
-  `).join('');
-
-  // Real fix 2026-09-09: a 4th carrier made two buttons + an "Asked Nd ago" note crammed into
-  // every table header genuinely break the table (columns squeezed, headers wrapping 3+ lines).
-  // Same actions, own compact row of cards above the table instead — the table stays just a table.
-  // Real fix 2026-09-10 ("tiene que abrir el correo y el whatsapp igual que funciona todo el
-  // sistema"): the first version of Request Update sent a real email itself, straight from a
-  // backend Edge Function — a different mechanism from every other contact point in this app
-  // (the WhatsApp/Email icon pair on Carriers/Customs Agencies/Plants/Customers, all of which just
-  // open wa.me / a Gmail compose window and let the trader review and hit send themselves). Same
-  // two icons here now, same pattern, prefilled with the ask — nothing gets sent without the
-  // trader's own click in their own WhatsApp/Gmail.
-  // Real ask 2026-09-10: "debe mandar la tabla para que llenen... me va a decir cual de todas las
-  // tarifas" — asking a carrier for "updated rates" with no list attached leaves them guessing
-  // which cities BuenTrade even means. The message now carries the real, closed city catalog
-  // (grouped by state, same order as the table itself) as a literal fill-in list, one line per
-  // city, so replying is just filling in numbers next to a name they were already given.
-  actionRow.innerHTML = carriers.map((c, i) => {
-    // Carriers keep their own table current (carrier-rates.html, emailed Tuesdays 8 am Miami): when it was last sent and confirmed.
-    const dayOf = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-    const whenText = (d) => { const days = rateAgeDays(d); return days === 0 ? 'today ' + new Date(d).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) : days === 1 ? 'yesterday' : `${days}d ago`; };
-    const noteParts = [];
-    if (c.rates_request_emailed_at) noteParts.push('Emailed ' + whenText(c.rates_request_emailed_at));
-    if (c.rates_confirmed_at) noteParts.push('Confirmed ' + whenText(c.rates_confirmed_at));
-    else if (c.rates_request_emailed_at) noteParts.push('not confirmed yet');
-    if (!noteParts.length && c.last_rate_update_requested_at) noteParts.push('Asked ' + whenText(c.last_rate_update_requested_at));
-    const askedNote = noteParts.length ? noteParts.join(' · ') : 'Never asked';
-    const waDigits = (c.whatsapp || c.phone || '').replace(/\D/g, '');
-    const hasRates = Number(coverage[i]) > 0;
-    const waBtn = waDigits && hasRates
-      ? `<button type="button" class="wa-btn" style="padding:6px 12px;font-weight:700;font-size:12px;" onclick="askCarrierRates('${c.id}')" title="WhatsApp ${escapeHtml(c.name)}: update the rates in their table">WhatsApp</button>`
-      : '';
-    const mailBtn = !hasRates
-      ? `<button type="button" class="btn secondary small" disabled style="opacity:.5;cursor:not-allowed;" title="This carrier has no rates yet — load them first">Load Prices first</button>`
-      : c.email
-        ? `<button type="button" class="btn secondary small" onclick="sendCarrierRateTable('${c.id}')" title="Email ${escapeHtml(c.name)} its rate table now">Send rate table</button>`
-        : `<span style="font-size:12px;color:var(--ink-soft);">No email on file</span>`;
-    return `
-    <div class="loc-carrier-card">
-      <div class="loc-carrier-card-name">${escapeHtml(c.name)}</div>
-      <div class="loc-carrier-card-coverage">${coverage[i]}<small> / ${allLocations.length} priced</small></div>
-      <div class="loc-carrier-card-btns">
-        <button type="button" class="btn secondary small" onclick="loadPricesForCarrierFromLocations('${c.id}')" title="Load ${escapeHtml(c.name)}'s prices">📋 Load Prices</button>
-        ${waBtn}${mailBtn}
-      </div>
-      <div class="loc-asked-note">${askedNote}</div>
-    </div>`;
-  }).join('');
-
-  // Grouped by state — a flat list of 28+ cities reads as a wall of text without this, same
-  // reasoning as the carrier's own US Freight rate list (sortRatesByPlace).
-  const sorted = [...allLocations].sort((a, b) => (a.state || '').localeCompare(b.state || '') || (a.city || '').localeCompare(b.city || ''));
-  let rowsHtml = '';
-  let lastState = null;
-  sorted.forEach(loc => {
-    if (loc.state !== lastState){
-      rowsHtml += `<tr class="loc-state-row"><td colspan="${colCount}">${escapeHtml(loc.state || '—')}</td></tr>`;
-      lastState = loc.state;
-    }
-    const cells = carriers.map(c => {
-      const rate = allRates.find(r => r.provider_id === c.id && r.service_type === 'us_freight' && r.location_id === loc.id);
-      if (!rate) return `<td class="loc-rate-cell"><span class="loc-pill pending">Pending</span></td>`;
-      const isStale = (rateAgeDays(rate.confirmed_at || rate.updated_at) || 0) > RATE_STALE_DAYS;
-      const amount = `$${Number(rate.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      return `<td class="loc-rate-cell"><span class="loc-pill ${isStale ? 'stale' : 'ok'}">${amount}${isStale ? ' ⚠' : ''}</span></td>`;
-    }).join('');
-    rowsHtml += `<tr><td>${escapeHtml(loc.city)}</td>${cells}</tr>`;
-  });
-  wrap.innerHTML = (locationsAddingNew ? renderNewLocationTableRow(colCount) : '') + rowsHtml;
+  editingCell = null;
+  renderLocationsList();
+  renderProviderStats();
 }
 
 // Opens that one carrier's own US Freight "Load Prices" box right on top of the Locations Catalog
@@ -1099,25 +1209,65 @@ function renderProviders(){
   });
   const wrap = document.getElementById('providerRows');
   document.getElementById('emptyMsg').style.display = filtered.length ? 'none' : 'block';
-  // Real ask 2026-09-09 ("aplicalo en logistics"): same transparent table convention as
-  // Plants/Products/Quotes — logo avatar drops (no table in the app shows one), name + city/
-  // contact subtitle stack in column 1, WhatsApp/Email actions in their own right-aligned column.
-  wrap.innerHTML = filtered.map(p => {
-    const city = [p.city, countryName(p.country_id)].filter(Boolean).join(', ');
-    return `<tr>
-      <td>
-        <a class="name-link" onclick="selectProvider('${p.id}')">${escapeHtml(p.name || '')}</a>
-        <div class="pkg-plant-sub">${escapeHtml(city || '—')}${p.contact_name ? ' · ' + escapeHtml(p.contact_name) : ''}</div>
-      </td>
-      <td>
-      <div style="display:flex;justify-content:center;align-items:center;gap:10px;">
-        ${(p.whatsapp || p.phone) ? `<a class="wa-btn" style="padding:6px 10px;" href="https://wa.me/${escapeHtml((p.whatsapp || p.phone).replace(/\D/g,''))}" target="_blank" rel="noopener" title="${escapeHtml(p.whatsapp || p.phone)}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.4c0-4.55 3.7-8.25 8.26-8.25 2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.42 5.84c0 4.55-3.71 8.25-8.26 8.25zm4.52-6.18c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.47-.01-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.16 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.28z"/></svg></a>` : ''}
-        ${p.email ? `<a class="wa-btn outline" style="padding:6px 10px;" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(p.email)}" target="bt_gmail" rel="noopener" title="${escapeHtml(p.email)}"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg></a>` : ''}
-      </div>
-      </td>
-    </tr>`;
-  }).join('');
+  const sendAll = document.getElementById('sendAllTablesBtn');
+  if (sendAll) sendAll.style.display = providerTab === 'carriers' ? '' : 'none';
+  // the carrier with the most current prices on top (owner 2026-12-03)
+  if (providerTab !== 'agencies') filtered.sort((a, b) => upToDate(b) - upToDate(a) || ratesOf(b).length - ratesOf(a).length || (a.name || '').localeCompare(b.name || ''));
+  wrap.innerHTML = filtered.map(providerCardHtml).join('');
 }
+
+const ratesOf = p => allRates.filter(r => r.provider_id === p.id && r.service_type === 'us_freight');
+// cities of the catalog this carrier has a current price for (the same age rule that marks a rate stale)
+const upToDate = p => allLocations.filter(loc => ratesOf(p).some(r => r.location_id === loc.id && (rateAgeDays(r.confirmed_at || r.updated_at) || 0) <= RATE_STALE_DAYS)).length;
+const LG_ICO = {
+  pin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  user: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  wa: '<svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+  mail: '<svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>',
+};
+function sendTableBtn(p){
+  const why = !ratesOf(p).length ? 'Load Prices first' : !String(p.email || '').includes('@') ? 'No email on file' : '';
+  return why ? `<button type="button" class="oc-btn send off" disabled title="${why}">Send table</button>`
+    : `<button type="button" class="oc-btn send" onclick="sendCarrierRateTable('${p.id}')" title="Email ${escapeHtml(p.name)} its rate table to fill in">Send table</button>`;
+}
+function providerCardHtml(p){
+  let left, right = '';
+  if (providerTab === 'agencies'){
+    const rates = allRates.filter(r => r.provider_id === p.id).length;
+    left = lgBox(p.city ? 'green' : 'shade', 'CROSSING', escapeHtml(p.city || '—'), true);
+    if (rates) right = lgBox('', 'RATES', rates);
+  } else {
+    const done = allLocations.filter(loc => ratesOf(p).some(r => r.location_id === loc.id)).length, ok = upToDate(p);
+    left = lgBox(ok ? 'green' : done ? 'amber' : 'shade', 'UP TO DATE', ok + ' / ' + allLocations.length);
+    const dates = ratesOf(p).map(r => r.confirmed_at || r.updated_at).filter(Boolean).sort();
+    const last = p.rates_confirmed_at || dates[dates.length - 1];
+    right = last
+      ? lgBox((rateAgeDays(last) || 0) > RATE_STALE_DAYS ? 'amber' : 'green', 'RATES FROM', new Date(last).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }))
+      : lgBox('shade', 'RATES FROM', '—');
+  }
+  const wa = p.whatsapp || p.phone;
+  const place = [p.city, countryName(p.country_id)].filter(Boolean).join(', ');
+  return `<div class="provider-item"><div class="oc">
+    <div class="oc-tk p">${left}</div>
+    <div class="lg" onclick="selectProvider('${p.id}')">${p.logo_url ? `<img src="${escapeHtml(p.logo_url)}" alt="">` : escapeHtml((p.name || '?').charAt(0))}</div>
+    <div class="oc-meta"><h3><a class="name-link" onclick="selectProvider('${p.id}')">${escapeHtml(p.name || '')}</a></h3>
+      <div class="info">${p.contact_name ? `<span>${LG_ICO.user}${escapeHtml(p.contact_name)}</span>` : ''}<span class="pl">${LG_ICO.pin}${escapeHtml(place || '—')}</span></div></div>
+    <div class="btns">${providerTab === 'agencies' ? '' : sendTableBtn(p)}${wa ? `<a class="oc-btn g" href="https://wa.me/${escapeHtml(wa.replace(/\D/g, ''))}" target="_blank" rel="noopener" title="${escapeHtml(wa)}">${LG_ICO.wa}</a>` : '<span class="gap"></span>'}${p.email ? `<a class="oc-btn b" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(p.email)}" target="bt_gmail" rel="noopener" title="${escapeHtml(p.email)}">${LG_ICO.mail}</a>` : '<span class="gap"></span>'}</div>
+    <div class="oc-tk d">${right}</div>
+  </div></div>`;
+}
+// a logo drawn in white would vanish on the white tile: its tile turns navy
+document.getElementById('providerRows').addEventListener('load', e => {
+  const img = e.target; if (img.tagName !== 'IMG') return;
+  const probe = new Image(); probe.crossOrigin = 'anonymous';
+  probe.onload = () => { try {
+    const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(probe, 0, 0, 40, 40);
+    const d = x.getImageData(0, 0, 40, 40).data; let ink = 0, light = 0, clear = 0;
+    for (let i = 0; i < d.length; i += 4){ if (d[i + 3] < 40){ clear++; continue; } ink++; if (d[i] > 225 && d[i + 1] > 225 && d[i + 2] > 225) light++; }
+    if (clear > 200 && ink && light / ink > .85) img.parentElement.classList.add('dark');
+  } catch (err) { /* the tile stays white */ } };
+  probe.src = img.src + (img.src.includes('?') ? '&' : '?') + 'probe=1';
+}, true);
 
 // Real ask 2026-09-09 ("aplicalo en logistics"): same colored stat-card row as Plants/Products —
 // real, already-tracked counts only (Total/Carriers/Agencies/Stale Rates), no invented metrics.
