@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Real ask 2026-09-06: the native <select> dropdown list (category filter etc.) rendered as a
@@ -421,6 +421,70 @@
   .tt-overlay-close:focus-visible{outline:2px solid #5AAAFF;outline-offset:2px;}
   .tt-overlay-body{flex:1;min-height:0;overflow-y:auto;padding:20px;}
   .photo-preview{width:120px;height:120px;border-radius:10px;object-fit:cover;background:var(--line);display:block;margin-bottom:8px;}
+  /* ===== Plants list: the Orders card, thin (owner 2026-12-03, approved mock-up C) ===== */
+  #plantRows.oc-list{display:grid;gap:16px;}
+  #plantRows .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
+  #plantRows .oc:hover{border-color:rgba(90,170,255,.45);}
+  #plantRows .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
+  #plantRows .oc:hover::before{opacity:1;}
+  #plantRows .oc:hover{z-index:30;}
+  #plantRows .oc>*{position:relative;min-width:0;}
+  #plantRows .oc-meta h3{font:600 20px 'Space Grotesk',sans-serif;margin:2px 0;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  #plantRows .oc svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  #plantRows .oc-btn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;font:600 12.5px Inter,sans-serif;border:1.5px solid;transition:.15s;white-space:nowrap;}
+  #plantRows .oc-btn.b{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
+  #plantRows .oc-btn.b:hover{background:rgba(90,170,255,.26);border-color:var(--blue-bright);}
+  #plantRows .oc-tk{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;}
+  #plantRows .oc-box{position:relative;width:100%;padding:6px 6px 7px;border-radius:12px;border:1px solid rgba(90,170,255,.4);overflow:hidden;background:linear-gradient(165deg,rgba(90,170,255,.20),rgba(90,170,255,.04) 70%);box-shadow:0 6px 18px -10px rgba(90,170,255,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #plantRows .oc-box::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:ocShine 5.5s ease-in-out infinite;}
+  @keyframes ocShine{0%,70%{left:-80%;}100%{left:140%;}}
+  #plantRows .oc-box .k{display:flex;align-items:center;justify-content:center;gap:4px;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--blue-bright);}
+  #plantRows .oc-box .m{font:400 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;margin-top:1px;}
+  #plantRows .oc-box .d{font:600 26px/1.05 'Space Grotesk',sans-serif;margin:2px 0 0;letter-spacing:-.02em;}
+  #plantRows .oc-box .r{display:block;margin-top:3px;font:400 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  #plantRows .oc-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);box-shadow:0 6px 18px -10px rgba(255,200,118,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #plantRows .oc-box.amber .k,#plantRows .oc-box.amber .r{color:var(--amber);}
+  #plantRows .oc-box.green{border-color:rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);box-shadow:0 6px 18px -10px rgba(63,203,126,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #plantRows .oc-box.green .k,#plantRows .oc-box.green .r{color:var(--green-bright);}
+  #plantRows .oc-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);box-shadow:none;padding-bottom:17px;}
+  #plantRows .oc-box.shade::before{display:none;}
+  #plantRows .oc-box.shade .k{color:var(--ink-soft);}
+  #plantRows .oc-box.shade .d{color:rgba(255,255,255,.55);text-shadow:none;}
+  html body #plantListCard{background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none;}
+  #plantRows.oc-list{gap:10px;}
+  #plantRows .oc{--green-bright:#3FCB7E;--amber:#FFC876;grid-template-columns:86px 100px minmax(0,1fr) auto 86px;gap:18px;padding:8px 14px;border-radius:14px;}
+  #plantRows .oc.sel{border-color:rgba(255,200,118,.6);}
+  #plantRows .lg{width:100px;max-width:100%;height:58px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#0A2547;font:700 22px 'Space Grotesk',sans-serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.7);}
+  #plantRows .lg img{max-width:100%;max-height:100%;object-fit:contain;padding:7px;box-sizing:border-box;}
+  #plantRows .oc-meta h3{font-size:17px;margin:0;cursor:default;}
+  #plantRows .oc-meta h3 .name-link{color:#fff;}
+  #plantRows .pkg-plant-sub{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:20px;border:1px solid rgba(90,170,255,.5);background:rgba(90,170,255,.1);color:#5AAAFF;}
+  #plantRows .info{display:flex;gap:18px;flex-wrap:wrap;margin-top:3px;color:var(--ink-soft);font-size:12.5px;}
+  #plantRows .info span{display:inline-flex;align-items:center;gap:6px;}
+  #plantRows .info .pl svg{color:#FFC876;}
+  #plantRows .btns{display:flex;gap:8px;}
+  #plantRows .btns .oc-btn,#plantRows .btns .gap{width:38px;height:34px;padding:0;justify-content:center;box-sizing:border-box;font-size:16px;text-decoration:none;}
+  #plantRows .btns .oc-btn.g{color:#3FCB7E;border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.1);}
+  #plantRows .btns .oc-btn.g:hover{background:rgba(63,203,126,.26);border-color:#3FCB7E;}
+  #plantRows .oc-box{padding:3px 4px 4px;text-align:center;}
+  #plantRows .oc-box .k{font-size:8px;letter-spacing:.12em;}
+  #plantRows .oc-box .d{font-size:19px;margin:0;}
+  #plantRows .oc-box .m,#plantRows .oc-box .r{font-size:8.5px;margin-top:0;}
+  #plantRows button.pbtn{display:block;font-family:inherit;color:#fff;cursor:pointer;transition:transform .12s,border-color .2s;}
+  #plantRows button.pbtn:hover{transform:translateY(-1px);border-color:#FFC876;}
+  #plantRows button.pbtn.pending-match-badge-stale{border-color:rgba(196,67,46,.8);}
+  #plantRows .plist{max-height:320px;overflow:auto;margin:4px 14px 0;padding:4px 16px;border:1px solid rgba(255,200,118,.35);border-radius:12px;background:rgba(255,200,118,.05);}
+  #plantRows .pln{display:grid;grid-template-columns:minmax(0,1fr) 60px 70px;gap:12px;width:100%;padding:7px 0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#fff;font:13px 'Inter',sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+  #plantRows .pln:first-child{border-top:0;}
+  #plantRows .pln:hover{color:#5AAAFF;}
+  #plantRows .pln .dt{font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);text-align:right;}
+  #plantRows .pln b{font:700 13px 'IBM Plex Mono',monospace;text-align:right;}
+  @media(max-width:760px){
+    #plantRows .oc{grid-template-columns:86px minmax(0,1fr) 86px;grid-template-areas:"pu lg del" "meta meta meta" "btn btn btn";gap:10px;padding:10px;}
+    #plantRows .oc-tk.p{grid-area:pu;} #plantRows .lg{grid-area:lg;justify-self:center;} #plantRows .oc-meta{grid-area:meta;} #plantRows .btns{grid-area:btn;} #plantRows .oc-tk.d{grid-area:del;}
+    #plantRows .plist{margin:4px 0 0;padding:4px 10px;}
+  }
+  @media(prefers-reduced-motion:reduce){#plantRows .oc-box::before{animation:none;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -932,18 +996,8 @@ auth.onAuthStateChanged(user => {
     <button class="btn" onclick="openNewPlant()">+ New Plant</button>
   </div>
   <div class="card" id="plantListCard">
-    <div class="table-scroll">
-      <!-- Real bug found 2026-09-09 ("en plants botones quedaron metidos hacia el centro"):
-           min-width is only a FLOOR — table-layout:auto let this column balloon to 400+px on a
-           wide screen (whatever space was left after the name column), centering the icon pair
-           inside that huge gap instead of a tight, consistent-width column. table-layout:fixed
-           makes the un-widthed first column absorb 100% of the remainder deterministically, so
-           the action column is always exactly 110px, matching Providers/Customers pixel for pixel. -->
-      <table style="table-layout:fixed;">
-        <thead><tr><th>Plant</th><th style="width:110px;">Contact</th></tr></thead>
-        <tbody id="plantRows"></tbody>
-      </table>
-    </div>
+    <!-- Plants list as Orders cards (owner 2026-12-03, approved mock-up C): the plant with the latest price on top; thin card: Last price box, logo, name, contact and city, WhatsApp / Email, Pending box that opens its lines. -->
+    <div id="plantRows" class="oc-list"></div>
     <div id="plantEmptyMsg" class="empty" style="display:none;">No plants found.</div>
   </div>
 
@@ -1456,6 +1510,9 @@ let plantPendingMatches = [];
 // it, so the badge on the plants list itself turns red instead of blending in with a fresh one.
 const PENDING_MATCH_STALE_DAYS = 3;
 let plantPendingMatchStale = {};
+let plantLastPrice = {};      // plant_id -> when its latest price arrived: orders the list and fills the Last price box
+let plantPendingLines = {};   // plant_id -> its lines waiting for a match: what the card's Pending box opens
+const openPendingCards = new Set();
 function pendingMatchAgeDays(createdAt){
   if (!createdAt) return null;
   const ms = new Date().setHours(0,0,0,0) - new Date(String(createdAt).slice(0, 10) + 'T00:00:00').setHours(0,0,0,0);
@@ -1522,7 +1579,9 @@ async function loadEverything(){
   loadMailAttention();
   plantPendingMatchCounts = {};
   plantPendingMatchStale = {};
+  plantPendingLines = {};
   (pendingMatchesRes.results || []).forEach(m => {
+    (plantPendingLines[m.plant_id] = plantPendingLines[m.plant_id] || []).push(m);
     plantPendingMatchCounts[m.plant_id] = (plantPendingMatchCounts[m.plant_id] || 0) + 1;
     if ((pendingMatchAgeDays(m.created_at) || 0) > PENDING_MATCH_STALE_DAYS) plantPendingMatchStale[m.plant_id] = true;
   });
@@ -1533,6 +1592,13 @@ async function loadEverything(){
   allStates = lookupsRes.states || [];
   const usd = (lookupsRes.currencies || []).find(c => c.code === 'USD');
   usdCurrencyId = usd ? usd.id : null;
+
+  plantLastPrice = {};
+  (linksRes.results || []).forEach(link => {
+    if (link.declined_at || link.current_price == null) return;
+    const when = String(link.price_arrived_at || toDateOnly(link.price_date) || '');
+    if (when > (plantLastPrice[link.plant_id] || '')) plantLastPrice[link.plant_id] = when;
+  });
 
   plantProteins = {};
   (linksRes.results || []).forEach(link => {
@@ -2063,32 +2129,67 @@ function renderPlants(){
   );
   const wrap = document.getElementById('plantRows');
   document.getElementById('plantEmptyMsg').style.display = filtered.length ? 'none' : 'block';
-  // Real ask 2026-09-09 ("ejecutalo en el modulo de plants"): same transparent table convention
-  // as Products/Quotes — the letter/logo avatar drops out (no table in the app shows one), name
-  // + proteins subtitle stack in column 1 like a product's EN/ES name, WhatsApp/Email actions move
-  // to their own right-aligned column.
-  wrap.innerHTML = filtered.map(p => {
-    // species of what it sells; a plant with no products linked yet shows its own fixed category (every plant has one)
-    const ownCat = categoryEnById(p.category_id);
-    const proteins = plantProteins[p.id] ? [...plantProteins[p.id]].sort().join(', ') : (ownCat || '—');
-    const pendingCount = plantPendingMatchCounts[p.id] || 0;
-    const pendingStale = !!plantPendingMatchStale[p.id];
-    const pendingBadgeHtml = pendingCount
-      ? `<button type="button" class="pending-match-badge${pendingStale ? ' pending-match-badge-stale' : ''}" onclick="event.stopPropagation();openPlantPendingMatches('${p.id}')" title="${pendingStale ? `Review pending matches — some older than ${PENDING_MATCH_STALE_DAYS} days` : 'Review pending matches'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>${pendingCount} pending match${pendingCount > 1 ? 'es' : ''}${pendingStale ? ' — old' : ''}</button>` : '';
-    return `<tr>
-      <td>
-        <a class="name-link" onclick="selectPlant('${p.id}')">${escapeHtml(p.name || '')}</a>
-        <div class="pkg-plant-sub">${escapeHtml(proteins)}</div>
-        ${pendingBadgeHtml}
-      </td>
-      <td>
-      <div style="display:flex;justify-content:center;align-items:center;gap:10px;">
-        ${(p.whatsapp || p.phone) ? `<a class="wa-btn" href="https://wa.me/${escapeHtml((p.whatsapp || p.phone).replace(/\D/g,''))}" target="_blank" rel="noopener" title="${escapeHtml([p.contact_name, p.phone || p.whatsapp].filter(Boolean).join(' — '))}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.4c0-4.55 3.7-8.25 8.26-8.25 2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.42 5.84c0 4.55-3.71 8.25-8.26 8.25zm4.52-6.18c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.47-.01-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.16 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.28z"/></svg></a>` : ''}
-        ${p.email ? `<a class="wa-btn outline" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(p.email)}" target="bt_gmail" rel="noopener" title="${escapeHtml([p.contact_name, p.email].filter(Boolean).join(' — '))}"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg></a>` : ''}
-      </div>
-      </td>
-    </tr>`;
-  }).join('');
+  // latest price on top; plants with no price yet stay at the bottom, by name
+  filtered.sort((a, b) => (plantLastPrice[b.id] || '').localeCompare(plantLastPrice[a.id] || '') || (a.name || '').localeCompare(b.name || ''));
+  wrap.innerHTML = filtered.map(plantCardHtml).join('');
+}
+
+const PLANT_ICO = {
+  down: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  user: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  wa: '<svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+  mail: '<svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>',
+};
+// a moment (price arrival, e-mail) is read as its day in Miami; a plain date stays the date it says
+function plantDay(v){
+  const t = String(v || '');
+  if (!t) return '';
+  return /T(?!00:00:00)/.test(t) ? new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : t.slice(0, 10);
+}
+function plantDayText(d, opts){ return new Date(d + 'T12:00:00').toLocaleDateString('en-US', opts); }
+function plantLastPriceBox(id){
+  const d = plantDay(plantLastPrice[id]);
+  if (!d) return `<div class="oc-box shade"><div class="k">${PLANT_ICO.down} LAST PRICE</div><div class="d">—</div><div class="m">No price yet</div></div>`;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const age = Math.round((new Date(today + 'T12:00:00') - new Date(d + 'T12:00:00')) / 86400000);
+  return `<div class="oc-box${age <= PRICE_STALE_DAYS ? ' green' : ''}"><div class="k">${PLANT_ICO.down} LAST PRICE</div><div class="d">${plantDayText(d, { day: 'numeric' })}</div><div class="m">${plantDayText(d, { month: 'short' })} · ${plantDayText(d, { weekday: 'short' })}</div><span class="r">${age <= 0 ? 'Today' : age === 1 ? 'Yesterday' : age + 'd ago'}</span></div>`;
+}
+function plantPendingBox(id){
+  const count = plantPendingMatchCounts[id] || 0;
+  if (!count) return '<div class="oc-box shade"><div class="k">PENDING</div><div class="d">—</div><div class="m">none</div></div>';
+  const stale = !!plantPendingMatchStale[id], open = openPendingCards.has(id);
+  return `<button type="button" class="oc-box amber pbtn${stale ? ' pending-match-badge-stale' : ''}" onclick="togglePendingCard('${id}')" aria-expanded="${open}" title="${stale ? `${count} pending — some older than ${PENDING_MATCH_STALE_DAYS} days` : `${count} pending match${count > 1 ? 'es' : ''}`}"><div class="k">${PLANT_ICO.clock} PENDING</div><div class="d">${count}</div><div class="m">${open ? 'close ▴' : 'open ▾'}</div></button>`;
+}
+// the lines waiting, newest first; a line opens the plant's Pending Matches, where it is matched
+function plantPendingList(id){
+  if (!openPendingCards.has(id) || !(plantPendingMatchCounts[id] || 0)) return '';
+  const day = m => plantDay(m.price_date || m.created_at);
+  const lines = [...(plantPendingLines[id] || [])].sort((a, b) => day(b).localeCompare(day(a)));
+  return `<div class="plist">${lines.map(m => `<button type="button" class="pln" onclick="openPlantPendingMatches('${id}')" title="Match this line"><span>${escapeHtml(m.raw_text || '')}</span><span class="dt">${day(m) ? plantDayText(day(m), { month: 'short', day: 'numeric' }) : ''}</span><b>${m.detected_price != null && m.detected_price !== '' ? '$' + Number(m.detected_price).toFixed(2) : '—'}</b></button>`).join('')}</div>`;
+}
+function togglePendingCard(id){
+  openPendingCards.has(id) ? openPendingCards.delete(id) : openPendingCards.add(id);
+  renderPlants();
+}
+function plantCardHtml(p){
+  // species of what it sells; a plant with no products linked yet shows its own fixed category (every plant has one)
+  const ownCat = categoryEnById(p.category_id);
+  const proteins = plantProteins[p.id] ? [...plantProteins[p.id]].sort().join(', ') : (ownCat || '—');
+  const state = allStates.find(s => s.id === p.state_id);
+  const place = [p.city, (state && state.code) || p.state || countryName(p.country_id)].filter(Boolean).join(', ');
+  const wa = p.whatsapp || p.phone;
+  return `<div class="plant-item"><div class="oc pc${openPendingCards.has(p.id) && plantPendingMatchCounts[p.id] ? ' sel' : ''}">
+    <div class="oc-tk p">${plantLastPriceBox(p.id)}</div>
+    <div class="lg" onclick="selectPlant('${p.id}')">${p.logo_url ? `<img src="${escapeHtml(p.logo_url)}" alt="">` : escapeHtml((p.name || '?').charAt(0))}</div>
+    <div class="oc-meta">
+      <h3><a class="name-link" onclick="selectPlant('${p.id}')">${escapeHtml(p.name || '')}</a> <span class="pkg-plant-sub">${escapeHtml(proteins)}</span></h3>
+      <div class="info">${p.contact_name ? `<span>${PLANT_ICO.user}${escapeHtml(p.contact_name)}</span>` : ''}<span class="pl">${PLANT_ICO.pin}${escapeHtml(place || 'City not set')}</span></div>
+    </div>
+    <div class="btns">${wa ? `<a class="oc-btn g" href="https://wa.me/${escapeHtml(wa.replace(/\D/g,''))}" target="_blank" rel="noopener" title="${escapeHtml([p.contact_name, p.phone || p.whatsapp].filter(Boolean).join(' — '))}">${PLANT_ICO.wa}</a>` : '<span class="gap"></span>'}${p.email ? `<a class="oc-btn b" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(p.email)}" target="bt_gmail" rel="noopener" title="${escapeHtml([p.contact_name, p.email].filter(Boolean).join(' — '))}">${PLANT_ICO.mail}</a>` : '<span class="gap"></span>'}</div>
+    <div class="oc-tk d">${plantPendingBox(p.id)}</div>
+  </div>${plantPendingList(p.id)}</div>`;
 }
 
 // Real ask 2026-09-09: same colored stat-card row as Products/Quotes — real, already-tracked
@@ -2130,6 +2231,14 @@ async function deletePlant(id){
   if (currentPlantId === id) closePlantView();
   await loadEverything();
 }
+
+document.getElementById('plantRows').addEventListener('mousemove', e => {
+  const card = e.target.closest('.oc');
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - box.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - box.top) + 'px');
+});
 
 function openNewPlant(){
   document.getElementById('plantToolbarRow').style.display = 'none';
@@ -2394,7 +2503,9 @@ function closePlantView(){
   document.getElementById('plantToolbarRow').style.display = 'flex';
   document.getElementById('plantStatsRow').style.display = 'grid';
   document.getElementById('plantListCard').style.display = 'block';
+  if (currentPlantId && plantPendingMatches.every(m => m.plant_id === currentPlantId) && plantPendingMatches.length === (plantPendingMatchCounts[currentPlantId] || 0)) plantPendingLines[currentPlantId] = plantPendingMatches;
   currentPlantId = null;
+  renderPlants();
 }
 
 let plantDocuments = [];
