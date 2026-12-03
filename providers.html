@@ -1097,8 +1097,8 @@ async function askCarrierRates(providerId){
 // info@): the same text the Tuesday 8 am automatic email carries. "Send to all carriers" opens it carrier by carrier.
 async function sendCarrierRateTable(providerId){
   const ids = providerId ? [providerId]
-    : providers.filter(p => allRates.some(r => r.provider_id === p.id && r.service_type === 'us_freight') && String(p.email || '').includes('@')).map(p => p.id);
-  if (!ids.length){ await btAlert('No carrier with rates and an email on file.'); return; }
+    : providers.filter(p => (providerRolesMap[p.id] || []).includes('carrier') && String(p.email || '').includes('@')).map(p => p.id); // a carrier with no rate yet is asked too
+  if (!ids.length){ await btAlert('No carrier with an email on file.'); return; }
   const sent = [];
   for (const id of ids){
     const c = providers.find(p => p.id === id);
@@ -1226,7 +1226,7 @@ const LG_ICO = {
   mail: '<svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>',
 };
 function sendTableBtn(p){
-  const why = !ratesOf(p).length ? 'Load Prices first' : !String(p.email || '').includes('@') ? 'No email on file' : '';
+  const why = !String(p.email || '').includes('@') ? 'No email on file' : ''; // a carrier with no rate yet is sent the empty table to fill
   return why ? `<button type="button" class="oc-btn send off" disabled title="${why}">Send table</button>`
     : `<button type="button" class="oc-btn send" onclick="sendCarrierRateTable('${p.id}')" title="Email ${escapeHtml(p.name)} its rate table to fill in">Send table</button>`;
 }
