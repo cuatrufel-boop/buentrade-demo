@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --navy:#0A2547;
@@ -285,6 +286,7 @@
   .auth-note{font-size:11px;color:#9AABC2;text-align:center;margin-top:16px;line-height:1.5;}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
+<link rel="stylesheet" href="css/today-cards.css">
 </head>
 <body>
 <div id="authGate">
@@ -743,9 +745,84 @@ function dashTodayMatch(text, q){
   const norm = t => String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), words = norm(q).split(/\s+/).filter(Boolean), hay = norm(text);
   return words.every(w => hay.includes(w));
 }
+// OFFER TODAY AS ORDERS CARDS (owner 2026-12-02, approved mockups/DASH-VALUE-K-asked-and-drops.html: "debe ver que cliente pidió qué producto y qué producto bajó de precio en el diseño BuenTrade"; "sí, hazlo"):
+// first the customers who asked (one card per request), then one card per product whose plant lowered its price (biggest drop first) with the customers who buy it. Everything comes from the Today engine (dashToday); every card opens Quotes; no price is set here.
+// TODAY_CARDS = false (or ?today=old): the screen as it was. The product blocks and "Ask the plants" stay below, in one closed fold.
+const TODAY_CARDS = !/[?&]today=old(&|$)/.test(location.search);
+const TDK_ICO = {
+  pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  shield:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  up:'<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  down:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  wa:'<svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.5z"/><path d="M9 9.5c.3 2.2 2.8 4.7 5 5l1.4-1.3-1.8-1-.9.7c-.8-.3-1.6-1.1-1.9-1.9l.7-.9-1-1.8z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
+};
+function todayCardsData(all){
+  const pidOf = i => (/products=([0-9a-f-]+)/.exec(String(i.href || '')) || [])[1] || '';
+  const byBorder = os => os.slice().sort((a, b) => (a.landed ?? 9e9) - (b.landed ?? 9e9));
+  const asked = (all || []).filter(i => i.group === 'ask' && i.product && i.lead && i.lead.name)
+    .map(i => ({ href: i.href, product: i.product, title: i.lead.name, options: byBorder(i.options || []) }))
+    .sort((a, b) => Number(!a.options.length) - Number(!b.options.length));
+  const by = new Map();
+  (all || []).filter(i => i.group === 'sell' && i.product).forEach(i => {
+    const pid = pidOf(i); if (!pid) return;
+    const p = by.get(pid) || { pid, product: i.product, drops: new Map(), customers: [], options: new Map() };
+    let under = 0;
+    (i.reasons || []).forEach(r => {
+      const d = r.key === 'plant_drop' && /^(.+?) −([\d.]+)%/.exec(r.label); if (d) p.drops.set(d[1], { pct: Number(d[2]), label: r.label });
+      const u = r.key === 'beats_last' && /^([\d.]+)% under/.exec(r.label); if (u) under = Number(u[1]);
+    });
+    if (i.lead && i.lead.name && !p.customers.some(c => c.name === i.lead.name)) p.customers.push({ name: i.lead.name, under });
+    (i.options || []).forEach(o => { const was = p.options.get(o.plant); if (!was || (o.state === 'ready' && was.state !== 'ready')) p.options.set(o.plant, o); });
+    by.set(pid, p);
+  });
+  const drops = [...by.values()].filter(p => p.drops.size && p.options.size).map(p => {
+    const list = [...p.drops.entries()].sort((a, b) => b[1].pct - a[1].pct), options = byBorder([...p.options.values()]);
+    const short = list[0][0].split(' ')[0];
+    return { href: 'quotes.html?products=' + p.pid, product: p.product, pct: list[0][1].pct, label: list.map(x => x[1].label).join(' · '), options,
+      hit: options.find(o => String(o.plant).startsWith(short)) || options[0], customers: p.customers.sort((a, b) => b.under - a.under) };
+  }).sort((a, b) => b.pct - a.pct || a.product.localeCompare(b.product));
+  return { asked, drops };
+}
+function todayCardHtml(r, isDrop){
+  const esc = escapeHtml, money = n => '$' + Number(n).toFixed(3).replace(/(\.\d\d)0$/, '$1');
+  const dayOf = d => { const m = /^(\d\d)\/(\d\d)$/.exec(d || ''); if (!m) return d || ''; const now = new Date(); let t = new Date(now.getFullYear(), m[1] - 1, +m[2]); if (t - now > 2 * 86400000) t = new Date(now.getFullYear() - 1, m[1] - 1, +m[2]); return t.toLocaleDateString('en-US', { month: 'short' }) + ' · ' + t.toLocaleDateString('en-US', { weekday: 'short' }); };
+  const short = o => String(o.plant || '').trim().split(' ')[0];
+  const opts = r.options, ask = !opts.length, hit = isDrop ? r.hit : opts[0];
+  const confirmed = o => o.state === 'ready' || o.state === 'sent';
+  const first = opts.find(o => o.state === 'ready'), all = !ask && opts.every(confirmed), cur = opts.findIndex(o => !confirmed(o));
+  const go = `location.href='${esc(r.href)}'`;
+  const segs = ask ? [{ name: 'Ask', tip: 'Ask the plants for the price', state: 'a' }] : opts.map((o, j) => ({
+    name: short(o) + (o.state === 'ready' && o.sale != null ? ' · ' + money(o.sale) : o.state === 'sent' ? ' · Sent' : ''),
+    tip: String(o.plant).trim() + ' · plant ' + money(o.price) + (o.landed != null ? ' · ' + money(o.landed) + ' at the border' : '') + (o.cheapest ? ' · cheapest' : '') + (confirmed(o) ? '' : ' — open the QT'),
+    state: confirmed(o) ? 'd' : j === cur ? 'a' : '' }));
+  const at = ask ? 0 : all ? segs.length - 1 : cur;
+  const left = ask ? `<div class="oc-box shade"><div class="k">${TDK_ICO.up} PLANT</div><div class="d">—</div><div class="m">No price</div></div>`
+    : `<div class="oc-box ${first ? 'green' : 'amber pulse'}"><div class="k">${TDK_ICO.up} PLANT</div><div class="d">${money(hit.price)}</div><div class="m">${esc(dayOf(hit.date))}</div></div><div class="oc-city"><div class="t">${TDK_ICO.pin}<b>${/^delivered/i.test(hit.freight || '') ? 'Delivered' : 'FOB'}</b></div><small>${esc(short(hit))}</small></div>`;
+  const right = ask ? `<div class="oc-box shade"><div class="k">${TDK_ICO.down} SALE</div><div class="d">—</div><div class="m">No price</div></div>`
+    : `<div class="oc-box ${first ? 'green' : 'amber'}"><div class="k">${TDK_ICO.down} SALE</div><div class="d">${first && first.sale != null ? money(first.sale) : '—'}</div><div class="m">${first ? 'Confirmed' : 'Not confirmed'}</div></div>`;
+  const send = (icon, label) => `<button type="button" class="${first ? 'on' : ''}" title="${first ? label + ' in Quotes' : 'Confirm a price in its QT first'}"${first ? ` onclick="${go}"` : ''}>${icon}</button>`;
+  const n = isDrop ? r.customers.length : 0;
+  const rightMore = ask ? '' : (isDrop ? `<div class="oc-city"><div class="t">${TDK_ICO.shield}<b>${n} customer${n === 1 ? '' : 's'}</b></div></div>` : '') + `<div class="sb">${send(TDK_ICO.wa, 'WhatsApp')}${send(TDK_ICO.mail, 'Email')}</div>`;
+  const pill = isDrop ? `<span class="oc-pill ok">▼ ${r.pct}% PRICE DOWN</span>` : ask ? '<span class="oc-pill stg act"><i></i>ASKED · WAITING FOR A PRICE</span>' : `<span class="oc-pill ok">${TDK_ICO.check} ASKED · PRICE IS HERE</span>`;
+  const sub = isDrop ? esc(r.label) + '<br>' + r.customers.map(c => esc(c.name) + (c.under ? ` (−${c.under}% vs your last offer)` : '')).join(' · ') : ask ? 'No plant has a fresh price yet' : 'Today’s price is in';
+  const mark = `<div class="oc-rt ${all ? 'ok' : ''}"><span class="qtt">QT</span>${all ? `<span class="tick">${TDK_ICO.check}</span>` : ''}</div>`;
+  const rib = `<div class="oc-rib" style="--n:${segs.length}">${segs.map((s, j) => `<div class="oc-sg ${s.state}" data-tip="${esc(s.tip)}" onclick="${go}"><span>${esc(s.name)}</span>${j === at ? mark : ''}</div>`).join('')}</div>`;
+  const next = ask ? 'NEXT · ASK THE PLANTS' : all ? 'READY · SEND IT FROM QUOTES' : 'NEXT · OPEN THE QT OF ' + esc(short(opts[cur]).toUpperCase());
+  const plantLine = isDrop ? String(hit.plant).trim() : r.product;
+  const title = isDrop ? r.product : r.title;
+  return `<div class="oc tdk-card${all ? ' allok' : ''}"><div class="oc-tk p">${left}</div><div class="oc-meta" onclick="${go}"><span class="on">${esc(plantLine.toUpperCase())}</span><h3><a class="name-link" href="${esc(r.href)}">${esc(title)}</a> ${pill}</h3><div class="sub">${sub}</div><div class="oc-route"><div class="oc-rl"><div class="oc-node o">${TDK_ICO.pin}</div>${rib}<div class="oc-node d">${TDK_ICO.shield}</div></div><div class="oc-nx"><span class="oc-np ${all ? 'ev' : 'act'}"><i></i>${next}</span></div></div></div><div class="oc-tk d">${right}${rightMore}</div></div>`;
+}
+function todayCardsHtml(all){
+  const d = todayCardsData(all), bar = (t, n) => `<div class="cl-bar"><span class="t">${t}</span><span class="who">${n}</span></div>`;
+  const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  return `<div class="tdk">${bar('Customers who asked', count(d.asked.length, 'request'))}${d.asked.map(r => todayCardHtml(r, false)).join('')}${bar('Price went down', count(d.drops.length, 'product'))}${d.drops.map(r => todayCardHtml(r, true)).join('')}</div>`;
+}
 function dashTodayFilter(){
   const inp = document.getElementById('todaySearch'), wrap = document.getElementById('todayWrap'), cnt = document.getElementById('todaySearchCount'); if (!inp || !wrap) return;
   const q = inp.value.trim(), units = [...wrap.querySelectorAll('.tdo-p, .tdg, .td-row')].filter(el => !(el.parentElement && el.parentElement.closest('.tdo-p, .tdg, .td-row')));
+  if (typeof TODAY_CARDS !== 'undefined' && TODAY_CARDS) units.push(...wrap.querySelectorAll('.tdk-card'));
   let shown = 0;
   units.forEach(el => { const hit = !q || dashTodayMatch(el.textContent, q); el.style.display = hit ? '' : 'none'; if (hit) shown++; });
   wrap.querySelectorAll('.td-sec').forEach(h => { let n = h.nextElementSibling, any = !q; while (n && !any && !n.classList.contains('td-sec')){ if (n.matches('.tdo-p, .tdg, .td-row') ? n.style.display !== 'none' : [...n.querySelectorAll('.tdo-p, .tdg, .td-row')].some(u => u.style.display !== 'none')) any = true; n = n.nextElementSibling; } h.style.display = any ? '' : 'none'; });
@@ -862,6 +939,8 @@ function renderToday(gone = []){
     return blocks.map(([lb, part]) => part.length ? secRow(lb, lvl, part.length, part) + sectionBody(part) : '').join(''); }).join('')}</div>`;
   const todayMoneyFold = items.length ? `<details class="td-other"${todayOtherOpen ? ' open' : ''} ontoggle="todayOtherOpen = this.open"><summary>Money and bids · ${items.length}</summary>${boardHtml}</details>` : ''; // money to collect / pay stays one fold away
   wrap.innerHTML = TODAY_OFFERS && Array.isArray(dashOffer) ? todayOfferHtml(dashOffer, all) + todayMoneyFold : TODAY_CLEAN ? todayCleanHtml(all) + todayMoneyFold : TODAY_LIST ? todayListHtml(all) + (items.length ? `<details class="td-other"${todayOtherOpen ? ' open' : ''} ontoggle="todayOtherOpen = this.open"><summary>Money and bids · ${items.length}</summary>${boardHtml}</details>` : '') : boardHtml;
+  // the approved cards on top; the product blocks and the plant asks stay one fold below (nothing is taken away)
+  if (typeof TODAY_CARDS !== 'undefined' && TODAY_CARDS) wrap.innerHTML = todayCardsHtml(all) + (Array.isArray(dashOffer) ? `<details class="tdk-all"><summary>All products and plant asks</summary>${todayOfferHtml(dashOffer, all)}</details>` : '') + todayMoneyFold;
   fitTdr();
 }
 
