@@ -485,6 +485,66 @@
     #plantRows .plist{margin:4px 0 0;padding:4px 10px;}
   }
   @media(prefers-reduced-motion:reduce){#plantRows .oc-box::before{animation:none;}}
+  /* ===== Products inside a plant: the same thin card (owner 2026-12-03, approved mock-up PLANT-PRODUCTS) ===== */
+  #plantProductRows.oc-list{display:grid;gap:16px;}
+  #plantProductRows .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
+  #plantProductRows .oc:hover{border-color:rgba(90,170,255,.45);}
+  #plantProductRows .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
+  #plantProductRows .oc:hover::before{opacity:1;}
+  #plantProductRows .oc:hover{z-index:30;}
+  #plantProductRows .oc>*{position:relative;min-width:0;}
+  #plantProductRows .oc-meta h3{font:600 20px 'Space Grotesk',sans-serif;margin:2px 0;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  #plantProductRows .oc svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  #plantProductRows .oc-btn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;font:600 12.5px Inter,sans-serif;border:1.5px solid;transition:.15s;white-space:nowrap;}
+  #plantProductRows .oc-btn.b{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
+  #plantProductRows .oc-btn.b:hover{background:rgba(90,170,255,.26);border-color:var(--blue-bright);}
+  #plantProductRows .oc-tk{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;}
+  #plantProductRows .oc-box{position:relative;width:100%;padding:6px 6px 7px;border-radius:12px;border:1px solid rgba(90,170,255,.4);overflow:hidden;background:linear-gradient(165deg,rgba(90,170,255,.20),rgba(90,170,255,.04) 70%);box-shadow:0 6px 18px -10px rgba(90,170,255,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #plantProductRows .oc-box::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:ocShine 5.5s ease-in-out infinite;}
+  #plantProductRows .oc-box .k{display:flex;align-items:center;justify-content:center;gap:4px;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--blue-bright);}
+  #plantProductRows .oc-box .m{font:400 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;margin-top:1px;}
+  #plantProductRows .oc-box .d{font:600 26px/1.05 'Space Grotesk',sans-serif;margin:2px 0 0;letter-spacing:-.02em;}
+  #plantProductRows .oc-box .r{display:block;margin-top:3px;font:400 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  #plantProductRows .oc-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);box-shadow:0 6px 18px -10px rgba(255,200,118,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #plantProductRows .oc-box.amber .k,#plantProductRows .oc-box.amber .r{color:var(--amber);}
+  #plantProductRows .oc-box.green{border-color:rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);box-shadow:0 6px 18px -10px rgba(63,203,126,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #plantProductRows .oc-box.green .k,#plantProductRows .oc-box.green .r{color:var(--green-bright);}
+  #plantProductRows .oc-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);box-shadow:none;padding-bottom:17px;}
+  #plantProductRows .oc-box.shade::before{display:none;}
+  #plantProductRows .oc-box.shade .k{color:var(--ink-soft);}
+  #plantProductRows .oc-box.shade .d{color:rgba(255,255,255,.55);text-shadow:none;}
+  #plantProductRows.oc-list{gap:10px;}
+  #plantProductRows .oc{--green-bright:#3FCB7E;--amber:#FFC876;grid-template-columns:86px 100px minmax(0,1fr) auto 86px;gap:18px;padding:8px 14px;border-radius:14px;}
+  #plantProductRows .oc-meta h3{font-size:17px;margin:0;cursor:default;}
+  #plantProductRows .oc-meta h3 .name-link{color:#fff;}
+  #plantProductRows .info{display:flex;gap:18px;flex-wrap:wrap;margin-top:3px;color:var(--ink-soft);font-size:12.5px;}
+  #plantProductRows .info span{display:inline-flex;align-items:center;gap:6px;}
+  #plantProductRows .btns{display:flex;gap:8px;}
+  #plantProductRows .btns .oc-btn.g{color:#3FCB7E;border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.1);}
+  #plantProductRows .btns .oc-btn.g:hover{background:rgba(63,203,126,.26);border-color:#3FCB7E;}
+  #plantProductRows .oc-box{padding:3px 4px 4px;text-align:center;}
+  #plantProductRows .oc-box .k{font-size:8px;letter-spacing:.12em;}
+  #plantProductRows .oc-box .d{font-size:19px;margin:0;}
+  #plantProductRows .oc-box .m,#plantProductRows .oc-box .r{font-size:8.5px;margin-top:0;}
+  #plantProductRows .oc{grid-template-columns:86px minmax(0,1fr) auto 104px;}
+  #plantProductRows .oc.off{opacity:.5;}
+  #plantProductRows .oc.just-saved{border-color:rgba(63,203,126,.6);background:rgba(63,203,126,.10);}
+  #plantProductRows .oc-meta h3{font-size:15px;overflow-wrap:anywhere;}
+  #plantProductRows .oc-meta h3 .name-link{cursor:pointer;}
+  #plantProductRows .info .pask{display:inline;}
+  #plantProductRows .btns .oc-btn{justify-content:center;width:auto;min-width:56px;height:30px;padding:0 10px;font-size:12px;}
+  #plantProductRows .oc-box.price .d{font-size:21px;}
+  #plantProductRows button.oc-box{display:block;width:100%;font-family:inherit;color:#fff;cursor:pointer;}
+  #plantProductRows .oc-box.off-spec{border-color:rgba(196,67,46,.7);background:rgba(196,67,46,.1);}
+  #plantProductRows .oc-box.off-spec .d{color:#FF9C8A;font-size:15px;}
+  #plantProductRows .pph-list{margin:4px 14px 0 auto;max-width:240px;padding:4px 16px;border:1px solid rgba(255,200,118,.35);border-radius:12px;background:rgba(255,200,118,.05);font-size:13px;}
+  #plantProductRows .pph-item{padding:7px 0;}
+  #plantProductRows .pph-item:first-child{border-top:0;}
+  @media(max-width:760px){
+    #plantProductRows .oc{grid-template-columns:86px minmax(0,1fr) 104px;grid-template-areas:"pu . del" "meta meta meta" "btn btn btn";}
+    #plantProductRows .oc-tk.p{grid-area:pu;} #plantProductRows .oc-meta{grid-area:meta;} #plantProductRows .btns{grid-area:btn;flex-wrap:wrap;} #plantProductRows .oc-tk.d{grid-area:del;}
+    #plantProductRows .pph-list{margin:4px 0 0 auto;}
+  }
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -742,12 +802,8 @@ auth.onAuthStateChanged(user => {
            price in its own column, Edit action in its own — the photo drops out here too, same
            call made on the main Plants list above (no table in the app shows a thumbnail). -->
       <div id="savedNote" class="loc-hint" style="display:none;margin:0 0 10px;color:#3FCB7E;"></div>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>Product</th><th>Price</th><th></th></tr></thead>
-          <tbody id="plantProductRows"></tbody>
-        </table>
-      </div>
+      <!-- Products of the plant as thin Orders cards (owner 2026-12-03, approved mock-up PLANT-PRODUCTS): price date box, names and last ask, Foto / Spec / Edit, price box that opens its history. -->
+      <div id="plantProductRows" class="oc-list"></div>
       <div id="plantEmpty" class="empty" style="display:none;">No products linked to this plant yet.</div>
     </div>
 
@@ -2240,6 +2296,14 @@ document.getElementById('plantRows').addEventListener('mousemove', e => {
   card.style.setProperty('--my', (e.clientY - box.top) + 'px');
 });
 
+document.getElementById('plantProductRows').addEventListener('mousemove', e => {
+  const card = e.target.closest('.oc');
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - box.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - box.top) + 'px');
+});
+
 function openNewPlant(){
   document.getElementById('plantToolbarRow').style.display = 'none';
   document.getElementById('plantStatsRow').style.display = 'none';
@@ -3134,7 +3198,7 @@ async function matchAllConfirmedPendingMatches(){
   justSavedProducts = new Map(saved.map(r => [r.productId, r]));
   setPlantTab('products');
   renderPlantProducts();
-  const first = document.querySelector('#plantProductRows tr.just-saved');
+  const first = document.querySelector('#plantProductRows .just-saved');
   if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
   const kept = saved.filter(r => r.keptNewer).length;
   const note = document.getElementById('savedNote');
@@ -3325,6 +3389,7 @@ async function loadPlantProducts(){
     document.getElementById('plantEmpty').textContent = 'Error loading products: ' + e.message;
     return;
   }
+  openPriceCards.clear();
   // Price lives on the plant_products link row (plant + product), not on the product itself —
   // the same fixed/canonical product can be carried by several plants at different prices.
   // Merged onto the product object here so the rest of this page keeps reading p.current_price
@@ -4675,26 +4740,51 @@ function renderPlantProducts(){
   // photo drops (no table in the app shows a thumbnail). The old inline "Spec sheet" text link
   // that used to sit here was dropped 2026-09-13 — redundant now that the row's own "📋 Spec"
   // action button (below) does the same job.
-  wrap.innerHTML = filtered.map(p => {
-    // Shaded, not hidden — a declined product is a known, closed fact worth keeping visible on
-    // this plant's own list ("we asked, they don't make it"), just visually out of the way so it
-    // doesn't compete with products that still need attention.
-    // Same download-then-attach pattern Quotes already uses to hand a plant's photo/spec to
-    // WhatsApp (rqCopyPhotoToClipboard) — copied here so a trader can grab either file straight
-    // from Plants, without first building a quote around this product.
-    const fileName = (p.full_name_en || p.name_en || p.name || 'product').replace(/[^a-z0-9]+/gi, '-');
-    const photoBtn = p.photo_url ? `<button type="button" class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="downloadPlantProductFile('${p.photo_url}','Foto-${fileName}', this)">📋 Foto</button>` : '';
-    const specBtn = p.spec_url ? `<button type="button" class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="downloadPlantProductFile('${p.spec_url}','Ficha-tecnica-${fileName}.${(String(p.spec_url).split('?')[0].match(/\.([a-z0-9]{2,5})$/i) || [, 'pdf'])[1].toLowerCase()}', this)">📋 Spec</button>` : '';
-    const saved = justSavedProducts.get(p.id);
-    return `<tr${saved ? ' class="just-saved" style="background:rgba(63,203,126,.10);"' : p.declined_at ? ' style="opacity:.5;"' : ''}>
-      <td>
-        <a class="name-link" onclick="editProduct('${p.id}')">${escapeHtml(p.full_name_en || p.name_en || p.name || '')}</a>${saved ? ` <span class="pkg-tag won" title="Saved just now from Pending Matches">${saved.keptNewer ? 'Saved · newer price kept' : '✓ Saved'}</span>` : ''}
-        <div class="pkg-plant-sub">${escapeHtml(p.full_name_es || '—')}</div>
-      </td>
-      <td class="num">${fmtPriceCell(p)}</td>
-      <td style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">${photoBtn}${specBtn}<button class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="editProduct('${p.id}')">Edit</button></td>
-    </tr>`;
-  }).join('');
+  wrap.innerHTML = filtered.map(productCardHtml).join('');
+}
+
+const openPriceCards = new Set(); // products whose earlier prices are open
+function togglePriceCard(id){
+  openPriceCards.has(id) ? openPriceCards.delete(id) : openPriceCards.add(id);
+  renderPlantProducts();
+}
+// left box: the day of the price. TODAY says it in words (owner 2026-12-03); green while current, amber once past PRICE_STALE_DAYS
+function productDateBox(p){
+  const d = p.current_price == null ? null : toDateOnly(p.price_date);
+  if (!d) return `<div class="oc-box shade"><div class="k">PRICE DATE</div><div class="d">—</div><div class="m">${p.current_price == null ? 'never priced' : 'no date'}</div></div>`;
+  const age = priceAgeDays(d), day = opts => new Date(d + 'T00:00:00').toLocaleDateString('en-US', opts);
+  if (age <= 0) return `<div class="oc-box green"><div class="k">PRICE DATE</div><div class="d">TODAY</div><div class="m">${day({ month: 'short', day: 'numeric' })} · ${day({ weekday: 'short' })}</div></div>`;
+  return `<div class="oc-box ${age > PRICE_STALE_DAYS ? 'amber' : 'green'}"><div class="k">PRICE DATE</div><div class="d">${day({ day: 'numeric' })}</div><div class="m">${day({ month: 'short' })} · ${day({ weekday: 'short' })}</div><span class="r">${age} day${age === 1 ? '' : 's'} old</span></div>`;
+}
+// right box: the price; with earlier prices it is the button that opens them
+function productPriceBox(p, history){
+  if (p.declined_at) return '<div class="oc-box off-spec"><div class="k">PRICE</div><div class="d">✕ Off-Spec</div><div class="m">&nbsp;</div></div>';
+  if (p.current_price == null) return '<div class="oc-box shade"><div class="k">PRICE</div><div class="d">—</div><div class="m">no price</div></div>';
+  const d = toDateOnly(p.price_date);
+  const tone = d && priceAgeDays(d) > PRICE_STALE_DAYS ? 'amber' : 'green';
+  const open = openPriceCards.has(p.id);
+  const inner = `<div class="k">PRICE</div><div class="d">$${Number(p.current_price).toFixed(2)}</div><div class="m">${history.count ? (open ? 'close ▴' : 'history ▾') : '&nbsp;'}</div>`;
+  return history.count
+    ? `<button type="button" class="oc-box price ${tone}" onclick="togglePriceCard('${p.id}')" aria-expanded="${open}" title="Price History (${history.count})">${inner}</button>`
+    : `<div class="oc-box price ${tone}">${inner}</div>`;
+}
+function productCardHtml(p){
+  // Same download-then-attach pattern Quotes uses to hand a plant's photo/spec to WhatsApp
+  const fileName = (p.full_name_en || p.name_en || p.name || 'product').replace(/[^a-z0-9]+/gi, '-');
+  const photoBtn = p.photo_url ? `<button type="button" class="oc-btn b" onclick="downloadPlantProductFile('${p.photo_url}','Foto-${fileName}', this)">📋 Foto</button>` : '';
+  const specBtn = p.spec_url ? `<button type="button" class="oc-btn b" onclick="downloadPlantProductFile('${p.spec_url}','Ficha-tecnica-${fileName}.${(String(p.spec_url).split('?')[0].match(/\.([a-z0-9]{2,5})$/i) || [, 'pdf'])[1].toLowerCase()}', this)">📋 Spec</button>` : '';
+  const saved = justSavedProducts.get(p.id);
+  const history = p.declined_at || p.current_price == null ? { count: 0, list: '' } : earlierPricesParts(p);
+  // a product the plant does not make stays visible, shaded: a known, closed fact
+  return `<div class="product-item"><div class="oc${saved ? ' just-saved' : p.declined_at ? ' off' : ''}">
+    <div class="oc-tk p">${productDateBox(p)}</div>
+    <div class="oc-meta">
+      <h3><a class="name-link" onclick="editProduct('${p.id}')">${escapeHtml(p.full_name_en || p.name_en || p.name || '')}</a>${saved ? ` <span class="pkg-tag won" title="Saved just now from Pending Matches">${saved.keptNewer ? 'Saved · newer price kept' : '✓ Saved'}</span>` : ''}</h3>
+      <div class="info"><span>${escapeHtml(p.full_name_es || '—')}</span>${p.declined_at ? '' : askedCaption(p)}</div>
+    </div>
+    <div class="btns">${photoBtn}${specBtn}<button type="button" class="oc-btn b" onclick="editProduct('${p.id}')">Edit</button></div>
+    <div class="oc-tk d">${productPriceBox(p, history)}</div>
+  </div>${history.count && openPriceCards.has(p.id) ? history.list.replace(' style="display:none;"', '') : ''}</div>`;
 }
 
 function normalizeProductName(s){
