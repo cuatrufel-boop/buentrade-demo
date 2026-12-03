@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Real ask 2026-09-09: category filter's native <select> popup still rendered as a plain
@@ -285,6 +285,65 @@
   .dup-compare-card.exact .dup-diff-text{background:rgba(196,67,46,.14);border-color:var(--red);color:#FF9C8A;font-weight:700;}
   .dup-compare-card.exact .dup-compare-heading{color:var(--red);font-weight:700;}
   .dup-compare-card.exact .dup-compare-heading strong{color:var(--red);}
+  /* ===== Products: the thin Orders card (owner 2026-12-03, approved mock-up PRODUCTS-D) ===== */
+  #productRows.oc-list{display:grid;gap:16px;}
+  #productRows .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
+  #productRows .oc:hover{border-color:rgba(90,170,255,.45);}
+  #productRows .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
+  #productRows .oc:hover::before{opacity:1;}
+  #productRows .oc:hover{z-index:30;}
+  #productRows .oc>*{position:relative;min-width:0;}
+  #productRows .oc-meta h3{font:600 20px 'Space Grotesk',sans-serif;margin:2px 0;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  #productRows .oc svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  #productRows .oc-btn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;font:600 12.5px Inter,sans-serif;border:1.5px solid;transition:.15s;white-space:nowrap;}
+  #productRows .oc-btn.b{color:var(--blue-bright);border-color:rgba(90,170,255,.5);background:rgba(90,170,255,.1);}
+  #productRows .oc-btn.b:hover{background:rgba(90,170,255,.26);border-color:var(--blue-bright);}
+  #productRows .oc-tk{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;}
+  #productRows .oc-box{position:relative;width:100%;padding:6px 6px 7px;border-radius:12px;border:1px solid rgba(90,170,255,.4);overflow:hidden;background:linear-gradient(165deg,rgba(90,170,255,.20),rgba(90,170,255,.04) 70%);box-shadow:0 6px 18px -10px rgba(90,170,255,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #productRows .oc-box::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:ocShine 5.5s ease-in-out infinite;}
+  #productRows .oc-box .k{display:flex;align-items:center;justify-content:center;gap:4px;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--blue-bright);}
+  #productRows .oc-box .m{font:400 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;margin-top:1px;}
+  #productRows .oc-box .d{font:600 26px/1.05 'Space Grotesk',sans-serif;margin:2px 0 0;letter-spacing:-.02em;}
+  #productRows .oc-box .r{display:block;margin-top:3px;font:400 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  #productRows .oc-box.amber{border-color:rgba(255,200,118,.6);background:linear-gradient(165deg,rgba(255,200,118,.18),rgba(255,200,118,.04) 70%);box-shadow:0 6px 18px -10px rgba(255,200,118,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #productRows .oc-box.amber .k,#productRows .oc-box.amber .r{color:var(--amber);}
+  #productRows .oc-box.green{border-color:rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);box-shadow:0 6px 18px -10px rgba(63,203,126,.5),inset 0 1px 0 rgba(255,255,255,.18);}
+  #productRows .oc-box.green .k,#productRows .oc-box.green .r{color:var(--green-bright);}
+  #productRows .oc-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);box-shadow:none;padding-bottom:17px;}
+  #productRows .oc-box.shade::before{display:none;}
+  #productRows .oc-box.shade .k{color:var(--ink-soft);}
+  #productRows .oc-box.shade .d{color:rgba(255,255,255,.55);text-shadow:none;}
+  #productRows.oc-list{gap:10px;}
+  #productRows .oc{--green-bright:#3FCB7E;--amber:#FFC876;grid-template-columns:86px 100px minmax(0,1fr) auto 86px;gap:18px;padding:8px 14px;border-radius:14px;}
+  #productRows .oc-meta h3{font-size:17px;margin:0;cursor:default;}
+  #productRows .oc-meta h3 .name-link{color:#fff;}
+  #productRows .info{display:flex;gap:18px;flex-wrap:wrap;margin-top:3px;color:var(--ink-soft);font-size:12.5px;}
+  #productRows .info span{display:inline-flex;align-items:center;gap:6px;}
+  #productRows .btns{display:flex;gap:8px;}
+  #productRows .btns .oc-btn.g{color:#3FCB7E;border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.1);}
+  #productRows .btns .oc-btn.g:hover{background:rgba(63,203,126,.26);border-color:#3FCB7E;}
+  #productRows .oc-box{padding:3px 4px 4px;text-align:center;}
+  #productRows .oc-box .k{font-size:8px;letter-spacing:.12em;}
+  #productRows .oc-box .d{font-size:19px;margin:0;}
+  #productRows .oc-box .m,#productRows .oc-box .r{font-size:8.5px;margin-top:0;}
+  #productRows .oc{grid-template-columns:86px minmax(0,1fr) auto 104px;}
+  #productRows .oc-meta h3{font-size:15px;overflow-wrap:anywhere;}
+  #productRows .oc-meta h3 .name-link{cursor:pointer;}
+  #productRows .info .pask{display:inline;}
+  #productRows .btns .oc-btn{justify-content:center;width:auto;min-width:56px;height:30px;padding:0 10px;font-size:12px;}
+  @media(max-width:760px){
+    #productRows .oc{grid-template-columns:86px minmax(0,1fr) 104px;grid-template-areas:"pu . del" "meta meta meta" "btn btn btn";}
+    #productRows .oc-tk.p{grid-area:pu;} #productRows .oc-meta{grid-area:meta;} #productRows .btns{grid-area:btn;flex-wrap:wrap;} #productRows .oc-tk.d{grid-area:del;}
+  }
+
+  html body #productListCard{background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none;}
+  #productRows .oc{grid-template-columns:86px minmax(0,1fr) auto 104px;}
+  #productRows .oc-box{padding:10px 4px;} #productRows .oc-tk .oc-box .d{font-size:16px;line-height:1.25;margin-top:3px;}
+  #productRows .info .pask{display:inline;font-size:11px;color:#3FCB7E;}
+  #productRows .price-history-row{display:none;}
+  #productRows .price-history-row[style*="table-row"]{display:block !important;margin:4px 14px 0;padding:0 16px;border:1px solid rgba(255,200,118,.35);border-radius:12px;background:rgba(255,200,118,.05);}
+  @media(max-width:760px){#productRows .oc{grid-template-columns:86px minmax(0,1fr) 104px;grid-template-areas:"pu . del" "meta meta meta" "btn btn btn";} #productRows .price-history-row[style*="table-row"]{margin:4px 0 0;padding:0 8px;overflow-x:auto;}}
+
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -572,12 +631,8 @@ auth.onAuthStateChanged(user => {
          (plant_products.spec_url/photo_url, uploaded from Meat Packers) — showing it on the
          shared product row would misrepresent it as belonging to the product itself. Back to one
          column, same transparent table convention as collections.html/quotes.html. -->
-    <div class="prod-table-wrap table-scroll">
-      <table>
-        <thead><tr><th>Product</th></tr></thead>
-        <tbody id="productRows"></tbody>
-      </table>
-    </div>
+    <!-- One single list of thin Orders cards (owner 2026-12-03, approved mock-up PRODUCTS-D): the variants of a cut together, the cut most customers buy on top. -->
+    <div id="productRows" class="oc-list"></div>
     <div id="emptyState" class="empty" style="display:none;">No products yet. Click "+ Add Product" to create the first one.</div>
   </div>
 </div>
@@ -752,6 +807,7 @@ async function loadLookups(){
   // not a hand-typed Spanish string that could silently fork into a second, disconnected category.
   const catSel = document.getElementById('category');
   catSel.innerHTML = '<option value="">—</option>' + categories.map(c => `<option value="${c.id}">${escapeHtml(c.name_en)}</option>`).join('');
+  if (products.length) renderProducts();
 }
 
 // Some packaging types are only valid for one temperature (Combo is Fresh-only — a real business
@@ -1094,6 +1150,7 @@ async function loadProducts(){
     renderProductCatFilterPanel();
     renderProducts();
     renderProductStats();
+    loadProductBuyers();
   } catch (e) {
     document.getElementById('emptyState').style.display = 'block';
     document.getElementById('emptyState').textContent = 'Error loading products: ' + e.message;
@@ -1282,34 +1339,65 @@ function renderProducts(){
   let filtered = products;
   if (cat) filtered = filtered.filter(p => p.category === cat);
   if (term) filtered = filtered.filter(p => (p.name || '').toLowerCase().includes(term) || (p.name_en || '').toLowerCase().includes(term));
-  // Real ask 2026-09-09 ("cuero no quedo con cuero"): the API already orders by name_en, which
-  // groups same-cut variants together (Picnic with Picnic, Loin with Loin) — but skin/cuero cuts
-  // (Back Skin, Belly Skins, Ham Skins, Jowl Skin, Picnic Skins) each have their OWN name_en tied
-  // to their base cut, so they land scattered across the whole list instead of together as the
-  // "Cuero" family the trader thinks of them as. Pull them out and group them as their own block
-  // at the end, keeping everything else in the API's already-correct order.
-  const isCuero = p => (p.full_name_es || '').toLowerCase().includes('cuero');
-  const cueroItems = filtered.filter(isCuero).sort((a, b) => (a.name_en || '').localeCompare(b.name_en || ''));
-  filtered = [...filtered.filter(p => !isCuero(p)), ...cueroItems];
   document.getElementById('emptyState').style.display = filtered.length ? 'none' : 'block';
   document.getElementById('emptyState').textContent = products.length && !filtered.length
     ? 'No products match your search/filter.'
     : 'No products yet. Click "+ Add Product" to create the first one.';
-  wrap.innerHTML = filtered.map(p => `<tr>
-      <td>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
-          <div>
-            <a class="name-link" onclick="editProduct('${p.id}')">${speciesColoredName(p.full_name_en || p.name_en || p.name || '')}</a>
-            <div class="prod-name-es">${escapeHtml(p.full_name_es || '—')}</div>
-          </div>
-          <button type="button" class="btn secondary small" style="flex-shrink:0;" onclick="togglePriceHistory('${p.id}')">Price History</button>
-        </div>
-      </td>
-    </tr>
-    <tr id="price_history_row_${p.id}" class="price-history-row">
-      <td><div id="price_history_panel_${p.id}"></div></td>
-    </tr>`).join('');
+  priceHistoryOpenId = null; // every card is drawn closed
+  wrap.innerHTML = productOrder(filtered).map(productCardHtml).join('');
 }
+
+let productBuyers = {}; // product id -> the customers who buy it (customer-product links)
+const buyersOf = p => new Set(productBuyers[p.id] || []).size;
+// ONE list (owner 2026-12-03): the same cut (category + cut name) stays together; the cut most customers buy is on top, and inside it the variant most customers buy
+function productOrder(list){
+  const cuts = new Map();
+  list.forEach(p => {
+    const key = (p.category || '') + '|' + (p.name_en || p.name || '');
+    if (!cuts.has(key)) cuts.set(key, { name: (p.category || '') + ' ' + (p.name_en || p.name || ''), items: [] });
+    cuts.get(key).items.push(p);
+  });
+  const groups = [...cuts.values()];
+  groups.forEach(g => {
+    g.buyers = new Set(g.items.flatMap(p => productBuyers[p.id] || [])).size;
+    g.items.sort((a, b) => buyersOf(b) - buyersOf(a) || (a.full_name_en || '').localeCompare(b.full_name_en || ''));
+  });
+  return groups.sort((a, b) => b.buyers - a.buyers || a.name.localeCompare(b.name)).flatMap(g => g.items);
+}
+// who buys each product is read after the list is on screen: a slow or failed read never holds the list
+async function loadProductBuyers(){
+  const ids = products.map(p => p.id);
+  if (!ids.length) return;
+  try {
+    const links = (await callApi('customer-products-search', { product_ids: ids })).results || [];
+    const next = {};
+    links.forEach(l => (next[l.product_id] = next[l.product_id] || []).push(l.customer_id));
+    productBuyers = next;
+    renderProducts();
+  } catch (e) { /* the list stays, by cut name */ }
+}
+// the catalog has no price (a price belongs to a plant): the boxes say temperature and packaging
+function productCardHtml(p){
+  const t = tempName(p.temperature_id), k = packName(p.packaging_id), n = buyersOf(p);
+  const cat = p.category ? categoryEnByName(p.category) : '';
+  return `<div class="product-item"><div class="oc">
+    <div class="oc-tk p"><div class="oc-box ${t === 'Fresh' ? 'green' : t ? '' : 'shade'}"><div class="k">${escapeHtml(cat.toUpperCase() || 'PRODUCT')}</div><div class="d">${escapeHtml(t || '—')}</div></div></div>
+    <div class="oc-meta">
+      <h3><a class="name-link" onclick="editProduct('${p.id}')">${speciesColoredName(p.full_name_en || p.name_en || p.name || '')}</a></h3>
+      <div class="info"><span>${escapeHtml(p.full_name_es || '—')}</span><span class="pask">${n ? n + (n === 1 ? ' customer buys it' : ' customers buy it') : ''}</span></div>
+    </div>
+    <div class="btns"><button type="button" class="oc-btn b" onclick="togglePriceHistory('${p.id}')">Price History</button><button type="button" class="oc-btn b" onclick="editProduct('${p.id}')">Edit</button></div>
+    <div class="oc-tk d"><div class="oc-box ${k ? '' : 'shade'}"><div class="k">PACKAGING</div><div class="d">${escapeHtml(k || '—')}</div></div></div>
+  </div><div id="price_history_row_${p.id}" class="price-history-row"><div id="price_history_panel_${p.id}"></div></div></div>`;
+}
+
+document.getElementById('productRows').addEventListener('mousemove', e => {
+  const card = e.target.closest('.oc');
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - box.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - box.top) + 'px');
+});
 
 let editingProductId = null;
 
