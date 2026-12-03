@@ -526,6 +526,7 @@
   #plantProductRows .oc-box .k{font-size:8px;letter-spacing:.12em;}
   #plantProductRows .oc-box .d{font-size:19px;margin:0;}
   #plantProductRows .oc-box .m,#plantProductRows .oc-box .r{font-size:8.5px;margin-top:0;}
+  html body #plantCard.tab-products{background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none;}
   #plantProductRows .oc{grid-template-columns:86px minmax(0,1fr) auto 104px;}
   #plantProductRows .oc.off{opacity:.5;}
   #plantProductRows .oc.just-saved{border-color:rgba(63,203,126,.6);background:rgba(63,203,126,.10);}
@@ -3213,6 +3214,8 @@ function setPlantTab(tab){
     document.getElementById('plantTab_' + t).style.display = (t === tab) ? 'block' : 'none';
     document.getElementById('plantTabBtn_' + t).classList.toggle('active', t === tab);
   });
+  // Products & Prices: its cards sit on the page itself, not inside the profile box (owner 2026-12-03: the BuenTrade card design)
+  document.getElementById('plantCard')?.classList?.toggle('tab-products', tab === 'products');
   if (tab === 'history') renderPlantHistory();
 }
 
