@@ -418,6 +418,7 @@
   #customerRows .oc-box.red{border-color:rgba(196,67,46,.75);background:rgba(196,67,46,.14);} #customerRows .oc-box.red .k{color:#FF9C8A;}
   #customerRows .oc-meta h3{font-size:16px;overflow-wrap:anywhere;}
   #customerRows .cline b{color:#FFC876;font-weight:600;}
+  #customerRows .info .bought{color:#3FCB7E;font-weight:600;}
   #customerRows .lg img{width:100%;height:100%;object-fit:contain;min-height:0;}
   #customerRows .cline{display:flex;align-items:center;gap:10px;margin-top:6px;font:500 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
   #customerRows .cbar{width:150px;flex:none;height:7px;border-radius:6px;background:rgba(63,203,126,.28);overflow:hidden;} #customerRows .cbar i{display:block;height:100%;background:#FFC876;border-radius:6px;} #customerRows .cbar.over i{background:#FF9C8A;}
@@ -1289,6 +1290,7 @@ async function loadCustomers(){
     customers = res.results || [];
     renderCustomers();
     renderCustomerStats();
+    loadCustomerBought();
     // ?open=<customer id> (Dashboard "Today" links): open that customer's profile straight away
     const openId = new URLSearchParams(location.search).get('open');
     if (openId && customers.some(c => c.id === openId) && !window._openedFromLink){ window._openedFromLink = true; viewCustomer(openId); const t = new URLSearchParams(location.search).get('tab'); if (t && CUST_TABS.includes(t)) setCustomerTab(t); }
@@ -1819,9 +1821,27 @@ function renderCustomers(){
   document.getElementById('emptyState').textContent = customers.length && !filtered.length
     ? 'No customers match your search.'
     : 'No customers yet. Click "+ Add Customer" to create the first one.';
+  // who buys the most is on top (owner 2026-12-03); the ones with no load keep the city-then-name order above
+  filtered.sort((a, b) => boughtOf(b).amount - boughtOf(a).amount);
   wrap.innerHTML = filtered.map(customerCardHtml).join('');
 }
 
+let customerBought = {}; // customer id -> { amount: USD sold to him in all his loads, loads }
+function boughtOf(c){ return customerBought[c.id] || { amount: 0, loads: 0 }; }
+// read after the list is on screen: a slow or failed read never holds the list
+async function loadCustomerBought(){
+  try {
+    const next = {};
+    ((await callApi('shipments-search', {})).results || []).forEach(sh => {
+      if (!sh.customer_id || sh.status === 'cancelled' || !(Number(sh.sale_amount) > 0)) return;
+      const x = next[sh.customer_id] = next[sh.customer_id] || { amount: 0, loads: 0 };
+      x.amount += Number(sh.sale_amount);
+      x.loads += 1;
+    });
+    customerBought = next;
+    renderCustomers();
+  } catch (e) { /* the list stays, by city */ }
+}
 const CU_ICO = {
   pin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
   shield: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
@@ -1854,6 +1874,8 @@ function customerCardHtml(c){
   const name = c.legal_name || c.trade_name || '';
   const wa = c.whatsapp || c.phone;
   const credit = customerCreditParts(c);
+  const bought = boughtOf(c);
+  const boughtHtml = bought.loads ? `<span class="bought">Bought ${creditUsd(bought.amount)} · ${bought.loads} load${bought.loads === 1 ? '' : 's'}</span>` : '';
   const limitBox = c.credit_limit != null
     ? `<div class="oc-box"><div class="k">CREDIT LIMIT</div><div class="d">$${Number(c.credit_limit).toLocaleString('en-US')}</div></div>`
     : '<div class="oc-box shade"><div class="k">CREDIT LIMIT</div><div class="d">—</div></div>';
@@ -1862,7 +1884,7 @@ function customerCardHtml(c){
     <div class="lg" onclick="viewCustomer('${c.id}')">${c.logo_url ? `<img src="${escapeHtml(c.logo_url)}" alt="">` : escapeHtml((c.trade_name || name || '?').charAt(0))}</div>
     <div class="oc-meta">
       <h3><a class="name-link" onclick="viewCustomer('${c.id}')">${escapeHtml(name)}</a></h3>
-      <div class="info"><span class="pl">${CU_ICO.pin}${escapeHtml(location)}</span>${customs ? `<span class="sh">${CU_ICO.shield}${escapeHtml(customs)}</span>` : ''}</div>
+      <div class="info"><span class="pl">${CU_ICO.pin}${escapeHtml(location)}</span>${customs ? `<span class="sh">${CU_ICO.shield}${escapeHtml(customs)}</span>` : ''}${boughtHtml}</div>
       ${credit.line}
     </div>
     <div class="btns">${wa ? `<a class="oc-btn g" href="https://wa.me/${escapeHtml(wa.replace(/\D/g, ''))}" target="_blank" rel="noopener" title="${escapeHtml(wa)}">${CU_ICO.wa}</a>` : '<span class="gap"></span>'}${c.email ? `<a class="oc-btn b" href="${escapeHtml('https://mail.google.com/mail/?view=cm&to=' + encodeURIComponent(c.email))}" target="bt_gmail" rel="noopener" title="${escapeHtml(c.email)}">${CU_ICO.mail}</a>` : '<span class="gap"></span>'}</div>
