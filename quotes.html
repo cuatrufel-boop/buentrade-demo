@@ -2051,6 +2051,42 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body .rqc-both[disabled]{opacity:.4;cursor:default;}
   @media (max-width:900px){html body .rqc-sendbox{grid-template-columns:1fr;}}
   @media (max-width:760px){html body .rqc-brand{grid-template-columns:1fr;}html body .rqc-left{display:flex;gap:12px;align-items:center;text-align:left;}html body .rqc-left .rqc-box{width:112px;}html body .rqc-cells{grid-template-columns:1fr;}html body .rqc-slim{grid-template-columns:26px minmax(0,1fr);}html body .rqc-act{grid-column:1 / -1;justify-content:flex-start;}html body .rqc-side{flex-direction:row;flex-wrap:wrap;}}
+
+  /* Find Product as a page of the system (owner 2026-12-04, approved mockups/FIND-PAGE: "el mismo ancho de pantalla, diseño"): under the header, the app's width, the shared thin card */
+  html body .rq-palette-overlay:has(.rq-pal-plain){padding:16px 20px 90px;}
+  html body .rq-palette-box.rq-pal2.rq-pal-open.rq-pal-plain{max-width:1140px;}
+  html body .rq-pal-plain .rqp-steps{justify-content:flex-end;margin:0 0 6px;}
+  html body .rq-pal-plain #rq_pal_head h1{margin:0 0 16px;text-align:left;}
+  html body .rq-pal-plain #rq_pal_head .stats-row{display:flex;gap:12px;margin:0 0 16px;} html body .rq-pal-plain #rq_pal_head .stats-row .stat-card{flex:1;}
+  html body .rq-pal-plain .rqp-bar{display:flex;gap:14px;align-items:center;margin:0 0 16px;}
+  html body .rq-pal-plain .rqp-bar .rq-hero-searchbar{flex:1;max-width:none;margin:0;}
+  html body .rq-pal-plain #rq_pal_seg{display:flex;gap:2px;height:40px;box-sizing:border-box;padding:3px;border-radius:9px;border:1.5px solid rgba(90,170,255,.4);background:rgba(255,255,255,.05);}
+  html body .rq-pal-plain .rqp-seg{background:transparent;border:none;color:rgba(255,255,255,.6);font:600 12.5px Inter,sans-serif;padding:0 14px;border-radius:6px;cursor:pointer;white-space:nowrap;} html body .rq-pal-plain .rqp-seg.on{background:#1E6ADB;color:#fff;}
+  html body .rq-pal-plain:not(.rq-pal-searching):has(.rqp.picked) .rqp-bar{display:none;} html body .rq-pal-plain:not(.rq-pal-searching):has(.rqp.picked) .rqp-more{display:none;}
+  html body .rq-pal-plain .rqp{grid-template-columns:116px minmax(0,300px) minmax(0,1fr) 116px 20px;gap:18px;height:76px;box-sizing:border-box;padding:8px 14px;border-radius:14px;}
+  html body .rq-pal-plain .rqp .rqp-box{height:58px;box-sizing:border-box;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-width:1px;}
+  html body .rq-pal-plain .rqp .rqp-box .k{font-size:8px;} html body .rq-pal-plain .rqp .rqp-box .d{font:600 20px/1.1 'Space Grotesk',sans-serif;margin:1px 0 0;} html body .rq-pal-plain .rqp .rqp-box .m{font-size:8.5px;margin:0;line-height:1.2;}
+  html body .rq-pal-plain .rqp-meta h3{margin:0;font:600 18px/1.25 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html body .rq-pal-plain .rqp-meta .sub{margin:3px 0 0;font:400 12.5px/1.35 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html body .rq-pal-plain .rqp-who{display:flex;gap:8px;align-items:center;overflow:hidden;}
+  html body .rq-pal-plain .rqp-n{font:600 12px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.55);white-space:nowrap;}
+  html body .rq-pal-plain .rqp-chev{color:rgba(255,255,255,.55);font-size:20px;text-align:center;} html body .rq-pal-plain .rqp.picked .rqp-chev{color:#7CF0AE;}
+  html body .rq-pal-plain .rq-pal-av{width:64px;height:40px;flex:none;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:#fff;color:#0A2547;font:700 14px 'Space Grotesk',sans-serif;border:0;}
+  html body .rq-pal-plain .rq-pal-av img{width:100%;height:100%;min-height:0;object-fit:contain;padding:4px;box-sizing:border-box;border-radius:0;} html body .rq-pal-plain .rq-pal-av.dark{background:#0F2149;}
+  html body .rq-pal-plain .rqa-grid{grid-template-columns:1fr;gap:12px;}
+  html body .rq-pal-plain .rqa-card,html body .rq-pal-plain .rqa-add{grid-template-columns:116px 100px minmax(0,1fr) auto 116px;gap:18px;height:76px;box-sizing:border-box;padding:8px 14px;border-radius:14px;}
+  html body .rq-pal-plain .rqa-add{grid-template-columns:116px minmax(0,1fr) auto;}
+  html body .rq-pal-plain .rqa-card .rq-pal-av{width:100px;height:58px;border-radius:10px;font-size:22px;}
+  html body .rq-pal-plain .rqa-box{height:58px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;border-width:1px;}
+  html body .rq-pal-plain .rqa-box .k{font:500 8px 'IBM Plex Mono',monospace;letter-spacing:.12em;} html body .rq-pal-plain .rqa-box .d{font:600 17px/1.1 'Space Grotesk',sans-serif;margin:2px 0 0;}
+  html body .rq-pal-plain .rqa-box.green{border-color:rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 70%);}
+  html body .rq-pal-plain .rqa-nm h4{margin:0;font:600 18px/1.25 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html body .rq-pal-plain .rqa-nm .rqa-sub{display:block;margin-top:3px;font:400 12.5px/1.35 Inter,sans-serif;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html body .rq-pal-plain .rqa-pl{cursor:default;} html body .rq-pal-plain .rqa-plh{margin-top:22px;}
+  html body .rq-palette-box.rq-pal-plain:has(.rqp.picked) .rq-palette-footer{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(6,11,26,0),#060b1a 40%);padding:14px 0;z-index:5;}
+  @media(max-width:900px){html body .rq-pal-plain #rq_pal_head .stats-row,html body .rq-pal-plain .rqp-bar{flex-direction:column;align-items:stretch;}
+    html body .rq-pal-plain .rqp{grid-template-columns:104px minmax(0,1fr) 20px;} html body .rq-pal-plain .rqp-who,html body .rq-pal-plain .rqp .rqp-box:nth-of-type(4){display:none;}
+    html body .rq-pal-plain .rqa-card{grid-template-columns:104px minmax(0,1fr) auto;} html body .rq-pal-plain .rqa-card .rq-pal-av,html body .rq-pal-plain .rqa-card .rqa-box:last-child,html body .rq-pal-plain .rqa-pl .rqa-np{display:none;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -2272,14 +2308,18 @@ auth.onAuthStateChanged(user => {
     <div class="rq-palette-box rq-pal2">
       <div class="rq-palette-glow" id="rq_palette_glow"></div>
       <div class="rqp-steps" id="rq_pal_steps"></div>
+      <div id="rq_pal_head"></div>
+      <div class="rqp-bar">
+      <div id="rq_pal_seg"></div>
       <div class="rq-hero-searchbar">
         <svg class="rq-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="rq_product_name" placeholder="Search products…" autocomplete="off" oninput="onRqProductInput()" onkeydown="rqPaletteHandleKey(event)">
+        <input id="rq_product_name" placeholder="What did your customer ask for?" autocomplete="off" oninput="onRqProductInput()" onkeydown="rqPaletteHandleKey(event)">
         <div class="rq-search-adornments">
           <span id="rq_palette_match_count" class="rq-palette-match-count"></span>
           <kbd class="rq-search-kbd rq-search-kbd-esc">ESC</kbd>
         </div>
         <i class="rq-pal-beam"></i>
+      </div>
       </div>
       <div id="rq_pal_detail" class="rq-pal-detail"></div>
       <div id="rq_palette_results" class="rq-palette-results"></div>
@@ -3698,6 +3738,7 @@ function rqOpenSearchPalette(){
     renderRqStats();
   }
   overlay.style.display = 'flex';
+  if (typeof rqPalPlaceUnderHeader === 'function') rqPalPlaceUnderHeader(overlay);
   rqUpdatePaletteDoneCount();
   rqRenderGroupedResults();
   rqPaletteNavIndex = -1;
@@ -4478,11 +4519,16 @@ function rqSheetAskedOtherInput(el){ rqAskedOtherQ = el.value; rqRenderSheetAske
 const RQ_ASKED_CARDS = true;
 function rqAskedCardsHtml(pids, list, byId, needed){
   const bought = new Set(); pids.forEach(pid => (rqPalBuyers.byPid.get(pid) || []).forEach(c => bought.add(c.id)));
+  const one = pids.length === 1 ? pids[0] : null; // "has it / not sent / never offered" is said of ONE product
+  const box = (cls, k, d) => `<div class="rqa-box${cls ? ' ' + cls : ''}"><div class="k">${k}</div><div class="d">${d}</div></div>`;
   const card = c => { const on = rqSheetIsAsked(c.id), pes = rqIsPesosCustomer(c), nw = on && !bought.has(c.id), nm = escapeHtml(String(c.trade_name).trim());
+    const st = one ? rqPalStatus(one, c) : null;
+    const left = st && st.st === 'has' ? box('green', 'HAS IT', st.at ? rqPalAgo(st.at) : '✓') : st && st.st === 'notsent' ? box('amber', 'NOT SENT', 'Yet') : st ? box('shade', 'OFFERED', 'Never') : bought.has(c.id) ? box('', 'BUYS', 'It') : box('shade', 'NOT A', 'Buyer');
+    const said = st ? (st.st === 'has' ? (st.at ? 'price sent ' + rqPalAgo(st.at) : 'has the price') : st.st === 'notsent' ? (st.noPrice ? 'offered before · no price to send yet' : 'price not sent yet') : 'no offer of this product, ever') : bought.has(c.id) ? 'buys this product' : 'not a buyer yet';
     return `<div class="rqa-card${on ? ' on' : ''}" data-c="${c.id}" title="${on ? 'Asked for it — click to undo' : 'Click if this customer asked for it'}" ${rqAskedBusy ? 'style="opacity:.6;cursor:default;"' : `onclick="rqSheetToggleAsked('${c.id}')"`}>
-      <div class="rqa-box${pes ? ' amber' : ''}"><div class="k">PAYS IN</div><div class="d">${pes ? 'MXN' : 'USD'}</div></div>
-      <div class="rqa-nm"><span class="on">CUSTOMER</span><h4>${nm}</h4><span class="rqa-np ${on ? 'act' : bought.has(c.id) ? 'ev' : 'nv'}"><i></i>${on ? (nw ? 'ASKED FOR IT · SAVED AS BUYER' : 'ASKED FOR IT') : bought.has(c.id) ? 'BUYS THIS PRODUCT' : 'NOT A BUYER YET'}</span></div>
-      <span class="rqa-btn">${on ? '✓ Asked' : 'Asked it'}</span></div>`; };
+      ${left}${rqPalAvatar(c)}
+      <div class="rqa-nm"><h4>${nm}</h4><span class="rqa-sub">${escapeHtml([c.city, said].filter(Boolean).join(' · '))}${nw ? ' <span class="rqa-np act"><i></i>SAVED AS BUYER</span>' : ''}</span></div>
+      <span class="rqa-btn">${on ? '✓ Asked' : 'Asked it'}</span>${box(pes ? 'amber' : '', 'PAYS IN', pes ? 'MXN' : 'USD')}</div>`; };
   let other;
   if (rqAskedOtherOpen){
     const q = rqAskedOtherQ.trim().toLowerCase();
@@ -4490,10 +4536,19 @@ function rqAskedCardsHtml(pids, list, byId, needed){
     other = `<div class="rqa-more"><div class="rqa-bar"><input id="rq_asked_other_q" type="text" placeholder="Search a customer…" value="${escapeHtml(rqAskedOtherQ)}" oninput="rqSheetAskedOtherInput(this)"><button type="button" class="rqa-close" onclick="rqSheetAskedOther()">close</button></div>
       <div class="rqa-grid">${rqAllCustomersCache ? (hits.length ? hits.map(card).join('') : '<div class="muted" style="font-size:12.5px;">No other customer matches.</div>') : '<div class="muted" style="font-size:12.5px;">Loading…</div>'}</div></div>`;
   } else other = `<div class="rqa-add" onclick="rqSheetAskedOther()"><div class="rqa-box shade"><div class="k">NEW</div><div class="d">+</div></div><div class="rqa-nm"><span class="on">NOT IN THE LIST?</span><h4>A new customer asked for it</h4><span class="rqa-sub">Search any customer; when you tap him he is saved as a product he buys.</span></div><span class="rqa-btn">+ Add</span></div>`;
+  // the plants of that product, each with its price (or that it was asked, or has none)
+  const plants = one ? rqPalPlantRows(one).map(x => {
+    const pl = x.r.plant || {}, logo = pl.logo_url || pl.logo_url_dark, d = x.priced && x.r.price_date ? new Date(String(x.r.price_date).slice(0, 10) + 'T00:00:00') : null;
+    const left = x.priced ? box(x.stale ? 'shade' : 'amber', x.stale ? 'EXPIRED' : 'PRICE', '$' + Number(x.r.current_price).toFixed(4)) : box('shade', x.waiting ? 'WAITING' : 'N/A', '—');
+    return `<div class="rqa-card rqa-pl">${left}<span class="rq-pal-av${logo ? ' logo' : ''}">${logo ? `<img src="${escapeHtml(logo)}" alt="">` : escapeHtml(x.name.charAt(0))}</span>
+      <div class="rqa-nm"><h4>${escapeHtml(x.name)}</h4><span class="rqa-sub">${escapeHtml([pl.city, pl.state].filter(Boolean).join(', '))}</span></div>
+      <span class="rqa-np ${x.priced && !x.stale ? 'act' : 'nv'}"><i></i>${x.priced ? (x.stale ? 'EXPIRED' : 'NEW PRICE') : x.waiting ? 'ASKED · WAITING' : 'N/A'}</span>${d && !isNaN(d) ? box('', 'DATE', d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : box('shade', 'DATE', '—')}</div>`;
+  }).join('') : '';
   return `<div class="rqa"><div class="rqa-h"><b>Who asked for it?</b>${list.some(c => rqSheetIsAsked(c.id)) ? '' : ' <span class="muted rq-asked-none">nobody has asked yet</span>'}<p class="rqa-p">Tap the customer(s) who asked for this product. When you press OK the system saves it in their profile as a product they buy, so every future price of it goes to them.</p></div>
     <div class="rqa-grid">${list.length ? list.map(card).join('') : '<div class="muted" style="font-size:12.5px;grid-column:1/-1;">No customer buys this product yet — add the one who asked.</div>'}</div>
     ${other}
-    ${needed ? '<div class="pkg-tag-blink" style="font-size:13px;font-weight:600;margin-top:8px;">Pick the customer who asked for it to continue.</div>' : ''}</div>`;
+    ${needed ? '<div class="pkg-tag-blink" style="font-size:13px;font-weight:600;margin-top:8px;">Pick the customer who asked for it to continue.</div>' : ''}
+    ${plants ? `<div class="rqa-h rqa-plh"><b>Plants with it</b></div><div class="rqa-grid">${plants}</div>` : ''}</div>`;
 }
 function rqRenderSheetAsked(keepFocus){
   const pal = document.getElementById('rq_sheet_asked'), reqEl = document.getElementById('rq_request_asked'), po = document.getElementById('rq_palette_overlay');
@@ -4528,6 +4583,7 @@ function rqRenderSheetAsked(keepFocus){
       ${needed ? '<div class="pkg-tag-blink" style="flex-basis:100%;font-size:13px;font-weight:600;">Pick the customer who asked for it to continue.</div>' : ''}
     </div></div>`
     : rqActiveProductFilterIds.length ? `<div style="padding:12px 18px;border-top:1px solid var(--line);"><b style="font-size:13px;">Who asked for it?</b> <span class="muted" style="font-size:13px;">Loading customers…</span></div>` : '';
+  if (RQ_ASKED_CARDS && paletteOpen && el === pal && pids.length === 1 && !rqPalSent[pids[0]]) rqPalLoadSent(pids[0]).then(() => rqRenderSheetAsked(true));
   if (RQ_ASKED_CARDS && paletteOpen && el === pal && pids.length) html = rqAskedCardsHtml(pids, list, byId, needed); // the cards (palette only)
   if (el.dataset.html !== html){
     const focused = keepFocus && document.activeElement && document.activeElement.id === 'rq_asked_other_q';
@@ -7689,36 +7745,61 @@ const RQ_PAL_PLAIN = true;
 // how many wait for a price, and how many are frozen / fresh. Tapping a protein lists its products as the same cards the search draws (new prices first, lowest first). VIEW ONLY: it reads the plant rows the radar already read.
 let rqPalSpecies = null, rqPalSpeciesAll = false;
 function rqPalSpeciesOf(v){ return String(v.full_name_en || v.name_en || v.name || '').split(' ')[0]; }
-function rqPalPickSpecies(k){ rqPalSpecies = k; rqPalSpeciesAll = false; rqRenderGroupedResults(); }
+function rqPalPickSpecies(k){ rqPalSpecies = k || null; rqPalSpeciesAll = false; const i = document.getElementById('rq_product_name'); if (i) i.value = ''; rqRenderGroupedResults(); }
 function rqPalSpeciesMore(){ rqPalSpeciesAll = true; rqRenderGroupedResults(); }
 function rqPalStartHtml(){
   const R = { qts: [] };
-  const info = v => { const rows = rqPalPlantRows(v.id), fresh = rows.filter(x => x.priced && !x.stale), best = fresh.length ? Math.min(...fresh.map(x => Number(x.r.current_price))) : null; return { v, fresh: fresh.length > 0, best, waiting: rows.some(x => x.waiting) }; };
-  if (rqPalSpecies){
-    const list = products.filter(v => rqPalSpeciesOf(v) === rqPalSpecies).map(info).sort((a, b) => (b.fresh - a.fresh) || ((a.best == null ? 99 : a.best) - (b.best == null ? 99 : b.best)) || String(a.v.full_name_en || a.v.name).localeCompare(String(b.v.full_name_en || b.v.name)));
-    const shown = rqPalSpeciesAll ? list : list.slice(0, 12);
-    return `<div class="rqp-back"><button type="button" onclick="rqPalPickSpecies(null)">← All proteins</button><b>${escapeHtml(rqPalSpecies)}</b><span>${list.length} products · new prices first, lowest first</span></div>
-      <div class="rq-pal-list">${shown.map(x => rqPalCardHtml(x.v, R)).join('')}</div>${list.length > shown.length ? `<div class="rqp-more"><button type="button" onclick="rqPalSpeciesMore()">Show all ${list.length} ▾</button></div>` : ''}`;
-  }
-  const sp = new Map();
-  products.forEach(v => { const k = rqPalSpeciesOf(v); if (!k) return; const o = sp.get(k) || { n: 0, fresh: 0, wait: 0, fz: 0, fr: 0 }, i = info(v); o.n++; if (i.fresh) o.fresh++; if (i.waiting) o.wait++; if (rqTempIsFrozen(v)) o.fz++; else o.fr++; sp.set(k, o); });
-  const cards = [...sp.entries()].sort((a, b) => b[1].n - a[1].n).map(([k, o]) => `<div class="rqp-sp" data-sp="${escapeHtml(k)}" onclick="rqPalPickSpecies(this.dataset.sp)">
-      <div class="rqp-box ${o.fresh ? 'amber' : 'shade'}"><div class="k">NEW PRICES</div><div class="d">${o.fresh}</div><div class="m">of ${o.n}</div></div>
-      <div class="rqp-meta"><span class="on">PROTEIN</span><h3>${escapeHtml(k)}</h3><div class="sub">${o.n} products · ${o.fz} frozen · ${o.fr} fresh</div><div class="rqp-nx">${o.fresh ? `<span class="rqp-np act"><i></i>${o.fresh} WITH A NEW PRICE</span>` : '<span class="rqp-np ev"><i></i>NO NEW PRICE</span>'}${o.wait ? ` <span class="rqp-np ev"><i></i>${o.wait} WAITING</span>` : ''}</div></div>
-      <span class="rqp-pick">Open</span></div>`).join('');
-  return `<div class="rqp-hero"><h2>What did your customer ask for?</h2><p>Search above, or start from the protein.</p></div><div class="rq-pal-list">${cards}</div>`;
+  // new prices first, then the products more customers buy, then by name (owner 2026-12-04, approved full page)
+  const info = v => ({ v, fresh: rqPalPlantRows(v.id).some(x => x.priced && !x.stale), buyers: rqPalBuyersOf(v.id).length });
+  const list = products.filter(v => !rqPalSpecies || rqPalSpeciesOf(v) === rqPalSpecies).map(info).sort((a, b) => (b.fresh - a.fresh) || (b.buyers - a.buyers) || String(a.v.full_name_en || a.v.name).localeCompare(String(b.v.full_name_en || b.v.name)));
+  const shown = rqPalSpeciesAll ? list : list.slice(0, 12);
+  return `<div class="rq-pal-list">${shown.map(x => rqPalCardHtml(x.v, R)).join('')}</div>${list.length > shown.length ? `<div class="rqp-more"><button type="button" onclick="rqPalSpeciesMore()">Show all ${list.length} ▾</button></div>` : ''}`;
+}
+// the page's head, like the other modules: the three numbers and the protein filter. Reads only the plant rows already in memory.
+function rqPalDrawHead(){
+  const top = document.getElementById('rq_pal_head'), seg = document.getElementById('rq_pal_seg');
+  if (!RQ_PAL_PLAIN || !top || !seg) return;
+  const sp = new Map(); let fresh = 0, waiting = 0;
+  products.forEach(v => { const k = rqPalSpeciesOf(v), rows = rqPalPlantRows(v.id); if (rows.some(x => x.priced && !x.stale)) fresh++; if (rows.some(x => x.waiting)) waiting++; if (k) sp.set(k, (sp.get(k) || 0) + 1); });
+  const stat = (cls, n, label, ico) => `<div class="stat-card ${cls}"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></div><div><div class="stat-value">${n}</div><div class="stat-label">${label}</div></div></div>`;
+  const head = `<h1>Quotes</h1><div class="stats-row">${stat('hero', fresh, 'With a new price', '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>')}${stat('blue', waiting, 'Waiting for a price', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>')}${stat('ok', products.length, 'Products', '<path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>')}</div>`;
+  const btn = (k, label) => `<button type="button" class="rqp-seg${(rqPalSpecies || '') === k ? ' on' : ''}" data-sp="${escapeHtml(k)}" onclick="rqPalPickSpecies(this.dataset.sp || null)">${escapeHtml(label)}</button>`;
+  const filter = btn('', 'All') + [...sp.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => btn(k, k)).join('');
+  if (top.dataset.html !== head){ top.dataset.html = head; top.innerHTML = head; }
+  if (seg.dataset.html !== filter){ seg.dataset.html = filter; seg.innerHTML = filter; }
+}
+// the window sits under the app's header, so it reads as a page of the system with its modules in sight
+function rqPalPlaceUnderHeader(overlay){
+  const hd = document.querySelector('#appContent header');
+  if (!RQ_PAL_PLAIN || !hd) { overlay.style.top = ''; return; }
+  window.scrollTo(0, 0);
+  overlay.style.top = Math.max(0, Math.round(hd.getBoundingClientRect().bottom)) + 'px';
 }
 // "← Search again" (approved mockup): back to the search with the picks kept (a second product can still be picked); picking one again returns to "Who asked for it?"
 function rqPalSearchAgain(){ const bx = document.querySelector('.rq-palette-box'); if (bx) bx.classList.add('rq-pal-searching'); const i = document.getElementById('rq_product_name'); if (i) i.focus(); }
+// a logo drawn in white gets a dark tile
+document.addEventListener('load', e => {
+  const img = e.target; if (img.tagName !== 'IMG' || !img.closest('.rq-pal-plain .rq-pal-av')) return;
+  const probe = new Image(); probe.crossOrigin = 'anonymous';
+  probe.onload = () => { try {
+    const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(probe, 0, 0, 40, 40);
+    const d = x.getImageData(0, 0, 40, 40).data; let ink = 0, light = 0, clear = 0;
+    for (let i = 0; i < d.length; i += 4){ if (d[i + 3] < 40){ clear++; continue; } ink++; if (d[i] > 225 && d[i + 1] > 225 && d[i + 2] > 225) light++; }
+    if (clear > 200 && ink && light / ink > .85) img.parentElement.classList.add('dark');
+  } catch (err) { /* the tile stays white */ } };
+  probe.src = img.src + (img.src.includes('?') ? '&' : '?') + 'probe=1';
+}, true);
 function rqPalCardHtml(v, R){
-  const spec = v.full_name_en || v.name_en || v.name, active = rqActiveProductFilterIds.includes(v.id), frozen = rqTempIsFrozen(v);
-  const priced = rqPalPlantRows(v.id).filter(x => x.priced), best = priced.length ? Math.min(...priced.map(x => Number(x.r.current_price))) : null;
-  const B = rqPalBuyersOf(v.id), nB = B.length ? String(B.length) : (rqPalBuyers.at ? '0' : '…');
-  const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+  const spec = v.full_name_en || v.name_en || v.name, active = rqActiveProductFilterIds.includes(v.id);
+  const rows = rqPalPlantRows(v.id), priced = rows.filter(x => x.priced), fresh = priced.filter(x => !x.stale), waiting = rows.some(x => x.waiting);
+  const best = priced.length ? Math.min(...(fresh.length ? fresh : priced).map(x => Number(x.r.current_price))) : null;
+  const B = rqPalBuyersOf(v.id);
   return `<div class="rq-result-variant rqp${active ? ' picked' : ''}${v.id === rqPalHi ? ' hi' : ''}" data-key="${v.id}" onclick="rqToggleProductFilter('${v.id}')">
-    <div class="rqp-tk"><div class="rqp-box ${best != null ? 'amber' : 'shade'}"><div class="k">BEST PRICE</div><div class="d">${best != null ? '$' + Number(best).toFixed(2) : '—'}</div><div class="m">per lb</div></div><div class="rqp-city">${pin}<b>${priced.length} plant${priced.length === 1 ? '' : 's'}</b><small>${priced.length ? 'have a price' : 'no price'}</small></div></div>
-    <div class="rqp-meta"><span class="on">${frozen ? 'FROZEN' : 'FRESH'} · PRODUCT</span><h3>${rqPalHl(spec, R.qts)}</h3>${v.full_name_es ? `<div class="sub">${rqPalHl(v.full_name_es, R.qts)}</div>` : ''}<div class="rqp-nx">${priced.length ? `<span class="rqp-np act"><i></i>${priced.length} PLANT${priced.length === 1 ? '' : 'S'} WITH A PRICE</span>` : '<span class="rqp-np ev"><i></i>NO PRICE YET · ASK THE PLANTS</span>'}</div></div>
-    <div class="rqp-tk d"><div class="rqp-box"><div class="k">CUSTOMERS</div><div class="big">${nB}</div><div class="m">buy it</div></div><span class="rqp-pick">${active ? '✓ Picked' : 'Open'}</span></div>
+    <div class="rqp-box ${fresh.length ? 'amber' : 'shade'}"><div class="k">BEST PRICE</div><div class="d">${best != null ? '$' + Number(best).toFixed(2) : '—'}</div><div class="m">${best != null ? (fresh.length ? 'per lb' : 'old') : (waiting ? 'waiting' : 'no price')}</div></div>
+    <div class="rqp-meta"><h3>${rqPalHl(spec, R.qts)}</h3>${v.full_name_es ? `<div class="sub">${rqPalHl(v.full_name_es, R.qts)}</div>` : ''}</div>
+    <div class="rqp-who">${B.slice(0, 5).map(rqPalAvatar).join('')}${B.length > 5 ? `<span class="rqp-n">+${B.length - 5}</span>` : ''}${B.length ? '' : `<span class="rqp-n">${rqPalBuyers.at ? 'no buyers yet' : '…'}</span>`}</div>
+    <div class="rqp-box ${priced.length ? '' : 'shade'}"><div class="k">PLANTS</div><div class="d">${priced.length}</div><div class="m">with price</div></div>
+    <span class="rqp-chev">${active ? '✓' : '›'}</span>
   </div>`;
 }
 function rqPalRowHtml(r, R){
@@ -7743,6 +7824,7 @@ async function rqRenderGroupedResults(){
   const pal = document.querySelector('.rq-palette-box');
   rqPaletteNavIndex = -1;
   rqPalLoadBuyers(); // who buys each product: one read, cached, never holds the typing up
+  if (typeof rqPalDrawHead === 'function') rqPalDrawHead();
 
   // Real ask 2026-09-13 ("dame algo mas moderno interactivo"): every re-render animates existing tiles into their new position/opacity via the Web Animations API instead of just replacing them silently — captured here,
   // before innerHTML wipes the old ones out, keyed by product id (not text, so a renamed spec still tracks the same tile).
