@@ -453,6 +453,12 @@
 
   #locationRows.oc-list{margin-top:14px;}
   #locationRows .pr.edit button.no{border-color:var(--line);background:transparent;color:var(--ink-soft);}
+  /* carriers: option A, one button (owner 2026-12-03) */
+  #providerRows .oc.carrier{grid-template-columns:116px 100px minmax(0,1fr) 170px 116px;gap:22px;}
+  #providerRows .oc.carrier .oc-box .d{font-size:19px;}
+  #providerRows .oc.carrier .oc-meta h3{font-size:18px;}
+  #providerRows .upd{width:170px;justify-content:center;text-align:center;}
+  @media(max-width:760px){#providerRows .oc.carrier{grid-template-columns:104px minmax(0,1fr) 104px;} #providerRows .oc.carrier .btns{grid-area:btn;} #providerRows .upd{width:100%;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -1225,10 +1231,10 @@ const LG_ICO = {
   wa: '<svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>',
   mail: '<svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>',
 };
+// the one action of a carrier's card (owner 2026-12-03, option A): e-mail it the table to update its prices — the shared BuenTrade button
 function sendTableBtn(p){
-  const why = !String(p.email || '').includes('@') ? 'No email on file' : ''; // a carrier with no rate yet is sent the empty table to fill
-  return why ? `<button type="button" class="oc-btn send off" disabled title="${why}">Send table</button>`
-    : `<button type="button" class="oc-btn send" onclick="sendCarrierRateTable('${p.id}')" title="Email ${escapeHtml(p.name)} its rate table to fill in">Send table</button>`;
+  if (!String(p.email || '').includes('@')) return '<button type="button" class="btn upd" disabled>No email on file</button>';
+  return `<button type="button" class="btn upd" onclick="sendCarrierRateTable('${p.id}')" title="Email ${escapeHtml(p.name)} its rate table to fill in">Update Pricing</button>`;
 }
 function providerCardHtml(p){
   let left, right = '';
@@ -1247,12 +1253,13 @@ function providerCardHtml(p){
   }
   const wa = p.whatsapp || p.phone;
   const place = [p.city, countryName(p.country_id)].filter(Boolean).join(', ');
-  return `<div class="provider-item"><div class="oc">
+  const contactBtns = `${wa ? `<a class="oc-btn g" href="https://wa.me/${escapeHtml(wa.replace(/\D/g, ''))}" target="_blank" rel="noopener" title="${escapeHtml(wa)}">${LG_ICO.wa}</a>` : '<span class="gap"></span>'}${p.email ? `<a class="oc-btn b" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(p.email)}" target="bt_gmail" rel="noopener" title="${escapeHtml(p.email)}">${LG_ICO.mail}</a>` : '<span class="gap"></span>'}`;
+  return `<div class="provider-item"><div class="oc${providerTab === 'agencies' ? '' : ' carrier'}">
     <div class="oc-tk p">${left}</div>
     <div class="lg" onclick="selectProvider('${p.id}')">${p.logo_url ? `<img src="${escapeHtml(p.logo_url)}" alt="">` : escapeHtml((p.name || '?').charAt(0))}</div>
     <div class="oc-meta"><h3><a class="name-link" onclick="selectProvider('${p.id}')">${escapeHtml(p.name || '')}</a></h3>
       <div class="info">${p.contact_name ? `<span>${LG_ICO.user}${escapeHtml(p.contact_name)}</span>` : ''}<span class="pl">${LG_ICO.pin}${escapeHtml(place || '—')}</span></div></div>
-    <div class="btns">${providerTab === 'agencies' ? '' : sendTableBtn(p)}${wa ? `<a class="oc-btn g" href="https://wa.me/${escapeHtml(wa.replace(/\D/g, ''))}" target="_blank" rel="noopener" title="${escapeHtml(wa)}">${LG_ICO.wa}</a>` : '<span class="gap"></span>'}${p.email ? `<a class="oc-btn b" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(p.email)}" target="bt_gmail" rel="noopener" title="${escapeHtml(p.email)}">${LG_ICO.mail}</a>` : '<span class="gap"></span>'}</div>
+    <div class="btns">${providerTab === 'agencies' ? contactBtns : sendTableBtn(p)}</div>
     <div class="oc-tk d">${right}</div>
   </div></div>`;
 }
