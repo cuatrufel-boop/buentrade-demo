@@ -643,6 +643,34 @@
 .of-flash{animation:ofFlash 1.8s ease-out 1;} @keyframes ofFlash{0%{box-shadow:0 0 0 3px #3FCB7E,0 0 40px 6px rgba(63,203,126,.7);}100%{box-shadow:none;}}
 mark.of-hit{background:rgba(249,180,92,.35);color:#fff;border-radius:4px;padding:0 2px;}
 @media(max-width:1000px){.pr-h{grid-template-columns:24px 1fr auto;} .pr-h .mr2{display:none;}}
+
+/* one sent offer = one thin card, the same size as Orders (owner 2026-12-04) */
+#offerRows .oc.of{grid-template-columns:116px 100px minmax(0,260px) minmax(0,1fr) 116px auto;gap:16px;align-items:center;padding:8px 14px;border-radius:14px;margin:0 0 12px;}
+#offerRows .oc.of .oc-box{height:58px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#offerRows .oc.of .oc-box .k{font-size:8px;letter-spacing:.12em;}
+#offerRows .oc.of .oc-box .d{font:600 20px/1.1 'Space Grotesk',sans-serif;margin:1px 0 0;}
+#offerRows .oc.of .oc-box .m{font-size:8.5px;letter-spacing:.12em;margin:0;line-height:1.2;}
+#offerRows .oc.of .oc-box .r{display:none;}
+#offerRows .oc.of .price-link{cursor:pointer;width:100%;}
+#offerRows .oc.of .logo{cursor:pointer;width:100px;height:58px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;color:#0A2547;font:700 22px 'Space Grotesk',sans-serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.7);}
+#offerRows .oc.of .logo img{width:100%;height:100%;object-fit:contain;padding:6px;box-sizing:border-box;min-height:0;} #offerRows .oc.of .logo.dark{background:#0F2149;}
+#offerRows .oc.of .logo.qt-hot{box-shadow:0 0 0 2px #3FCB7E;animation:hotPulse 1.4s ease-in-out infinite;}
+#offerRows .oc.of .oc-meta{min-width:0;}
+#offerRows .oc.of .who{display:flex;align-items:center;gap:8px;min-width:0;}
+#offerRows .oc.of .oc-meta h3{font-size:18px;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0;}
+#offerRows .oc.of .who .status-tags{flex-wrap:nowrap;flex:none;} #offerRows .oc.of .who .pkg-tag{font-size:9px;padding:1px 7px;white-space:nowrap;}
+#offerRows .oc.of .oc-meta .sub{font-size:12.5px;line-height:1.35;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#offerRows .oc.of .drop-block{flex-direction:row;align-items:center;gap:8px;margin-top:2px;}
+#offerRows .oc.of .oc-route{margin:0;min-width:0;}
+#offerRows .oc.of .oc-rib{height:56px;gap:5px;margin:0 8px;align-items:center;}
+#offerRows .oc.of .oc-sg{height:7px;} #offerRows .oc.of .oc-sg span{display:block;top:12px;font-size:10px;}
+#offerRows .oc.of .oc-rt{width:30px;height:30px;top:-27px;border-width:2px;box-shadow:0 0 0 3px rgba(90,170,255,.18);}
+#offerRows .oc.of .oc-rt svg{width:19px;height:19px;} #offerRows .oc.of .oc-rt.ok svg{width:15px;height:15px;}
+#offerRows .oc.of .acts{display:flex;justify-content:flex-end;align-items:center;gap:8px;}
+#offerRows .oc.of.live-bid{border-color:rgba(63,203,126,.55);}
+#offerRows .oc.of .pl-hist{grid-column:1 / -1;}
+#onlyBidsSlot .of-chip.bidc{margin-left:0;white-space:nowrap;}
+@media(max-width:900px){#offerRows .oc.of{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu lg del" "meta meta meta" "act act act";gap:10px;}#offerRows .oc.of .oc-tk.p{grid-area:pu;}#offerRows .oc.of .logo{grid-area:lg;justify-self:center;}#offerRows .oc.of .oc-tk.d{grid-area:del;}#offerRows .oc.of .oc-meta{grid-area:meta;}#offerRows .oc.of .oc-route{display:none;}#offerRows .oc.of .acts{grid-area:act;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -858,11 +886,10 @@ auth.onAuthStateChanged(user => {
         <svg class="of-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="f_search" type="text" placeholder="Search client, product or brand" oninput="renderOffers()" class="of-search-input">
       </div>
+      <span id="onlyBidsSlot"></span>
     </div>
 
-    <div class="of-chips" id="brandChips"></div>
     <div id="needsNow"></div>
-    <div class="of-count" id="offerCount"></div>
     <div id="offerRows" class="oc-list"></div>
     <div id="emptyState" class="empty" style="display:none;">No offers in this range yet.</div>
   </div>
@@ -982,8 +1009,7 @@ const productLabel = o => String(o.product_spec || o.product_name || '—').trim
 const offerProductKey = o => String(o.product_id || o.product_spec || o.product_name || '');
 const brandKeyOf = o => String(o.plant_id || plantLabel(o));
 const nyYmd = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-const prodOpenOverride = new Map();
-let brandFilter = '', onlyBids = false;
+let onlyBids = false;
 function ocBox(label, icon, ymd, cls, rel){
   if (!ymd) return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">—</div><div class="m">No date</div></div>`;
   const dt = new Date(ymd + 'T00:00:00');
@@ -1001,16 +1027,13 @@ function ofHit(text){
   const i = t.toLowerCase().indexOf(q.toLowerCase());
   return i < 0 ? escapeHtml(t) : escapeHtml(t.slice(0, i)) + '<mark class="of-hit">' + escapeHtml(t.slice(i, i + q.length)) + '</mark>' + escapeHtml(t.slice(i + q.length));
 }
-function setBrand(k){ brandFilter = k; renderOffers(); }
 function toggleOnlyBids(){ onlyBids = !onlyBids; renderOffers(); }
-function toggleProdGroup(key, currentlyOpen){ prodOpenOverride.set(key, !currentlyOpen); renderOffers(); }
 // "Go to the bid": clears the search and the filters, opens that client and that product, scrolls to the brand and flashes it
 function goToBid(id){
   const o = offers.find(x => x.id === id); if (!o) return;
-  document.getElementById('f_search').value = ''; brandFilter = ''; onlyBids = false;
+  document.getElementById('f_search').value = ''; onlyBids = false;
   document.getElementById('f_status').value = 'sent';
   document.querySelectorAll('#f_status_seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === 'sent'));
-  custOpenOverride.set(custKey(o), true); prodOpenOverride.set(custKey(o) + '|' + offerProductKey(o), true);
   renderOffers();
   const el = document.getElementById('offer_' + id);
   if (el){ el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('of-flash'); setTimeout(() => el.classList.remove('of-flash'), 2000); }
@@ -1052,7 +1075,7 @@ async function loadOffers(){
   if (!deepLinkDone){
     deepLinkDone = true;
     const want = (new URLSearchParams(location.search).get('customers') || '').split('|').map(x => x.trim()).filter(Boolean);
-    want.forEach(n => { const hit = offers.find(o => String(o.customer_name || '').trim().toLowerCase() === n.toLowerCase()); if (hit) { custOpenOverride.set(custKey(hit), true); if (!deepLinkFirst) deepLinkFirst = custKey(hit); if (!deepLinkOrder.includes(custKey(hit))) deepLinkOrder.push(custKey(hit)); } }); // the first name in the link is the one Today put first
+    want.forEach(n => { const hit = offers.find(o => String(o.customer_name || '').trim().toLowerCase() === n.toLowerCase()); if (hit) { if (!deepLinkFirst) deepLinkFirst = custKey(hit); if (!deepLinkOrder.includes(custKey(hit))) deepLinkOrder.push(custKey(hit)); } }); // the first name in the link is the one Today put first
     if (want.length) deepLinkScroll = true;
   }
   // Same plant-avatar logo used in Pending Quotes — fetched once here since sent_offers itself
@@ -1064,7 +1087,7 @@ async function loadOffers(){
   renderOffers();
   if (deepLinkScroll){
     deepLinkScroll = false;
-    const g = [...document.querySelectorAll('#offerRows .pending-group')].find(x => x.dataset.cust === deepLinkFirst) || document.querySelector('#offerRows .pending-group.open');
+    const g = [...document.querySelectorAll('#offerRows .oc.of')].find(x => x.dataset.cust === deepLinkFirst);
     if (g) g.scrollIntoView({ block: 'start' });
   }
 }
@@ -1110,24 +1133,13 @@ function offerAgeDays(dateStr){
 // "Bid" (offerIsHot) stays the customer answering; "Live bids" is the whole negotiation, so a bid to a plant is never invisible.
 function offerIsLive(o){ return o.status === 'sent' && (o.negotiation_log || []).some(e => e && (e.to === 'customer_bid' || e.to === 'plant')); }
 function openLiveBids(){
-  const names = [...new Set(offers.filter(offerIsLive).map(o => custKey(o)))];
-  names.forEach(n => custOpenOverride.set(n, true));
-  offers.filter(offerIsLive).forEach(o => prodOpenOverride.set(custKey(o) + '|' + offerProductKey(o), true)); // …and the product inside it, so the brand with the bid is in sight
-  renderOffers();
-  const first = names[0] && [...document.querySelectorAll('.pending-group')].find(el => el.getAttribute('data-cust') === names[0]);
+  setStatusFilter('sent', document.querySelector('#f_status_seg .seg-btn[data-val="sent"]'));
+  const first = document.querySelector('#offerRows .oc.of.live-bid');
   if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function offerIsHot(o){ return o.status === 'sent' && (o.negotiation_log || []).some(e => e && e.to === 'customer_bid'); }
 
-// Manual open/close overrides, keyed by customer name — set the moment a trader clicks a card's
-// header, so it stays exactly how they left it across re-renders (a new search keystroke, a
-// status change) instead of snapping back to the hot/cold default every time.
-const custOpenOverride = new Map();
 let deepLinkDone = false, deepLinkScroll = false, deepLinkFirst = null, deepLinkOrder = [];
-function toggleCustGroup(name, currentlyOpen){
-  custOpenOverride.set(name, !currentlyOpen);
-  renderOffers();
-}
 
 // Segmented pill control replacing the old plain <select> — same f_status hidden value and
 // same renderOffers() read, just a modern toggle group instead of a native dropdown.
@@ -1137,195 +1149,92 @@ function setStatusFilter(val, btn){
   renderOffers();
 }
 
-function renderOffers(){
-  renderStats();
-  const status = document.getElementById('f_status').value;
-  // Search (owner 2026-11-29: "poder buscar por marca para poder ir al bid"): the client, the product or the brand (the plant). A brand chip and "Only bids" narrow it further.
-  const q = (document.getElementById('f_search').value || '').trim().toLowerCase();
-  const base = offers.filter(o => !status || o.status === status);
-  const searching = !!(q || brandFilter || onlyBids);
-  const filtered = base.filter(o => {
-    if (brandFilter && brandKeyOf(o) !== brandFilter) return false;
-    if (onlyBids && !offerIsLive(o)) return false;
-    if (!q) return true;
-    return [custKey(o), productLabel(o), plantLabel(o)].some(t => t.toLowerCase().includes(q));
-  });
-  const wrap = document.getElementById('offerRows');
-  document.getElementById('emptyState').style.display = filtered.length ? 'none' : 'block';
-  document.getElementById('emptyState').textContent = 'No offers match.';
-  renderBrandChips(base);
-  renderNeedsNow(searching);
+// ONE SENT OFFER = ONE CARD (owner 2026-12-04, approved mock-up: "offers es solo un módulo donde aterrizan las cotizaciones enviadas… puedo ir a buscar esa offer"; "quita los dos botones, solo dando al logo entro al QT y el bid se refleja en la primera comunicación a la planta igual que antes").
+const OC_WALKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4" r="2"/><path d="M12.5 8 10.5 14l3.5 3 1 5"/><path d="M10.5 14 9 18.5 6 21.5"/><path d="M12.5 8 9 9.5 7.5 12.5"/><path d="M12.5 8l2.5 3.5 3.5 1"/></svg>';
+// the bid is born with the first message to the plant (or the customer's own bid): the last of those
+const offerBid = o => (o.negotiation_log || []).filter(e => e && (e.to === 'plant' || e.to === 'customer_bid')).slice(-1)[0];
 
-  // Grouped by CLIENT (by its id), then by PRODUCT inside it, then by BRAND — all closed until opened (a search, a brand or "Only bids" opens what matches).
-  const groupsByCustomer = {};
-  filtered.forEach(o => {
-    const key = o.customer_id || custKey(o);
-    if (!groupsByCustomer[key]) groupsByCustomer[key] = { customerName: custKey(o), rows: [] };
-    groupsByCustomer[key].rows.push(o);
-  });
-  const isHot = offerIsHot;
-  const groupList = Object.values(groupsByCustomer).map(g => ({
-    customerName: g.customerName, rows: g.rows, hasHot: g.rows.some(isHot),
-  }));
-  // A live negotiation belongs at the top, not wherever it happens to fall alphabetically — that's
-  // the whole point of flagging it hot: you should see it the moment you open this page.
-  groupList.sort((a, b) => {
-    const ia = deepLinkOrder.indexOf(a.customerName), ib = deepLinkOrder.indexOf(b.customerName); // the customers Today sent you here for come first, in Today's order
-    if (ia !== ib && (ia >= 0 || ib >= 0)) return ia < 0 ? 1 : ib < 0 ? -1 : ia - ib;
-    if (a.hasHot !== b.hasHot) return a.hasHot ? -1 : 1;
-    return a.customerName.localeCompare(b.customerName);
-  });
-  const nClients = groupList.length;
-  document.getElementById('offerCount').textContent = filtered.length
-    ? `${nClients} client${nClients === 1 ? '' : 's'} · ${filtered.length} offer${filtered.length === 1 ? '' : 's'}${brandFilter ? ' · one brand' : ''}${onlyBids ? ' · only bids' : ''} — ${searching ? 'opened for you' : 'all closed: open a client, then a product, to see its brands'}`
-    : '';
-  // One product, one block: a customer's plants for the SAME product sit together, the most expensive first and the cheapest last (user 2026-10-12: "de mas cara a mas barata").
-  const prodKey = o => String(o.product_spec || o.product_name || '');
-  groupList.forEach(g => {
-    const hotProd = new Set(g.rows.filter(isHot).map(prodKey));
-    g.rows.sort((a, b) => (hotProd.has(prodKey(b)) - hotProd.has(prodKey(a))) || prodKey(a).localeCompare(prodKey(b)) || (Number(b.sale_per_lb) - Number(a.sale_per_lb)) || (isHot(b) - isHot(a)));
-  });
-
-  // Real ask 2026-09-08: "analiza todo lo que hemos hecho... en lugar de eso tan grandes con
-  // botones gigantes que hicimos en orden. organiza cada offer igual que esta en collections" —
-  // same conversion already done for orders.html: plant-avatar cards become plain table rows
-  // (Product/Plant/Price/Status/Actions), no logos, no per-product sub-grouping (Product is just
-  // its own column now, exactly how collections lists Order/Customer/Product per row).
-
-  // A won/lost row keeps the exact original actions (kebab menu/History) — nothing about how a
-  // closed deal is acted on changes here, just the row's own markup (table row, not a card).
-  function renderClosedRow(o){
-    const statusTag = o.status === 'won'
-      ? `<span class="pkg-tag won">Win${o.order_number ? ' · ' + escapeHtml(o.order_number) : ''}</span>`
-      : o.status === 'expired'
-      ? `<span class="pkg-tag expired">Expired</span>`
-      : `<span class="pkg-tag lost">Lost</span>`;
-    const actionsHtml = o.status === 'won'
-      ? `<button class="row-menu-btn" title="Actions" onclick="toggleRowMenu(event,'${o.id}','${o.order_number}',${o.customs_agency_provider_id ? 'true' : 'false'},${(o.negotiation_log || []).length})">${KEBAB_ICON}</button>`
-      : '';
-    return `<div class="pl" id="offer_${o.id}">
-        <div class="pl-n">${ofHit(plantLabel(o))}</div>
-        <div class="pl-s">${statusTag}</div>
-        <div class="pl-p">$${(o.purchase_price || 0).toFixed(4)} → $${(o.sale_per_lb || 0).toFixed(4)}</div>
-        <div class="pl-q">${actionsHtml}</div>
-        <div id="history_row_${o.id}" class="pl-hist" style="display:none;"><div id="history_panel_${o.id}"></div></div>
-      </div>`;
-  }
-
-  function renderOpenRow(o, cont){
-    const hot = offerIsHot(o);
-    // an open offer says when it went out (user 2026-10-12: "status sent… debería decir sent (date)"): the calm blue .pkg-tag.sent, the channel and time in its tooltip
-    const sentOn = o.sent_at ? new Date(o.sent_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) : '';
-    const sentAt = o.sent_at ? new Date(o.sent_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '';
-    const statusHead = (hot ? `<span class="pkg-tag hot">Bid</span>` : '')
-      + (o.price_drop_told && o.price_drop_told.at ? `<span class="pkg-tag sent" title="The customer was told the new price on ${escapeHtml(new Date(o.price_drop_told.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }))}">Updated · ${escapeHtml(new Date(o.price_drop_told.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }))}</span>` : '')
-      + (sentOn ? `<span class="pkg-tag sent" title="Sent ${escapeHtml(sentAt)}${o.channel ? ' by ' + escapeHtml(o.channel) : ''}">Sent · ${escapeHtml(sentOn)}</span>` : '');
+function offerCardHtml(o){
+  const open = o.status === 'sent', won = o.status === 'won', hot = offerIsHot(o), bid = offerBid(o), live = offerIsLive(o);
+  const sentAt = o.sent_at ? new Date(o.sent_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '';
+  const statusHead = (o.price_drop_told && o.price_drop_told.at ? `<span class="pkg-tag sent" title="The customer was told the new price on ${escapeHtml(new Date(o.price_drop_told.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }))}">Updated · ${escapeHtml(new Date(o.price_drop_told.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }))}</span>` : '');
     const statusTags = ''
       + (o.over_credit_limit
-        ? `<span class="pkg-tag credit-hold" style="margin-left:5px;" title="${o.customer_name || 'This customer'}'s outstanding balance ($${Number(o.outstanding_balance || 0).toLocaleString()}) plus this offer would exceed their credit limit ($${Number(o.credit_limit || 0).toLocaleString()}). Can close once their last invoice is paid."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Over Limit</span>`
+        ? `<span class="pkg-tag credit-hold" style="" title="${o.customer_name || 'This customer'}'s outstanding balance ($${Number(o.outstanding_balance || 0).toLocaleString()}) plus this offer would exceed their credit limit ($${Number(o.credit_limit || 0).toLocaleString()}). Can close once their last invoice is paid."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Over Limit</span>`
         : '')
       // The plant lowered its price after this offer went out (sent-offers-search price_drop, 2026-10-09) — the offer itself never changes.
       + (o.price_drop
         ? `<span class="pkg-tag drop" title="${escapeHtml(o.plant_name || 'The plant')} lowered its price to $${o.price_drop.plant_price.toFixed(4)}/lb (${escapeHtml(String(o.price_drop.price_date || ''))}) after this offer went out — this offer has $${o.price_drop.offer_cost.toFixed(4)}/lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>Better price</span>`
         // …and when it went UP: the offer's margin shrinks — its QT takes the new cost when it opens (plant_price_now)
         : o.plant_price_now && o.plant_price_now.price > o.plant_price_now.offer_cost
-        ? `<span class="pkg-tag credit-hold" style="margin-left:5px;" title="${escapeHtml(o.plant_name || 'The plant')} raised its price to $${o.plant_price_now.price.toFixed(4)}/lb (${escapeHtml(String(o.plant_price_now.price_date || ''))}) after this offer went out — this offer has $${o.plant_price_now.offer_cost.toFixed(4)}/lb. Its QT takes the new cost when it opens.">Plant ↑ $${o.plant_price_now.price.toFixed(4)}</span>`
+        ? `<span class="pkg-tag credit-hold" style="" title="${escapeHtml(o.plant_name || 'The plant')} raised its price to $${o.plant_price_now.price.toFixed(4)}/lb (${escapeHtml(String(o.plant_price_now.price_date || ''))}) after this offer went out — this offer has $${o.plant_price_now.offer_cost.toFixed(4)}/lb. Its QT takes the new cost when it opens.">Plant ↑ $${o.plant_price_now.price.toFixed(4)}</span>`
         : '');
-    // the price drop's numbers (sent-offers-search price_drop): old struck through → new, and a level bar (whole bar = old price, lit tail = what was taken off)
+  const tagsRow = statusHead + statusTags;
+  // the price drop's numbers (sent-offers-search price_drop): old struck through → new, and a level bar (whole bar = old price, lit tail = what was taken off)
     let dropBlock = '';
     if (o.price_drop){
       const was = Number(o.price_drop.offer_cost), now = Number(o.price_drop.plant_price), pct = was ? (was - now) / was * 100 : 0;
       dropBlock = `<span class="drop-block" title="${escapeHtml(o.plant_name || 'The plant')} lowered its price from $${was.toFixed(4)} to $${now.toFixed(4)}/lb"><span class="drop-nums"><s>$${was.toFixed(4)}</s><em>→</em><b>$${now.toFixed(4)}</b></span><span class="drop-level"><span class="drop-bar"><i style="width:${Math.max(0, 100 - pct).toFixed(1)}%"></i><u style="width:${Math.min(100, pct).toFixed(1)}%"></u></span><span class="drop-pct">−${pct.toFixed(1)}%</span></span></span>`;
     }
-    const tagsRow = statusHead + statusTags;
-    const statusHtml = (tagsRow ? `<span class="status-tags">${tagsRow}</span>` : '') + dropBlock;
-    const log = o.negotiation_log || [];
-    const last = log.length ? log[log.length - 1] : null;
-    let purchaseCls = '', saleCls = '';
-    if (last){
-      const purchaseTouched = last.to === 'plant' || last.to === 'plant_reply';
-      purchaseCls = purchaseTouched ? ' class="price-active"' : ' class="price-idle"';
-      saleCls = purchaseTouched ? ' class="price-idle"' : ' class="price-active"';
-    }
-    // The latest price on each side, not the first one (user 2026-10-06: "puse un bid por .86… y me lo puso como quiso por .90").
-    const purchaseHtml = `<span${purchaseCls}>$${offerLatestPrice(o, 'plant').toFixed(4)}</span>`;
-    const saleHtml = `<span${saleCls}>$${offerLatestPrice(o, 'customer').toFixed(4)}</span>`;
-    const mg = plMargin(o), wt = Number(o.weight) || 40000;
-    return `<div class="pl${hot ? ' bid' : ''}${o.over_credit_limit ? ' over-limit-row' : ''}" id="offer_${o.id}">
-        <div class="pl-n">${ofHit(plantLabel(o))}</div>
-        <div class="pl-p price-link" onclick="openNegotiationView('${o.id}')" title="Open negotiation">${purchaseHtml} → ${saleHtml}</div>
-        <div class="pl-m${mg < 0 ? ' neg' : ''}">${mg < 0 ? '−' : '+'}$${Math.abs(mg).toFixed(2)}/lb · $${Math.abs(mg * wt).toLocaleString('en-US', { maximumFractionDigits: 0 })}</div>
-        <div class="pl-s">${statusHtml ? `<span class="status-cell">${statusHtml}</span>` : ''}</div>
-        <div class="pl-q"><button type="button" class="btn secondary small${hot ? ' qt-hot' : ''}" onclick="toggleTT('${o.id}')" title="${hot ? 'A bid is in — negotiate now' : 'Open the calculator to negotiate and close this offer'}">QT</button></div>
-      </div>`;
-  }
-
-  // the CLIENT is a card of Orders: when it was last sent, how many products and brand offers, whose turn it is; everything inside it starts closed
-  const stageOf = rows => rows.every(o => o.status === 'won') ? 6 : rows.some(o => o.status === 'sent') ? (rows.some(o => o.status === 'sent' && isHot(o)) ? 4 : 3) : 3;
-  const STAGES = ['Quoted', 'Sent', 'Plant price', 'Client answer', 'Bid', 'Won'];
-  const miniRibbon = rows => { const idx = stageOf(rows), bid = rows.some(o => o.status === 'sent' && isHot(o));
-    const label = rows.every(o => o.status === 'won') ? 'Won' : rows.some(o => o.status === 'sent') ? (bid ? 'Bid · your turn' : (rows.some(offerIsLive) ? 'Our bid · plant' : 'Waiting · client')) : 'Closed';
-    const closed = !rows.every(o => o.status === 'won') && !rows.some(o => o.status === 'sent'); // history: it got as far as the plants' prices, nothing is waiting any more
-    return `<div class="mr">${STAGES.map((n, k) => `<i class="${closed ? (k < 3 ? 'd' : '') : k < idx ? 'd' : k === idx ? (bid && k === 4 ? 'a' : 'e') : ''}" title="${escapeHtml(n)}"></i>`).join('')}</div><div class="st ${bid ? 'act' : ''}">${label}</div>`; };
-  const nowYmd = nyYmd(Date.now());
-  wrap.innerHTML = groupList.map(g => {
-    const openRows = g.rows.filter(o => o.status === 'sent');
-    const closedRows = g.rows.filter(o => o.status !== 'sent');
-    const bidN = openRows.filter(offerIsHot).length;
-    // every client starts closed (owner 2026-11-29); the one with a bid says so on its card, and a search / brand / "Only bids" opens what matches. A click opens/closes and stays.
-    const isOpen = searching || (custOpenOverride.has(g.customerName) ? custOpenOverride.get(g.customerName) : false);
-    const safeName = escapeHtml(g.customerName).replace(/'/g, "\\'");
-    // products inside the client, in the order the rows were sorted (a product with a bid first, then by name, the most expensive plant first)
-    const byProd = new Map();
-    g.rows.forEach(o => { const k = offerProductKey(o); if (!byProd.has(k)) byProd.set(k, []); byProd.get(k).push(o); });
-    const products = [...byProd.entries()].map(([pk, rows]) => {
-      const key = g.customerName + '|' + pk, op = searching || (prodOpenOverride.has(key) ? prodOpenOverride.get(key) : false);
-      const open1 = rows.filter(o => o.status === 'sent'), pb = open1.filter(offerIsHot).length;
-      const lastSent = rows.map(o => o.sent_at).filter(Boolean).sort().pop();
-      const best = rows.reduce((m, o) => Math.max(m, plMargin(o)), -Infinity);
-      const won = rows.every(o => o.status === 'won');
-      const pill = won ? '<span class="pkg-tag won">Won</span>' : pb ? `<span class="pkg-tag hot">${pb > 1 ? pb + ' ' : ''}Bid</span>` : (open1.some(offerIsLive) ? '<span class="pkg-tag hot" title="A bid is in negotiation — open it">Live bid</span>' : '');
-      const safeKey = escapeHtml(key).replace(/'/g, "\\'");
-      return `<div class="pr${op ? ' open' : ''}${pb ? ' bidc' : ''}"><div class="pr-h" onclick="event.stopPropagation();toggleProdGroup('${safeKey}', ${op})"><span class="chv">›</span>
-        <div><div class="nm">${ofHit(productLabel(rows[0]))}</div><div class="sm">${rows.length} brand${rows.length > 1 ? 's' : ''}${lastSent ? ' · sent ' + new Date(lastSent).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) : ''}${isFinite(best) ? ' · best margin ' + (best < 0 ? '−' : '+') + '$' + Math.abs(best).toFixed(2) + '/lb' : ''}</div></div>
-        <div class="mr2">${miniRibbon(rows)}</div><span>${pill}</span></div>
-        <div class="pr-b"><div class="plants">${rows.map(o => o.status === 'sent' ? renderOpenRow(o, false) : renderClosedRow(o)).join('')}</div></div></div>`;
-    }).join('');
-    const brands = [...new Set(g.rows.map(plantLabel))];
-    const lastAll = g.rows.map(o => o.sent_at).filter(Boolean).sort().pop(), lastYmd = lastAll ? nyYmd(lastAll) : '';
-    const dayN = lastYmd ? Math.max(0, Math.round((new Date(nowYmd + 'T00:00:00') - new Date(lastYmd + 'T00:00:00')) / 86400000)) : null;
-    const best = openRows.reduce((m, o) => Math.max(m, plMargin(o)), 0);
-    const live = openRows.some(offerIsLive);
-    const nx = bidN ? `<div class="oc-nx"><span class="oc-np act"><i></i>YOUR TURN · ${bidN} BID${bidN > 1 ? 'S' : ''} IN</span></div>`
-      : live ? '<div class="oc-nx"><span class="oc-np ev"><i></i>OUR BID IS WITH THE PLANT</span></div>'
-      : openRows.length ? '<div class="oc-nx"><span class="oc-np ev"><i></i>WAITING · CLIENT’S ANSWER</span></div>'
-      : g.rows.every(o => o.status === 'won') ? '<div class="oc-nx"><span class="oc-np act"><i></i>WON</span></div>' : '<div class="oc-nx"><span class="oc-np ev"><i></i>CLOSED</span></div>';
-    const right = bidN ? `<div class="oc-box amber pulse"><div class="k">${OC_ICO.up} BIDS</div><div class="big g">${bidN}</div><div class="m">your turn</div></div>`
-      : best > 0 ? `<div class="oc-box"><div class="k">${OC_ICO.up} BEST MARGIN</div><div class="big">$${best.toFixed(2)}</div><div class="m">per lb</div></div>`
-      : `<div class="oc-box"><div class="k">${OC_ICO.up} CLOSED</div><div class="big">—</div><div class="m">no open offer</div></div>`;
-    return `<div class="oc cl pending-group${isOpen ? ' open' : ''}${bidN ? ' bidc' : ''}" data-cust="${escapeHtml(g.customerName)}">
-      <span class="chev">›</span>
-      <div class="oc-tk p" onclick="toggleCustGroup('${safeName}', ${isOpen})">${ocBox('LAST SENT', OC_ICO.down, lastYmd, 'green', dayN != null ? 'day ' + dayN : '')}<div class="oc-city"><div class="t">${OC_ICO.pin}<b>${byProd.size} product${byProd.size > 1 ? 's' : ''}</b></div><small>${g.rows.length} brand offer${g.rows.length > 1 ? 's' : ''}</small></div></div>
-      <div class="oc-meta" onclick="toggleCustGroup('${safeName}', ${isOpen})"><span class="on">CLIENT</span><h3>${ofHit(g.customerName)} ${bidN ? `<span class="pkg-tag hot" title="${bidN} offer${bidN === 1 ? '' : 's'} with a bid in — open to negotiate">${bidN > 1 ? bidN + ' ' : ''}Bid</span>` : (openRows.some(offerIsLive) ? `<span class="pkg-tag hot" title="A bid is in negotiation — open it">Live bid</span>` : '')}</h3><div class="sub">${brands.slice(0, 6).map(escapeHtml).join(' · ')}${brands.length > 6 ? ' +' + (brands.length - 6) : ''}</div>
-        <div class="oc-route">${nx}</div></div>
-      <div class="oc-tk d" onclick="toggleCustGroup('${safeName}', ${isOpen})">${right}<div class="oc-city"><div class="t">${OC_ICO.shield}<b>${escapeHtml(g.customerName)}</b></div><small>click to open</small></div></div>
-      <div class="cl-body pending-group-body">${products}</div>
-    </div>`;
-  }).join('');
-}
-
-// The brands as chips (a click shows only that brand's offers) and "Only bids". A brand is the plant, told apart by its id: two plants that share a name (the two Tyson Foods) show the kind of product they sell.
-function renderBrandChips(base){
-  const cnt = new Map();
-  base.forEach(o => { const k = brandKeyOf(o), e = cnt.get(k) || { n: 0, label: plantLabel(o), kinds: new Set() }; e.n++; e.kinds.add(String(o.product_spec || o.product_name || '').split(' ')[0]); cnt.set(k, e); });
-  const sameLabel = {}; cnt.forEach(e => { sameLabel[e.label] = (sameLabel[e.label] || 0) + 1; });
-  const hotN = base.filter(offerIsLive).length;
-  document.getElementById('brandChips').innerHTML = base.length
-    ? '<span class="lab">BRAND</span>' + `<button type="button" class="of-chip${brandFilter ? '' : ' on'}" onclick="setBrand('')">All</button>`
-      + [...cnt.entries()].sort((a, b) => a[1].label.localeCompare(b[1].label)).map(([k, e]) => `<button type="button" class="of-chip${brandFilter === k ? ' on' : ''}" onclick="setBrand('${escapeHtml(k).replace(/'/g, "\\'")}')">${escapeHtml(e.label + (sameLabel[e.label] > 1 ? ' · ' + [...e.kinds].join('/') : ''))}<small>${e.n}</small></button>`).join('')
-      + `<button type="button" class="of-chip bidc${onlyBids ? ' on' : ''}" onclick="toggleOnlyBids()">● Only bids<small>${hotN}</small></button>`
+  const names = ['Sent', 'Bid', 'Order'];
+  const at = won || bid ? 2 : 1; // where it is: waiting for the bid, or ready to become an order
+  const rib = `<div class="oc-rib" style="--n:3">${names.map((n, k) => {
+    const done = won || (k < at && (open || k === 0)), here = open && k === at;
+    const word = k === 0 && !open && !won ? (o.status === 'expired' ? 'Expired' : 'Lost') : n;
+    return `<div class="oc-sg ${done ? 'd' : here ? (bid ? 'a' : 'e') : ''}"><span>${word}</span>${here ? `<div class="oc-rt ${bid ? 'ok' : ''}">${OC_WALKER}</div>` : ''}</div>`;
+  }).join('')}</div>`;
+  const sale = offerLatestPrice(o, 'customer'), cost = offerLatestPrice(o, 'plant'), mg = plMargin(o), wt = Number(o.weight) || 40000;
+  const tip = `Plant $${cost.toFixed(4)} → customer $${sale.toFixed(4)}/lb · margin ${mg < 0 ? '−' : '+'}$${Math.abs(mg).toFixed(2)}/lb · $${Math.abs(mg * wt).toLocaleString('en-US', { maximumFractionDigits: 0 })} · open the negotiation`;
+  const price = bid ? `<div class="oc-box green"><div class="k">BID</div><div class="d">$${Number(bid.price).toFixed(4)}</div><div class="m">per lb</div></div>`
+    : `<div class="oc-box"><div class="k">PRICE</div><div class="d">$${sale.toFixed(4)}</div><div class="m">per lb</div></div>`;
+  const plant = (o.plant_id && offerPlantsById[o.plant_id]) || {}, logo = plant.logo_url || plant.logo_url_dark;
+  const acts = won
+    ? `<span class="pkg-tag won">Win${o.order_number ? ' · ' + escapeHtml(o.order_number) : ''}</span><button class="row-menu-btn" title="Actions" onclick="toggleRowMenu(event,'${o.id}','${o.order_number}',${o.customs_agency_provider_id ? 'true' : 'false'},${(o.negotiation_log || []).length})">${KEBAB_ICON}</button>`
     : '';
+  return `<div class="oc of${live ? ' live-bid' : ''}${o.over_credit_limit ? ' over-limit-row' : ''}" id="offer_${o.id}" data-cust="${escapeHtml(custKey(o))}">
+    <div class="oc-tk p" title="Sent ${escapeHtml(sentAt)}${o.channel ? ' by ' + escapeHtml(o.channel) : ''}">${ocBox('SENT', OC_ICO.down, o.sent_at ? nyYmd(o.sent_at) : '', open ? 'green' : '', '')}</div>
+    <div class="logo${hot ? ' qt-hot' : ''}" onclick="toggleTT('${o.id}')" title="${escapeHtml(plantLabel(o))} · ${hot ? 'A bid is in — negotiate now' : 'Open the calculator to negotiate and close this offer'}">${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(plantLabel(o))}">` : escapeHtml(plantLabel(o).charAt(0))}</div>
+    <div class="oc-meta"><div class="who"><h3>${ofHit(custKey(o))}</h3>${tagsRow ? `<span class="status-tags">${tagsRow}</span>` : ''}</div><div class="sub" title="${escapeHtml(productLabel(o) + ' · ' + plantLabel(o))}">${ofHit(productLabel(o))}</div>${dropBlock}</div>
+    <div class="oc-route">${rib}</div>
+    <div class="oc-tk d"><div class="pl-p price-link" onclick="openNegotiationView('${o.id}')" title="${escapeHtml(tip)}">${price}</div></div>
+    <div class="acts">${acts}</div>
+    ${won ? `<div id="history_row_${o.id}" class="pl-hist" style="display:none;"><div id="history_panel_${o.id}"></div></div>` : ''}
+  </div>`;
 }
+
+function renderOffers(){
+  renderStats();
+  const status = document.getElementById('f_status').value;
+  // Search (owner 2026-11-29: "poder buscar por marca para poder ir al bid"): the client, the product or the brand (the plant). "Only bids" narrows it further.
+  const q = (document.getElementById('f_search').value || '').trim().toLowerCase();
+  const filtered = offers.filter(o => {
+    if (status && o.status !== status) return false;
+    if (onlyBids && !offerIsLive(o)) return false;
+    if (!q) return true;
+    return [custKey(o), productLabel(o), plantLabel(o)].some(t => t.toLowerCase().includes(q));
+  });
+  document.getElementById('onlyBidsSlot').innerHTML = `<button type="button" class="of-chip bidc${onlyBids ? ' on' : ''}" onclick="toggleOnlyBids()">● Only bids<small>${offers.filter(o => (!status || o.status === status) && offerIsLive(o)).length}</small></button>`;
+  document.getElementById('emptyState').style.display = filtered.length ? 'none' : 'block';
+  document.getElementById('emptyState').textContent = 'No offers match.';
+  renderNeedsNow(!!(q || onlyBids));
+  // the customers Today sent you here for come first, in Today's order; then the live bids; then the newest sent
+  const rank = o => { const i = deepLinkOrder.indexOf(custKey(o)); return i < 0 ? deepLinkOrder.length : i; };
+  filtered.sort((a, b) => (rank(a) - rank(b)) || (offerIsHot(b) - offerIsHot(a)) || (offerIsLive(b) - offerIsLive(a)) || String(b.sent_at || '').localeCompare(String(a.sent_at || '')) || custKey(a).localeCompare(custKey(b)));
+  document.getElementById('offerRows').innerHTML = filtered.map(offerCardHtml).join('');
+}
+
+// a logo drawn in white gets a dark tile
+document.addEventListener('load', e => {
+  const img = e.target; if (img.tagName !== 'IMG' || !img.closest('#offerRows .logo')) return;
+  const probe = new Image(); probe.crossOrigin = 'anonymous';
+  probe.onload = () => { try {
+    const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(probe, 0, 0, 40, 40);
+    const d = x.getImageData(0, 0, 40, 40).data; let ink = 0, light = 0, clear = 0;
+    for (let i = 0; i < d.length; i += 4){ if (d[i + 3] < 40){ clear++; continue; } ink++; if (d[i] > 225 && d[i + 1] > 225 && d[i + 2] > 225) light++; }
+    if (clear > 200 && ink && light / ink > .85) img.parentElement.classList.add('dark');
+  } catch (err) { /* the tile stays white */ } };
+  probe.src = img.src + (img.src.includes('?') ? '&' : '?') + 'probe=1';
+}, true);
 // The bids wait on top, one line each: a click lands on the brand inside its product and its client (only when nothing is being searched)
 function renderNeedsNow(searching){
   const el = document.getElementById('needsNow');
