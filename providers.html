@@ -459,6 +459,14 @@
   #providerRows .oc.carrier .oc-meta h3{font-size:18px;}
   #providerRows .upd{width:170px;justify-content:center;text-align:center;}
   @media(max-width:760px){#providerRows .oc.carrier{grid-template-columns:104px minmax(0,1fr) 104px;} #providerRows .oc.carrier .btns{grid-area:btn;} #providerRows .upd{width:100%;}}
+  /* customs agencies: option B, the same card as the other lists (owner 2026-12-04) */
+  #providerRows .oc.agency{grid-template-columns:116px 100px minmax(0,1fr) auto 116px;gap:22px;}
+  #providerRows .oc.agency .oc-box .k{font-size:8.5px;letter-spacing:.12em;}
+  #providerRows .oc.agency .oc-box .d{font-size:20px;margin:3px 0 0;} #providerRows .oc.agency .oc-box .d.small{font-size:16px;line-height:1.15;}
+  #providerRows .oc.agency .lg{font-size:24px;} #providerRows .oc.agency .lg img{padding:3px;}
+  #providerRows .oc.agency .info{margin-top:4px;font-size:12.5px;}
+  #providerRows .oc.agency .oc-meta h3{font-size:18px;}
+  @media(max-width:760px){#providerRows .oc.agency{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu lg del" "meta meta meta" "btn btn btn";gap:10px;} #providerRows .oc.agency .lg{justify-self:center;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -969,6 +977,7 @@ async function loadEverything(){
     });
     renderProviders();
     renderProviderStats();
+    loadAgencyClients();
   } catch (e) {
     document.getElementById('providerRows').innerHTML = `<div class="empty">Error loading from API: ${escapeHtml(e.message)}</div>`;
   }
@@ -1236,12 +1245,29 @@ function sendTableBtn(p){
   if (!String(p.email || '').includes('@')) return '<button type="button" class="btn upd" disabled>No email on file</button>';
   return `<button type="button" class="btn upd" onclick="sendCarrierRateTable('${p.id}')" title="Email ${escapeHtml(p.name)} its rate table to fill in">Update Pricing</button>`;
 }
+let agencyClients = null; // agency id -> the customers who clear with it; null until read
+// read after the list is on screen: a slow or failed read never holds the list, and shows a dash, never a false zero
+async function loadAgencyClients(){
+  try {
+    const next = {};
+    ((await callApi('customers-search', { actor: currentActor() })).results || []).forEach(c => {
+      if (c.customs_agency_provider_id) (next[c.customs_agency_provider_id] = next[c.customs_agency_provider_id] || []).push(c.trade_name || c.legal_name || '');
+    });
+    agencyClients = next;
+    renderProviders();
+  } catch (e) { /* the list stays */ }
+}
+function agencyClientsBox(p){
+  if (!agencyClients) return lgBox('shade', 'CLIENTS', '—');
+  const who = agencyClients[p.id] || [];
+  return `<div class="oc-box ${who.length ? 'green' : ''}" title="${escapeHtml(who.join(' · '))}"><div class="k">${who.length === 1 ? 'CLIENT' : 'CLIENTS'}</div><div class="d">${who.length}</div></div>`;
+}
 function providerCardHtml(p){
   let left, right = '';
   if (providerTab === 'agencies'){
-    const rates = allRates.filter(r => r.provider_id === p.id).length;
-    left = lgBox(p.city ? 'green' : 'shade', 'CROSSING', escapeHtml(p.city || '—'), true);
-    if (rates) right = lgBox('', 'RATES', rates);
+    const crossing = String(p.city || '').replace(/\s*\d{5}.*$/, ''); // the crossing city, without the postal code
+    left = lgBox(crossing ? 'green' : 'shade', 'CROSSING', escapeHtml(crossing || '—'), true);
+    right = agencyClientsBox(p);
   } else {
     const done = allLocations.filter(loc => ratesOf(p).some(r => r.location_id === loc.id)).length, ok = upToDate(p);
     left = lgBox(ok ? 'green' : done ? 'amber' : 'shade', 'UP TO DATE', ok + ' / ' + allLocations.length);
@@ -1254,7 +1280,7 @@ function providerCardHtml(p){
   const wa = p.whatsapp || p.phone;
   const place = [p.city, countryName(p.country_id)].filter(Boolean).join(', ');
   const contactBtns = `${wa ? `<a class="oc-btn g" href="https://wa.me/${escapeHtml(wa.replace(/\D/g, ''))}" target="_blank" rel="noopener" title="${escapeHtml(wa)}">${LG_ICO.wa}</a>` : '<span class="gap"></span>'}${p.email ? `<a class="oc-btn b" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(p.email)}" target="bt_gmail" rel="noopener" title="${escapeHtml(p.email)}">${LG_ICO.mail}</a>` : '<span class="gap"></span>'}`;
-  return `<div class="provider-item"><div class="oc${providerTab === 'agencies' ? '' : ' carrier'}">
+  return `<div class="provider-item"><div class="oc${providerTab === 'agencies' ? ' agency' : ' carrier'}">
     <div class="oc-tk p">${left}</div>
     <div class="lg" onclick="selectProvider('${p.id}')">${p.logo_url ? `<img src="${escapeHtml(p.logo_url)}" alt="">` : escapeHtml((p.name || '?').charAt(0))}</div>
     <div class="oc-meta"><h3><a class="name-link" onclick="selectProvider('${p.id}')">${escapeHtml(p.name || '')}</a></h3>
