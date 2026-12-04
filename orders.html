@@ -766,6 +766,31 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .st-search-input{width:100%;height:100%;padding:0 14px 0 38px;border:none;background:transparent;color:#fff;font-size:13px;font-family:inherit;}
   .st-search-input::placeholder{color:rgba(255,255,255,.5);}
   .st-search-input:focus{outline:none;}
+  /* Orders list: clean thin card, the same size as the other BuenTrade lists (owner 2026-12-04, approved mock-up) */
+  #statusCards .oc.thin{grid-template-columns:116px minmax(0,240px) minmax(0,1fr) 116px;gap:22px;padding:8px 14px;border-radius:14px;}
+  #statusCards .oc.thin.live::after{border-radius:14px;}
+  #statusCards .oc.thin .oc-box{height:58px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  #statusCards .oc.thin .oc-box .k{font-size:8px;letter-spacing:.14em;}
+  #statusCards .oc.thin .oc-box .d{font-size:20px;line-height:1.1;margin:1px 0 0;}
+  #statusCards .oc.thin .oc-box .m{font-size:8.5px;letter-spacing:.14em;margin:0;line-height:1.2;}
+  #statusCards .oc.thin .oc-box .r{display:none;}
+  #statusCards .oc.thin .oc-box.shade{padding-bottom:12px;} #statusCards .oc.thin .oc-box.shade .m{display:none;} #statusCards .oc.thin .oc-flag{font-size:7.5px;}
+  #statusCards .oc.thin .oc-meta h3{font-size:18px;margin:0;gap:9px;flex-wrap:nowrap;white-space:nowrap;line-height:1.25;} #statusCards .oc.thin .oc-meta h3 .nm{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  #statusCards .oc.thin .oc-pill{font-size:8.5px;padding:1px 7px;flex:none;}
+  #statusCards .oc.thin .sub{font-size:12.5px;line-height:1.35;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #statusCards .oc.thin .oc-route{margin:0;min-width:0;}
+  #statusCards .oc.thin .oc-rl{grid-template-columns:84px minmax(0,1fr) 84px;gap:12px;align-items:center;}
+  #statusCards .oc.thin .end{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;font:500 11.5px Inter,sans-serif;line-height:1.2;color:var(--ink-soft);}
+  #statusCards .oc.thin .end span{max-width:100%;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  #statusCards .oc.thin .end svg.i{font-size:17px;color:var(--amber);} #statusCards .oc.thin .end.d svg.i{color:var(--green-bright);}
+  #statusCards .oc.thin .oc-rib{height:56px;gap:4px;margin:0;align-items:center;}
+  #statusCards .oc.thin .oc-sg{height:7px;}
+  #statusCards .oc.thin .oc-sg span{display:none;top:12px;font-size:10px;}
+  #statusCards .oc.thin .oc-sg:has(.oc-rt) span{display:block;}
+  #statusCards .oc.thin .oc-rt{width:30px;height:30px;top:-27px;border-width:2px;box-shadow:0 0 0 3px rgba(90,170,255,.18);}
+  #statusCards .oc.thin .oc-rt svg{width:16px;height:16px;} #statusCards .oc.thin .oc-rt.walk svg{width:19px;height:19px;animation:uWalkBob .8s ease-in-out infinite;}
+  @media(max-width:1040px){#statusCards .oc.thin{grid-template-columns:104px minmax(0,200px) minmax(0,1fr) 104px;gap:14px;}#statusCards .oc.thin .oc-rl{grid-template-columns:68px minmax(0,1fr) 68px;gap:8px;}}
+  @media(max-width:760px){#statusCards .oc.thin{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu . del" "meta meta meta" "route route route";gap:10px;}#statusCards .oc.thin .oc-route{grid-area:route;}#statusCards .oc.thin .oc-sg span{font-size:9px;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -2928,12 +2953,13 @@ function ocRibbonModel(o, journey, nameOf){
   const stage = cur < 0 ? null : { name: FULL[segs[cur].name] || segs[cur].name, state: segs[cur].state };
   return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next, stage };
 }
+const OC_WALKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4" r="2"/><path d="M12.5 8 10.5 14l3.5 3 1 5"/><path d="M10.5 14 9 18.500 6 21.500"/><path d="M12.500 8 9 9.500 7.500 12.500"/><path d="M12.500 8l2.500 3.500 3.500 1"/></svg>';
 function ocRibbonHtml(m){
   if (!m || m.segs.length < 2) return '';
-  const trk = `<div class="oc-rt ${m.allDone ? 'ok' : ''}">${m.allDone ? OC_ICO.check : OC_ICO.truck}</div>`;
+  const left = m.segs.some(g => g.name === 'Pickup' && g.state === 'd'); // picked up: only then is there a truck, before that a person walks (owner 2026-12-04)
+  const trk = `<div class="oc-rt ${m.allDone ? 'ok' : left ? '' : 'walk'}">${m.allDone ? OC_ICO.check : left ? OC_ICO.truck : OC_WALKER}</div>`;
   return `<div class="oc-rib" style="--n:${m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}" data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}</div>`;
 }
-function ocNextPill(m){ return m && m.next ? `<div class="oc-nx"><span class="oc-np ${m.next.kind}"><i></i>NEXT · ${escapeHtml(m.next.text)}</span></div>` : ''; }
 function renderOrderRow(o, attentionOrderNumbers){
   const delivered = o.load_status === 'delivered';
   const onRoad = !delivered && o.load_status === 'picked_up'; // the load left the plant: the card says ON ROAD, blinking
@@ -2958,29 +2984,26 @@ function renderOrderRow(o, attentionOrderNumbers){
     : '<span class="oc-pill wait"><i></i>WAITING PICKUP</span>';
   const trCls = delivered ? 'ok' : onRoad ? 'go' : shade ? 'dim' : 'wait';
   const fillCls = delivered ? 'full' : onRoad ? 'mv' : shade ? 'hide' : '';
-  // under the pick-up box: the city and the plant's short name; a plant-delivered load has no city, the DEL. BORDER notice on the box says it
-  const puCity = plantDelivers
-    ? `<div class="oc-city plant"><small>${escapeHtml(ocPlantShort(o))}</small></div>`
-    : `<div class="oc-city"><div class="t">${OC_ICO.pin}<b>${escapeHtml(city || 'City not set')}</b></div><small>${escapeHtml(ocPlantShort(o))}</small></div>`;
-  const deCity = `<div class="oc-city"><div class="t">${OC_ICO.shield}<b>${escapeHtml(borderTxt)}</b></div><small>${escapeHtml(delivered ? 'Delivered · ' + (orderCustomsName[o.order_number] || 'customs') : (orderCustomsName[o.order_number] || 'Customs'))}</small></div>`;
   let ribbonModel = null, ribbon = '';
   try { ribbonModel = ocRibbonModel(o, renderUnifiedTimeline(o, attentionOrderNumbers || new Set()).journey, (typeof stepName === 'function' ? stepName : (l => l))); ribbon = ocRibbonHtml(ribbonModel); } catch (e) { ribbon = ''; } // if the steps cannot be read the card keeps the line and the truck it always had
-  // the status pill says the STAGE the order is in (Wire, Proforma, Sales Confirmation…), the same one the ribbon marks; Delivered and On road keep their words; "waiting pickup" / "plant delivers" no longer contradict the ribbon (the plant-delivers notice stays on the pick-up box)
-  const stagePill = ribbon && !delivered && !onRoad && ribbonModel && ribbonModel.stage ? `<span class="oc-pill stg ${ribbonModel.stage.state === 'a' ? 'act' : ''}"><i></i>${escapeHtml(ribbonModel.stage.name.toUpperCase())}</span>` : '';
-  return `<div class="oc ${onRoad ? 'live' : ''}" data-order="${escapeHtml(o.order_number)}">
-    <div class="oc-tk p">${ocBox('PICKUP', OC_ICO.up, pu, puCls, puRel, shade ? 'DEL. BORDER' : '')}${puCity}</div>
-    <div class="oc-meta"><span class="on" onclick="openOrderDetail('${o.order_number}')" title="View order">${escapeHtml(o.order_number)}</span>
-      <h3 onclick="openOrderDetail('${o.order_number}')" title="View order">${escapeHtml(o.customer_name || '—')} ${stagePill || pill}</h3>
-      <div class="sub">${escapeHtml(productName || '—')}</div>
-      <div class="oc-route">
-        <div class="oc-rl">
-          <div class="oc-node o ${shade ? 'dim' : ''}">${shade ? OC_ICO.truck : OC_ICO.pin}</div>
-          ${ribbon || `<div class="oc-lane"><div class="fill ${fillCls}" style="width:${pct}%"></div><div class="tr ${trCls}" style="left:${pct}%"><div class="b">${delivered ? OC_ICO.check : OC_ICO.truck}</div></div></div>`}
-          <div class="oc-node d ${onRoad ? 'ping' : ''}">${OC_ICO.shield}</div>
-        </div>
-        ${ribbon ? ocNextPill(ribbonModel) : ''}
-      </div></div>
-    <div class="oc-tk d">${ocBox('DELIVERY', OC_ICO.down, de, deCls, deRel, '')}${deCity}</div>
+  // the clean thin card (owner 2026-12-04, approved mock-up): a city at each end of the line, only the current stage named; plant, agency and order number on hover
+  const from = plantDelivers ? ocPlantShort(o) : (String(city || '').split(',')[0] || ocPlantShort(o));
+  const to = String(borderTxt || '').split(',')[0];
+  const fromTip = [ocPlantShort(o), city].filter(Boolean).join(' · ');
+  const toTip = [borderTxt, orderCustomsName[o.order_number]].filter(Boolean).join(' · ');
+  const word = delivered || onRoad ? pill : ''; // ON ROAD / DELIVERED keep their words
+  return `<div class="oc thin ${onRoad ? 'live' : ''}" data-order="${escapeHtml(o.order_number)}">
+    <div class="oc-tk p">${ocBox('PICKUP', OC_ICO.up, pu, puCls, puRel, shade ? 'DEL. BORDER' : '')}</div>
+    <div class="oc-meta">
+      <h3 onclick="openOrderDetail('${o.order_number}')" title="${escapeHtml(o.order_number)}"><span class="nm">${escapeHtml(o.customer_name || '—')}</span>${word}</h3>
+      <div class="sub" title="${escapeHtml(productName || '')}">${escapeHtml(productName || '—')}</div>
+    </div>
+    <div class="oc-route"><div class="oc-rl">
+      <div class="end p" title="${escapeHtml(fromTip)}">${OC_ICO.pin}<span>${escapeHtml(from)}</span></div>
+      ${ribbon || `<div class="oc-lane"><div class="fill ${fillCls}" style="width:${pct}%"></div><div class="tr ${trCls}" style="left:${pct}%"><div class="b">${delivered ? OC_ICO.check : OC_ICO.truck}</div></div></div>`}
+      <div class="end d" title="${escapeHtml(toTip)}">${OC_ICO.shield}<span>${escapeHtml(to)}</span></div>
+    </div></div>
+    <div class="oc-tk d">${ocBox('DELIVERY', OC_ICO.down, de, deCls, deRel, '')}</div>
   </div>`;
 }
 
