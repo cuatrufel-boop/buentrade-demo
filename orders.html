@@ -2769,7 +2769,7 @@ function orderDocRows(o, nextActionLabel){
     const cubeEyeItems = [].concat(cubeInv ? [{ label: 'Invoice', start: cubeInv.url }] : [], (typeof customsDocsOfOrder === 'function' ? customsDocsOfOrder(o) : []).map(d => ({ label: d.label, start: d.url })));
     const cubeEyeBtn = it => `<button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="${escapeHtml(it.label)}" aria-label="${escapeHtml(it.label)}" onclick="event.stopPropagation();openInvoicePage('${o.order_number}','${cubeInv ? cubeInv.url : ''}','${cubeInv ? cubeInv.name : ''}','${it.start}')">${PREVIEW_ICON}</button>`;
     // THE QT HAS ITS OWN EYE IN THE CUBE (owner 2026-11-27: "deja los dos ojos y haz uno para qt donde pueda ver el doc con los numeros"): the document eyes stay as they are; one more eye, named QT, opens the page on the QT (where Create Invoice is).
-    const cubeQtEye = o.sent_offer_id ? `<button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="QT" aria-label="QT" onclick="event.stopPropagation();openInvoicePage('${o.order_number}','${cubeInv ? cubeInv.url : ''}','${cubeInv ? cubeInv.name : ''}','','qt')">${PREVIEW_ICON}</button>` : '';
+    const cubeQtEye = o.sent_offer_id ? `<button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="QT" aria-label="QT" onclick="event.stopPropagation();openInvoicePage('${o.order_number}','${cubeInv ? cubeInv.url : ''}','${cubeInv ? cubeInv.name : ''}','','qt')">QT</button>` : '';
     // THE SENDS BY HAND, IN THE CUBE (owner 2026-11-27: "el de email manual también · todo lo que es automático debe ser manual"): once the invoice is made, the client's e-mail, the agency's e-mail and the WhatsApp with the signature link are buttons of the cube, each one on its own; the guided flow after Create Invoice does the same three in a row. ONE e-mail shows, the other opens under it, like the other cubes.
     const waG = 'padding:6px 10px;color:#4ADE80 !important;border-color:rgba(74,222,128,.55) !important;background:rgba(74,222,128,.14) !important;';
     const cubeSend = (who, what, icon, st) => `<button class="btn secondary cube-tip" style="${st || 'padding:6px 10px;'}" data-tip="${who}" aria-label="${who}" onclick="event.stopPropagation();invoiceCubeAct('${o.order_number}','${cubeInv ? cubeInv.url : ''}','${cubeInv ? cubeInv.name : ''}','${what}')">${icon}</button>`;
@@ -2861,7 +2861,7 @@ function orderDocRows(o, nextActionLabel){
     // PO/SO pricing; pickup schedules genuinely slip, so it stays editable right up until the load
     // is actually picked up (once picked_up_at is set, it's a historical fact, not a plan anymore).
     const dateRow = (!o.picked_up_at && o.pickup_date)
-      ? `<div class="doc-row"><span class="doc-row-label">PU / Delivery Date</span>${docRowBtn('Edit', `editPickupDateClick('${o.order_number}')`)}<span class="doc-row-status">${fmtDateStr(o.pickup_date)}</span></div>`
+      ? `<div class="doc-row"><span class="doc-row-label">PU / Delivery Date</span><button class="btn secondary doc-row-btn eye-tip" data-tip="Edit" aria-label="Edit" onclick="event.stopPropagation();editPickupDateClick('${o.order_number}')">${typeof SIGN_ICON === 'undefined' ? 'Edit' : SIGN_ICON}</button><span class="doc-row-status">${fmtDateStr(o.pickup_date)}</span></div>`
       : '';
     // Real bug found live 2026-09-21: pickup docs are a variable-length list (0-N items) — without
     // doc-row-span they only ever fill the LEFT grid column one at a time, leaving a ragged empty
