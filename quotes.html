@@ -2124,6 +2124,8 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rqcl.cl .oc.thin .oc-sg{height:7px;} .rqcl.cl .oc.thin .oc-sg span:not(.qtt):not(.tick){top:11px;font-size:10px;line-height:1.2;white-space:normal;width:max-content;max-width:88px;overflow:visible;text-align:center;}
   .rqcl.cl .oc.thin .sb{display:flex;gap:8px;margin:0;} .rqcl.cl .oc.thin .sb button{width:38px;height:34px;}
     @media(max-width:900px){.rqcl.cl .oc.thin{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu lg end" "meta meta meta" "route route route" "act act act";gap:10px;}.rqcl.cl .oc.thin>.oc-tk.p{grid-area:pu;}.rqcl.cl .oc.thin .lgx{grid-area:lg;justify-self:center;}.rqcl.cl .oc.thin>.oc-tk.d{grid-area:end;}.rqcl.cl .oc.thin .oc-box{width:104px;}.rqcl.cl .oc.thin .oc-meta{grid-area:meta;}.rqcl.cl .oc.thin .oc-route{grid-area:route;}.rqcl.cl .oc.thin .sb{grid-area:act;}}
+  /* no extra OK (owner 2026-12-04): the tap on the customer goes on */
+  html body .rq-palette-box.rq-pal-plain .rq-palette-footer button.rq-palette-done-btn{display:none!important;}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -4513,6 +4515,8 @@ function rqSheetAskedIds(pid, ctx = rqSheetState){ return new Set((((rqSheetFor(
 function rqSheetIsAsked(customerId, pids = rqActiveProductFilterIds, ctx = rqSheetState){
   return !!pids.length && pids.every(pid => rqSheetAskedIds(pid, ctx).has(customerId));
 }
+// owner 2026-12-04: "solo le doy producto, cliente y de ahi me debe llevar sin tener que dar ok" — once the tap answers "who asked" for every picked product, the window goes on by itself
+function rqGoOnWhenAnswered(){ if (!rqPaletteNeedsCustomer()) rqPaletteDone(); }
 async function rqSheetToggleAsked(customerId){
   const pids = rqActiveProductFilterIds.slice();
   if (rqAskedBusy || !pids.length) return;
@@ -4520,8 +4524,9 @@ async function rqSheetToggleAsked(customerId){
   const po = document.getElementById('rq_palette_overlay');
   const inPalette = !!(po && po.style.display && po.style.display !== 'none');
   // In the Find Product window a customer already marked on the package is CONFIRMED by the first click (nothing is written again); the second click undoes it.
-  if (inPalette && on && !pids.every(pid => rqAskedConfirmed.has(pid))){ pids.forEach(pid => rqAskedConfirmed.add(pid)); rqAskedNeeded = false; rqRenderSheetAsked(); return; }
+  if (inPalette && on && !pids.every(pid => rqAskedConfirmed.has(pid))){ pids.forEach(pid => rqAskedConfirmed.add(pid)); rqAskedNeeded = false; rqRenderSheetAsked(); rqGoOnWhenAnswered(); return; }
   rqAskedBusy = true; rqRenderSheetAsked();
+  let saved = false;
   try {
     const res = await callApi('sent-offers-search', { offer_sheet: { action: 'request', actor: currentActor(), product_ids: pids, customer_id: customerId, requested: !on } });
     if (rqSheetKey() === pids.slice().sort().join(',')){
@@ -4537,9 +4542,11 @@ async function rqSheetToggleAsked(customerId){
     if (rqReqSel.ids && rqReqSel.key === rqSheetKey()){ if (!on) rqReqSel.ids.add(customerId); else rqReqSel.ids.delete(customerId); }
     if (!on && rqSheetState.linksByCustomer && rqSheetState.linksByCustomer[customerId]) pids.forEach(pid => rqSheetState.linksByCustomer[customerId].add(pid));
     rqLoadLiveQuotes().then(() => renderRqStats());
+    saved = true;
   } catch (e) { btAlert(`Couldn't save who asked: ${e.message}`); }
   rqAskedBusy = false; rqAskedOtherOpen = false; rqAskedOtherQ = '';
   rqRenderSheet();
+  if (saved && !on && inPalette) rqGoOnWhenAnswered();
 }
 async function rqSheetAskedOther(){
   rqAskedOtherOpen = !rqAskedOtherOpen;
@@ -4584,7 +4591,7 @@ function rqAskedCardsHtml(pids, list, byId, needed){
       <div class="rqa-nm"><h4>${escapeHtml(x.name)}</h4><span class="rqa-sub">${escapeHtml([pl.city, pl.state].filter(Boolean).join(', '))}</span></div>
       <span class="rqa-np ${x.priced && !x.stale ? 'act' : 'nv'}"><i></i>${x.priced ? (x.stale ? 'EXPIRED' : 'NEW PRICE') : x.waiting ? 'ASKED · WAITING' : 'N/A'}</span>${d && !isNaN(d) ? box('', 'DATE', d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : box('shade', 'DATE', '—')}</div>`;
   }).join('') : '';
-  return `<div class="rqa">${needed ? '<div class="pkg-tag-blink" style="font-size:15px;font-weight:600;margin:0 0 8px;">Pick the customer who asked for it to continue.</div>' : ''}<div class="rqa-h"><b>Who asked for it?</b>${list.some(c => rqSheetIsAsked(c.id)) ? '' : ' <span class="muted rq-asked-none">nobody has asked yet</span>'}<p class="rqa-p">Tap the customer(s) who asked for this product. When you press OK the system saves it in their profile as a product they buy, so every future price of it goes to them.</p></div>
+  return `<div class="rqa">${needed ? '<div class="pkg-tag-blink" style="font-size:15px;font-weight:600;margin:0 0 8px;">Pick the customer who asked for it to continue.</div>' : ''}<div class="rqa-h"><b>Who asked for it?</b>${list.some(c => rqSheetIsAsked(c.id)) ? '' : ' <span class="muted rq-asked-none">nobody has asked yet</span>'}<p class="rqa-p">Tap the customer who asked for this product. The system saves it in their profile as a product they buy, so every future price of it goes to them.</p></div>
     <div class="rqa-grid">${list.length ? list.map(card).join('') : '<div class="muted" style="font-size:12.5px;grid-column:1/-1;">No customer buys this product yet — add the one who asked.</div>'}</div>
     ${other}
     ${plants ? `<div class="rqa-h rqa-plh"><b>Plants with it</b></div><div class="rqa-grid">${plants}</div>` : ''}</div>`;
