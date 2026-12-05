@@ -11,7 +11,7 @@
   let observer = null, swapTimer = 0;
 
   const nameOf = el => ((el.querySelector('.oj-jh .nm-full') || el.querySelector('.oj-jh .nm') || {}).textContent || '').trim();
-  // PAY & RECEIVE wears the same rows (owner 2026-12-05: "despliega mismo diseño en pay and receive"): its own icons, and the traveller is the truck (the load is already delivered)
+  // PAY & RECEIVE wears the same rows (owner 2026-12-05: "despliega mismo diseño en pay and receive"): its own icons, and the traveller is the walking figure, never a truck (owner 2026-12-05: "camión ya no hay, es muñeco")
   const isPay = el => !!el.closest('.prwf');
   const payIcon = name => ({ 'Delivery Day': OC_ICO.down, 'Pay Customs': OC_ICO.shield, 'Factoring Advance': RECEIPT_ICON, 'Collection Day': EMAIL_ICON_PR, 'Client Full Payment Confirmation': MONEY_ICON, 'Pay Carrier': OC_ICO.truck, 'Factoring Closing Payment': RECEIPT_ICON, 'BuenTrade Final Profit': MONEY_ICON })[name] || MONEY_ICON;
   const truckIcon = () => (typeof STEP_ICONS !== 'undefined' ? STEP_ICONS.picked_up : OC_ICO.truck);
@@ -83,8 +83,8 @@
     if (!picked && pi >= 0 && fi !== pi) add('wf-park', yP).innerHTML = truckIcon(); // the truck waits at Pickup
     const trail = add('wf-trail', y0, yT - y0);
     const man = add('wf-man', yT);
-    const set = (truck, y) => { man.className = 'wf-man ' + (truck ? 'is-truck' : 'is-walk'); man.innerHTML = truck ? truckIcon() : WALKER; man.style.top = y + 'px'; };
-    const rest = () => { set(picked, yT); if (!picked) man.classList.add('arrived'); };
+    const set = (truck, y) => { const t = truck && !pay; man.className = 'wf-man ' + (t ? 'is-truck' : 'is-walk'); man.innerHTML = t ? truckIcon() : WALKER; man.style.top = y + 'px'; };
+    const rest = () => { set(picked, yT); if (!picked || pay) man.classList.add('arrived'); };
 
     const now = performance.now();
     let w = walk.get(orderNumber);
@@ -106,7 +106,7 @@
       return man.animate([{ top: a + 'px' }, { top: b + 'px' }], { duration: ms, delay: -since, easing: 'ease-in-out' });
     };
     const drive = since => { set(true, yT); if (second) move(yP, yT, second, since); };
-    if (!becomesTruck){ set(picked, yT); const a = move(from, yT, first, elapsed); a.onfinish = () => { if (!picked) man.classList.add('arrived'); }; return; }
+    if (!becomesTruck){ set(picked, yT); const a = move(from, yT, first, elapsed); a.onfinish = () => { if (!picked || pay) man.classList.add('arrived'); }; return; }
     if (elapsed >= first){ drive(elapsed - first); return; }
     set(false, yP); move(from, yP, first, elapsed);
     swapTimer = setTimeout(() => { if (man.isConnected) drive(0); }, first - elapsed);
