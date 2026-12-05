@@ -3967,8 +3967,10 @@ const SUMMAR_WHATSAPP = '+17864067301';
 // (63,000 − 60,000 = 3,000 of ours sitting with Summar until delivery). Cost = the PO's real total_cost, never guessed.
 function summarWireAmount(o, salePrice){
   const cost = Number(o && o.financing && o.financing.total_cost);
-  if (!(cost > 0) || !(salePrice > 0)) return null;
-  return Math.max(0, Math.round((cost - 0.80 * salePrice) * 100) / 100);
+  // the wire is on the ORIGINAL Sales Order, never on the final invoice counted at the border (owner 2026-12-05)
+  const sale = Number(o && o.so_total_sale) > 0 ? Number(o.so_total_sale) : salePrice;
+  if (!(cost > 0) || !(sale > 0)) return null;
+  return Math.max(0, Math.round((cost - 0.80 * sale) * 100) / 100);
 }
 
 // Pay Summar (owner 2026-11-23: the same blinking box, no separate payment window): every old button that said "Pay via Summar" now starts the same one click — the bank opens, the app asks "Did you wire it?", yes → the screenshot → the e-mail to Summar.
