@@ -749,6 +749,18 @@ function dashTodayMatch(text, q){
 // first the customers who asked (one card per request), then one card per product whose plant lowered its price (biggest drop first) with the customers who buy it. Everything comes from the Today engine (dashToday); every card opens Quotes; no price is set here.
 // TODAY_CARDS = false (or ?today=old): the screen as it was. The product blocks and "Ask the plants" stay below, in one closed fold.
 const TODAY_CARDS = !/[?&]today=old(&|$)/.test(location.search);
+// the logos of the plants and customers on the Dashboard cards: read once; without them the cards show initials
+async function tdkLoadLogos(){
+  if (window.tdkLogos) return;
+  window.tdkLogos = { p: {}, c: {} };
+  const key = n => String(n || '').trim().toLowerCase();
+  try {
+    const [pl, cu] = await Promise.all([callApi('plants-search', {}), callApi('customers-search', { actor: currentActor() })]);
+    (pl.results || []).forEach(x => { if (x.logo_url || x.logo_url_dark) window.tdkLogos.p[key(x.name)] = x.logo_url || x.logo_url_dark; });
+    (cu.results || []).forEach(x => { if (x.logo_url) window.tdkLogos.c[key(x.trade_name)] = x.logo_url; });
+    if (dashToday) renderToday();
+  } catch (e) { window.tdkLogos = null; } // tried again on the next load
+}
 const TDK_ICO = {
   pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
   shield:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
@@ -812,7 +824,24 @@ function todayCardHtml(r, isDrop){
   const next = ask ? 'NEXT · ASK THE PLANTS' : all ? 'READY · SEND IT FROM QUOTES' : 'NEXT · OPEN THE QT OF ' + esc(short(opts[cur]).toUpperCase());
   const plantLine = isDrop ? String(hit.plant).trim() : r.product;
   const title = isDrop ? r.product : r.title;
-  return `<div class="oc tdk-card${all ? ' allok' : ''}"><div class="oc-tk p">${left}</div><div class="oc-meta" onclick="${go}"><span class="on">${esc(plantLine.toUpperCase())}</span><h3><a class="name-link" href="${esc(r.href)}">${esc(title)}</a> ${pill}</h3><div class="sub">${sub}</div><div class="oc-route"><div class="oc-rl"><div class="oc-node o">${TDK_ICO.pin}</div>${rib}<div class="oc-node d">${TDK_ICO.shield}</div></div><div class="oc-nx"><span class="oc-np ${all ? 'ev' : 'act'}"><i></i>${next}</span></div></div></div><div class="oc-tk d">${right}${rightMore}</div></div>`;
+  // THE SHARED CARD (owner 2026-12-04, approved mockups/DASH-THIN.html: the Dashboard says what is worth offering and takes him to Quotes, where the numbers are done): price · plant · PRODUCT · who · Go to Quotes · box
+  const logos = (typeof window !== 'undefined' && window.tdkLogos) || { p: {}, c: {} }, low = x => String(x || '').trim().toLowerCase();
+  const img = (url, name, cls) => `<span class="${cls}" title="${esc(name)}">${url ? `<img src="${esc(url)}" alt="">` : esc(String(name || '?').trim().charAt(0))}</span>`;
+  const plantName = ask ? '' : String(hit.plant || '').trim();
+  const plantTile = plantName ? img(logos.p[low(plantName)], plantName, 'lgx') : '<span class="lgx none">—</span>';
+  const priceBox = ask ? left : left.slice(0, left.indexOf('<div class="oc-city"'));
+  const who = isDrop ? `<div class="who">${r.customers.slice(0, 4).map(c => img(logos.c[low(c.name)], c.name, 'mini')).join('')}${r.customers.length > 4 ? `<b>+${r.customers.length - 4}</b>` : ''}</div>`
+    : `<div class="who">${img(logos.c[low(r.title)], r.title, 'mini')}<em>${esc(r.title)} asked for it</em></div>`;
+  const done = !ask && first && first.sale != null;
+  const endBox = done ? `<div class="oc-box green"><div class="k">${TDK_ICO.down} SALE</div><div class="d">${money(first.sale)}</div><div class="m">Confirmed</div></div>`
+    : `<div class="oc-box${isDrop ? ' green' : ''}"><div class="k">CUSTOMERS</div><div class="d">${isDrop ? r.customers.length : 1}</div><div class="m">${isDrop ? 'to offer' : 'asked it'}</div></div>`;
+  const tag = isDrop ? `<span class="oc-pill ok">▼ ${r.pct}%</span>` : ask ? '<span class="oc-pill wait">NO PRICE YET</span>' : '<span class="oc-pill ok">PRICE IS IN</span>';
+  const why = isDrop ? String(r.label).replace(/^.*?−[\d.]+%\s*·?\s*/, '') : '';
+  const plain = t => String(t || '').replace(/<br>/g, ' · ').replace(/<[^>]*>/g, '').trim();
+  // what is not printed any more is on hover, and the search of the list still finds it
+  const said = [plain(pill), plantLine.toUpperCase() === r.product.toUpperCase() ? plantName.toUpperCase() : esc(plantLine.toUpperCase()), plain(sub), isDrop ? `${r.customers.length} customer${r.customers.length === 1 ? '' : 's'}` : '', plain(next)].filter(Boolean).join(' · ');
+  const find = [plantName, r.title].concat(isDrop ? r.customers.map(c => c.name) : []).filter(Boolean).join(' ');
+  return `<div class="oc tdk-card thin${all ? ' allok' : ''}" onclick="${go}"><div class="oc-tk p">${priceBox}</div>${plantTile}<div class="oc-meta" title="${said}"><h3><a class="name-link" href="${esc(r.href)}">${esc(r.product)}</a></h3><div class="sub">${tag}${why ? ' ' + esc(why) : ''}</div></div>${who}<button type="button" class="btn secondary small go" onclick="event.stopPropagation();${go}">Go to Quotes →</button><div class="oc-tk d">${endBox}</div><span class="tdk-find">${esc(find)}</span></div>`;
 }
 function todayCardsHtml(all){
   const d = todayCardsData(all), bar = (t, n) => `<div class="cl-bar"><span class="t">${t}</span><span class="who">${n}</span></div>`;
@@ -841,6 +870,7 @@ async function loadToday(){
   dashToday = items;
   const gone = prev ? prev.filter(p => !items.some(n => todayKey(n) === todayKey(p))) : [];
   renderDashCards(); setDashTab(dashTab); renderToday(gone);
+  tdkLoadLogos();
   if (gone.length) setTimeout(() => renderToday(), 1400);
 }
 function renderToday(gone = []){
