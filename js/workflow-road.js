@@ -11,11 +11,15 @@
   let observer = null, swapTimer = 0;
 
   const nameOf = el => ((el.querySelector('.oj-jh .nm-full') || el.querySelector('.oj-jh .nm') || {}).textContent || '').trim();
+  // PAY & RECEIVE wears the same rows (owner 2026-12-05: "despliega mismo diseño en pay and receive"): its own icons, and the traveller is the truck (the load is already delivered)
+  const isPay = el => !!el.closest('.prwf');
+  const payIcon = name => ({ Customs: OC_ICO.shield, 'Summar Balance': RECEIPT_ICON, Collect: EMAIL_ICON_PR, 'Client Paid Summar': MONEY_ICON, 'Pay Carrier': OC_ICO.truck, 'Summar Last Payment': RECEIPT_ICON, Margin: MONEY_ICON })[name] || MONEY_ICON;
+  const truckIcon = () => (typeof STEP_ICONS !== 'undefined' ? STEP_ICONS.picked_up : OC_ICO.truck);
   const iconFor = name => ({ Orders: DOC_ICON, 'Sales Confirmation': SIGN_ICON, Proforma: CLIP_ICON, Wire: MONEY_ICON, Release: STEP_ICONS.pending_pickup, Appointment: PIN_ICON, Pickup: STEP_ICONS.picked_up, Customs: CUSTOMS_ICON, Invoice: RECEIPT_ICON })[name] || DOC_ICON;
 
   function addIcon(step){
     const card = step.querySelector('.oj-jc'); if (!card || card.querySelector(':scope > .wf-ic')) return;
-    const s = document.createElement('span'); s.className = 'wf-ic'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = iconFor(nameOf(step));
+    const s = document.createElement('span'); s.className = 'wf-ic'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = isPay(step) ? payIcon(nameOf(step)) : iconFor(nameOf(step));
     card.insertBefore(s, card.firstChild);
   }
   // the SAME nodes, only placed: what is read goes to the middle, the buttons (a row of eyes / e-mail / WhatsApp) to their own column
@@ -69,21 +73,22 @@
     const top = spine.getBoundingClientRect().top;
     const mid = el => { const r = el.querySelector('.oj-nd').getBoundingClientRect(); return r.top + r.height / 2 - top + spine.scrollTop; };
     const pi = steps.findIndex(el => nameOf(el) === 'Pickup');
-    const picked = pi >= 0 && steps[pi].classList.contains('done');
+    const pay = isPay(spine);
+    const picked = pay || (pi >= 0 && steps[pi].classList.contains('done'));
     const fi = steps.every(el => el.classList.contains('done')) ? steps.length - 1 : steps.indexOf(focus);
     const y0 = mid(steps[0]), yEnd = mid(steps[steps.length - 1]), yP = pi >= 0 ? mid(steps[pi]) : yEnd, yT = mid(steps[fi]);
     const add = (cls, y, height) => { const d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true'); d.style.top = y + 'px'; if (height != null) d.style.height = Math.max(0, height) + 'px'; spine.appendChild(d); return d; };
     add('wf-pill', y0 - 26, yEnd - y0 + 52);
     add('wf-base', y0, yEnd - y0);
-    if (!picked && pi >= 0 && fi !== pi) add('wf-park', yP).innerHTML = STEP_ICONS.picked_up; // the truck waits at Pickup
+    if (!picked && pi >= 0 && fi !== pi) add('wf-park', yP).innerHTML = truckIcon(); // the truck waits at Pickup
     const trail = add('wf-trail', y0, yT - y0);
     const man = add('wf-man', yT);
-    const set = (truck, y) => { man.className = 'wf-man ' + (truck ? 'is-truck' : 'is-walk'); man.innerHTML = truck ? STEP_ICONS.picked_up : WALKER; man.style.top = y + 'px'; };
+    const set = (truck, y) => { man.className = 'wf-man ' + (truck ? 'is-truck' : 'is-walk'); man.innerHTML = truck ? truckIcon() : WALKER; man.style.top = y + 'px'; };
     const rest = () => { set(picked, yT); if (!picked) man.classList.add('arrived'); };
 
     const now = performance.now();
     let w = walk.get(orderNumber);
-    if (!w) w = { row: fi, picked, fromRow: 0, wasPicked: false, start: now };
+    if (!w) w = { row: fi, picked, fromRow: 0, wasPicked: pay, start: now };
     else if (w.row !== fi || w.picked !== picked) w = { row: fi, picked, fromRow: w.row, wasPicked: w.picked, start: now };
     walk.set(orderNumber, w);
 
@@ -108,7 +113,7 @@
   }
 
   function wfRoadDraw(orderNumber){
-    const box = document.getElementById('orderDetailBox'), body = document.getElementById('orderDetailBody');
+    const box = document.getElementById('orderDetailBox'), body = document.getElementById('orderDetailBody') || box; // Pay & Receive draws straight into the box
     if (!box || !body) return;
     if (observer){ observer.disconnect(); observer = null; }
     box.classList.remove('wf-road');

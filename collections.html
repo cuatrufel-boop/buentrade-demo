@@ -881,6 +881,175 @@
 </style>
 
 <link rel="stylesheet" href="css/bt-ui.css">
+<style id="wf-road-css">
+@media (min-width:901px){
+  #orderDetailBox.wf-road .oj-step:not(.hz) .doc-row-status{white-space:normal !important;min-width:0;overflow-wrap:anywhere;margin:0 !important;}
+  #orderDetailBox.wf-road{padding:8px 24px !important;}
+  #orderDetailBox.wf-road .oj-spine{padding-left:0 !important;}
+  #orderDetailBox.wf-road .oj-spine::before,#orderDetailBox.wf-road .oj-fillbar,#orderDetailBox.wf-road .oj-hz::before,#orderDetailBox.wf-road .oj-step::before,#orderDetailBox.wf-road .oj-baton{display:none !important;}
+  #orderDetailBox.wf-road .oj-hz.open{display:contents !important;}
+  #orderDetailBox.wf-road .oj-step{margin:0 !important;width:auto !important;position:relative;min-width:0;}
+  #orderDetailBox.wf-road .oj-step .oj-jc{min-height:0 !important;overflow:visible !important;}
+  #orderDetailBox.wf-road .oj-step.open .oj-jb,#orderDetailBox.wf-road .oj-step.hz .oj-jb{display:flex !important;}
+  #orderDetailBox.wf-road .oj-step .cv{display:none !important;}
+  #orderDetailBox.wf-road .oj-step:has(.eye-tip:hover),#orderDetailBox.wf-road .oj-step:has(.cube-tip:hover),#orderDetailBox.wf-road .oj-step:has(.eye-stack:hover){z-index:40;}
+  #orderDetailBox.wf-road .oj-step .oj-jh .nm,#orderDetailBox.wf-road .oj-step .oj-jh .nm-full{min-height:0 !important;line-height:1.2;}
+  #orderDetailBox.wf-road .oj-step .oj-jh .dt{margin:0 !important;}
+  #orderDetailBox.wf-road .oj-step .pay-amt{margin:0 !important;}
+  #orderDetailBox.wf-road .oj-step .pay-acts{margin:0 !important;align-items:center;}
+  #orderDetailBox.wf-road .oj-step .oj-jb .doc-row{margin:0 !important;justify-content:center;width:auto !important;}
+  #orderDetailBox.wf-road .fd-send{grid-column:1 / -1;margin:0 !important;}
+  #orderDetailBox.wf-road .wf-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:rgba(255,255,255,.45);}
+  #orderDetailBox.wf-road .wf-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  #orderDetailBox.wf-road .oj-step .oj-jc{position:relative;border-radius:16px !important;box-shadow:0 16px 34px -22px rgba(0,0,0,.9);transition:transform .16s,border-color .16s;}
+  #orderDetailBox.wf-road .oj-step .oj-jc::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:rgba(255,255,255,.14);}
+  #orderDetailBox.wf-road .oj-step .oj-jc:hover{transform:translateX(3px);border-color:rgba(90,170,255,.6) !important;}
+  #orderDetailBox.wf-road .oj-step.done .oj-jc{background:linear-gradient(90deg,rgba(63,203,126,.11),rgba(255,255,255,.035) 45%) !important;}
+  #orderDetailBox.wf-road .oj-step.done .oj-jc::before{background:#3FCB7E;box-shadow:0 0 12px rgba(63,203,126,.8);}
+  #orderDetailBox.wf-road .oj-step.done .wf-ic{color:#7CF0AE;border-color:rgba(63,203,126,.45);background:rgba(63,203,126,.1);}
+  #orderDetailBox.wf-road .oj-step.now .oj-jc{border-width:1.5px !important;background:linear-gradient(90deg,rgba(90,170,255,.26),rgba(90,170,255,.05) 60%) !important;}
+  #orderDetailBox.wf-road .oj-step.now .oj-jc::before{background:#5AAAFF;box-shadow:0 0 14px #5AAAFF;width:5px;}
+  #orderDetailBox.wf-road .oj-step.now .wf-ic{color:#fff;border-color:#5AAAFF;background:rgba(90,170,255,.28);box-shadow:0 0 18px rgba(90,170,255,.55);}
+  #orderDetailBox.wf-road .oj-step.now.urgent .oj-jc{border-color:rgba(255,200,118,.85) !important;background:linear-gradient(90deg,rgba(255,200,118,.22),rgba(255,200,118,.03) 60%) !important;}
+  #orderDetailBox.wf-road .oj-step.now.urgent .oj-jc::before{background:#FFC876;box-shadow:0 0 14px #FFC876;}
+  #orderDetailBox.wf-road .oj-step.now.urgent .wf-ic{border-color:#FFC876;background:rgba(255,200,118,.22);box-shadow:0 0 18px rgba(255,200,118,.5);}
+  #orderDetailBox.wf-road .oj-step.wait .oj-jh .nm,#orderDetailBox.wf-road .oj-step.wait .oj-jh .nm-full{color:rgba(255,255,255,.72);}
+  #orderDetailBox.wf-road .oj-step .oj-jb .doc-row{border:0 !important;background:none !important;padding:0 !important;gap:8px !important;}
+  #orderDetailBox.wf-road .oj-step .doc-row .btn{width:36px;height:32px;padding:0 !important;display:inline-grid;place-items:center;border-radius:10px;}
+  #orderDetailBox.wf-road .oj-step .doc-row .btn svg{width:15px;height:15px;}
+  #orderDetailBox.wf-road .wf-man svg .hip{transform-origin:var(--hip);animation:wfRoadHip var(--t,.9s) linear infinite;}
+  #orderDetailBox.wf-road .wf-man svg .knee{transform-origin:var(--knee);animation:wfRoadKnee var(--t,.9s) linear infinite;}
+  #orderDetailBox.wf-road .wf-man svg .l2,#orderDetailBox.wf-road .wf-man svg .l2 .knee{animation-delay:calc(var(--t,.9s) / -2);}
+  #orderDetailBox.wf-road .wf-man svg .up{animation:wfRoadBob calc(var(--t,.9s) / 2) ease-in-out infinite alternate;}
+  #orderDetailBox.wf-road .wf-man svg .arm{transform-origin:30px 27px;animation:wfRoadArm var(--t,.9s) ease-in-out infinite;}
+  #orderDetailBox.wf-road .wf-man svg .a2{animation-delay:calc(var(--t,.9s) / -2);}
+  @keyframes wfRoadHip{0%{transform:rotate(-24deg)}50%{transform:rotate(22deg)}75%{transform:rotate(2deg)}100%{transform:rotate(-24deg)}}
+  @keyframes wfRoadKnee{0%{transform:rotate(3deg)}25%{transform:rotate(10deg)}50%{transform:rotate(8deg)}75%{transform:rotate(48deg)}100%{transform:rotate(3deg)}}
+  @keyframes wfRoadBob{from{transform:translateY(1px)}to{transform:translateY(-1.2px)}}
+  @keyframes wfRoadArm{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
+  #orderDetailBox.wf-road .wf-man.arrived{--t:1.5s;}
+  @media (prefers-reduced-motion:reduce){
+    #orderDetailBox.wf-road .wf-man *{animation:none !important;}
+  }
+  #orderDetailBox.wf-road{max-width:1300px !important;overflow-x:hidden !important;}
+  #orderDetailBox.wf-road .oj{gap:18px !important;}
+  #orderDetailBox.wf-road .oj-spine{display:flex !important;flex-direction:column;gap:5px;padding:7px 0 7px 62px !important;}
+  #orderDetailBox.wf-road .oj-step{display:flex !important;flex-direction:row !important;align-items:center;gap:12px;}
+  #orderDetailBox.wf-road .oj-step .oj-nd{flex:none;position:relative !important;left:0 !important;top:0 !important;margin:0 !important;width:28px !important;height:28px !important;z-index:3;background:#0b1a36;}
+  #orderDetailBox.wf-road .oj-step.wait .oj-nd:not([onclick]){font-size:0 !important;}
+  #orderDetailBox.wf-road .oj-step.wait .oj-nd:not([onclick])>*{display:none;}
+  #orderDetailBox.wf-road .oj-step.wait .oj-nd:not([onclick])::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);}
+  #orderDetailBox.wf-road .oj-step .oj-jc{flex:1;display:grid !important;grid-template-columns:38px 205px minmax(0,1fr);column-gap:6px;align-items:center;padding-left:16px;min-height:clamp(42px,calc((100vh - 190px) / 9),64px) !important;}
+  #orderDetailBox.wf-road .oj-step.wf-cur .oj-jc{min-height:clamp(58px,calc((100vh - 190px) / 9 + 20px),90px) !important;}
+  #orderDetailBox.wf-road .oj-step.wf-cur .oj-jh .nm,#orderDetailBox.wf-road .oj-step.wf-cur .oj-jh .nm-full{font:700 20px 'Space Grotesk',sans-serif !important;}
+  #orderDetailBox.wf-road .wf-ic{width:34px;height:34px;}
+  #orderDetailBox.wf-road .oj-step .oj-jh{flex-direction:row !important;flex-wrap:wrap;justify-content:flex-start !important;align-items:center !important;text-align:left !important;padding:1px 10px !important;column-gap:9px !important;row-gap:1px !important;}
+  #orderDetailBox.wf-road .oj-step .oj-jh .nm,#orderDetailBox.wf-road .oj-step .oj-jh .nm-full{flex:0 0 100% !important;justify-content:flex-start !important;text-align:left !important;font-size:15px !important;}
+  #orderDetailBox.wf-road .oj-step .oj-jh .nm-full~.nm,#orderDetailBox.wf-road .oj-step.hz .nm{display:none !important;}
+  #orderDetailBox.wf-road .oj-step .oj-chip{padding:1px 8px !important;}
+  #orderDetailBox.wf-road .oj-step .oj-jb{flex-direction:row !important;flex-wrap:nowrap;justify-content:flex-end;align-items:center !important;gap:14px !important;padding:2px 14px 2px 6px !important;}
+  #orderDetailBox.wf-road .oj-step .oj-jb .pay-acts .oj-ghost{padding:4px 10px;font-size:11.5px;}
+  #orderDetailBox.wf-road .oj-step .doc-row .btn{height:29px;}
+  #orderDetailBox.wf-road .oj-step .doc-row{position:relative !important;}
+  #orderDetailBox.wf-road .oj-step .doc-row > .eye-tip,#orderDetailBox.wf-road .oj-step .doc-row > .cube-tip{position:static;}
+  #orderDetailBox.wf-road .oj-step .eye-tip::after,#orderDetailBox.wf-road .oj-step .cube-tip::after{bottom:auto !important;top:50% !important;left:auto !important;right:calc(100% + 8px) !important;transform:translateY(-50%) !important;}
+  #orderDetailBox.wf-road .oj-spine.wf-many{gap:4px;padding-top:6px !important;padding-bottom:6px !important;}
+  #orderDetailBox.wf-road .oj-spine.wf-many .oj-step .oj-jc{min-height:clamp(38px,calc((100vh - 190px) / 10),60px) !important;}
+  #orderDetailBox.wf-road .oj-spine.wf-many .oj-step.wf-cur .oj-jc{min-height:clamp(50px,calc((100vh - 190px) / 10 + 14px),80px) !important;}
+  #orderDetailBox.wf-road .oj-spine.wf-many .wf-ic{width:30px;height:30px;}
+  #orderDetailBox.wf-road .oj-spine.wf-many .doc-row .btn{height:26px;}
+  #orderDetailBox.wf-road .wf-pill,#orderDetailBox.wf-road .wf-base,#orderDetailBox.wf-road .wf-trail{position:absolute;pointer-events:none;transform:translateX(-50%);left:30px;}
+  @media (max-height:660px){
+    #orderDetailBox.wf-road .oj-side{gap:6px !important;}
+    #orderDetailBox.wf-road .oj-side .oj-card{padding:7px 14px !important;}
+    #orderDetailBox.wf-road .oj-ring{width:72px !important;height:72px !important;margin-bottom:2px !important;}
+    #orderDetailBox.wf-road .oj-fact{padding:3px 0 !important;}
+    #orderDetailBox.wf-road .oj-cta.wide{padding:6px 10px !important;line-height:1.2;}
+  }
+  #orderDetailBox.wf-road .wf-man,#orderDetailBox.wf-road .wf-park{position:absolute;left:30px;top:0;transform:translate(-50%,-50%);z-index:6;pointer-events:none;}
+  #orderDetailBox.wf-road .wf-park{opacity:.38;z-index:4;filter:saturate(.4);}
+  #orderDetailBox.wf-road .wf-park *{animation:none !important;}
+  #orderDetailBox.wf-road .wf-man svg,#orderDetailBox.wf-road .wf-park svg{display:block;}
+  #orderDetailBox.wf-road .wf-man,#orderDetailBox.wf-road .wf-park{--hip:11.2px 14.2px;--knee:12px 17.6px;box-sizing:border-box;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#0b2150;border:2.5px solid #5AAAFF;color:#CFE6FF;}
+  #orderDetailBox.wf-road .wf-man{box-shadow:0 0 0 6px rgba(90,170,255,.18),0 0 24px rgba(90,170,255,.75);}
+  #orderDetailBox.wf-road .wf-man svg,#orderDetailBox.wf-road .wf-park svg{width:27px;height:27px;display:block;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  #orderDetailBox.wf-road .wf-man::before{content:"";position:absolute;left:100%;top:50%;width:9px;height:9px;margin:-5px 0 0 -2px;border-top:2.5px solid #5AAAFF;border-right:2.5px solid #5AAAFF;transform:rotate(45deg);}
+  #orderDetailBox.wf-road .wf-park{opacity:1;filter:none;z-index:4;border-color:rgba(140,196,255,.5);color:#8CC4FF;}
+  #orderDetailBox.wf-road .wf-pill{width:52px;z-index:0;border-radius:26px;background:rgba(160,200,255,.055);border:1px solid rgba(160,200,255,.18);}
+  #orderDetailBox.wf-road .wf-base,#orderDetailBox.wf-road .wf-trail{width:5px;border-radius:5px;}
+  #orderDetailBox.wf-road .wf-base{z-index:1;background:rgba(255,255,255,.14);}
+  #orderDetailBox.wf-road .wf-trail{z-index:2;background:linear-gradient(180deg,#3FCB7E,#5AAAFF);box-shadow:0 0 12px rgba(90,170,255,.8);}
+  #orderDetailBox.wf-road{padding-top:4px !important;padding-bottom:4px !important;}
+  #orderDetailBox.wf-road .oj-spine{gap:4px !important;padding-top:2px !important;padding-bottom:2px !important;}
+  #orderDetailBox.wf-road .oj-step .oj-jc{grid-template-columns:36px 206px minmax(0,1fr) !important;min-height:clamp(47px,calc((100vh - 150px) / 9),72px) !important;padding-left:14px;column-gap:8px;}
+  #orderDetailBox.wf-road .oj-step.wf-cur .oj-jc{min-height:clamp(66px,calc((100vh - 150px) / 9 + 20px),96px) !important;}
+  #orderDetailBox.wf-road .oj-spine.wf-many .oj-step .oj-jc{min-height:clamp(41px,calc((100vh - 170px) / 10),64px) !important;}
+  #orderDetailBox.wf-road .oj-spine.wf-many .oj-step.wf-cur .oj-jc{min-height:clamp(52px,calc((100vh - 170px) / 10 + 12px),84px) !important;}
+  #orderDetailBox.wf-road .oj-step .oj-jh .nm,#orderDetailBox.wf-road .oj-step .oj-jh .nm-full{font-size:16px !important;line-height:1.15;}
+  #orderDetailBox.wf-road .oj-step.wf-cur .oj-jh .nm,#orderDetailBox.wf-road .oj-step.wf-cur .oj-jh .nm-full{font-size:21px !important;}
+  #orderDetailBox.wf-road .wf-ic{width:36px;height:36px;}
+  #orderDetailBox.wf-road .oj-step .oj-jb{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:center;padding:1px 0 !important;gap:0 !important;}
+  #orderDetailBox.wf-road .oj-step .wf-mid{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 16px;text-align:center;}
+  #orderDetailBox.wf-road .oj-step .wf-act{flex:0 0 270px;display:flex;align-items:center;justify-content:center;gap:8px;}
+  #orderDetailBox.wf-road .oj-step .wf-mid .oj-note{margin:0 !important;text-align:center !important;font-size:12.5px !important;line-height:1.2;max-width:100%;}
+  #orderDetailBox.wf-road .oj-step .wf-mid .pay-amt{margin:0 !important;font-size:20px !important;}
+  #orderDetailBox.wf-road .oj-step .wf-mid .pay-acts{margin:0 !important;}
+  #orderDetailBox.wf-road .oj-step .wf-mid .pay-acts .oj-ghost,#orderDetailBox.wf-road .oj-step .wf-mid > .oj-ghost{padding:3px 11px;font-size:12px;}
+  #orderDetailBox.wf-road .oj-step .wf-mid > div[style*="container-type"]{flex:0 0 240px;width:240px !important;}
+  #orderDetailBox.wf-road .oj-step .wf-act .doc-row{margin:0 !important;justify-content:center !important;flex-wrap:nowrap !important;gap:8px !important;min-width:0;align-self:center !important;}
+  #orderDetailBox.wf-road .oj-step .wf-act .doc-row .btn{width:40px;height:32px;}
+  #orderDetailBox.wf-road .oj-spine.wf-many .wf-act .doc-row .btn{height:28px;}
+  #orderDetailBox.wf-road .oj-step .wf-act .doc-row .btn.doc-row-btn{width:auto;min-width:40px;padding:0 12px !important;display:inline-flex !important;gap:4px;white-space:nowrap;}
+  #orderDetailBox.wf-road .oj-step.wf-cur .oj-jh .nm,#orderDetailBox.wf-road .oj-step.wf-cur .oj-jh .nm-full{font-size:19px !important;white-space:nowrap;}
+  #orderDetailBox.wf-road .fd-send{margin:-3px 0 !important;font-size:12px;line-height:1.2;}
+  #orderDetailBox.wf-road .oj-step:not(.hz) .wf-mid .doc-row-status{white-space:normal;}
+  @media (max-width:1100px){
+    #orderDetailBox.wf-road .oj-step .wf-act{flex-basis:150px;}
+  }
+  @media (max-height:660px){
+    #orderDetailBox.wf-road .oj-ring .c b{font-size:18px !important;}
+    #orderDetailBox.wf-road .oj-ring .c .oj-k{font-size:7.5px !important;letter-spacing:.05em;}
+  }
+  @media (max-height:600px){
+    #orderDetailBox.wf-road .oj-ring{width:68px !important;height:68px !important;}
+    #orderDetailBox.wf-road .oj-fact{padding:2px 0 !important;font-size:11.5px !important;}
+    #orderDetailBox.wf-road .oj-route{height:24px !important;}
+    #orderDetailBox.wf-road .oj-orderid{padding-bottom:5px;margin-bottom:3px;}
+    #orderDetailBox.wf-road .oj-orderid b{font-size:21px;margin:0 0 2px;}
+    #orderDetailBox.wf-road .oj-side{gap:5px !important;}
+    #orderDetailBox.wf-road .oj-side .oj-card{padding:5px 14px !important;}
+  }
+  /* OWNER 2026-12-05: "el boton amarillo de plant status no es diseno buentrade" — the Next button is the BuenTrade glass button (css/bt-ui.css recipe); an urgent one carries a small amber light instead of turning yellow */
+  #orderDetailBox.wf-road .oj-cta{background:rgba(90,170,255,.18) !important;border:1.5px solid rgba(90,170,255,.75) !important;color:#5AAAFF !important;border-radius:8px !important;font:600 13px Inter,sans-serif !important;box-shadow:none !important;min-height:38px;overflow:visible;transition:background .15s,border-color .15s;}
+  #orderDetailBox.wf-road .oj-cta:hover{background:rgba(90,170,255,.3) !important;border-color:#5AAAFF !important;transform:none !important;}
+  #orderDetailBox.wf-road .oj-cta::after{display:none !important;}
+  #orderDetailBox.wf-road .oj-cta.urgent::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#FFC876;box-shadow:0 0 10px #FFC876;animation:ocDot 1.2s infinite;}
+  /* OWNER 2026-12-05: "las cards que no estan hechas que no tienen color deben tener color TODAS" — a card still to do is BuenTrade blue (done stays green, the next one is the bright, bigger one) */
+  #orderDetailBox.wf-road .oj-step.wait .oj-jc{background:linear-gradient(90deg,rgba(90,170,255,.12),rgba(255,255,255,.035) 45%) !important;border-color:rgba(90,170,255,.3) !important;}
+  #orderDetailBox.wf-road .oj-step.wait .oj-jc::before{background:rgba(90,170,255,.75);box-shadow:0 0 10px rgba(90,170,255,.5);}
+  #orderDetailBox.wf-road .oj-step.wait .wf-ic{color:#8CC4FF;border-color:rgba(90,170,255,.45);background:rgba(90,170,255,.1);}
+  #orderDetailBox.wf-road .oj-step.wait .oj-jh .nm,#orderDetailBox.wf-road .oj-step.wait .oj-jh .nm-full{color:#fff;}
+  #orderDetailBox.wf-road .oj-chip.wait{color:#8CC4FF !important;border-color:rgba(90,170,255,.45) !important;background:rgba(90,170,255,.1) !important;}
+  #orderDetailBox.wf-road .oj-step.wait .oj-nd:not([onclick]){color:#8CC4FF;border-color:rgba(90,170,255,.6);}
+  #orderDetailBox.wf-road .oj-step.wait .oj-nd:not([onclick])::after{background:rgba(90,170,255,.85);}
+  #orderDetailBox.wf-road .oj-legend span:nth-child(3) i{background:rgba(90,170,255,.55) !important;}
+  /* OWNER 2026-12-05: "los logos escondidos no deben estar escondidos, deben mostrarse todos" — on a computer nothing folds: every eye, WhatsApp and e-mail is on its card (replaces here the one-eye rule of 2026-11-27; phones keep it) */
+  #orderDetailBox.wf-road .oj-step .eye-stack,#orderDetailBox.wf-road .oj-step .eye-stack .eye-more,#orderDetailBox.wf-road .oj-step .eye-stack:hover .eye-more{display:contents !important;}
+  #orderDetailBox.wf-road .oj-step .eye-more::before{display:none !important;}
+  #orderDetailBox.wf-road .oj-step .wf-act{flex:0 0 auto;min-width:270px;max-width:440px;}
+  #orderDetailBox.wf-road .oj-step .wf-act .doc-row{flex-wrap:wrap !important;row-gap:3px !important;}
+  @media (max-width:1100px){
+    #orderDetailBox.wf-road .oj-step .wf-act{min-width:150px;max-width:230px;}
+  }
+  /* OWNER 2026-12-05: only the number or the amount on a card, no explaining sentence (read on hover of the card's state) */
+  #orderDetailBox.wf-road .wf-why{display:none !important;}
+  #orderDetailBox.wf-road .oj-step .wf-mid .wf-amt{font:700 20px 'IBM Plex Mono',monospace;color:#fff;}
+  #orderDetailBox.wf-road .wf-doc{display:contents;}
+  #orderDetailBox.wf-road .wf-doc .btn{width:40px;height:32px;display:inline-grid;place-items:center;border-radius:10px;padding:0 !important;}
+  #orderDetailBox.wf-road .wf-doc .btn svg{width:15px;height:15px;}
+  #orderDetailBox.wf-road .oj-step .oj-chip[title]{cursor:help;}
+}
+</style>
 </head>
 <body>
 
@@ -1120,6 +1289,7 @@ auth.onAuthStateChanged(user => {
 <script src="js/money-field.js"></script>
 <script src="js/email-modal.js"></script>
 <script src="js/bt-dialogs.js"></script>
+<script src="js/workflow-road.js"></script>
 <script>
 // ============ PAY & RECEIVE — Collections + Payments in one screen (approved 2026-09-28) ============
 // Every load's money comes from Orders (collections-search view:'pay_receive'); nothing is re-asked.
@@ -1647,6 +1817,7 @@ function renderDetail(){
   const box = document.getElementById('orderDetailBox'); box.style.maxWidth = '1180px';
   box.innerHTML = prWorkflowHtml(L, fl) + prMapHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${clockBand(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
   prBaton(L.order_number);
+  if (typeof wfRoadDraw === 'function') wfRoadDraw(L.order_number); // looks only: the same rows on the road as the Workflow of Orders
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")
