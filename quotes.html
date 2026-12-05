@@ -2126,6 +2126,16 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
     @media(max-width:900px){.rqcl.cl .oc.thin{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu lg end" "meta meta meta" "route route route" "act act act";gap:10px;}.rqcl.cl .oc.thin>.oc-tk.p{grid-area:pu;}.rqcl.cl .oc.thin .lgx{grid-area:lg;justify-self:center;}.rqcl.cl .oc.thin>.oc-tk.d{grid-area:end;}.rqcl.cl .oc.thin .oc-box{width:104px;}.rqcl.cl .oc.thin .oc-meta{grid-area:meta;}.rqcl.cl .oc.thin .oc-route{grid-area:route;}.rqcl.cl .oc.thin .sb{grid-area:act;}}
   /* no extra OK (owner 2026-12-04): the tap on the customer goes on */
   html body .rq-palette-box.rq-pal-plain .rq-palette-footer button.rq-palette-done-btn{display:none!important;}
+  /* send to all: a floating bubble of icons (owner 2026-12-04, mockups/SENDALL-B.html) */
+  .rqcl .rqcl-send.sdB{position:fixed;left:auto;right:24px;bottom:22px;z-index:60;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0;padding:8px 10px 8px 16px;border-radius:99px;border:1px solid rgba(63,203,126,.6);background:#0b2a22;box-shadow:0 18px 40px -12px rgba(0,0,0,.8);}
+  .rqcl .rqcl-send.sdB span{font:500 12.5px Inter,sans-serif;color:var(--ink-soft);margin-right:4px;} .rqcl .rqcl-send.sdB span b{display:inline;color:#fff;font:700 15px 'Space Grotesk',sans-serif;}
+  .rqcl .rqcl-send.sdB button{width:38px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:2px;border-radius:99px;border:1.5px solid rgba(63,203,126,.6);background:rgba(63,203,126,.14);color:#7CF0AE;font-size:15px;}
+  .rqcl .rqcl-send.sdB button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .rqcl .rqcl-send.sdB button.email{border-color:rgba(90,170,255,.6);background:rgba(90,170,255,.14);color:#9CC9FF;}
+  .rqcl .rqcl-send.sdB button.both{width:54px;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;} .rqcl .rqcl-send.sdB button.both svg{width:15px;height:15px;}
+  .rqcl .rqcl-send.sdB button.more{border-style:solid;border-color:rgba(255,200,118,.5);background:rgba(255,200,118,.1);color:#FFC876;}
+  .rqcl .sdBm{display:flex;justify-content:flex-end;} .rqcl .sdBm button{cursor:pointer;background:none;border:1px dashed rgba(90,170,255,.5);color:#9CC9FF;border-radius:9px;padding:7px 12px;font:600 12px Inter,sans-serif;}
+  .rqcl:has(.rqcl-send.sdB){padding-bottom:70px;}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -5207,11 +5217,13 @@ function rqCleanCardsHtml(c){
   });
   // ----- the send bar: the same Email / WhatsApp / both of "Send the table" (rqRequestSend), to the customers marked -----
   const tickedN = order.filter(cu => rqReqSel.ids && rqReqSel.ids.has(cu.id)).length, allTicked = order.length > 0 && tickedN === order.length;
-  const bar = `<div class="rqcl-send"><b>${readyN ? `${allTicked ? 'Send to all' : 'Send'} · ${readyN} confirmed price${readyN > 1 ? 's' : ''} · ${tickedN} customer${tickedN === 1 ? '' : 's'}` : 'Send · confirm a price first'}</b>${allTicked ? '' : `<button type="button" class="more" onclick="rqReqSelectAll()" title="Mark everyone who buys it">+ everyone who buys it (${order.length})</button>`}`
-    + (readyN > 0 ? `<button type="button" class="more" onclick="rqOpenSendScreen()" title="Change the price of a customer, or send again">✎</button>` : '')
-    + `<button type="button" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqSendScreenGo('whatsapp')">WhatsApp</button>`
-    + `<button type="button" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqSendScreenGo('email')">Email</button>`
-    + `<button type="button" class="alt" ${canSend && (emailOk || waOk) && readyLines > 0 ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqSendScreenGo('both')">Both</button></div>`;
+  // THE SEND-TO-ALL BUBBLE (owner 2026-12-04, option B: "que salen solo cuando meto numeros… menos voluminoso"): nothing until a price is confirmed in its QT
+  const bar = !readyN ? '' : `<div class="rqcl-send sdB" title="${allTicked ? 'Send to all' : 'Send'} · ${readyN} confirmed price${readyN > 1 ? 's' : ''} · ${tickedN} customer${tickedN === 1 ? '' : 's'}"><span>${allTicked ? 'All' : 'Send'} · <b>${tickedN}</b></span>`
+    + `<button type="button" class="sdi whatsapp" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqSendScreenGo('whatsapp')">${I.wa}</button>`
+    + `<button type="button" class="sdi email" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqSendScreenGo('email')">${I.mail}</button>`
+    + `<button type="button" class="sdi both" ${canSend && (emailOk || waOk) && readyLines > 0 ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqSendScreenGo('both')">${I.wa}${I.mail}</button>`
+    + (readyN > 0 ? `<button type="button" class="more" onclick="rqOpenSendScreen()" title="Change the price of a customer, or send again">✎</button>` : '') + `</div>`
+    + (allTicked ? '' : `<div class="sdBm"><button type="button" class="more" onclick="rqReqSelectAll()" title="Mark everyone who buys it">+ everyone who buys it (${order.length})</button></div>`);
   const empty = !cards.length && !aucRows ? '<div class="rq-req-empty">Nothing left to send.</div>' : '';
   return `<div class="rqcl">${rqCleanSavedNote(pid)}${aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : ''}${cards.join('')}${empty}${sentFold}${bar}</div>`;
 }
