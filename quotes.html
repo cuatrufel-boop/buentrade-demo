@@ -3735,7 +3735,9 @@ function rqPaletteDone(){
     rqAskedNeeded = true;
     rqRenderSheetAsked();
     const host = document.getElementById('rq_sheet_asked');
-    if (host && host.scrollIntoView) host.scrollIntoView({ block: 'nearest' });
+    const why = host && host.querySelector ? host.querySelector('.pkg-tag-blink') : null;
+    if (why) why.scrollIntoView({ block: 'center' });
+    else if (host && host.scrollIntoView) host.scrollIntoView({ block: 'nearest' });
     return;
   }
   rqAskedNeeded = false;
@@ -4543,13 +4545,14 @@ function rqAskedCardsHtml(pids, list, byId, needed){
   const bought = new Set(); pids.forEach(pid => (rqPalBuyers.byPid.get(pid) || []).forEach(c => bought.add(c.id)));
   const one = pids.length === 1 ? pids[0] : null; // "has it / not sent / never offered" is said of ONE product
   const box = (cls, k, d) => `<div class="rqa-box${cls ? ' ' + cls : ''}"><div class="k">${k}</div><div class="d">${d}</div></div>`;
-  const card = c => { const on = rqSheetIsAsked(c.id), pes = rqIsPesosCustomer(c), nw = on && !bought.has(c.id), nm = escapeHtml(String(c.trade_name).trim());
+  const sureNow = typeof rqAskedConfirmed === 'undefined' || pids.every(p => rqAskedConfirmed.has(p));
+  const card = c => { const marked = rqSheetIsAsked(c.id), on = marked && sureNow, before = marked && !sureNow, pes = rqIsPesosCustomer(c), nw = on && !bought.has(c.id), nm = escapeHtml(String(c.trade_name).trim());
     const st = one ? rqPalStatus(one, c) : null;
     const left = st && st.st === 'has' ? box('green', 'HAS IT', st.at ? rqPalAgo(st.at) : '✓') : st && st.st === 'notsent' ? box('amber', 'NOT SENT', 'Yet') : st ? box('shade', 'OFFERED', 'Never') : bought.has(c.id) ? box('', 'BUYS', 'It') : box('shade', 'NOT A', 'Buyer');
     const said = st ? (st.st === 'has' ? (st.at ? 'price sent ' + rqPalAgo(st.at) : 'has the price') : st.st === 'notsent' ? (st.noPrice ? 'offered before · no price to send yet' : 'price not sent yet') : 'no offer of this product, ever') : bought.has(c.id) ? 'buys this product' : 'not a buyer yet';
     return `<div class="rqa-card${on ? ' on' : ''}" data-c="${c.id}" title="${on ? 'Asked for it — click to undo' : 'Click if this customer asked for it'}" ${rqAskedBusy ? 'style="opacity:.6;cursor:default;"' : `onclick="rqSheetToggleAsked('${c.id}')"`}>
       ${left}${rqPalAvatar(c)}
-      <div class="rqa-nm"><h4>${nm}</h4><span class="rqa-sub">${escapeHtml([c.city, said].filter(Boolean).join(' · '))}${nw ? ' <span class="rqa-np act"><i></i>SAVED AS BUYER</span>' : ''}</span></div>
+      <div class="rqa-nm"><h4>${nm}</h4><span class="rqa-sub">${escapeHtml([before ? 'asked before — tap again' : '', c.city, said].filter(Boolean).join(' · '))}${nw ? ' <span class="rqa-np act"><i></i>SAVED AS BUYER</span>' : ''}</span></div>
       <span class="rqa-btn">${on ? '✓ Asked' : 'Asked it'}</span>${box(pes ? 'amber' : '', 'PAYS IN', pes ? 'MXN' : 'USD')}</div>`; };
   let other;
   if (rqAskedOtherOpen){
@@ -4566,10 +4569,9 @@ function rqAskedCardsHtml(pids, list, byId, needed){
       <div class="rqa-nm"><h4>${escapeHtml(x.name)}</h4><span class="rqa-sub">${escapeHtml([pl.city, pl.state].filter(Boolean).join(', '))}</span></div>
       <span class="rqa-np ${x.priced && !x.stale ? 'act' : 'nv'}"><i></i>${x.priced ? (x.stale ? 'EXPIRED' : 'NEW PRICE') : x.waiting ? 'ASKED · WAITING' : 'N/A'}</span>${d && !isNaN(d) ? box('', 'DATE', d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : box('shade', 'DATE', '—')}</div>`;
   }).join('') : '';
-  return `<div class="rqa"><div class="rqa-h"><b>Who asked for it?</b>${list.some(c => rqSheetIsAsked(c.id)) ? '' : ' <span class="muted rq-asked-none">nobody has asked yet</span>'}<p class="rqa-p">Tap the customer(s) who asked for this product. When you press OK the system saves it in their profile as a product they buy, so every future price of it goes to them.</p></div>
+  return `<div class="rqa">${needed ? '<div class="pkg-tag-blink" style="font-size:15px;font-weight:600;margin:0 0 8px;">Pick the customer who asked for it to continue.</div>' : ''}<div class="rqa-h"><b>Who asked for it?</b>${list.some(c => rqSheetIsAsked(c.id)) ? '' : ' <span class="muted rq-asked-none">nobody has asked yet</span>'}<p class="rqa-p">Tap the customer(s) who asked for this product. When you press OK the system saves it in their profile as a product they buy, so every future price of it goes to them.</p></div>
     <div class="rqa-grid">${list.length ? list.map(card).join('') : '<div class="muted" style="font-size:12.5px;grid-column:1/-1;">No customer buys this product yet — add the one who asked.</div>'}</div>
     ${other}
-    ${needed ? '<div class="pkg-tag-blink" style="font-size:13px;font-weight:600;margin-top:8px;">Pick the customer who asked for it to continue.</div>' : ''}
     ${plants ? `<div class="rqa-h rqa-plh"><b>Plants with it</b></div><div class="rqa-grid">${plants}</div>` : ''}</div>`;
 }
 function rqRenderSheetAsked(keepFocus){
