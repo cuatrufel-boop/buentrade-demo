@@ -932,6 +932,28 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
     #orderDetailBox.wf-road .oj-side{gap:5px !important;}
     #orderDetailBox.wf-road .oj-side .oj-card{padding:5px 14px !important;}
   }
+  /* OWNER 2026-12-05: "el boton amarillo de plant status no es diseno buentrade" — the Next button is the BuenTrade glass button (css/bt-ui.css recipe); an urgent one carries a small amber light instead of turning yellow */
+  #orderDetailBox.wf-road .oj-cta{background:rgba(90,170,255,.18) !important;border:1.5px solid rgba(90,170,255,.75) !important;color:#5AAAFF !important;border-radius:8px !important;font:600 13px Inter,sans-serif !important;box-shadow:none !important;min-height:38px;overflow:visible;transition:background .15s,border-color .15s;}
+  #orderDetailBox.wf-road .oj-cta:hover{background:rgba(90,170,255,.3) !important;border-color:#5AAAFF !important;transform:none !important;}
+  #orderDetailBox.wf-road .oj-cta::after{display:none !important;}
+  #orderDetailBox.wf-road .oj-cta.urgent::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#FFC876;box-shadow:0 0 10px #FFC876;animation:ocDot 1.2s infinite;}
+  /* OWNER 2026-12-05: "las cards que no estan hechas que no tienen color deben tener color TODAS" — a card still to do is BuenTrade blue (done stays green, the next one is the bright, bigger one) */
+  #orderDetailBox.wf-road .oj-step.wait .oj-jc{background:linear-gradient(90deg,rgba(90,170,255,.12),rgba(255,255,255,.035) 45%) !important;border-color:rgba(90,170,255,.3) !important;}
+  #orderDetailBox.wf-road .oj-step.wait .oj-jc::before{background:rgba(90,170,255,.75);box-shadow:0 0 10px rgba(90,170,255,.5);}
+  #orderDetailBox.wf-road .oj-step.wait .wf-ic{color:#8CC4FF;border-color:rgba(90,170,255,.45);background:rgba(90,170,255,.1);}
+  #orderDetailBox.wf-road .oj-step.wait .oj-jh .nm,#orderDetailBox.wf-road .oj-step.wait .oj-jh .nm-full{color:#fff;}
+  #orderDetailBox.wf-road .oj-chip.wait{color:#8CC4FF !important;border-color:rgba(90,170,255,.45) !important;background:rgba(90,170,255,.1) !important;}
+  #orderDetailBox.wf-road .oj-step.wait .oj-nd:not([onclick]){color:#8CC4FF;border-color:rgba(90,170,255,.6);}
+  #orderDetailBox.wf-road .oj-step.wait .oj-nd:not([onclick])::after{background:rgba(90,170,255,.85);}
+  #orderDetailBox.wf-road .oj-legend span:nth-child(3) i{background:rgba(90,170,255,.55) !important;}
+  /* OWNER 2026-12-05: "los logos escondidos no deben estar escondidos, deben mostrarse todos" — on a computer nothing folds: every eye, WhatsApp and e-mail is on its card (replaces here the one-eye rule of 2026-11-27; phones keep it) */
+  #orderDetailBox.wf-road .oj-step .eye-stack,#orderDetailBox.wf-road .oj-step .eye-stack .eye-more,#orderDetailBox.wf-road .oj-step .eye-stack:hover .eye-more{display:contents !important;}
+  #orderDetailBox.wf-road .oj-step .eye-more::before{display:none !important;}
+  #orderDetailBox.wf-road .oj-step .wf-act{flex:0 0 auto;min-width:270px;max-width:440px;}
+  #orderDetailBox.wf-road .oj-step .wf-act .doc-row{flex-wrap:wrap !important;row-gap:3px !important;}
+  @media (max-width:1100px){
+    #orderDetailBox.wf-road .oj-step .wf-act{min-width:150px;max-width:230px;}
+  }
 }
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
