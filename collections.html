@@ -1583,7 +1583,7 @@ function steps(L){
   };
   if (L.fin === 'summar'){
     const gap = (L.cost && finBase(L)) ? Math.max(0, Math.round((L.cost - 0.8 * finBase(L)) * 100) / 100) : null;
-    add('gap', 'out', 'orders', 'Wire to Summar', 'Summar', MONEY_ICON, gap, beforePickup, gap === 0 || L.summar_payment_sent_at, gap === 0 ? 'Not needed — Summar\u2019s 80% covers the cost' : 'Cost − 80% of sale · done in Orders');
+    add('gap', 'out', 'orders', 'Wire to Summar', 'Summar', MONEY_ICON, gap, beforePickup, gap === 0 || L.summar_payment_sent_at || L.plant_paid_at, gap === 0 ? 'Not needed — Summar\u2019s 80% covers the cost' : 'Cost − 80% of sale · done in Orders');
     add('plant', 'info', 'orders', 'Summar pays plant', L.plant || 'Plant', PLANT_ICON, L.cost, beforePickup, L.plant_paid_at, 'Summar\u2019s money, shown for reference');
   } else {
     add('plant', 'out', 'orders', 'Plant payment', L.plant || 'Plant', PLANT_ICON, L.cost, beforePickup, L.plant_paid_at, 'Done in Orders');
