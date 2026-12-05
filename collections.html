@@ -906,11 +906,6 @@
   .oc-list .oc.thin .oc-rt svg{width:16px;height:16px;} .oc-list .oc.thin .oc-rt.walk svg{width:19px;height:19px;animation:uWalkBob .8s ease-in-out infinite;}
   @media(max-width:1040px){.oc-list .oc.thin{grid-template-columns:104px minmax(0,200px) minmax(0,1fr) 104px;gap:14px;}.oc-list .oc.thin .oc-rl{grid-template-columns:68px minmax(0,1fr) 68px;gap:8px;}}
   @media(max-width:760px){.oc-list .oc.thin{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu . del" "meta meta meta" "route route route";gap:10px;}.oc-list .oc.thin .oc-route{grid-area:route;}.oc-list .oc.thin .oc-sg span{font-size:9px;}}
-  /* here the days and the money are the point: they stay on the card */
-  .oc-list .oc.thin .oc-meta h3{font-size:16px !important;gap:6px !important;}
-  @media(min-width:1041px){.oc-list .oc.thin{grid-template-columns:116px minmax(0,265px) minmax(0,1fr) 116px;}}
-  .oc-list .oc.thin .oc-box{height:auto;min-height:58px;} .oc-list .oc.thin .oc-box .r{display:block;font-size:8.5px;line-height:1.2;margin:1px 0 0;}
-  .oc-list .oc.thin .oc-money{margin:2px 0 0;justify-content:center;font-size:11px;gap:10px;} @media(min-width:1041px){.oc-list .oc.thin .oc-money{flex-wrap:nowrap;white-space:nowrap;}}
 </style>
 <style id="wf-road-css">
 @media (min-width:901px){
@@ -2315,18 +2310,17 @@ function ocRibbonHtml(m){
 function ocNextPill(m){ return m && m.next ? `<div class="oc-nx"><span class="oc-np ${m.next.kind}"><i></i>NEXT · ${escapeHtml(m.next.text)}</span></div>` : ''; }
 // OUTSIDE — the card of a load
 function prCard(L){
-  const fl = flow(L), m = prRibbonModel(L, fl), c = clock(L), mon = loadMoney(L), closed = isClosed(L), cx = steps(L).find(z => z.key === 'client');
+  const fl = flow(L), m = prRibbonModel(L, fl), c = clock(L), closed = isClosed(L), cx = steps(L).find(z => z.key === 'client');
   const dl = day(L.delivered_at), due = day(L.payment_due_date) || (cx && cx.due), late = !closed && isLate(L); // the day the customer's 30 days END (the invoice's due date, e.g. 12/23), not the day we start reminding (day 29)
-  const pill = closed ? `<span class="oc-pill ok">${OC_ICO.check} CLOSED</span>` : m.stage ? `<span class="oc-pill stg ${m.stage.state === 'a' ? 'act' : ''}"><i></i>${escapeHtml(m.stage.name.toUpperCase())}</span>` : '';
-  const fee = c && !c.done ? `<span>Summar fee so far <b>${fmtMoney(c.fee)}</b>${c.per ? ` <b>+${fmtMoney(c.per)}/day</b>` : ''}</span>` : '';
+  const pill = closed ? `<span class="oc-pill ok">${OC_ICO.check} CLOSED</span>` : ''; // the stage is named under the line, as on the Orders card
   // the thin card of the Orders list: customer and product, a name at each end of the line, only the current stage named; order number, financing and agency on hover
   const fromTip = [L.plant, L.fin === 'summar' ? 'Summar' : 'Direct'].filter(Boolean).join(' · '), toTip = [L.client, L.customs_agency].filter(Boolean).join(' · ');
   return `<div class="oc thin ${late ? 'late' : ''}" data-order="${escapeHtml(L.order_number)}" onclick="openDetail('${L.order_number}')" style="cursor:pointer;">
     <div class="oc-tk p">${ocBox('DELIVERED', OC_ICO.down, ymdOf(dl), dl ? 'green' : '', c ? 'Day ' + c.d : '', '')}</div>
     <div class="oc-meta"><h3 title="${escapeHtml(L.order_number)}"><span class="nm">${escapeHtml(L.client || '—')}</span>${pill}</h3>
       <div class="sub" title="${escapeHtml(L.product || '')}">${escapeHtml(L.product || '—')}</div></div>
-    <div class="oc-route"><div class="oc-rl"><div class="end p" title="${escapeHtml(fromTip)}">${OC_ICO.pin}<span>${escapeHtml(L.plant || '—')}</span></div>${ocRibbonHtml(m) || '<div class="oc-lane"></div>'}<div class="end d" title="${escapeHtml(toTip)}">${OC_ICO.shield}<span>${escapeHtml(L.client || '—')}</span></div></div>
-      <div class="oc-money"><span class="o">OUT <b>${fmtMoney(mon.outPend)}</b></span><span class="i">IN <b>${fmtMoney(mon.inPend)}</b></span>${fee}</div></div>
+    <div class="oc-route"><div class="oc-rl"><div class="end p" title="${escapeHtml(fromTip)}">${OC_ICO.pin}<span>${escapeHtml(String(L.plant || '—').trim().split(/\s+/)[0])}</span></div>${ocRibbonHtml(m) || '<div class="oc-lane"></div>'}<div class="end d" title="${escapeHtml(toTip)}">${OC_ICO.shield}<span>${escapeHtml(L.customs_agency || 'Customs')}</span></div></div>
+      </div>
     <div class="oc-tk d">${ocBox(L.fin === 'summar' ? 'CUSTOMER PAYS' : 'DUE', OC_ICO.up, ymdOf(due), closed ? 'green' : late ? 'amber pulse' : '', closed ? 'Paid' : prRelDay(due), '')}</div>
   </div>`;
 }
