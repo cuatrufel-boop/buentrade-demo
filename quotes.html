@@ -2109,6 +2109,21 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rqcl .oc.thin .acts .qbucket-waiting-row-decline{white-space:nowrap;}
   .rqcl .oc.thin>.oc-tk{gap:0;} .rqcl .oc.thin .oc-sg span:not(.qtt):not(.tick){max-width:calc(100% + 4px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   @media(max-width:900px){.rqcl .oc.thin{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu lg end" "meta meta meta" "route route route" "act act act";gap:10px;}.rqcl .oc.thin>.oc-tk.p{grid-area:pu;}.rqcl .oc.thin .oc-box{width:104px;}.rqcl .oc.thin .lgx{grid-area:lg;justify-self:center;}.rqcl .oc.thin>.oc-tk.d{grid-area:end;}.rqcl .oc.thin .oc-meta{grid-area:meta;}.rqcl .oc.thin .oc-route{grid-area:route;}.rqcl .oc.thin .acts{grid-area:act;}}
+  /* the Send screen in the thin card (owner 2026-12-04, mockups/SEND-THIN.html) */
+  .rqcl.cl .oc.thin{display:grid;grid-template-columns:116px 100px minmax(0,270px) minmax(0,1fr) 116px auto;gap:16px;align-items:center;height:auto;min-height:76px;box-sizing:border-box;padding:8px 14px;border-radius:14px;margin:0 0 12px;}
+  .rqcl.cl .oc.thin>.oc-tk{gap:0;} .rqcl.cl .oc.thin .oc-box{width:116px;height:58px;box-sizing:border-box;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .rqcl.cl .oc.thin .oc-box .k{font-size:8px;letter-spacing:.12em;} .rqcl.cl .oc.thin .oc-box .d{font:600 19px/1.1 'Space Grotesk',sans-serif;margin:1px 0 0;white-space:nowrap;} .rqcl.cl .oc.thin .oc-box .m{font-size:8.5px;margin:0;line-height:1.2;}
+  .rqcl.cl .oc.thin .lgx{width:100px;height:58px;border-radius:10px;background:#fff;display:grid;grid-template-rows:100%;grid-template-columns:100%;place-items:center;overflow:hidden;color:#0A2547;font:700 22px 'Space Grotesk',sans-serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.7);}
+  .rqcl.cl .oc.thin .lgx img,.rqcl.cl .oc.thin .mini img{width:100%;height:100%;min-height:0;object-fit:contain;padding:3px;box-sizing:border-box;}
+  .rqcl.cl .oc.thin .lgx.num{background:rgba(90,170,255,.14);color:#cfe6ff;border:1px solid rgba(90,170,255,.45);}
+  .rqcl.cl .oc.thin .oc-meta{min-width:0;} .rqcl.cl .oc.thin .oc-meta h3{font-size:17px;margin:0;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;}
+  .rqcl.cl .oc.thin .oc-meta .sub{font-size:12.5px;margin:3px 0 0;} .rqcl.cl .oc.thin .oc-meta .oc-pill{font-size:9px;padding:1px 8px;margin-top:4px;}
+  .rqcl.cl .oc.thin .who{display:flex;gap:5px;align-items:center;margin-top:5px;} .rqcl.cl .oc.thin .who b{font:600 11px 'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  .rqcl.cl .oc.thin .mini{width:34px;height:22px;border-radius:5px;background:#fff;display:grid;grid-template-rows:100%;grid-template-columns:100%;place-items:center;overflow:hidden;color:#0A2547;font:700 10px 'Space Grotesk',sans-serif;}
+  .rqcl.cl .oc.thin .oc-route{margin:0;min-width:0;} .rqcl.cl .oc.thin .oc-rib{height:56px;gap:5px;margin:0 8px;align-items:center;}
+  .rqcl.cl .oc.thin .oc-sg{height:7px;} .rqcl.cl .oc.thin .oc-sg span:not(.qtt):not(.tick){top:11px;font-size:10px;line-height:1.2;white-space:normal;width:max-content;max-width:88px;overflow:visible;text-align:center;}
+  .rqcl.cl .oc.thin .sb{display:flex;gap:8px;margin:0;} .rqcl.cl .oc.thin .sb button{width:38px;height:34px;}
+    @media(max-width:900px){.rqcl.cl .oc.thin{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu lg end" "meta meta meta" "route route route" "act act act";gap:10px;}.rqcl.cl .oc.thin>.oc-tk.p{grid-area:pu;}.rqcl.cl .oc.thin .lgx{grid-area:lg;justify-self:center;}.rqcl.cl .oc.thin>.oc-tk.d{grid-area:end;}.rqcl.cl .oc.thin .oc-box{width:104px;}.rqcl.cl .oc.thin .oc-meta{grid-area:meta;}.rqcl.cl .oc.thin .oc-route{grid-area:route;}.rqcl.cl .oc.thin .sb{grid-area:act;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -5265,18 +5280,26 @@ function rqSendScreenHtml(c){
       : `<div class="oc-city"><div class="t">${I.pin}<b>${esc(g.pes ? rqPesosCityName(g.cu) : 'USD customer')}</b></div><small>${esc(g.names[0].split(' ')[0])}</small></div>`;
     const waOn = g.ids.some(id => { const cu = order.find(o => o.id === id); return cu && rqCanWhatsApp(cu, [pid]); }), emOn = g.ids.some(id => { const cu = order.find(o => o.id === id); return cu && rqCanEmail(cu, [pid]); });
     const ic = (on, ch, ico, t) => `<button type="button" class="${on ? 'on' : 'off'}" title="${on ? t : 'No ' + (ch === 'email' ? 'email' : 'WhatsApp') + ' on file'}" ${on ? `onclick="rqSendScreenGo('${ch}',${i})"` : 'disabled'}>${ico}</button>`;
-    return `<div class="oc${ch ? ' chg' : ''}"><div class="oc-tk p"><div class="oc-box"><div class="k">${I.up} PLANT COST</div><div class="d">$${f2(cost)}</div><div class="m">per lb · ${g.rows.length} brand${g.rows.length > 1 ? 's' : ''}</div></div>${who}</div>`
-      + `<div class="oc-meta"><span class="on">${!g.pes && ch && g.ids.length === 1 ? 'SPECIAL PRICE · ' : ''}${base ? 'SAME PRICE FOR ALL' : g.pes ? 'HIS OWN PRICE · PESOS' : 'HIS OWN PRICE · USD'}</span><h3><span>${esc(title)}${g.ids.length > 1 ? ' · ' + g.ids.length : ''}</span> ${ch ? `<span class="oc-pill stg act"><i></i>PRICE CHANGED ${delta(g)}</span>` : `<span class="oc-pill ok">${I.check} QT PRICE</span>`}</h3><div class="sub">${esc(rqProductName(pid))}</div>`
-      + `<div class="oc-route"><div class="oc-rl"><div class="oc-node o">${I.pin}</div>${rib}<div class="oc-node d">${I.shield}</div></div><div class="oc-nx">${ch ? '<span class="oc-np act"><i></i>NEXT · SEND WITH THIS PRICE</span>' : '<span class="oc-np ev"><i></i>SENT WITH THE QT PRICE</span>'}</div></div></div>`
-      + `<div class="oc-tk d"><div class="oc-box ${ch ? 'amber' : 'green'}"><div class="k">${I.down} SALE PRICE</div><div class="d">${esc(fmt(g, lo))}</div><div class="m">${ch ? 'changed' : 'from the QT'}</div></div><div class="sb"><button type="button" class="ed" title="Change the price" onclick="rqSpecOpen(event,${i})">${I.pen}</button>${ic(waOn, 'whatsapp', I.wa, 'WhatsApp — you see it first')}${ic(emOn, 'email', I.mail, 'Email — you see it first')}</div></div></div>`;
+    const members = g.ids.map(id => order.find(o => o.id === id)).filter(Boolean);
+    const lg = (cu, cls) => `<span class="${cls}">${cu && cu.logo_url ? `<img src="${esc(cu.logo_url)}" alt="">` : esc(String((cu && cu.trade_name) || '?').trim().charAt(0))}</span>`;
+    const tile = g.ids.length > 1 ? `<span class="lgx num" title="${esc(g.names.join(', '))}">${g.ids.length}</span>` : lg(members[0], 'lgx');
+    const sub = g.ids.length > 1 ? `<div class="who" title="${esc(g.names.join(', '))}">${members.slice(0, 5).map(cu => lg(cu, 'mini')).join('')}${members.length > 5 ? `<b>+${members.length - 5}</b>` : ''}</div>` : `<div class="sub">${esc(g.pes ? rqPesosCityName(g.cu) : 'USD')}</div>`;
+    return `<div class="oc thin${ch ? ' chg' : ''}"><div class="oc-tk p"><div class="oc-box"><div class="k">${I.up} PLANT COST</div><div class="d">$${f2(cost)}</div><div class="m">per lb</div></div></div>${tile}`
+      + `<div class="oc-meta" title="${!g.pes && ch && g.ids.length === 1 ? 'SPECIAL PRICE · ' : ''}${base ? 'SAME PRICE FOR ALL' : g.pes ? 'HIS OWN PRICE · PESOS' : 'HIS OWN PRICE · USD'}"><h3><span>${esc(title)}${g.ids.length > 1 ? ' · ' + g.ids.length : ''}</span></h3>${ch ? `<span class="oc-pill stg act"><i></i>PRICE CHANGED ${delta(g)}</span>` : sub}</div>`
+      + `<div class="oc-route">${rib}</div>`
+      + `<div class="oc-tk d"><div class="oc-box ${ch ? 'amber' : 'green'}"><div class="k">${I.down} SALE PRICE</div><div class="d">${esc(fmt(g, lo))}</div><div class="m">${ch ? 'changed' : 'from the QT'}</div></div></div>`
+      + `<div class="sb"><button type="button" class="ed" title="Change the price" onclick="rqSpecOpen(event,${i})">${I.pen}</button>${ic(waOn, 'whatsapp', I.wa, 'WhatsApp — you see it first')}${ic(emOn, 'email', I.mail, 'Email — you see it first')}</div></div>`;
   };
   // a pesos customer marked whose own QT is not confirmed: his card says so and its step opens HIS pesos QT
   const noCard = cu => {
     const firstLacking = live.find(r => !rqPesosConfirmation(r.plant.id, pid, cu.id)), nm = String(cu.trade_name).trim();
     if (!isPes(cu) || !firstLacking) return '';
-    return `<div class="oc no"><div class="oc-tk p"><div class="oc-box"><div class="k">${I.up} PLANT COST</div><div class="d">$${f2(Math.min(...live.map(r => Number(r.price))))}</div><div class="m">per lb · ${live.length} brand${live.length > 1 ? 's' : ''}</div></div><div class="oc-city"><div class="t">${I.pin}<b>${esc(rqPesosCityName(cu))}</b></div><small>${esc(nm.split(' ')[0])}</small></div></div>`
-      + `<div class="oc-meta"><span class="on">HIS OWN PRICE · PESOS</span><h3><span>${esc(nm)}</span> <span class="oc-pill stg act"><i></i>NEEDS HIS QT</span></h3><div class="sub">${esc(rqProductName(pid))}</div><div class="oc-route"><div class="oc-rl"><div class="oc-node o">${I.pin}</div><div class="oc-rib" style="--n:1"><div class="oc-sg a" data-tip="Open his pesos QT and confirm" onclick="rqBrandOpenPesos('${pid}','${firstLacking.plant.id}','${cu.id}')"><span>${esc(firstLacking.plant.name.trim().split(' ')[0])} · not confirmed</span></div></div><div class="oc-node d">${I.shield}</div></div><div class="oc-nx"><span class="oc-np act"><i></i>NEXT · OPEN HIS PESOS QT</span></div></div></div>`
-      + `<div class="oc-tk d"><div class="oc-box shade"><div class="k">${I.down} SALE PRICE</div><div class="d">—</div><div class="m">not confirmed</div></div><div class="sb"><button type="button" class="off" disabled title="Confirm his pesos price in his QT first">${I.pen}</button><button type="button" class="off" disabled>${I.wa}</button><button type="button" class="off" disabled>${I.mail}</button></div></div></div>`;
+    return `<div class="oc thin no"><div class="oc-tk p"><div class="oc-box"><div class="k">${I.up} PLANT COST</div><div class="d">$${f2(Math.min(...live.map(r => Number(r.price))))}</div><div class="m">per lb</div></div></div>`
+      + `<span class="lgx">${cu.logo_url ? `<img src="${esc(cu.logo_url)}" alt="">` : esc(nm.charAt(0))}</span>`
+      + `<div class="oc-meta"><h3><span>${esc(nm)}</span></h3><span class="oc-pill stg act"><i></i>NEEDS HIS QT</span></div>`
+      + `<div class="oc-route"><div class="oc-rib" style="--n:1"><div class="oc-sg a" data-tip="Open his pesos QT and confirm" onclick="rqBrandOpenPesos('${pid}','${firstLacking.plant.id}','${cu.id}')"><span>Open his QT</span></div></div></div>`
+      + `<div class="oc-tk d"><div class="oc-box shade"><div class="k">${I.down} SALE PRICE</div><div class="d">—</div><div class="m">not confirmed</div></div></div>`
+      + `<div class="sb"><button type="button" class="off" disabled title="Confirm his pesos price in his QT first">${I.pen}</button><button type="button" class="off" disabled>${I.wa}</button><button type="button" class="off" disabled>${I.mail}</button></div></div>`;
   };
   const noHtml = noCs.map(noCard).join('');
   // what goes out and what does not, with the reason — before anything is sent
@@ -5290,8 +5313,13 @@ function rqSendScreenHtml(c){
     return `<span class="chip no">${nm} — ${isPes(cu) ? 'his pesos price is not confirmed in his QT' : 'no USD price confirmed in its QT'}</span>`;
   }).join('');
   const nGo = goCs.length, nWa = goCs.filter(cu => rqCanWhatsApp(cu, [pid])).length, nEm = goCs.filter(cu => rqCanEmail(cu, [pid])).length;
-  const bar = `<div class="rqcl-out"><div class="row"><span class="lab">Goes out</span>${goRow || '<span class="muted">nothing is ready to go</span>'}</div>${noRow ? `<div class="row"><span class="lab no">Does not go</span>${noRow}</div>` : ''}`
-    + `<div class="btns"><button type="button" ${nWa ? '' : 'disabled'} onclick="rqSendScreenGo('whatsapp')">WhatsApp · ${nWa}</button><button type="button" ${nEm ? '' : 'disabled'} onclick="rqSendScreenGo('email')">Email · ${nEm}</button><button type="button" class="alt" ${nGo ? '' : 'disabled'} onclick="rqSendScreenGo('both')">Both</button></div></div>`;
+  // who does not go: one chip per reason (names on hover); a customer who already has the price keeps his own chip with "Send again"
+  const waitingWhy = new Map();
+  noCs.filter(cu => !hasAll(cu)).forEach(cu => { const why = isPes(cu) ? 'pesos price not confirmed' : 'USD price not confirmed'; if (!waitingWhy.has(why)) waitingWhy.set(why, []); waitingWhy.get(why).push(String(cu.trade_name).trim()); });
+  const noShort = noCs.filter(cu => hasAll(cu)).map(cu => { const mine = hasAll(cu), d = mine.map(r => ((rqSheetState.sentByCustomer[cu.id] || {})[r.plant.id + '|' + pid]) || '').filter(Boolean).sort().pop(); return `<span class="chip no" title="${esc(String(cu.trade_name).trim())} — already has this price${d ? ' (sent ' + esc(rqFmtDate(String(d).slice(0, 10))) + ')' : ''}">${esc(String(cu.trade_name).trim())} · has it${d ? ' ' + esc(rqFmtDate(String(d).slice(0, 10))) : ''} <button type="button" class="again" onclick="rqSendAgainTo('${cu.id}')" title="Send it to him again, on purpose">Send again</button></span>`; }).join('')
+    + [...waitingWhy].map(([why, names]) => `<span class="chip no" title="${esc(names.join(', '))} — ${why === 'pesos price not confirmed' ? 'his pesos price is not confirmed in his QT' : 'no USD price confirmed in its QT'}">${names.length === 1 ? esc(names[0]) : names.length + ' customers'} · ${why}</span>`).join('');
+  const bar = `<div class="rqcl-out">${noShort ? `<div class="row"><span class="lab no">Does not go</span>${noShort}</div>` : ''}`
+    + `<div class="btns" title="Goes out: ${esc(cards.map(g => (g.pes ? 'Pesos · ' + g.names[0] : changed(g) ? 'Special · ' + g.names.join(', ') : 'USD table · ' + g.ids.length + ' customers') + ' · ' + prs(g)).join(' | '))}"><button type="button" ${nWa ? '' : 'disabled'} onclick="rqSendScreenGo('whatsapp')">WhatsApp · ${nWa}</button><button type="button" ${nEm ? '' : 'disabled'} onclick="rqSendScreenGo('email')">Email · ${nEm}</button><button type="button" class="alt" ${nGo ? '' : 'disabled'} onclick="rqSendScreenGo('both')">Both</button></div></div>`;
   // the pencil: the brands of the card with − / + by one centavo; on the USD card "For": all of them or ONE customer
   let pop = '';
   if (rqSpecPop && rqSendCards[rqSpecPop.idx]) {
