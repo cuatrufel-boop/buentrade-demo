@@ -1610,7 +1610,8 @@ function steps(L){
       total = Math.round((r.reduce((n, x) => n + Number(x.amount), 0) + left) * 100) / 100;
       note = `Invoice − Summar’s 90% − factoring fee ${fmtMoney(factoring)} (${d} days)`;
     }
-    add('rem', 'in', 'here', 'Summar remanente', 'Summar', RECEIPT_ICON, total, delivery, r.some(x => x.settles), note, r);
+    // once the balance came, what is left arrives when the customer pays, not at delivery
+    add('rem', 'in', 'here', 'Summar remanente', 'Summar', RECEIPT_ICON, total, r.length && !r.some(x => x.settles) ? clientDue : delivery, r.some(x => x.settles), note, r);
     const cps = recordsFor(L, 'client_paid_summar'), sDue = delivery ? addDays(delivery, COLLECT_FROM_DAY) : null;
     add('client', 'watch', 'here', 'Client pays Summar', L.client, RECEIPT_ICON, L.sale, sDue, cps.length > 0, 'Summar collects · after day 30 each day costs us ' + fmtMoney(summarPerDay(L)), cps);
   } else {
@@ -1760,8 +1761,12 @@ const MONO = "font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular
 function moneyItems(L){
   const order = ['plant', 'gap', 'customs', 'freight', 'rem', 'client'];
   const lab = x => ({ plant: 'Plant', gap: 'Wire to Summar', customs: 'Customs', freight: 'Carrier', rem: 'Summar remanente', client: L.fin === 'summar' ? 'Customer → Summar' : 'Customer' })[x.key] || x.label;
-  return steps(L).filter(x => x.dir !== 'info').sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)).map(x => { const paid = x.done;
-    return { x, label: lab(x), who: x.who, amt: paid && x.recs.length ? x.recorded : x.amount, paid, d: paid ? paidOn(x) : x.due, late: !paid && x.due && x.due < TODAY, where: x.where, dir: x.dir }; });
+  return steps(L).filter(x => x.dir !== 'info').sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)).flatMap(x => { const paid = x.done;
+    const row = { x, label: lab(x), who: x.who, amt: paid && x.recs.length ? x.recorded : x.amount, paid, d: paid ? paidOn(x) : x.due, late: !paid && x.due && x.due < TODAY, where: x.where, dir: x.dir };
+    // what Summar already returned at delivery is its own line, so the money received is never out of sight
+    if (x.key !== 'rem' || paid || !x.recs.length) return [row];
+    const came = day(x.recs.map(r => String(r.bank_entry_date)).sort()[0]);
+    return [{ x, label: 'Summar Balance', who: x.who, amt: x.recorded, paid: true, d: came, late: false, where: x.where, dir: x.dir }, row]; });
 }
 function moneyTable(L){
   const ms = moneyItems(L), sumDir = d => ms.filter(m => m.dir === d).reduce((n, m) => n + (m.amt || 0), 0);
