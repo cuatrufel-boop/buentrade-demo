@@ -2409,6 +2409,11 @@ async function prMailDoc(i){
     showToast('Document sent', name);
   } catch (e) { if (!e.cancelled) showToast('Document not sent', e.message, true); }
 }
+function carrierSplit(L){
+  const extra = [...chargesFor(L, 'freight').map(r => [r.name, r.amount]), ...surchargesFor(L, 'freight').map(r => [r.cost_type, r.amount])];
+  if (!extra.length || !L.freight) return '';
+  return `<div class="oj-note">${[['Freight', L.freight.rate], ...extra].map(([n, a]) => `${escapeHtml(n)} ${fmtMoney(Number(a))}`).join(' · ')}</div>`;
+}
 // the documents each cube carries
 function prDocsFor(L, s){
   const inv = k => { const i = invoiceFor(L, k); return i && i.file_url ? [{ name: `Invoice ${i.invoice_number || ''}.pdf`.replace(' .', '.'), url: i.file_url }] : []; };
@@ -2433,7 +2438,8 @@ function prWorkflowHtml(L, fl){
     const lastRec = s.key === 'rem' && s.done && s.x.recs && s.x.recs.length ? s.x.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))).pop() : null; // the last payment shows its own record, the balance has its own cube
     const mp = s.key === 'margin' ? profitOf(L) : null;
     const amtV = s.key === 'balance' ? (s.done ? s.amt : null) : s.key === 'margin' ? (mp ? mp.profit : null) : lastRec ? Number(lastRec.amount) : s.x && s.x.amount != null ? ((s.done && s.x.recs && s.x.recs.length ? s.x.recorded : s.x.amount) || 0) : null;
-    const amt = amtV ? `<div class="pay-amt">${fmtMoney(amtV)}</div>` : '';
+    // the carrier's amount is told apart: the freight, and each charge it advanced by name (owner 2026-12-05: "4800 freight, 120 lumper fee que ellos pagaron cash")
+    const amt = amtV ? `<div class="pay-amt">${fmtMoney(amtV)}</div>` + (s.key === 'carrier' ? carrierSplit(L) : '') : '';
     const dueC = day(L.payment_due_date) || (cx && cx.due), lateC = dueC && dueC < TODAY;
     const pressure = s.key === 'client' && !s.done && dueC ? `<div class="oj-note pr-push" style="color:${lateC ? '#FF9C8A' : 'var(--amber)'};"><b>${escapeHtml(prRelDay(dueC))}</b>${c && c.per ? `<span>each day late costs ${fmtMoney(c.per)}</span>` : ''}</div>` : '';
     // at the end the interest is recalculated with the REAL days (Summar's fee: the base up to day 30, every day after it costs): the margin is the real one
