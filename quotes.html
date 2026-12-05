@@ -5117,7 +5117,7 @@ function rqCleanCardsHtml(c){
   const esc = escapeHtml, I = RQ_CL_ICO;
   const px = n => Number(n).toFixed(4).replace(/(\.\d\d)0+$/, '$1'), lb = n => '$' + px(n);
   const prodName = esc(String(rqProductName(pid) || '').toUpperCase());
-  const dayBox = d => { if (!d) return 'No date'; const dt = new Date(String(d).slice(0, 10) + 'T00:00:00'); return dt.toLocaleDateString('en-US', { month: 'short' }) + ' · ' + dt.toLocaleDateString('en-US', { weekday: 'short' }); };
+  const dayBox = d => { if (!d) return 'No date'; const dt = new Date(String(d).slice(0, 10) + 'T00:00:00'); return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + dt.toLocaleDateString('en-US', { weekday: 'short' }); };
   const lacks = (r, cu) => (typeof rqReqResendKeys !== 'undefined' && rqReqResendKeys.has(r.key)) || !r.sentTo.some(y => y.id === cu.id);
   // the bar of steps: a step is { k: label, full: its words, done, val, call, w: waiting (not clickable) }; the marker "QT" sits on the first step still to do (on the last one, with a tick, when all are done)
   const ribbon = segs => {
@@ -5154,7 +5154,7 @@ function rqCleanCardsHtml(c){
     });
     if (!segs.length) return;
     const rb = ribbon(segs), delivered = !!(r.link && r.link.freight_included), fresh = r.status === 'new' || r.status === 'proposed';
-    const arr = rqSheetArrival(sheet, r.plant.id), when = r.stale ? `old price from ${rqFmtDate(r.priceDate)}` : arr && arr.arrived_at ? rqFmtArrival(arr.arrived_at) : `price from ${rqFmtDate(r.priceDate)}`;
+    const arr = rqSheetArrival(sheet, r.plant.id), when = r.stale ? `price from ${rqFmtDate(r.priceDate)}` : arr && arr.arrived_at ? rqFmtArrival(arr.arrived_at) : `price from ${rqFmtDate(r.priceDate)}`;
     const sub = [delivered ? 'Delivered, freight included' : 'FOB' + (r.freight ? ', freight ' + esc(r.freight.label) : ', freight not included'), esc(when)].join(' · ');
     const emailOn = ready && usdT.some(cu => rqCanEmail(cu, [pid])), waOn = ready && usdT.some(cu => rqCanWhatsApp(cu, [pid]));
     const ic = (on, ch, ico, t) => `<button type="button" class="${on ? 'on' : ''}" title="${on ? t : ready ? 'No ' + (ch === 'email' ? 'email' : 'WhatsApp') + ' on file' : 'Confirm the price in its QT first'}" ${on ? `onclick="rqBrandSend('${ch}','${r.key}')"` : 'disabled'}>${ico}</button>`;
@@ -5169,9 +5169,9 @@ function rqCleanCardsHtml(c){
   // ----- an old price: ask the plant for an update, or confirm the old one on purpose in its QT -----
   stale.filter(r => !order.length || order.some(cu => !r.sentTo.some(y => y.id === cu.id))).forEach(r => {
     // the QT comes FIRST (and carries the "QT" marker): the first step of a card is the one a tap on the marker reaches (owner 2026-12-02: "el QT me lleva a messaging no al QT")
-    const rb = ribbon([{ k: 'Old price', full: 'Use the old price on purpose: its QT opens', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }, { k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update', msg: true }]);
-    cards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} OLD PRICE</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
-      sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · old price from ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · OPEN THE QT TO USE THE OLD PRICE'), right: shadeBox(I.down + ' SALE', 'Old price') }));
+    const rb = ribbon([{ k: rqFmtDate(r.priceDate), full: 'Use the price of ' + rqFmtDate(r.priceDate) + ' on purpose: its QT opens', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }, { k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update', msg: true }]);
+    cards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
+      sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · OPEN THE QT TO USE THE PRICE OF ' + esc(String(rqFmtDate(r.priceDate)).toUpperCase())), right: shadeBox(I.down + ' SALE', rqFmtDate(r.priceDate)) }));
   });
   // ----- the plants without a price: ask, ask for a load, remind, or waiting -----
   pending.forEach(r => {
@@ -7828,7 +7828,7 @@ function rqPalCardHtml(v, R){
   const best = priced.length ? Math.min(...(fresh.length ? fresh : priced).map(x => Number(x.r.current_price))) : null;
   const B = rqPalBuyersOf(v.id);
   return `<div class="rq-result-variant rqp${active ? ' picked' : ''}${v.id === rqPalHi ? ' hi' : ''}" data-key="${v.id}" onclick="rqToggleProductFilter('${v.id}')">
-    <div class="rqp-box ${fresh.length ? 'amber' : 'shade'}"><div class="k">BEST PRICE</div><div class="d">${best != null ? '$' + Number(best).toFixed(2) : '—'}</div><div class="m">${best != null ? (fresh.length ? 'per lb' : 'old') : (waiting ? 'waiting' : 'no price')}</div></div>
+    <div class="rqp-box ${fresh.length ? 'amber' : 'shade'}"><div class="k">BEST PRICE</div><div class="d">${best != null ? '$' + Number(best).toFixed(2) : '—'}</div><div class="m">${best != null ? (fresh.length ? 'per lb' : new Date(String((priced.find(x => Number(x.r.current_price) === best) || priced[0]).r.price_date || '').slice(0, 10) + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : (waiting ? 'waiting' : 'no price')}</div></div>
     <div class="rqp-meta"><h3>${rqPalHl(spec, R.qts)}</h3>${v.full_name_es ? `<div class="sub">${rqPalHl(v.full_name_es, R.qts)}</div>` : ''}</div>
     <div class="rqp-who">${B.slice(0, 5).map(rqPalAvatar).join('')}${B.length > 5 ? `<span class="rqp-n">+${B.length - 5}</span>` : ''}${B.length ? '' : `<span class="rqp-n">${rqPalBuyers.at ? 'no buyers yet' : '…'}</span>`}</div>
     <div class="rqp-box ${priced.length ? '' : 'shade'}"><div class="k">PLANTS</div><div class="d">${priced.length}</div><div class="m">with price</div></div>
