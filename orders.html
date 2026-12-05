@@ -954,6 +954,13 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   @media (max-width:1100px){
     #orderDetailBox.wf-road .oj-step .wf-act{min-width:150px;max-width:230px;}
   }
+  /* OWNER 2026-12-05: only the number or the amount on a card, no explaining sentence (read on hover of the card's state) */
+  #orderDetailBox.wf-road .wf-why{display:none !important;}
+  #orderDetailBox.wf-road .oj-step .wf-mid .wf-amt{font:700 20px 'IBM Plex Mono',monospace;color:#fff;}
+  #orderDetailBox.wf-road .wf-doc{display:contents;}
+  #orderDetailBox.wf-road .wf-doc .btn{width:40px;height:32px;display:inline-grid;place-items:center;border-radius:10px;padding:0 !important;}
+  #orderDetailBox.wf-road .wf-doc .btn svg{width:15px;height:15px;}
+  #orderDetailBox.wf-road .oj-step .oj-chip[title]{cursor:help;}
 }
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">

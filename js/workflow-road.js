@@ -1,7 +1,7 @@
 // THE WORKFLOW AS ROWS ON A ROAD (owner 2026-12-04, approved mock-up "M2 corregido": "sí, constrúyela" · "cuidala protegela").
 // ONLY HOW IT LOOKS. This file never decides a step, a state, a text or an action: it runs AFTER the Workflow is drawn by renderJourney and
 //   · lays the same cards one under another (the layout itself is the CSS in orders.html, <style id="wf-road-css">),
-//   · MOVES (never copies or rebuilds) the same buttons and texts: text in the middle, buttons in their own column,
+//   · MOVES (never copies or rebuilds) the same buttons and texts: numbers in the middle, buttons in their own column; sentences that only explain are read on hover,
 //   · draws the line with a walking person up to Pickup and, from there, a truck in the same round token.
 // If anything here fails, the Workflow is shown exactly as renderJourney drew it. Computers only (901px and wider): phones keep their layout.
 (function(){
@@ -24,6 +24,43 @@
     const mid = document.createElement('div'), act = document.createElement('div'); mid.className = 'wf-mid'; act.className = 'wf-act';
     [...body.children].forEach(c => (c.classList.contains('doc-row') && !c.querySelector('.doc-row-status') ? act : mid).appendChild(c));
     body.append(mid, act);
+  }
+
+  // ONLY WHAT MATTERS ON THE CARD (owner 2026-12-05: "solo era lo importante, el numero o el monto, no un texto explicativo"): the sentences that explain are not shown on the card;
+  // they stay in the page and are read by standing on the card's state (Done / Next / Waiting). Data is never hidden: the pick-up address, the crossing day and the tracking link stay.
+  const isData = n => /10\.5px/.test(n.getAttribute('style') || '') || /^\s*(Crossing |Tracking |\d{2}\/\d{2}\/\d{4})/.test(n.textContent);
+  function explain(step, sentences){
+    const chip = step && step.querySelector('.oj-chip'); if (!chip || !sentences.length) return;
+    chip.title = [chip.title].concat(sentences).filter(Boolean).join('\n');
+  }
+  function onlyWhatMatters(step){
+    const mid = step.querySelector('.wf-mid'), act = step.querySelector('.wf-act'); if (!mid || !act) return;
+    const why = [];
+    mid.querySelectorAll('.oj-note').forEach(note => {
+      if (note.classList.contains('wf-why') || isData(note)) return;
+      let text = note.textContent.replace(/\s+/g, ' ').trim();
+      // a sentence that carries a document (Summar's OK): the document stays, as an eye with the others
+      const link = note.querySelector('a[href]');
+      if (link){
+        text = text.replace(/\s*—\s*read\.?$/, '');
+        const holder = document.createElement('span'); holder.className = 'wf-doc'; holder.title = text;
+        link.classList.add('btn', 'secondary'); link.setAttribute('aria-label', holder.title); link.innerHTML = PREVIEW_ICON;
+        holder.appendChild(link); act.prepend(holder);
+      }
+      // the wire's amount is the number that matters: shown alone when it was only written inside the sentence
+      const money = text.match(/\$[\d,]+\.\d{2}(?= to wire)/);
+      if (money && !mid.querySelector('.pay-amt, .wf-amt')){ const a = document.createElement('div'); a.className = 'wf-amt'; a.textContent = money[0]; mid.prepend(a); }
+      note.classList.add('wf-why'); if (text) why.push(text);
+    });
+    explain(step, why);
+  }
+  // the note that sits under the cards (waiting for the proforma…) goes to the Proforma card's state the same way; it stays if it holds a button
+  function underNotes(spine, steps){
+    spine.querySelectorAll('.fd-send').forEach(n => {
+      if (n.querySelector('button, a, label, input')) return;
+      const proforma = steps.find(s => nameOf(s) === 'Proforma'); if (!proforma) return;
+      n.classList.add('wf-why'); explain(proforma, [n.textContent.replace(/\s+/g, ' ').trim()]);
+    });
   }
 
   function track(orderNumber, spine, steps, focus){
@@ -81,7 +118,8 @@
       const spine = body.querySelector('.oj-spine'); if (!spine) return;
       const steps = [...spine.querySelectorAll('.oj-step')]; if (!steps.length) return;
       box.classList.add('wf-road');
-      steps.forEach(s => { addIcon(s); arrange(s); });
+      steps.forEach(s => { addIcon(s); arrange(s); onlyWhatMatters(s); });
+      underNotes(spine, steps);
       const focus = steps.find(x => x.classList.contains('blinkcard')) || steps.find(x => x.classList.contains('now')) || steps.find(x => x.classList.contains('wait')) || steps[steps.length - 1];
       steps.forEach(s => s.classList.toggle('wf-cur', s === focus));
       spine.classList.toggle('wf-many', steps.length > 9);
