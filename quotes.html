@@ -2090,6 +2090,24 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   @media(max-width:900px){html body .rq-pal-plain #rq_pal_head .stats-row,html body .rq-pal-plain .rqp-bar{flex-direction:column;align-items:stretch;}
     html body .rq-pal-plain .rqp{grid-template-columns:104px minmax(0,1fr) 20px;} html body .rq-pal-plain .rqp-who,html body .rq-pal-plain .rqp .rqp-box:nth-of-type(4){display:none;}
     html body .rq-pal-plain .rqa-card{grid-template-columns:104px minmax(0,1fr) auto;} html body .rq-pal-plain .rqa-card .rq-pal-av,html body .rq-pal-plain .rqa-card .rqa-box:last-child,html body .rq-pal-plain .rqa-pl .rqa-np{display:none;}}
+  /* the product screen in the shared thin card (owner 2026-12-04, approved mockups/PRODUCT-THIN.html) */
+  .rqcl .oc.thin{display:grid;grid-template-columns:116px 100px minmax(0,250px) minmax(0,1fr) 116px 100px;gap:16px;align-items:center;height:auto;min-height:76px;box-sizing:border-box;padding:8px 14px;border-radius:14px;margin:0 0 12px;}
+  .rqcl .oc.thin .oc-box{width:116px;height:58px;box-sizing:border-box;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .rqcl .oc.thin .oc-box .k{font-size:8px;letter-spacing:.12em;} .rqcl .oc.thin .oc-box .d{font:600 19px/1.1 'Space Grotesk',sans-serif;margin:1px 0 0;} .rqcl .oc.thin .oc-box .m{font-size:8.5px;margin:0;line-height:1.2;white-space:nowrap;}
+  .rqcl .oc.thin .lgx{width:100px;height:58px;border-radius:10px;background:#fff;display:grid;grid-template-rows:100%;grid-template-columns:100%;place-items:center;overflow:hidden;color:#0A2547;font:700 22px 'Space Grotesk',sans-serif;box-shadow:0 8px 22px -10px rgba(0,0,0,.7);}
+  .rqcl .oc.thin .lgx img{width:100%;height:100%;min-height:0;object-fit:contain;padding:6px;box-sizing:border-box;}
+  .rqcl .oc.thin .oc-meta{min-width:0;} .rqcl .oc.thin .oc-meta h3{font-size:18px;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
+  .rqcl .oc.thin .oc-meta .sub{font-size:12px;line-height:1.3;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .rqcl .oc.thin .oc-route{margin:0;min-width:0;}
+  .rqcl .oc.thin .oc-rib{height:56px;gap:5px;margin:0 8px;align-items:center;}
+  .rqcl .oc.thin .oc-sg{height:7px;} .rqcl .oc.thin .oc-sg span:not(.qtt):not(.tick){top:12px;font-size:10px;}
+  .rqcl .oc.thin .oc-rt{width:30px;height:30px;top:-27px;border-width:2px;box-shadow:0 0 0 3px rgba(90,170,255,.18);}
+  .rqcl .oc.thin .oc-rt .qtt{position:static;transform:none;font-size:11px;margin:0;} .rqcl .oc.thin .oc-rt .qtt.ic{display:grid;place-items:center;} .rqcl .oc.thin .oc-rt svg{width:14px;height:14px;}
+  .rqcl .oc.thin .acts{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0;}
+  .rqcl .oc.thin .acts .sb{display:flex;gap:8px;} .rqcl .oc.thin .acts .sb button{width:38px;height:34px;}
+  .rqcl .oc.thin .acts .qbucket-waiting-row-decline{white-space:nowrap;}
+  .rqcl .oc.thin>.oc-tk{gap:0;} .rqcl .oc.thin .oc-sg span:not(.qtt):not(.tick){max-width:calc(100% + 4px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  @media(max-width:900px){.rqcl .oc.thin{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu lg end" "meta meta meta" "route route route" "act act act";gap:10px;}.rqcl .oc.thin>.oc-tk.p{grid-area:pu;}.rqcl .oc.thin .oc-box{width:104px;}.rqcl .oc.thin .lgx{grid-area:lg;justify-self:center;}.rqcl .oc.thin>.oc-tk.d{grid-area:end;}.rqcl .oc.thin .oc-meta{grid-area:meta;}.rqcl .oc.thin .oc-route{grid-area:route;}.rqcl .oc.thin .acts{grid-area:act;}}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -5106,7 +5124,16 @@ function rqCleanCardsHtml(c){
     return { all, cur, html: `<div class="oc-rib" style="--n:${segs.length}">${segs.map((s, j) => `<div class="oc-sg ${s.done ? 'd' : j === cur ? 'a' : s.w ? 'e' : ''}${s.w ? ' w' : ''}" data-tip="${esc(s.full + (s.done ? ' · ' + s.val + ' — open its QT again' : s.w ? '' : ' — ' + (s.act || 'open the QT')))}"${s.w ? '' : ` onclick="${s.call}"`}><span>${esc(s.k)}${s.done && s.val ? ' · ' + esc(s.val) : ''}</span>${j === mark ? trk : ''}</div>`).join('')}</div>` };
   };
   const city = r => r.city ? `<div class="oc-city"><div class="t">${I.pin}<b>${esc(r.city)}</b></div><small>${esc(r.plant.name.trim())}</small></div>` : `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`;
-  const card = o => `<div class="oc${o.allok ? ' allok' : ''}"><div class="oc-tk p">${o.left}${o.leftCity}</div><div class="oc-meta"><span class="on">${prodName}</span><h3${o.tip || ''}><span>${esc(o.name)}</span> ${o.pill}</h3><div class="sub">${o.sub}</div>${o.extra || ''}<div class="oc-route"><div class="oc-rl"><div class="oc-node o">${I.pin}</div>${o.rib}<div class="oc-node d">${I.shield}</div></div><div class="oc-nx">${o.nx}</div></div></div><div class="oc-tk d">${o.right}${o.rightCity || ''}${o.acts || ''}</div></div>`;
+  // THE THIN CARD (owner 2026-12-04, approved mockups/PRODUCT-THIN.html): plant price, plant logo, plant and city, the bar of steps, the sale box, its icons. The state, the next step and who receives it are on hover; nothing else changed.
+  const plain = t => String(t || '').replace(/<[^>]*>/g, '').trim();
+  const card = o => {
+    const plantOf = (typeof rqAllPlants !== 'undefined' && rqAllPlants || []).find(x => x.id === o.plantId) || {}, logo = plantOf.logo_url || plantOf.logo_url_dark;
+    const said = [plain(o.pill), plain(o.nx)].filter(Boolean).join(' · '), line = [o.cityTxt, o.sub].filter(Boolean).join(' · ');
+    return `<div class="oc thin${o.allok ? ' allok' : ''}"><div class="oc-tk p">${o.left}</div>
+      <div class="lgx" title="${esc(o.name)}">${logo ? `<img src="${esc(logo)}" alt="">` : esc(String(o.name).charAt(0))}</div>
+      <div class="oc-meta" title="${said}"><h3${o.tip || ''}><span>${esc(o.name)}</span></h3><div class="sub" title="${plain(line)}">${line}</div>${o.extra || ''}</div>
+      <div class="oc-route">${o.rib}</div><div class="oc-tk d" title="${plain(o.rightTxt)}">${o.right}</div><div class="acts">${o.acts || ''}</div></div>`;
+  };
   const pillAct = t => `<span class="oc-pill stg act"><i></i>${t}</span>`, nxAct = t => `<span class="oc-np act"><i></i>${t}</span>`, nxEv = t => `<span class="oc-np ev"><i></i>${t}</span>`;
   const shadeBox = (k, m) => `<div class="oc-box shade"><div class="k">${k}</div><div class="d">—</div><div class="m">${m}</div></div>`;
   const offSpec = r => `<button type="button" class="qbucket-waiting-row-decline" title="Doesn't produce it — never asked again" onclick="rqSheetDecline('${r.plant.id}','${r.pid}')">✕ Off-Spec</button>`;
@@ -5129,18 +5156,18 @@ function rqCleanCardsHtml(c){
     const emailOn = ready && usdT.some(cu => rqCanEmail(cu, [pid])), waOn = ready && usdT.some(cu => rqCanWhatsApp(cu, [pid]));
     const ic = (on, ch, ico, t) => `<button type="button" class="${on ? 'on' : ''}" title="${on ? t : ready ? 'No ' + (ch === 'email' ? 'email' : 'WhatsApp') + ' on file' : 'Confirm the price in its QT first'}" ${on ? `onclick="rqBrandSend('${ch}','${r.key}')"` : 'disabled'}>${ico}</button>`;
     readyN += segs.filter(s => s.done).length; readyLines += (emailOn || waOn) ? 1 : 0;
-    cards.push(card({ allok: rb.all, left: `<div class="oc-box ${rb.all ? 'green' : 'amber pulse'}"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), name: r.plant.name.trim(),
+    cards.push(card({ allok: rb.all, left: `<div class="oc-box ${rb.all ? 'green' : 'amber pulse'}"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(),
       pill: rb.all ? `<span class="oc-pill ok">${I.check} CONFIRMED</span>` : pillAct('NEEDS YOUR PRICE'), sub, extra: ansFor(r), rib: rb.html,
       nx: rb.all ? nxEv('READY · SENT WITH THE TABLE') : nxAct('NEXT · OPEN THE QT OF ' + esc(segs[rb.cur < 0 ? 0 : rb.cur].k.toUpperCase())),
       right: ready ? `<div class="oc-box green"><div class="k">${I.down} SALE</div><div class="d">${lb(r.calc.salePerLb)}</div><div class="m">Confirmed</div></div>` : `<div class="oc-box amber"><div class="k">${I.down} SALE</div><div class="d">—</div><div class="m">Not confirmed</div></div>`,
-      rightCity: `<div class="oc-city"><div class="t">${I.shield}<b>${usdAll.length} USD customers</b></div><small>+ ${order.filter(isPes).length} pesos</small></div>`,
+      rightTxt: `${usdAll.length} USD customers + ${order.filter(isPes).length} pesos`,
       acts: `<div class="sb">${ic(waOn, 'whatsapp', I.wa, 'Send this offer — WhatsApp (you see it first)')}${ic(emailOn, 'email', I.mail, 'Send this offer — email (you see it first)')}</div>` }));
   });
   // ----- an old price: ask the plant for an update, or confirm the old one on purpose in its QT -----
   stale.filter(r => !order.length || order.some(cu => !r.sentTo.some(y => y.id === cu.id))).forEach(r => {
     // the QT comes FIRST (and carries the "QT" marker): the first step of a card is the one a tap on the marker reaches (owner 2026-12-02: "el QT me lleva a messaging no al QT")
     const rb = ribbon([{ k: 'Old price', full: 'Use the old price on purpose: its QT opens', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }, { k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update', msg: true }]);
-    cards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} OLD PRICE</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
+    cards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} OLD PRICE</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
       sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · old price from ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · OPEN THE QT TO USE THE OLD PRICE'), right: shadeBox(I.down + ' SALE', 'Old price') }));
   });
   // ----- the plants without a price: ask, ask for a load, remind, or waiting -----
@@ -5150,8 +5177,8 @@ function rqCleanCardsHtml(c){
       : r.kind === 'na' ? { seg: { k: 'Ask for a load', full: 'Ask for a load', call: `rqSheetAskLoad('${r.plant.id}','${r.pid}')`, act: 'ask for a load', msg: true }, pill: 'N/A', nx: nxAct('NEXT · ASK FOR A LOAD') }
       : r.kind === 'waiting' ? { seg: { k: 'Waiting', full: 'Waiting for the plant\'s price', w: true, msg: true }, pill: 'WAITING FOR PRICE', nx: nxEv('WAITING · THE ANSWER COMES BACK THROUGH LIVE QUOTES') }
       : { seg: { k: 'Update', full: 'Ask the plant again', call: `rqSheetAsk(['${r.plant.id}'], true)`, act: 'ask the plant again', msg: true }, pill: 'NO REPLY', nx: nxAct('NEXT · ASK THE PLANT AGAIN') };
-    cards.push(card({ left: shadeBox(I.up + ' PLANT', 'No price'), leftCity: `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`, tip: rowTip(r, true), name: r.plant.name.trim(), pill: pillAct(st.pill), sub: line, extra: ansFor(r),
-      rib: ribbon([st.seg]).html, nx: st.nx, right: shadeBox(I.down + ' SALE', 'No price'), acts: `<div class="acts">${offSpec(r)}</div>` }));
+    cards.push(card({ left: shadeBox(I.up + ' PLANT', 'No price'), leftCity: `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`, tip: rowTip(r, true), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct(st.pill), sub: line, extra: ansFor(r),
+      rib: ribbon([st.seg]).html, nx: st.nx, right: shadeBox(I.down + ' SALE', 'No price'), acts: offSpec(r) }));
   });
   // ----- the send bar: the same Email / WhatsApp / both of "Send the table" (rqRequestSend), to the customers marked -----
   const tickedN = order.filter(cu => rqReqSel.ids && rqReqSel.ids.has(cu.id)).length, allTicked = order.length > 0 && tickedN === order.length;
