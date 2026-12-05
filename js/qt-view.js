@@ -49,6 +49,9 @@
     const cols = $('profitCols'), status = $('fxRateStatusText');
     root.classList.toggle('qt-pesos', !!$('rq_pesos_only_css'));
     root.classList.toggle('qt-split', !!(cols && cols.classList.contains('split')) && !$('rq_pesos_only_css'));
+    // no plant / customer buttons (a won offer, a read-only view, Quotes): each block sits centred over its card
+    const shown = (id) => { const e = $(id); return !!(e && e.getClientRects().length); };
+    root.classList.toggle('qt-nobtns', !shown('negoQbLeft') && !shown('negoQbRight'));
     root.classList.toggle('qt-fx-ok', !!(status && /✓/.test(status.textContent))); // the "today, rounded up ✓" line hides; any warning stays in sight
   }
   function fit(){
