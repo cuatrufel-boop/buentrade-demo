@@ -255,7 +255,8 @@ function rqPesosApplyView(win, amount, cur){
   if (!doc.getElementById('rq_pesos_only_css')){ const st = doc.createElement('style'); st.id = 'rq_pesos_only_css'; st.textContent = RQ_PESOS_VIEW_CSS; doc.head.appendChild(st); }
   // top bar balanced around Confirm Price: Terms on one side, Exchange Rate + Finance Cost on the other (with the Mexico chip out of sight the left side was twice as long)
   const fxWrap = doc.getElementById('qbMxFxWrap'), rightCell = doc.querySelector('#qbBar > div[style*="grid-column:3"]');
-  if (fxWrap && rightCell && fxWrap.parentNode !== rightCell) rightCell.insertBefore(fxWrap, rightCell.firstChild);
+  const oneScreen = doc.documentElement.classList.contains('qt-view'); // computers: the Exchange Rate stays in the middle, over the button (owner 2026-12-05)
+  if (!oneScreen && fxWrap && rightCell && fxWrap.parentNode !== rightCell) rightCell.insertBefore(fxWrap, rightCell.firstChild);
   rqPesosWatch(win); // the Profitability follows the destination numbers (see rqPesosMirror)
   const anchor = doc.getElementById('mexicanFreightField'), hint = doc.getElementById('freightMxUsdHint');
   let box = doc.getElementById('pt_freight_usd');
@@ -320,7 +321,7 @@ function rqPesosRemoveView(win){
   if (anchor) anchor.style.setProperty('display', 'none'); // a dollar quote has no Mexican freight box
   if (hint) hint.style.removeProperty('display');
   const fxWrap = d.getElementById('qbMxFxWrap'), leftCell = d.querySelector('#qbBar > div[style*="grid-column:1"]');
-  if (fxWrap && leftCell && fxWrap.parentNode !== leftCell) leftCell.appendChild(fxWrap);
+  if (!d.documentElement.classList.contains('qt-view') && fxWrap && leftCell && fxWrap.parentNode !== leftCell) leftCell.appendChild(fxWrap);
   const sec = d.querySelector('.profit-col .section-label'); if (sec) sec.textContent = 'Border (USD)';
   const lb = d.getElementById('outProfitLb'); if (lb && lb.previousElementSibling) lb.previousElementSibling.textContent = 'Profit / Lb';
 }

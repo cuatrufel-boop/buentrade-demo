@@ -481,6 +481,7 @@
   .tt-overlay-close:active{transform:scale(.94);}
   .tt-overlay-close:focus-visible{outline:2px solid #5AAAFF;outline-offset:2px;}
 </style>
+<link rel="stylesheet" href="css/qt-view.css">
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
 <body data-bt-skip-fields>
@@ -747,7 +748,7 @@ if (FIREBASE_READY) {
          it is shown (negoInit removes the class). -->
     <div id="qbBar" class="qb-centered" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%;overflow-x:auto;">
 
-    <div style="grid-column:1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:8px;min-width:0;">
+    <div class="qb-side-l" style="grid-column:1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:8px;min-width:0;">
 <div id="negoQbLeft" style="display:none;align-items:center;gap:8px;flex-shrink:0;">
         <span style="font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.12em;font-weight:800;">Plant</span>
         <button onclick="negoSendToPlant('email')" title="Email Plant" style="background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:8px;width:32px;height:32px;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
@@ -809,10 +810,13 @@ if (FIREBASE_READY) {
 
     <!-- Real ask 2026-09-26: Quotes' "Confirm Price" sits in this same middle slot (was in the overlay header). Shown only
          when quotes.html embeds this with confirmPrice=1; calls back into quotes.html (rqConfirmPriceFromTool). -->
+    <!-- The middle of the bar (owner 2026-12-05, mock-up "E3"): on computers js/qt-view.js brings the Exchange Rate here, over the button. On phones this wrapper is not there for layout (display:contents). -->
+    <div id="qbMid" style="display:contents;">
     <button id="qbConfirmPriceBtn" class="wa-btn" onclick="window.parent.rqConfirmPriceFromTool && window.parent.rqConfirmPriceFromTool()" title="Saves this price and closes the calculator" style="grid-column:2;display:none;height:32px;padding:0 16px;font-size:12.5px;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap;">✓ Confirm Price</button>
     <button id="negoCreateOrderBtn" class="wa-btn" onclick="negoSaveDefinitive()" title="Creates the PO/SO/FO and marks this offer won" style="grid-column:2;display:none;height:32px;padding:0 16px;font-size:12.5px;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap;">✓ Create Order</button>
+    </div>
 
-    <div style="grid-column:3;display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:8px;min-width:0;">
+    <div class="qb-side-r" style="grid-column:3;display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:8px;min-width:0;">
 
     <div class="qb-group">
       <div class="qb-group-label">Finance Cost</div>
@@ -3573,5 +3577,6 @@ async function negoSaveDefinitive(overrideCreditCheck, confirmedDeliveryDate, ca
     </div>
   </div>
 </div>
+<script src="js/qt-view.js"></script>
 </body>
 </html>
