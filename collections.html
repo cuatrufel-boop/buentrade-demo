@@ -1731,16 +1731,28 @@ function clock(L){
   return { d, lvl: dl != null && dl < 0 ? 'red' : dl != null && dl <= 7 ? 'amber' : 'ok', fee: p ? p.finance : 0, per, max: Math.max(termDays + 10, d + 2), marks: [[termDays, 'Due']], short: `Day ${d}` };
 }
 const clockBadge = c => !c ? '—' : `<span class="payment-badge ${c.done ? 'ok' : c.lvl === 'red' ? 'overdue' : c.lvl === 'amber' ? 'due-soon' : 'active'}">${c.short}</span>`;
+// WHAT HAPPENED AND WHEN, on the bar of days (owner 2026-12-05: "aquí debe marcar qué pasó y en qué fecha"): the steps already done and the providers' invoices that came in
+function happened(L){
+  const done = flow(L).f.filter(s => s.done && s.date && s.key !== 'margin').map(s => ({ t: s.label, d: s.date }));
+  const came = [['freight', 'Carrier invoice'], ['customs', 'Customs invoice']].map(([k, t]) => { const i = invoiceFor(L, k); return i && i.created_at ? { t, d: day(i.created_at) } : null; }).filter(Boolean);
+  return [...done, ...came].sort((a, b) => a.d - b.d);
+}
 function clockBand(L){
   const c = clock(L); if (!c || c.done) return '';
   const pct = v => Math.min(100, v / c.max * 100);
+  const start = day(L.delivered_at), at = d => pct(Math.max(0, Math.round((d - start) / 86400000)));
+  const events = start ? happened(L) : [];
+  const dots = events.map(e => `<div style="position:absolute;left:${at(e.d)}%;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#3FCB7E;border:2px solid #0f1f33;"></div>`).join('');
+  const names = events.map((e, i) => `<div style="position:absolute;left:${at(e.d)}%;top:${(i % 3) * 16}px;font-size:11px;white-space:nowrap;color:var(--ink);${at(e.d) > 75 ? 'transform:translateX(-100%);' : ''}"><b style="color:#3FCB7E;">${fmtDateStr(e.d)}</b> ${escapeHtml(e.t)}</div>`).join('');
   return `<div class="load-next-action" style="display:block;border-color:${c.lvl === 'red' ? 'rgba(196,67,46,.7)' : c.lvl === 'amber' ? 'rgba(232,181,76,.6)' : 'var(--line)'};${c.lvl === 'red' ? 'background:rgba(196,67,46,.1);' : ''}">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;">
       <div><div class="load-next-action-eyebrow">Since delivery</div><div style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:${LVL[c.lvl]};">Day ${c.d}</div></div>
       <div style="text-align:right;"><div class="load-next-action-eyebrow">${L.fin === 'summar' ? 'Summar fee so far' : 'Interest so far'}</div><div class="mono" style="font-size:22px;font-weight:700;color:${LVL[c.lvl]};">${fmtMoney(c.fee)}</div><div class="muted" style="font-size:11.5px;">${c.lvl === 'red' ? `+${fmtMoney(c.per)} every day` : `+${fmtMoney(c.per)}/day${L.fin === 'summar' ? ' from day 30' : ''}`}</div></div></div>
-    <div style="position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:22px 0 18px;">
+    <div class="pr-happened" style="position:relative;height:48px;margin-top:10px;">${names}</div>
+    <div style="position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:8px 0 18px;">
       <div style="position:absolute;left:0;top:0;bottom:0;width:${pct(c.d)}%;border-radius:99px;background:${LVL[c.lvl]};"></div>
-      ${c.marks.map(([v, t], i) => `<div style="position:absolute;left:${pct(v)}%;top:-5px;width:2px;height:18px;background:var(--ink-soft);"></div><div class="muted" style="position:absolute;left:${pct(v)}%;top:15px;transform:translateX(${c.marks.length > 1 ? (i ? '6px' : 'calc(-100% - 6px)') : '-50%'});font-size:10.5px;white-space:nowrap;">${t} · day ${v}</div>`).join('')}
+      ${dots}
+      ${c.marks.map(([v, t], i) => `<div style="position:absolute;left:${pct(v)}%;top:-5px;width:2px;height:18px;background:var(--ink-soft);"></div><div class="muted" style="position:absolute;left:${pct(v)}%;top:15px;transform:translateX(${c.marks.length > 1 ? (i ? '6px' : 'calc(-100% - 6px)') : '-50%'});font-size:10.5px;white-space:nowrap;">${t} · day ${v}${start ? ' · ' + fmtDateStr(addDays(start, v)) : ''}</div>`).join('')}
     </div></div>`;
 }
 // Orders' ring + phases + phase row, over this flow's steps
@@ -1870,7 +1882,7 @@ function renderDetail(){
   const fl = flow(L);
   document.getElementById('orderDetailTitle').innerHTML = `<span class="wf-word">Pay &amp; <span>Receive</span></span>`;
   const box = document.getElementById('orderDetailBox'); box.style.maxWidth = '1180px';
-  box.innerHTML = `<div class="pr-flowtop">${clockBand(L)}</div>` + prWorkflowHtml(L, fl) + prMapHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
+  box.innerHTML = `<div class="pr-flowtop">${clockBand(L)}</div>` + prWorkflowHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
   prBaton(L.order_number);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(L.order_number); // looks only: the same rows on the road as the Workflow of Orders
 }
@@ -2450,7 +2462,9 @@ function prWorkflowHtml(L, fl){
     const sdM = s.key === 'margin' && L.fin === 'summar' ? summarDays(L) : null;
     const lateD = sdM ? (sdM.real ? Math.max(0, sdM.days - 30) : Math.max(0, (sdM.soFar || 0) - 30)) : 0; // late = days past 30 that really happened, never the planned ones
     const feeNote = sdM && mp ? `<div class="oj-note">Summar fee ${fmtMoney(mp.finance)} · ${sdM.real ? sdM.days + ' days' : 'plan ' + sdM.days + ' days'}${lateD ? ` · ${lateD} late` : ''}</div>` : '';
-    const mnote = s.key === 'margin' && mp ? `<div class="oj-note">${s.done ? 'Final margin' : 'Expected · closes when all is paid'}</div>${feeNote}` : '';
+    const plan = s.key === 'margin' && mp ? qtPlanMargin(L) : null, diff = plan != null ? Math.round((mp.profit - plan) * 100) / 100 : null;
+    const planNote = plan != null ? `<div class="oj-note">QT planned ${fmtMoney(plan)} · ${diff >= 0 ? '+' : '−'}${fmtMoney(Math.abs(diff))}</div>` : '';
+    const mnote = s.key === 'margin' && mp ? `<div class="oj-note">${s.done ? 'Final margin' : 'Expected · closes when all is paid'}</div>${feeNote}${planNote}` : '';
     const eyes = prDocBtns(prDocsFor(L, s)); // the documents of the cube, filed by the mail readers or by hand: one eye and one green e-mail each
     // where a cube that joins a bill and a payment stands, in one plain line; an e-mail that COMES carries its action: while it has not arrived the cube waits for it, blinking, and the reader fills the cube when it does
     // every cube of money going OUT acts at the bank, every e-mail going OUT is the green blinking logo
