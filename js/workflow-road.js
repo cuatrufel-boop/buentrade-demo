@@ -13,7 +13,7 @@
   const nameOf = el => ((el.querySelector('.oj-jh .nm-full') || el.querySelector('.oj-jh .nm') || {}).textContent || '').trim();
   // PAY & RECEIVE wears the same rows (owner 2026-12-05: "despliega mismo diseño en pay and receive"): its own icons, and the traveller is the truck (the load is already delivered)
   const isPay = el => !!el.closest('.prwf');
-  const payIcon = name => ({ Customs: OC_ICO.shield, 'Summar Balance': RECEIPT_ICON, Collect: EMAIL_ICON_PR, 'Client Paid Summar': MONEY_ICON, 'Pay Carrier': OC_ICO.truck, 'Summar Last Payment': RECEIPT_ICON, Margin: MONEY_ICON })[name] || MONEY_ICON;
+  const payIcon = name => ({ Customs: OC_ICO.shield, 'Factoring Advance': RECEIPT_ICON, Collect: EMAIL_ICON_PR, 'Client Paid Summar': MONEY_ICON, 'Pay Carrier': OC_ICO.truck, 'Factoring Closing Payment': RECEIPT_ICON, Margin: MONEY_ICON })[name] || MONEY_ICON;
   const truckIcon = () => (typeof STEP_ICONS !== 'undefined' ? STEP_ICONS.picked_up : OC_ICO.truck);
   const iconFor = name => ({ Orders: DOC_ICON, 'Sales Confirmation': SIGN_ICON, Proforma: CLIP_ICON, Wire: MONEY_ICON, Release: STEP_ICONS.pending_pickup, Appointment: PIN_ICON, Pickup: STEP_ICONS.picked_up, Customs: CUSTOMS_ICON, Invoice: RECEIPT_ICON })[name] || DOC_ICON;
 

@@ -1462,11 +1462,11 @@ function flow(L){
   if (freight) f.push({ key: 'freight_bill', label: 'Freight Bill', icon: TRUCK_ICON, x: freight, done: !!fc || freight.done, date: fc ? day(fc.done_at) : null });
   // owner 2026-11-28, the flow of 1002 in time: Summar's BALANCE comes first (the Avance e-mail, e.g. 24-nov), the customer pays Summar by its due date, and Summar's LAST payment arrives after that; the Margin closes the load
   const recsByDay = rem && rem.recs ? rem.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))) : [];
-  if (rem) f.push({ key: 'balance', label: 'Summar Balance', icon: RECEIPT_ICON, x: rem, done: recsByDay.length > 0, date: recsByDay.length ? day(recsByDay[0].bank_entry_date) : null, amt: recsByDay.length ? Number(recsByDay[0].amount) : null });
+  if (rem) f.push({ key: 'balance', label: 'Factoring Advance', icon: RECEIPT_ICON, x: rem, done: recsByDay.length > 0, date: recsByDay.length ? day(recsByDay[0].bank_entry_date) : null, amt: recsByDay.length ? Number(recsByDay[0].amount) : null });
   f.push({ key: 'reminder', label: 'Collect', icon: EMAIL_ICON_PR, x: client, done: !!rs || client.done, date: rs ? day(rs.done_at) : collectOn, from: collectOn });
   f.push({ key: 'client', label: L.fin === 'summar' ? 'Client Paid Summar' : 'Customer Paid', icon: MONEY_ICON, x: client, done: client.done, date: client.done ? recDate(client) : (day(L.payment_due_date) || client.due) }); // the day the customer's 30 days END (12/23), not the day the reminders start
   if (freight) f.push({ key: 'carrier_pay', label: 'Pay Carrier', icon: MONEY_ICON, x: freight, done: freight.done, date: freight.done ? recDate(freight) : freight.due, from: freight.due });
-  if (rem) f.push({ key: 'rem', label: 'Summar Last Payment', icon: RECEIPT_ICON, x: rem, done: rem.done, date: rem.done ? recDate(rem) : (day(L.payment_due_date) || client.due) });
+  if (rem) f.push({ key: 'rem', label: 'Factoring Closing Payment', icon: RECEIPT_ICON, x: rem, done: rem.done, date: rem.done ? recDate(rem) : (day(L.payment_due_date) || client.due) });
   f.push({ key: 'margin', label: 'Margin', icon: MONEY_ICON, x: null, done: f.every(z => z.done), date: null });
   const byKey = k => f.find(x => x.key === k), ok = k => !byKey(k) || byKey(k).done;
   const billsOk = ok('customs_bill') && ok('freight_bill');
@@ -1488,8 +1488,8 @@ function flow(L){
       s.early = ok(bill) && (approved ? (!!s.from && TODAY < s.from) : !s.perLoad);
       s.dueText = !approved ? (s.perLoad ? 'Approve their invoice in the bill first.' : `Waiting for ${s.x.who}'s invoice for the period.`) : `Due ${fmtDateStr(s.from)} (${terms.toLowerCase()})`;
     }
-    if (s.key === 'reminder'){ s.locked = !billsOk || !ok('balance') || (s.from && TODAY < s.from); s.why = !billsOk ? 'Confirm the bills first.' : !ok('balance') ? 'Waiting for Summar’s balance.' : `Collect from ${fmtDateStr(s.from)} (day ${COLLECT_FROM_DAY}).`; }
-    if (s.key === 'client'){ s.locked = !billsOk || !ok('balance'); s.why = !billsOk ? 'Confirm the bills first.' : 'Waiting for Summar’s balance.'; }
+    if (s.key === 'reminder'){ s.locked = !billsOk || !ok('balance') || (s.from && TODAY < s.from); s.why = !billsOk ? 'Confirm the bills first.' : !ok('balance') ? 'Waiting for the Factoring Advance.' : `Collect from ${fmtDateStr(s.from)} (day ${COLLECT_FROM_DAY}).`; }
+    if (s.key === 'client'){ s.locked = !billsOk || !ok('balance'); s.why = !billsOk ? 'Confirm the bills first.' : 'Waiting for the Factoring Advance.'; }
   }
   const current = f.find(s => !s.done && !s.locked && !s.early) || null;
   const waiting = current ? null : f.find(s => !s.done && !s.early) || f.find(s => !s.done) || null;
@@ -1612,7 +1612,7 @@ function steps(L){
       note = `Invoice − Summar’s 90% − factoring fee ${fmtMoney(factoring)} (${d} days)`;
     }
     // once the balance came, what is left arrives when the customer pays, not at delivery
-    add('rem', 'in', 'here', 'Summar remanente', 'Summar', RECEIPT_ICON, total, r.length && !r.some(x => x.settles) ? clientDue : delivery, r.some(x => x.settles), note, r);
+    add('rem', 'in', 'here', 'Factoring Closing Payment', 'Summar', RECEIPT_ICON, total, r.length && !r.some(x => x.settles) ? clientDue : delivery, r.some(x => x.settles), note, r);
     const cps = recordsFor(L, 'client_paid_summar'), sDue = delivery ? addDays(delivery, COLLECT_FROM_DAY) : null;
     add('client', 'watch', 'here', 'Client pays Summar', L.client, RECEIPT_ICON, L.sale, sDue, cps.length > 0, 'Summar collects · after day 30 each day costs us ' + fmtMoney(summarPerDay(L)), cps);
   } else {
@@ -1761,13 +1761,13 @@ function routeHtml(L){
 const MONO = "font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;";
 function moneyItems(L){
   const order = ['plant', 'gap', 'customs', 'freight', 'rem', 'client'];
-  const lab = x => ({ plant: 'Plant', gap: 'Wire to Summar', customs: 'Customs', freight: 'Carrier', rem: 'Summar remanente', client: L.fin === 'summar' ? 'Customer → Summar' : 'Customer' })[x.key] || x.label;
+  const lab = x => ({ plant: 'Plant', gap: 'Wire to Summar', customs: 'Customs', freight: 'Carrier', rem: 'Factoring Closing Payment', client: L.fin === 'summar' ? 'Customer → Summar' : 'Customer' })[x.key] || x.label;
   return steps(L).filter(x => x.dir !== 'info').sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)).flatMap(x => { const paid = x.done;
     const row = { x, label: lab(x), who: x.who, amt: paid && x.recs.length ? x.recorded : x.amount, paid, d: paid ? paidOn(x) : x.due, late: !paid && x.due && x.due < TODAY, where: x.where, dir: x.dir };
     // what Summar already returned at delivery is its own line, so the money received is never out of sight
     if (x.key !== 'rem' || paid || !x.recs.length) return [row];
     const came = day(x.recs.map(r => String(r.bank_entry_date)).sort()[0]);
-    return [{ x, label: 'Summar Balance', who: x.who, amt: x.recorded, paid: true, d: came, late: false, where: x.where, dir: x.dir }, row]; });
+    return [{ x, label: 'Factoring Advance', who: x.who, amt: x.recorded, paid: true, d: came, late: false, where: x.where, dir: x.dir }, row]; });
 }
 function moneyTable(L){
   const ms = moneyItems(L), sumDir = d => ms.filter(m => m.dir === d).reduce((n, m) => n + (m.amt || 0), 0);
@@ -1835,14 +1835,14 @@ function prMapHtml(L, fl){
   if (gap && gap.amount) add({ date: gap.done ? day(L.summar_payment_sent_at) : gap.due, title: 'You wire your part to Summar', dir: 'out', amt: gap.amount, done: gapDone });
   if (plant) add({ date: plant.done ? day(L.plant_paid_at) : plant.due, title: L.fin === 'summar' ? 'Summar pays the plant' : 'You pay the plant', dir: L.fin === 'summar' ? 'info' : 'out', amt: plant.amount, done: plant.done });
   add({ date: day(L.delivered_at), title: 'Delivered', done: !!L.delivered_at });
-  const bal = fk('balance'); if (bal) add({ date: bal.date, title: 'Summar sends the balance', dir: 'in', amt: bal.done ? bal.amt : null, done: bal.done, push: !bal.done ? 'Waiting for Summar’s Avance e-mail' : '' });
+  const bal = fk('balance'); if (bal) add({ date: bal.date, title: 'Summar sends the Factoring Advance', dir: 'in', amt: bal.done ? bal.amt : null, done: bal.done, push: !bal.done ? 'Waiting for Summar’s Avance e-mail' : '' });
   const cl = fk('client'), dueC = day(L.payment_due_date) || (get('client') && get('client').due), c = clock(L);
   if (cl){ const lateC = !cl.done && dueC && dueC < TODAY, per = c && c.per ? c.per : 0;
     add({ date: dueC, title: L.fin === 'summar' ? 'Customer pays Summar' : 'Customer pays you', dir: 'info', amt: L.sale, done: cl.done, late: lateC, key: 'client',
       push: cl.done ? '' : `${dueC ? prRelDay(dueC) : 'Due date missing'}${per ? ` · every day late costs you ${fmtMoney(per)}` : ''}` }); }
   const fr = fk('carrier_pay'), fx = get('freight'); if (fr && fx) add({ date: fr.date, title: 'You pay the carrier', dir: 'out', amt: fr.done && fx.recs.length ? fx.recorded : fx.amount, done: fr.done, k: fx.who });
   const cu = fk('customs_pay'), cx2 = get('customs'); if (cu && cx2) add({ date: cu.date, title: 'You pay customs', dir: 'out', amt: cu.done && cx2.recs.length ? cx2.recorded : cx2.amount, done: cu.done, k: cx2.who });
-  const last = fk('rem'), lr = get('rem'); if (last && lr){ const recs = lr.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))); add({ date: last.date, title: 'Summar sends the last payment', dir: 'in', amt: last.done ? Number(recs[recs.length - 1].amount) : lr.amount, done: last.done }); }
+  const last = fk('rem'), lr = get('rem'); if (last && lr){ const recs = lr.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))); add({ date: last.date, title: 'Summar sends the Factoring Closing Payment', dir: 'in', amt: last.done ? Number(recs[recs.length - 1].amount) : lr.amount, done: last.done }); }
   const dated = ev.filter(e => e.date).sort((a, b) => a.date - b.date || a.ord - b.ord), undated = ev.filter(e => !e.date);
   let cash = 0;
   const cell = e => { const out = e.dir === 'out', inn = e.dir === 'in';
