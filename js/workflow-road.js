@@ -1,7 +1,7 @@
 // THE WORKFLOW AS ROWS ON A ROAD (owner 2026-12-04, approved mock-up "M2 corregido": "sí, constrúyela" · "cuidala protegela").
 // ONLY HOW IT LOOKS. This file never decides a step, a state, a text or an action: it runs AFTER the Workflow is drawn by renderJourney and
 //   · lays the same cards one under another (the layout itself is the CSS in orders.html, <style id="wf-road-css">),
-//   · MOVES (never copies or rebuilds) the same buttons and texts: numbers in the middle, buttons in their own column; sentences that only explain are read on hover,
+//   · MOVES (never copies or rebuilds) the same buttons and texts: numbers in the middle, buttons in their own column; every sentence stays on its card as the cubes had it,
 //   · draws the line with a walking person up to Pickup and, from there, a truck in the same round token.
 // If anything here fails, the Workflow is shown exactly as renderJourney drew it. Computers only (901px and wider): phones keep their layout.
 (function(){
@@ -118,8 +118,8 @@
       const spine = body.querySelector('.oj-spine'); if (!spine) return;
       const steps = [...spine.querySelectorAll('.oj-step')]; if (!steps.length) return;
       box.classList.add('wf-road');
-      steps.forEach(s => { addIcon(s); arrange(s); onlyWhatMatters(s); });
-      underNotes(spine, steps);
+      // owner 2026-12-05 ("solo cambia diseño"): the rows keep every sentence, button and amount exactly as the cubes had them
+      steps.forEach(s => { addIcon(s); arrange(s); });
       const focus = steps.find(x => x.classList.contains('blinkcard')) || steps.find(x => x.classList.contains('now')) || steps.find(x => x.classList.contains('wait')) || steps[steps.length - 1];
       steps.forEach(s => s.classList.toggle('wf-cur', s === focus));
       spine.classList.toggle('wf-many', steps.length > 9);
