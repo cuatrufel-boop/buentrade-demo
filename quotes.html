@@ -2136,6 +2136,10 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rqcl .rqcl-send.sdB button.more{border-style:solid;border-color:rgba(255,200,118,.5);background:rgba(255,200,118,.1);color:#FFC876;}
   .rqcl .sdBm{display:flex;justify-content:flex-end;} .rqcl .sdBm button{cursor:pointer;background:none;border:1px dashed rgba(90,170,255,.5);color:#9CC9FF;border-radius:9px;padding:7px 12px;font:600 12px Inter,sans-serif;}
   .rqcl:has(.rqcl-send.sdB){padding-bottom:70px;}
+  /* the round back button instead of the "Search again" bar (owner 2026-12-04) */
+  html body .rq-palette-box.rq-pal-plain:has(.rqp.picked) button.rqp-again{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:50%;margin:-40px 0 8px;position:relative;z-index:3;}
+  html body .rq-palette-box.rq-pal-plain button.rqp-again svg{width:18px;height:18px;}
+  html body .rq-palette-box.rq-pal-plain:has(.rqp.picked) .rq-palette-footer{display:none!important;}
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
@@ -2357,6 +2361,7 @@ auth.onAuthStateChanged(user => {
     <div class="rq-palette-box rq-pal2">
       <div class="rq-palette-glow" id="rq_palette_glow"></div>
       <div class="rqp-steps" id="rq_pal_steps"></div>
+      <button type="button" class="bt-icon-btn rq-back rqp-again" onclick="rqPalSearchAgain()" title="Search again" aria-label="Search again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
       <div id="rq_pal_head"></div>
       <div class="rqp-bar">
       <div id="rq_pal_seg"></div>
@@ -2381,7 +2386,6 @@ auth.onAuthStateChanged(user => {
            clicked), Ready/Expired/Waiting included exactly as before; this button adds no new logic,
            only a visible way out besides ESC/click-outside. -->
       <div class="rq-palette-footer">
-        <button type="button" class="rqp-again" onclick="rqPalSearchAgain()">← Search again</button>
         <div class="rq-palette-hints">
           <span><kbd>&uarr;</kbd><kbd>&darr;</kbd>Navigate</span>
           <span><kbd>&crarr;</kbd>Select</span>
