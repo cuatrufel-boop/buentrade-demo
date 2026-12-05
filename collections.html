@@ -1454,26 +1454,30 @@ function flow(L){
   const customs = get('customs'), freight = get('freight'), rem = get('rem'), client = get('client');
   const cc = flowDone(L, 'customs_confirmed'), fc = flowDone(L, 'freight_confirmed'), rs = flowDone(L, 'customer_reminder_sent');
   const collectOn = deliv ? addDays(deliv, COLLECT_FROM_DAY) : null;
-  const f = [];
+  // THE ORDER AND THE NAMES he agreed on 2026-12-05: Delivery Day → Factoring Advance → Pay Carrier → Pay Customs → Collection Day → Client Full Payment Confirmation → Factoring Closing Payment → BuenTrade Final Profit
+  const f = [{ key: 'delivery', label: 'Delivery Day', icon: TRUCK_ICON, x: null, done: true, date: deliv }];
+  // owner 2026-11-28, the flow of 1002 in time: Summar's BALANCE comes first (the Avance e-mail, e.g. 24-nov), the customer pays Summar by its due date, and Summar's LAST payment arrives after that; the profit closes the load
+  const recsByDay = rem && rem.recs ? rem.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))) : [];
+  if (rem) f.push({ key: 'balance', label: 'Factoring Advance', icon: RECEIPT_ICON, x: rem, done: recsByDay.length > 0, date: recsByDay.length ? day(recsByDay[0].bank_entry_date) : null, amt: recsByDay.length ? Number(recsByDay[0].amount) : null });
+  if (freight){
+    f.push({ key: 'freight_bill', label: 'Freight Bill', icon: TRUCK_ICON, x: freight, done: !!fc || freight.done, date: fc ? day(fc.done_at) : null });
+    f.push({ key: 'carrier_pay', label: 'Pay Carrier', icon: MONEY_ICON, x: freight, done: freight.done, date: freight.done ? recDate(freight) : freight.due, from: freight.due });
+  }
   if (customs){
     f.push({ key: 'customs_bill', label: 'Customs Bill', icon: CUSTOMS_ICON, x: customs, done: !!cc || customs.done, date: cc ? day(cc.done_at) : null });
     f.push({ key: 'customs_pay', label: 'Pay Customs', icon: MONEY_ICON, x: customs, done: customs.done, date: customs.done ? recDate(customs) : customs.due, from: customs.due });
   }
-  if (freight) f.push({ key: 'freight_bill', label: 'Freight Bill', icon: TRUCK_ICON, x: freight, done: !!fc || freight.done, date: fc ? day(fc.done_at) : null });
-  // owner 2026-11-28, the flow of 1002 in time: Summar's BALANCE comes first (the Avance e-mail, e.g. 24-nov), the customer pays Summar by its due date, and Summar's LAST payment arrives after that; the Margin closes the load
-  const recsByDay = rem && rem.recs ? rem.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))) : [];
-  if (rem) f.push({ key: 'balance', label: 'Factoring Advance', icon: RECEIPT_ICON, x: rem, done: recsByDay.length > 0, date: recsByDay.length ? day(recsByDay[0].bank_entry_date) : null, amt: recsByDay.length ? Number(recsByDay[0].amount) : null });
-  f.push({ key: 'reminder', label: 'Collect', icon: EMAIL_ICON_PR, x: client, done: !!rs || client.done, date: rs ? day(rs.done_at) : collectOn, from: collectOn });
-  f.push({ key: 'client', label: L.fin === 'summar' ? 'Client Paid Summar' : 'Customer Paid', icon: MONEY_ICON, x: client, done: client.done, date: client.done ? recDate(client) : (day(L.payment_due_date) || client.due) }); // the day the customer's 30 days END (12/23), not the day the reminders start
-  if (freight) f.push({ key: 'carrier_pay', label: 'Pay Carrier', icon: MONEY_ICON, x: freight, done: freight.done, date: freight.done ? recDate(freight) : freight.due, from: freight.due });
+  f.push({ key: 'reminder', label: 'Collection Day', icon: EMAIL_ICON_PR, x: client, done: !!rs || client.done, date: rs ? day(rs.done_at) : collectOn, from: collectOn });
+  f.push({ key: 'client', label: L.fin === 'summar' ? 'Client Full Payment Confirmation' : 'Customer Paid', icon: MONEY_ICON, x: client, done: client.done, date: client.done ? recDate(client) : (day(L.payment_due_date) || client.due) }); // the day the customer's 30 days END (12/23), not the day the reminders start
   if (rem) f.push({ key: 'rem', label: 'Factoring Closing Payment', icon: RECEIPT_ICON, x: rem, done: rem.done, date: rem.done ? recDate(rem) : (day(L.payment_due_date) || client.due) });
-  f.push({ key: 'margin', label: 'Margin', icon: MONEY_ICON, x: null, done: f.every(z => z.done), date: null });
+  const closing = f[f.length - 1]; // the profit is final the day the last money comes in
+  f.push({ key: 'margin', label: 'BuenTrade Final Profit', icon: MONEY_ICON, x: null, done: f.every(z => z.done), date: closing.date });
   const byKey = k => f.find(x => x.key === k), ok = k => !byKey(k) || byKey(k).done;
-  const billsOk = ok('customs_bill') && ok('freight_bill');
+  // the customs agency has not charged until its invoice is here: no date, no Next, and it holds nothing back (owner 2026-12-05: "aduana no me ha cobrado")
+  const customsBilled = customsInvoiced(L);
   for (const s of f){
-    if (s.key === 'freight_bill'){ s.locked = !ok('customs_bill'); s.why = 'Confirm the Customs Bill first.'; }
     if (s.key === 'balance'){ s.locked = false; }
-    if (s.key === 'rem'){ s.locked = !billsOk || !ok('client'); s.why = !billsOk ? 'Confirm the bills first.' : 'Summar pays the last part after the customer pays Summar.'; }
+    if (s.key === 'rem'){ s.locked = !ok('client'); s.why = 'Summar pays the last part after the customer pays Summar.'; }
     if (s.key === 'margin'){ s.locked = true; s.why = 'Closes when everything above is paid.'; }
     if (s.key === 'customs_pay' || s.key === 'carrier_pay'){
       const bill = s.key === 'customs_pay' ? 'customs_bill' : 'freight_bill', terms = s.key === 'customs_pay' ? termsText(L.customs_agency_days, 0) : termsText(L.carrier_days, FREIGHT_DAYS);
@@ -1488,13 +1492,15 @@ function flow(L){
       s.early = ok(bill) && (approved ? (!!s.from && TODAY < s.from) : !s.perLoad);
       s.dueText = !approved ? (s.perLoad ? 'Approve their invoice in the bill first.' : `Waiting for ${s.x.who}'s invoice for the period.`) : `Due ${fmtDateStr(s.from)} (${terms.toLowerCase()})`;
     }
-    if (s.key === 'reminder'){ s.locked = !billsOk || !ok('balance') || (s.from && TODAY < s.from); s.why = !billsOk ? 'Confirm the bills first.' : !ok('balance') ? 'Waiting for the Factoring Advance.' : `Collect from ${fmtDateStr(s.from)} (day ${COLLECT_FROM_DAY}).`; }
-    if (s.key === 'client'){ s.locked = !billsOk || !ok('balance'); s.why = !billsOk ? 'Confirm the bills first.' : 'Waiting for the Factoring Advance.'; }
+    if (s.key === 'reminder'){ s.locked = !ok('balance') || (s.from && TODAY < s.from); s.why = !ok('balance') ? 'Waiting for the Factoring Advance.' : `Collect from ${fmtDateStr(s.from)} (day ${COLLECT_FROM_DAY}).`; }
+    if (s.key === 'client'){ s.locked = !ok('balance'); s.why = 'Waiting for the Factoring Advance.'; }
+    if ((s.key === 'customs_bill' || s.key === 'customs_pay') && !s.done && !customsBilled){ s.early = true; s.date = null; s.from = null; }
   }
   const current = f.find(s => !s.done && !s.locked && !s.early) || null;
   const waiting = current ? null : f.find(s => !s.done && !s.early) || f.find(s => !s.done) || null;
   return { f, current, waiting, allDone: f.every(s => s.done) };
 }
+const customsInvoiced = L => !!invoiceFor(L, 'customs') || (prData.provider_docs || []).some(d => d.shipment_id === L.id && d.kind === 'customs_invoice');
 function recDate(x){ if (x.recs && x.recs[0]) return day(x.recs[0].bank_entry_date); if (x.key === 'client' && x.L.paid_at) return day(x.L.paid_at); return null; }
 const BANK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg>';
 const MAILIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v7"/><path d="M2 6l10 7 5-3.5"/><path d="M2 6v12a2 2 0 0 0 2 2h9"/><path d="M19 15v6M16 18l3 3 3-3"/></svg>';
@@ -1598,7 +1604,7 @@ function steps(L){
     Object.assign(out[out.length - 1], { base, surcharges: fs }); }
   const customs = L.inspection + sum$(cc);
   if (customs > 0 || cs.length){ const r = recordsFor(L, 'customs');
-    add('customs', 'out', 'here', 'Customs', L.customs_agency || 'Customs broker', CUSTOMS_ICON, customs + sum$(cs), delivery ? addDays(delivery, customsDays(L)) : null, r.some(x => x.settles), termsText(L.customs_agency_days, 0) + (cs.length ? ` · base ${fmtMoney(customs)} + surcharges ${fmtMoney(sum$(cs))}` : ''), r);
+    add('customs', 'out', 'here', 'Customs', L.customs_agency || 'Customs broker', CUSTOMS_ICON, customs + sum$(cs), delivery && customsInvoiced(L) ? addDays(delivery, customsDays(L)) : null, r.some(x => x.settles), termsText(L.customs_agency_days, 0) + (cs.length ? ` · base ${fmtMoney(customs)} + surcharges ${fmtMoney(sum$(cs))}` : ''), r);
     Object.assign(out[out.length - 1], { base: customs, surcharges: cs }); }
   if (L.fin === 'summar'){
     const plannedDays = SUMMAR_CONTRACT.termDays;
@@ -2298,7 +2304,7 @@ function ocBox(label, icon, d, cls, rel, flag){
 }
 const prRelDay = d => { if (!d) return ''; const n = Math.round((d - TODAY) / 86400000); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 0 ? Math.abs(n) + ' days late' : 'in ' + n + ' days'; };
 // the stage ribbon (the same drawing as the Orders list): one segment per step of the money flow
-// THE CUBES of a load, in the order of time after the invoice is signed (owner 2026-11-29: "no pierdas el flujo que te di… mejora el flujo en los tiempos en cubos limpios"): Customs → Summar Balance → Collect → Client Paid → Pay Carrier → Summar Last Payment → Margin.
+// THE CUBES of a load, in the order of time after the invoice is signed (owner 2026-11-29: "no pierdas el flujo que te di… mejora el flujo en los tiempos en cubos limpios"; order and names of 2026-12-05): Delivery Day → Factoring Advance → Pay Carrier → Pay Customs → Collection Day → Client Full Payment Confirmation → Factoring Closing Payment → BuenTrade Final Profit.
 // The bill and the payment of customs, and of the carrier, are ONE cube each: the bill is confirmed, their invoice arrives, it is approved and paid — the steps stay what they are in flow(), only the drawing joins them.
 function prCubes(fl){
   const out = fl.f.slice();
@@ -2308,7 +2314,7 @@ function prCubes(fl){
     const anchor = anchorBill ? b : p, other = anchorBill ? p : b;
     out[out.indexOf(anchor)] = m; out.splice(out.indexOf(other), 1);
   };
-  join('customs_bill', 'customs_pay', 'customs', 'Customs', CUSTOMS_ICON, true);
+  join('customs_bill', 'customs_pay', 'customs', 'Pay Customs', CUSTOMS_ICON, true);
   join('freight_bill', 'carrier_pay', 'carrier', 'Pay Carrier', TRUCK_ICON, false);
   return out;
 }
@@ -2442,7 +2448,7 @@ function prWorkflowHtml(L, fl){
     const stage = partNote ? `<div class="oj-note">${partNote}</div>` : '';
     // the customer's payment (Summar loads): its proof comes by e-mail or WhatsApp; when it is here it goes to Summar so Summar makes its payment (owner 2026-11-29)
     const custProof = s.key === 'client' && L.fin === 'summar' && !s.done && !s.locked ? (prData.provider_docs || []).some(d => d.shipment_id === L.id && d.kind === 'customer_payment_proof') : null, told = s.key === 'client' ? flowDone(L, 'summar_told_paid') : null;
-    const waitMail = !s.done && !s.locked && (s.key === 'balance' || s.key === 'rem' || (s.key === 'customs' && s.parts[0].done && !s.parts[1].inv) || custProof === false), mailWho = s.parts ? 'their invoice' : s.key === 'client' ? 'the customer’s proof' : 'Summar';
+    const waitMail = !s.done && !s.locked && (s.key === 'balance' || s.key === 'rem' || (s.key === 'customs' && !customsInvoiced(L)) || (s.key === 'customs' && s.parts[0].done && !s.parts[1].inv) || custProof === false), mailWho = s.parts ? 'their invoice' : s.key === 'client' ? 'the customer’s proof' : 'Summar';
     const inPill = waitMail ? `<div class="pr-in">${MAILIN_ICON}<span>Waiting for ${mailWho}${s.key === 'client' ? ' (e-mail / WhatsApp)' : ' e-mail'}</span></div>` : '';
     const clientAct = custProof === null ? null : !custProof ? `<label class="wa-btn" style="cursor:pointer;" title="The customer sent it by WhatsApp or e-mail: upload it">↑ Upload proof<input type="file" accept="image/*,.pdf,application/pdf" style="display:none;" onchange="uploadProof('${on}',this)"></label>` : !told ? `<button class="wa-btn pr-mail-out" onclick="event.stopPropagation();tellSummar('${on}')">Tell Summar</button>` : `<div class="oj-note" style="color:#3FCB7E;width:100%;">✓ Summar told ${fmtDateStr(day(told.done_at))}</div>${stepAction(L, A)}`;
     const qtEye = s.key === 'margin' && L.sent_offer_id ? `<div class="doc-row pr-doc"><span class="doc-row-label">QT</span><span class="pr-doc-b"><button class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="QT" title="Open the QT" aria-label="Open the QT" onclick="event.stopPropagation();openLoadQT('${on}')">QT</button></span></div>` : '';
