@@ -1176,7 +1176,8 @@ function offerCardHtml(o){
       const was = Number(o.price_drop.offer_cost), now = Number(o.price_drop.plant_price), pct = was ? (was - now) / was * 100 : 0;
       dropBlock = `<span class="drop-block" title="${escapeHtml(o.plant_name || 'The plant')} lowered its price from $${was.toFixed(4)} to $${now.toFixed(4)}/lb"><span class="drop-nums"><s>$${was.toFixed(4)}</s><em>→</em><b>$${now.toFixed(4)}</b></span><span class="drop-level"><span class="drop-bar"><i style="width:${Math.max(0, 100 - pct).toFixed(1)}%"></i><u style="width:${Math.min(100, pct).toFixed(1)}%"></u></span><span class="drop-pct">−${pct.toFixed(1)}%</span></span></span>`;
     }
-  const names = ['Sent', 'Bid', 'Order'];
+  // with no bid yet the middle step says what is happening, never "Bid" (owner 2026-12-04: "nunca me han dado bid")
+  const names = ['Sent', open && !bid ? 'Waiting · client' : 'Bid', 'Order'];
   const at = won || bid ? 2 : 1; // where it is: waiting for the bid, or ready to become an order
   const rib = `<div class="oc-rib" style="--n:3">${names.map((n, k) => {
     const done = won || (k < at && (open || k === 0)), here = open && k === at;
