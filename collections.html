@@ -834,6 +834,10 @@
 .oc-money{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font:600 12px 'IBM Plex Mono',monospace;color:var(--ink-soft);} .oc-money b{color:#fff;font-weight:700;} .oc-money .o b{color:var(--amber);} .oc-money .i b{color:#3FCB7E;}
 .oc.late{border-color:rgba(196,67,46,.6);box-shadow:0 24px 60px -24px rgba(196,67,46,.5);}
 .prwf + .load-detail{margin-top:22px;}
+/* the days of the load on top, and no left panel: the cubes take the whole width (owner 2026-12-05: "no necesitamos lo de la izquierda" · "y arriba ponemos el flujo") */
+#orderDetailBox .pr-flowtop > *{margin:0 0 12px;}
+#orderDetailBox .prwf{grid-template-columns:minmax(0,1fr) !important;}
+#orderDetailBox .prwf .oj-side{display:none !important;}
 /* THE MONEY MAP (owner 2026-11-28): what already happened is filled in, what is pending is left to push */
 .prwf .oj-step.hz .oj-jc{display:flex;flex-direction:column;}
 .prwf .oj-hz.hz4 .oj-step.hz .oj-jb{flex:1;gap:8px;}
@@ -1866,7 +1870,7 @@ function renderDetail(){
   const fl = flow(L);
   document.getElementById('orderDetailTitle').innerHTML = `<span class="wf-word">Pay &amp; <span>Receive</span></span>`;
   const box = document.getElementById('orderDetailBox'); box.style.maxWidth = '1180px';
-  box.innerHTML = prWorkflowHtml(L, fl) + prMapHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${clockBand(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
+  box.innerHTML = `<div class="pr-flowtop">${clockBand(L)}</div>` + prWorkflowHtml(L, fl) + prMapHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
   prBaton(L.order_number);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(L.order_number); // looks only: the same rows on the road as the Workflow of Orders
 }
