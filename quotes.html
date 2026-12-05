@@ -903,6 +903,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rqcl .sb button.ed:hover{background:rgba(255,200,118,.34);}
   .rqcl .sb button.on{border-color:rgba(63,203,126,.8);background:rgba(63,203,126,.16);color:#9ff0c0;cursor:pointer;}
   .rqcl .sb button.off{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:rgba(255,255,255,.35);cursor:default;}
+  body:has(.rqcl.cl) .rq-focus-head{display:none;}
   .rqcl .cl-bar{display:flex;align-items:center;gap:16px;margin:6px 0 18px;}
   .rqcl .cl-bar .t{font:600 22px 'Space Grotesk',sans-serif;flex:1;text-align:center;}
   .rqcl .cl-bar .back{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(90,170,255,.6);background:rgba(90,170,255,.12);color:#bfe0ff;font-size:20px;cursor:pointer;padding:0;}
@@ -5183,9 +5184,10 @@ function rqCleanCardsHtml(c){
   // ----- the send bar: the same Email / WhatsApp / both of "Send the table" (rqRequestSend), to the customers marked -----
   const tickedN = order.filter(cu => rqReqSel.ids && rqReqSel.ids.has(cu.id)).length, allTicked = order.length > 0 && tickedN === order.length;
   const bar = `<div class="rqcl-send"><b>${readyN ? `${allTicked ? 'Send to all' : 'Send'} · ${readyN} confirmed price${readyN > 1 ? 's' : ''} · ${tickedN} customer${tickedN === 1 ? '' : 's'}` : 'Send · confirm a price first'}</b>${allTicked ? '' : `<button type="button" class="more" onclick="rqReqSelectAll()" title="Mark everyone who buys it">+ everyone who buys it (${order.length})</button>`}`
-    + `<button type="button" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqOpenSendScreen()">WhatsApp</button>`
-    + `<button type="button" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqOpenSendScreen()">Email</button>`
-    + `<button type="button" class="alt" ${canSend && (emailOk || waOk) && readyLines > 0 ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqOpenSendScreen()">Both</button></div>`;
+    + (order.length ? `<button type="button" class="more" onclick="rqOpenSendScreen()" title="Change the price of a customer, or send again">✎</button>` : '')
+    + `<button type="button" ${canSend && waOk ? '' : 'disabled'} title="${waOk ? 'WhatsApp — you see the preview first' : 'No WhatsApp on file: ' + noWa.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqSendScreenGo('whatsapp')">WhatsApp</button>`
+    + `<button type="button" ${canSend && emailOk ? '' : 'disabled'} title="${emailOk ? 'Email — you see the preview first' : 'No email on file: ' + noEmail.map(cu => esc(String(cu.trade_name).trim())).join(', ')}" onclick="rqSendScreenGo('email')">Email</button>`
+    + `<button type="button" class="alt" ${canSend && (emailOk || waOk) && readyLines > 0 ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqSendScreenGo('both')">Both</button></div>`;
   const empty = !cards.length && !aucRows ? '<div class="rq-req-empty">Nothing left to send.</div>' : '';
   return `<div class="rqcl">${rqCleanSavedNote(pid)}${aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : ''}${cards.join('')}${empty}${sentFold}${bar}</div>`;
 }
@@ -5287,7 +5289,7 @@ function rqSendScreenHtml(c){
   }).join('');
   const nGo = goCs.length, nWa = goCs.filter(cu => rqCanWhatsApp(cu, [pid])).length, nEm = goCs.filter(cu => rqCanEmail(cu, [pid])).length;
   const bar = `<div class="rqcl-out"><div class="row"><span class="lab">Goes out</span>${goRow || '<span class="muted">nothing is ready to go</span>'}</div>${noRow ? `<div class="row"><span class="lab no">Does not go</span>${noRow}</div>` : ''}`
-    + `<div class="btns"><button type="button" ${nWa ? '' : 'disabled'} onclick="rqSendScreenGo('whatsapp')">WhatsApp · ${nWa}</button><button type="button" ${nEm ? '' : 'disabled'} onclick="rqSendScreenGo('email')">Email · ${nEm}</button><button type="button" class="alt" ${nGo ? '' : 'disabled'} onclick="rqSendScreenGo('both')">Both</button><span>One message per customer. You see each one before it goes; it is recorded only with “Yes, sent”.</span></div></div>`;
+    + `<div class="btns"><button type="button" ${nWa ? '' : 'disabled'} onclick="rqSendScreenGo('whatsapp')">WhatsApp · ${nWa}</button><button type="button" ${nEm ? '' : 'disabled'} onclick="rqSendScreenGo('email')">Email · ${nEm}</button><button type="button" class="alt" ${nGo ? '' : 'disabled'} onclick="rqSendScreenGo('both')">Both</button></div></div>`;
   // the pencil: the brands of the card with − / + by one centavo; on the USD card "For": all of them or ONE customer
   let pop = '';
   if (rqSpecPop && rqSendCards[rqSpecPop.idx]) {
@@ -5297,8 +5299,7 @@ function rqSendScreenHtml(c){
       + pp.tmp.map((x, j) => `<div class="brand"><div class="bn">${esc(x.b)}<span>plant $${f2(x.cost)} · QT ${esc(fmt(g, x.q))}</span></div><div class="adj"><button type="button" onclick="rqSpecBump(${j},-1)">−</button><input class="${r2(x.p) !== r2(x.q) ? 'chg' : ''}" value="${f2(x.p)}" onchange="rqSpecSet(${j},this.value)"><button type="button" onclick="rqSpecBump(${j},1)">+</button></div></div>`).join('')
       + `<div class="ft"><button type="button" onclick="rqSpecBack()">back to the QT prices</button><button type="button" class="ok" onclick="rqSpecApply()">OK</button></div></div>`;
   }
-  return `<div class="rqcl cl"><div class="cl-bar"><button type="button" class="back" onclick="rqCloseSendScreen()" title="Back to the product">←</button><span class="t">Send · ${esc(rqProductName(pid))}</span></div>`
-    + `<div class="how"><b>How to read each card.</b> Left box = what the PLANT charges us (cost, from the plant's price). Right box = the SALE PRICE the customer receives (the price you confirmed in the QT). USD customers all get the same price, so they are ONE card; each pesos customer has his own card. <b>To change a price:</b> press the ✎ pencil of the card. On the USD card it asks "for whom": all of them, or ONE customer (he then gets his own card). Nothing changes for the others.</div>`
+  return `<div class="rqcl cl"><div class="cl-bar"><button type="button" class="bt-icon-btn rq-back" onclick="rqCloseSendScreen()" title="Back to the product" aria-label="Back to the product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><span class="t">Send · ${esc(rqProductName(pid))}</span></div>`
     + cards.map(cardHtml).join('') + noHtml + bar + pop + '</div>';
 }
 function rqBrandCardsHtml(x){
