@@ -1352,7 +1352,8 @@ const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const COLLECT_FROM_DAY = 29, FREIGHT_DAYS = 30;
 const SUMMAR_RATES = { transitFeePct: 0.234, factoringBaseFeePct: 1.20, extraDayFeePct: 0.0417 };
 // what Summar REALLY charges and keeps, from the agreement of 2026-11-18 (owner 2026-12-05: "ejecuta en pay and receive lo que dice el contrato"): 0.04% each day beyond 30, 10% reserve (90% advanced on the invoice). The QT's own plan keeps SUMMAR_RATES.
-const SUMMAR_CONTRACT = { extraDayFeePct: 0.04, reservePct: 10 };
+// The agreed term with Summar is 30 days; the QT's 40 is only its cushion and stays in the QT (owner 2026-12-05: "el pacto es 30").
+const SUMMAR_CONTRACT = { extraDayFeePct: 0.04, reservePct: 10, termDays: 30 };
 
 let prData = null, LOADS = [], TODAY = null, INTEREST_ANNUAL = 0.15;
 
@@ -1560,7 +1561,7 @@ function summarDays(L){
   // planned days = the order's own (its QT version at Create Order); 0 is a real answer ("at delivery"), only a missing one falls back
   // the contract counts from the day Summar BOUGHT the invoice (its balance), not from delivery; without it, delivery
   const bought = recordsFor(L, 'summar_remanente').map(r => String(r.bank_entry_date)).sort()[0];
-  const deliv = day(bought) || day(L.delivered_at), planned = L.payment_days ?? L.client_days ?? 30;
+  const deliv = day(bought) || day(L.delivered_at), planned = SUMMAR_CONTRACT.termDays;
   const paid = recordsFor(L, 'client_paid_summar')[0];
   if (deliv && paid) return { days: Math.max(0, Math.round((day(paid.bank_entry_date) - deliv) / 86400000)), real: true, paidOn: day(paid.bank_entry_date) };
   if (deliv) return { days: Math.max(planned, Math.round((TODAY - deliv) / 86400000)), soFar: Math.max(0, Math.round((TODAY - deliv) / 86400000)), planned };
@@ -1600,7 +1601,7 @@ function steps(L){
     add('customs', 'out', 'here', 'Customs', L.customs_agency || 'Customs broker', CUSTOMS_ICON, customs + sum$(cs), delivery ? addDays(delivery, customsDays(L)) : null, r.some(x => x.settles), termsText(L.customs_agency_days, 0) + (cs.length ? ` · base ${fmtMoney(customs)} + surcharges ${fmtMoney(sum$(cs))}` : ''), r);
     Object.assign(out[out.length - 1], { base: customs, surcharges: cs }); }
   if (L.fin === 'summar'){
-    const plannedDays = L.payment_days ?? L.client_days ?? 30;
+    const plannedDays = SUMMAR_CONTRACT.termDays;
     const fee = summarFeeFor(L, plannedDays), r = recordsFor(L, 'summar_remanente');
     let total = finBase(L) ? Math.round((0.2 * finBase(L) - fee) * 100) / 100 : null, note = `20% of sale − Summar fee ${fmtMoney(fee)} (${plannedDays} days)`;
     // Summar's balance already came: what is left is the customer's invoice − the 90% Summar advanced − the factoring fee (the P.O. fee and the wire expenses were taken from the balance)
