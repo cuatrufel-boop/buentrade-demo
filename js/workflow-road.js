@@ -150,7 +150,7 @@
   function wfRoadOpen(orderNumber){ walk.delete(orderNumber); wfRoadDraw(orderNumber); }
 
   // NO TEXT WE DID NOT AGREE, THE BUTTONS AT THE END (owner 2026-12-05: "botones no están bien en el extremo… llenas de texto cada vez más… botones con texto largo"). LOOK ONLY, both screens:
-  // the same buttons are placed in the last column; an explaining sentence is read by standing on the card, not printed on it; a long button shows one of its own words; a "waiting for an e-mail" is the blinking envelope.
+  // the same buttons are placed in the last column; an explaining sentence is read by standing on the card, not printed on it; a long button shows one of its own words; the "waiting for an e-mail" notice stays as it was, with its words.
   // Nothing is removed from the page, no text is rewritten and no action changes.
   function wfTidy(box){
     box.querySelectorAll('.oj-step .oj-jc.prd').forEach(card => {
