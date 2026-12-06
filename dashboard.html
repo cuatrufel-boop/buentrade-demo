@@ -841,7 +841,7 @@ function todayCardHtml(r, isDrop){
   // what is not printed any more is on hover, and the search of the list still finds it
   const said = [plain(pill), plantLine.toUpperCase() === r.product.toUpperCase() ? plantName.toUpperCase() : esc(plantLine.toUpperCase()), plain(sub), isDrop ? `${r.customers.length} customer${r.customers.length === 1 ? '' : 's'}` : '', plain(next)].filter(Boolean).join(' · ');
   const find = [plantName, r.title].concat(isDrop ? r.customers.map(c => c.name) : []).filter(Boolean).join(' ');
-  return `<div class="oc tdk-card thin${all ? ' allok' : ''}" onclick="${go}"><div class="oc-tk p">${priceBox}</div>${plantTile}<div class="oc-meta" title="${said}"><h3><a class="name-link" href="${esc(r.href)}">${esc(r.product)}</a></h3><div class="sub">${tag}${why ? ' ' + esc(why) : ''}</div></div>${who}<button type="button" class="btn secondary small go" onclick="event.stopPropagation();${go}">Go to Quotes →</button><div class="oc-tk d">${endBox}</div><span class="tdk-find">${esc(find)}</span></div>`;
+  return `<div class="oc tdk-card thin${all ? ' allok' : ''}" onclick="${go}"><div class="oc-tk p">${priceBox}</div><div class="oc-meta" title="${said}"><h3><a class="name-link" href="${esc(r.href)}">${esc(r.product)}</a></h3><div class="sub">${tag}${why ? ' ' + esc(why) : ''}</div></div>${who}<button type="button" class="btn secondary small go" onclick="event.stopPropagation();${go}">Go to Quotes →</button><div class="oc-tk d">${endBox}</div><span class="tdk-find">${esc(find)}</span></div>`;
 }
 function todayCardsHtml(all){
   const d = todayCardsData(all), bar = (t, n) => `<div class="cl-bar"><span class="t">${t}</span><span class="who">${n}</span></div>`;
