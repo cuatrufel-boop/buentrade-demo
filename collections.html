@@ -836,18 +836,18 @@
 .prwf + .load-detail{margin-top:22px;}
 /* the days of the load on top, and no left panel: the cubes take the whole width (owner 2026-12-05: "no necesitamos lo de la izquierda" · "y arriba ponemos el flujo") */
 #orderDetailBox .pr-flowtop > *{margin:0 auto 12px;}
-#orderDetailBox .pr-days{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;max-width:900px;padding:7px 16px;border:1px solid rgba(90,170,255,.35);border-radius:14px;background:linear-gradient(165deg,rgba(90,170,255,.10),rgba(90,170,255,.02) 70%);}
+#orderDetailBox .pr-days{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;max-width:960px;padding:11px 20px;border:1px solid rgba(90,170,255,.35);border-radius:14px;background:linear-gradient(165deg,rgba(90,170,255,.10),rgba(90,170,255,.02) 70%);}
 #orderDetailBox .pr-days-h{display:contents;}
 #orderDetailBox .pr-days-h > div:first-child{grid-column:1;grid-row:1;}
 #orderDetailBox .pr-days-h > div:last-child{grid-column:3;grid-row:1;}
 #orderDetailBox .pr-moments{grid-column:2;grid-row:1;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
 #orderDetailBox .pr-moment{width:96px;text-align:center;}
-#orderDetailBox .pr-moment .oc-box{display:flex;justify-content:center;align-items:baseline;gap:5px;padding:2px 4px 3px;border-radius:9px;}
+#orderDetailBox .pr-moment .oc-box{display:flex;flex-direction:column;align-items:center;padding:6px 4px 6px;border-radius:12px;}
 #orderDetailBox .pr-moment .oc-box .k svg{width:10px;height:10px;fill:none;stroke:currentColor;}
 #orderDetailBox .pr-moment .oc-box .k{display:none;}
-#orderDetailBox .pr-moment .oc-box .d{font-size:17px;margin:0;}
-#orderDetailBox .pr-moment .oc-box .m{font-size:8.5px;letter-spacing:.06em;margin:0;white-space:nowrap;}
-#orderDetailBox .pr-moment .n{margin-top:3px;font-size:10px;font-weight:600;line-height:1.15;color:var(--ink);white-space:nowrap;}
+#orderDetailBox .pr-moment .oc-box .d{font-size:24px;margin:0;}
+#orderDetailBox .pr-moment .oc-box .m{font-size:9.5px;letter-spacing:.08em;margin:2px 0 0;white-space:nowrap;}
+#orderDetailBox .pr-moment .n{margin-top:6px;font-size:11px;font-weight:600;line-height:1.15;color:var(--ink);white-space:nowrap;}
 #orderDetailBox .prwf{grid-template-columns:minmax(0,1fr) !important;}
 #orderDetailBox .prwf .oj-side{display:none !important;}
 /* THE MONEY MAP (owner 2026-11-28): what already happened is filled in, what is pending is left to push */
