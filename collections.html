@@ -1153,8 +1153,6 @@
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid .oj-note{font-size:10.5px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act .pr-in{white-space:normal !important;text-align:center !important;line-height:1.2 !important;max-width:232px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act .pr-in span{white-space:normal !important;}
-  html body #orderDetailBox#orderDetailBox.wf-road .wf-man,html body #orderDetailBox#orderDetailBox.wf-road .wf-park,html body #orderDetailBox#orderDetailBox.wf-road .wf-pill,html body #orderDetailBox#orderDetailBox.wf-road .wf-base,html body #orderDetailBox#orderDetailBox.wf-road .wf-trail{left:76px !important;}
-  html body #orderDetailBox#orderDetailBox.wf-road .wf-man::before{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .doc-row-label{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .eye-stack,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .eye-more{display:contents !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .btn{width:auto !important;min-width:40px !important;height:32px !important;padding:0 8px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;white-space:nowrap !important;}
@@ -1163,14 +1161,14 @@
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy{border:1px solid var(--line) !important;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025)) !important;box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08) !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy::before{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step.wf-cur .oj-jc.prd.prd-tidy{border-color:rgba(255,200,118,.7) !important;box-shadow:0 0 20px -9px rgba(255,200,118,.85) !important;}
-  html body #orderDetailBox#orderDetailBox.wf-road .oj-step.wait .oj-nd::after{display:none !important;}
-  html body #orderDetailBox#orderDetailBox.wf-road .wf-pill,html body #orderDetailBox#orderDetailBox.wf-road .wf-base,html body #orderDetailBox#orderDetailBox.wf-road .wf-trail,html body #orderDetailBox#orderDetailBox.wf-road .wf-park{opacity:0 !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;justify-content:flex-end !important;gap:6px !important;min-width:0 !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r > *{min-width:0 !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r .oj-cta{width:auto !important;max-width:100% !important;white-space:normal !important;line-height:1.2 !important;background:rgba(255,200,118,.12) !important;border:1px solid rgba(255,200,118,.55) !important;color:var(--amber) !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r .oj-cta::before{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r .oj-fact .oj-ghost{border:1px solid rgba(90,170,255,.5) !important;color:var(--blue-bright) !important;background:rgba(90,170,255,.1) !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-l .oj-fact{display:none !important;}
+  /* the card of the load's days spans the road and the cards under it (owner 2026-12-05: "no está centrada la card de arriba") */
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days{width:100% !important;max-width:none !important;margin-left:0 !important;margin-right:0 !important;box-sizing:border-box !important;}
 }
 </style>
 <link rel="stylesheet" href="css/bt-ui.css">
