@@ -1131,6 +1131,83 @@
   #orderDetailBox.wf-road .oj-step .oj-chip[title]{cursor:help;}
 }
 </style>
+<style id="pr-next-only">
+@media (min-width:901px){
+  #orderDetailBox.wf-road .prwf .oj-step:not(.done):not(.blinkcard) .wf-act .pr-act{display:none !important;}
+}
+</style>
+<style id="flow-compact">
+/* THE APPROVED MOCK-UP, IDENTICAL IN ORDERS AND PAY & RECEIVE (owner 2026-12-05: "números en los extremos, docs en el centro"; "que parte no entiendes de hacerlo igual").
+   Computers only; looks only. */
+@media (min-width:901px){
+  html body #orderDetailBox#orderDetailBox.wf-road{max-width:1240px !important;padding:0 14px 8px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj{margin:0 !important;width:100% !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-spine{gap:4px !important;padding:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step{gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy{position:relative !important;display:grid !important;grid-template-columns:86px 280px minmax(0,1fr) 196px 152px !important;grid-template-rows:auto !important;column-gap:12px !important;align-items:center !important;align-content:center !important;padding:4px 8px !important;min-height:50px !important;border-radius:13px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date{grid-column:1 !important;grid-row:1 / span 2 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh{grid-column:2 !important;grid-row:1 !important;align-self:end !important;padding:0 !important;row-gap:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid{grid-column:2 !important;grid-row:2 !important;align-self:start !important;display:flex !important;flex-wrap:wrap !important;justify-content:flex-start !important;text-align:left !important;gap:0 6px !important;margin:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid > *{margin:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid .oj-note{font:500 10px Inter,sans-serif !important;color:var(--ink-soft) !important;text-align:left !important;line-height:1.25 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid .pr-push{flex-direction:row !important;gap:5px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act{grid-column:4 !important;grid-row:1 / span 2 !important;display:flex !important;flex-wrap:nowrap !important;justify-content:flex-end !important;align-items:center !important;gap:6px !important;margin:0 !important;min-width:0 !important;max-width:none !important;width:100% !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side{grid-column:5 !important;grid-row:1 / span 2 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-money{height:40px !important;padding:2px 4px !important;border-radius:10px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oc-box .k{font-size:7px !important;line-height:1.1 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box .d{font-size:15px !important;line-height:1.05 !important;margin:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box .m{font-size:7.5px !important;line-height:1.1 !important;margin:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box .r{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-money .pay-amt,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-money .prd-amt{font:700 15px 'Space Grotesk',sans-serif !important;line-height:1.05 !important;margin:0 !important;color:#fff !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .nm-full{font:600 14.5px 'Space Grotesk',sans-serif !important;line-height:1.15 !important;white-space:nowrap !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who{font:500 11px Inter,sans-serif !important;margin:0 !important;gap:5px !important;line-height:1.2 !important;white-space:nowrap !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who svg{width:11px !important;height:11px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs{position:absolute !important;left:50% !important;top:50% !important;transform:translate(-50%,-50%) !important;display:flex !important;align-items:center !important;gap:6px !important;white-space:nowrap !important;z-index:2 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .doc-row{display:inline-flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;gap:5px !important;margin:0 !important;padding:0 !important;border:0 !important;background:none !important;width:auto !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .doc-row-label{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .eye-stack,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .eye-more{display:contents !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .btn{width:auto !important;min-width:36px !important;height:30px !important;padding:0 8px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;border-radius:9px !important;white-space:nowrap !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .btn svg{width:14px !important;height:14px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act .wa-btn,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act .btn{height:30px !important;padding:0 12px !important;font-size:12px !important;white-space:nowrap !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act .pr-in{width:36px !important;height:30px !important;padding:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .cv{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-nd{width:26px !important;height:26px !important;margin:0 4px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .wf-pill,html body #orderDetailBox#orderDetailBox.wf-road .wf-base,html body #orderDetailBox#orderDetailBox.wf-road .wf-trail,html body #orderDetailBox#orderDetailBox.wf-road .wf-park{opacity:0 !important;left:17px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .wf-man,html body #orderDetailBox#orderDetailBox.wf-road .wf-park{width:34px !important;height:34px !important;left:17px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .wf-man svg{width:21px !important;height:21px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .wf-man::before{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days{display:grid !important;grid-template-columns:170px minmax(0,1fr) 190px !important;align-items:center !important;gap:10px !important;width:100% !important;max-width:none !important;box-sizing:border-box !important;padding:5px 14px !important;margin:0 0 6px !important;border-radius:14px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .load-next-action-eyebrow,html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-orderid span{font:500 9px 'IBM Plex Mono',monospace !important;letter-spacing:.16em !important;color:var(--ink-soft) !important;text-transform:uppercase !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-orderid b,html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-days-h > div:first-child:not(.ord-days-l) > div:last-child{font:700 18px 'Space Grotesk',sans-serif !important;margin:0 !important;text-align:left !important;color:#fff !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-l .oj-fact{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-moments{gap:8px !important;flex-wrap:nowrap !important;justify-content:center !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-moment{width:84px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-moment .oc-box{height:40px !important;padding:2px 4px !important;border-radius:10px !important;justify-content:center !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-moment .oc-box .d{font-size:15px !important;line-height:1.05 !important;margin:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-moment .oc-box .m{font-size:7.5px !important;margin:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-moment .n{margin-top:2px !important;font-size:9.5px !important;overflow:visible !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r{display:flex !important;flex-direction:row-reverse !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r .oj-cta{width:auto !important;max-width:100% !important;min-width:0 !important;white-space:normal !important;height:auto !important;min-height:30px !important;padding:2px 10px !important;font-size:11.5px !important;line-height:1.2 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r,html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r > *{min-width:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-days-h > div:last-child:not(.ord-days-r){justify-self:end !important;min-width:130px !important;text-align:center !important;border:1px solid rgba(255,200,118,.55) !important;border-radius:10px !important;background:rgba(255,200,118,.12) !important;padding:2px 10px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-days-h > div:last-child:not(.ord-days-r) .muted{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy{border:1px solid var(--line) !important;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025)) !important;box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08) !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy::before{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step.wf-cur .oj-jc.prd.prd-tidy{border-color:rgba(255,200,118,.7) !important;box-shadow:0 0 20px -9px rgba(255,200,118,.85) !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step.wait .oj-nd::after{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r{flex-direction:row !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r .oj-fact .oj-ghost{height:30px !important;padding:0 14px !important;border-radius:9px !important;border:1px solid rgba(90,170,255,.5) !important;color:var(--blue-bright) !important;background:rgba(90,170,255,.1) !important;font:700 12px Inter,sans-serif !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r .oj-cta{background:rgba(255,200,118,.12) !important;border:1px solid rgba(255,200,118,.55) !important;color:var(--amber) !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r .oj-cta::before{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-days-h > div:last-child:not(.ord-days-r) .load-next-action-eyebrow{font:500 7px 'IBM Plex Mono',monospace !important;color:var(--amber) !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .pr-days-h > div:last-child:not(.ord-days-r) .mono{font:700 15px 'Space Grotesk',sans-serif !important;color:#fff !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid{min-width:0 !important;overflow-wrap:anywhere !important;word-break:break-word !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid *{max-width:100% !important;white-space:normal !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act{flex-wrap:wrap !important;row-gap:3px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act > *{max-width:100% !important;min-width:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act .pr-act{flex-wrap:wrap !important;justify-content:flex-end !important;}
+}
+</style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
 <body>
@@ -2573,7 +2650,7 @@ function prWorkflowHtml(L, fl){
     const proofKey = s.key === 'customs' ? 'customs_proof_sent' : s.key === 'carrier' ? 'freight_proof_sent' : null, pInv = proofKey && s.parts ? s.parts[1].inv : null, pDone = proofKey ? flowDone(L, proofKey) : null;
     const proofAct = s.done && pInv && pInv.mail_from ? (pDone ? `<div class="oj-note" style="color:#3FCB7E;">✓ Proof sent ${fmtDateStr(day(pDone.done_at))}</div>` : `<div class="pr-act" style="display:flex;justify-content:center;"><button class="wa-btn pr-mail-out" onclick="event.stopPropagation();proofReply('${on}','${s.key}')">Reply with screenshot</button></div>`) : '';
     const act = s.done || s.key === 'margin' ? proofAct : clientAct != null ? `<div class="pr-act" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${clientAct}</div>` : (isCur || isWait || s.locked || s.early) ? `<div class="pr-act" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">${s.locked ? `<div class="oj-note">${escapeHtml(s.why)}</div>` : stepAction(L, A)}</div>` : '';
-    const click = isCur || (s.done && (A.key === 'customs_bill' || A.key === 'freight_bill' || s.parts)) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.parts && s.done ? s.parts[0].key : A.key}')"` : '';
+    const click = isCur || (!s.done && !s.locked) || (s.done && (A.key === 'customs_bill' || A.key === 'freight_bill' || s.parts)) ? ` role="button" tabindex="0" style="cursor:pointer;" onclick="stepClick('${on}','${s.parts && s.done ? s.parts[0].key : A.key}')"` : '';
     return `<div class="oj-step ${z}${isCur ? ' blinkcard' : ''} hz open"${click}><div class="oj-nd">${z === 'done' ? OC_ICO.check : s.icon}</div><div class="oj-jc"><div class="oj-jh"><span class="nm-full">${escapeHtml(s.label)}</span>${chip}<span class="dt">${s.date ? fmtDateStr(s.date) : ''}</span></div><div class="oj-jb">${amt}${stage}${inPill}${mnote}${pressure}${got}${eyes}${qtEye}${act}</div></div></div>`;
   };
   const fact = (k, v) => `<div class="oj-fact"><span>${k}</span><b>${v}</b></div>`;

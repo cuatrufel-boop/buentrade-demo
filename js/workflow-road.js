@@ -152,7 +152,6 @@
   // NO TEXT WE DID NOT AGREE, THE BUTTONS AT THE END (owner 2026-12-05: "botones no están bien en el extremo… llenas de texto cada vez más… botones con texto largo"). LOOK ONLY, both screens:
   // the same buttons are placed in the last column; an explaining sentence is read by standing on the card, not printed on it; a long button shows one of its own words; a "waiting for an e-mail" is the blinking envelope.
   // Nothing is removed from the page, no text is rewritten and no action changes.
-  const SHORT = [[/^Review /, 'Review'], [/Upload/, '↑ Upload'], [/^Reply /, 'Reply'], [/^\s*Pay Invoice/, 'Pay'], [/^Add Their/, 'Add'], [/^Send Reminder/, 'Send']];
   function wfTidy(box){
     box.querySelectorAll('.oj-step .oj-jc.prd').forEach(card => {
       const mid = card.querySelector('.wf-mid'), act = card.querySelector('.wf-act'); if (!mid || !act || card.classList.contains('prd-tidy')) return;
@@ -165,11 +164,11 @@
         n.classList.add('prd-why'); why.push(text);
       });
       act.querySelectorAll('.pr-in').forEach(p => { p.title = p.textContent.replace(/\s+/g, ' ').trim(); });
-      act.querySelectorAll('button:not(.eye-tip):not(.cube-tip), label').forEach(b => {
-        const text = b.textContent.replace(/\s+/g, ' ').trim(), s = SHORT.find(([re]) => re.test(text));
-        if (s && text.length > s[1].length + 2) b.dataset.short = s[1];
-      });
       if (why.length){ const date = card.querySelector('.prd-date'); if (date) date.title = why.join('\n'); } // (on the date box: it has no action of its own)
+      // owner 2026-12-05 (approved mock-up): "números en los extremos, docs en el centro" — the same document buttons, placed in the middle of the card
+      const docs = document.createElement('div'); docs.className = 'prd-docs';
+      [...act.children].filter(e => e.matches('.doc-row, .eye-stack, .eye-tip, .cube-tip, .wf-doc, .doc-row-btn') && !e.matches('.pr-act, .pr-in')).forEach(e => docs.appendChild(e));
+      card.appendChild(docs);
     });
   }
   window.wfTidy = wfTidy;
