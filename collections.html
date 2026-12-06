@@ -1581,6 +1581,15 @@ function summarDays(L){
 const finBase = L => (L.fin === 'summar' && L.so_sale != null && Number(L.so_sale) > 0) ? Number(L.so_sale) : L.sale;
 function summarFeeFor(L, days){ return finBase(L) ? finBase(L) * (SUMMAR_RATES.transitFeePct + SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_CONTRACT.extraDayFeePct) / 100 : null; }
 function summarFee(L){ return summarFeeFor(L, summarDays(L).days); }
+// WHAT SUMMAR REALLY TAKES, once its Factoring Advance is in (owner 2026-12-05: "sí, la real"): what it kept out of the advance (10% reserve of the Sales Order − what it wired: P.O. fee, late day, wires)
+// plus the factoring fee of the days. Only where our own wire covered a gap (cost above its 80%): that is the case proven with Summar's statements (order 1002). Otherwise null → the estimate.
+function summarReal(L, days){
+  if (L.fin !== 'summar' || !finBase(L) || !L.cost || L.cost <= 0.8 * finBase(L)) return null;
+  const adv = recordsFor(L, 'summar_remanente').slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date)))[0];
+  if (!adv || adv.settles) return null;
+  const kept = finBase(L) * SUMMAR_CONTRACT.reservePct / 100 - Number(adv.amount);
+  return kept + finBase(L) * (SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_CONTRACT.extraDayFeePct) / 100;
+}
 const summarPerDay = L => finBase(L) ? finBase(L) * SUMMAR_CONTRACT.extraDayFeePct / 100 : 0;
 function steps(L){
   const out = [];
@@ -1650,7 +1659,10 @@ function profitOf(L){
   if (!L.sale) return null;
   // what we PAY THE PLANT: the real weight × the price per lb of the purchase (owner 2026-11-28: "mi margen deben ser 3000"; on 1002 the offer's cost_per_lb is 1.33 but the plant's price, its PO and its invoice are 1.26 — using 1.33 overstated the purchase by $2,798 and showed a profit of $144 instead of ≈ $2,940)
   const lbPrice = L.purchase_price != null ? Number(L.purchase_price) : (L.cost_per_lb != null ? Number(L.cost_per_lb) : null);
-  const purchase = (L.real_weight != null && lbPrice != null) ? Number(L.real_weight) * lbPrice : (L.offer_cost != null ? Number(L.offer_cost) : L.cost);
+  let purchase = (L.real_weight != null && lbPrice != null) ? Number(L.real_weight) * lbPrice : (L.offer_cost != null ? Number(L.offer_cost) : L.cost);
+  // with Summar's real numbers the purchase is the money that went to the plant (a credit left there is not money in hand)
+  const real = L.fin === 'summar' ? summarReal(L, summarDays(L).days) : null;
+  if (real != null) purchase = L.cost;
   if (purchase == null) return null;
   const st = steps(L), paidOf = k => { const x = st.find(s => s.key === k); return x && x.done && x.recs.length ? x.recorded : null; };
   const total$ = a => a.reduce((n, x) => n + Number(x.amount), 0);
@@ -1661,7 +1673,7 @@ function profitOf(L){
   // order's own charges on that bill (customs processing, storage… / the lumper fee), so they are counted once
   const extras = L.extra_costs_total - fsur - csur - (customsPaid != null ? total$(chargesFor(L, 'customs')) : 0) - (freightPaid != null ? total$(chargesFor(L, 'freight')) : 0);
   let finance;
-  if (L.fin === 'summar') finance = summarFee(L) || 0;
+  if (L.fin === 'summar') finance = real != null ? real : (summarFee(L) || 0);
   else if (L.paid_at && L.interest_amount != null) finance = Number(L.interest_amount);
   else { const inv = day(L.invoice_sent_at); finance = inv ? L.sale * (INTEREST_ANNUAL / 365) * Math.max(0, Math.round((TODAY - inv) / 86400000)) : 0; }
   return { profit: L.sale - purchase - freight - customs - extras - finance, purchase, freight, customs, finance, extras };
@@ -1724,7 +1736,7 @@ function clock(L){
   const d = Math.max(0, Math.round((TODAY - deliv) / 86400000)), p = profitOf(L), x = steps(L).find(s => s.key === 'client');
   if (x.done) return { done: true, d, lvl: 'ok', per: 0, fee: p ? p.finance : 0, short: 'Paid' };
   if (L.fin === 'summar'){
-    const fee = summarFeeFor(L, d) || 0, per = summarPerDay(L), lvl = d >= 30 ? 'red' : d >= COLLECT_FROM_DAY - 7 ? 'amber' : 'ok';
+    const fee = summarReal(L, d) ?? (summarFeeFor(L, d) || 0), per = summarPerDay(L), lvl = d >= 30 ? 'red' : d >= COLLECT_FROM_DAY - 7 ? 'amber' : 'ok';
     return { d, lvl, fee, per, max: 40, marks: [[COLLECT_FROM_DAY, 'Collect'], [30, 'Fee grows']], short: `Day ${d}` };
   }
   const per = L.sale ? L.sale * INTEREST_ANNUAL / 365 : 0, due = x.due, dl = due ? Math.round((due - TODAY) / 86400000) : null, termDays = due ? Math.round((due - deliv) / 86400000) : 30;
