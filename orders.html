@@ -794,6 +794,49 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 </style>
 <!-- THE WORKFLOW AS ROWS ON A ROAD (owner 2026-12-04, approved mock-up "M2 corregido"). Looks only, computers only (901px up); js/workflow-road.js puts the class wf-road on the window.
      Without that class (phone, or if the road fails) the Workflow looks as before: nothing above this block was changed. -->
+<style id="ord-card-d">
+/* every step is the Pay & Receive card D, on the road with the walking figure (owner 2026-12-05: "has lo mismo en orders") */
+@media (min-width:901px){
+  #orderDetailBox.wf-road #orderDetailBody .oj-step .oj-jc.prd{grid-template-columns:92px minmax(180px,230px) minmax(0,1fr) 118px !important;column-gap:10px;padding:5px 10px 5px 14px !important;min-height:0 !important;}
+  #orderDetailBox.wf-road .prd .wf-ic,#orderDetailBox.wf-road .prd .oj-jh .oj-chip,#orderDetailBox.wf-road .prd .oj-jh .nm-full~.nm,#orderDetailBox.wf-road .prd .oj-jh .cv{display:none !important;}
+  #orderDetailBox.wf-road .prd.prd-dated .oj-jh .dt{display:none !important;}
+  #orderDetailBox.wf-road .prd .prd-date .oc-box{height:60px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  #orderDetailBox.wf-road .prd .prd-date .oc-box .k{font-size:8px;}
+  #orderDetailBox.wf-road .prd .prd-date .oc-box .d{font-size:20px;line-height:1.1;margin:0;}
+  #orderDetailBox.wf-road .prd .prd-date .oc-box .m{font-size:8.5px;margin:0;line-height:1.2;}
+  #orderDetailBox.wf-road .oj-step .prd .oj-jh{padding:0 !important;}
+  #orderDetailBox.wf-road .oj-step .prd .oj-jh .nm-full{font-size:16px !important;white-space:nowrap !important;overflow:hidden;text-overflow:ellipsis;}
+  #orderDetailBox.wf-road .prd .prd-who{flex:0 0 100%;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  #orderDetailBox.wf-road .prd .prd-who svg{width:13px;height:13px;flex:none;color:var(--amber);}
+  #orderDetailBox.wf-road .oj-step .prd .oj-jb{flex-wrap:wrap !important;row-gap:5px !important;column-gap:12px !important;justify-content:flex-end !important;}
+  #orderDetailBox.wf-road .oj-step .prd .wf-mid{flex:1 1 280px;}
+  #orderDetailBox.wf-road .oj-step .prd .wf-act{flex:0 0 auto !important;min-width:0 !important;margin-left:auto;}
+  #orderDetailBox.wf-road .prd .prd-money{height:60px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+  #orderDetailBox.wf-road .prd .prd-money .prd-amt{margin:0;font:700 17px 'Space Grotesk',sans-serif;color:#fff;}
+  #orderDetailBox.wf-road .prd .wa-btn{width:auto !important;white-space:nowrap;border-radius:9px;padding:8px 16px;font:700 12.5px Inter,sans-serif;border:1px solid rgba(255,200,118,.55) !important;color:var(--amber) !important;background:rgba(255,200,118,.12) !important;}
+  #orderDetailBox.wf-road .oj-step.wf-prd-next .oj-jc{border-color:rgba(255,200,118,.65) !important;box-shadow:0 0 24px -10px rgba(255,200,118,.8);}
+  #orderDetailBox.wf-road .oj-step .prd .wf-mid{min-width:0;overflow-wrap:anywhere;flex-basis:200px;}
+}
+/* a laptop: the nine steps stay on one screen — the date box reads in one line */
+@media (min-width:901px) and (max-height:820px){
+  #orderDetailBox.wf-road #orderDetailBody .oj-step .oj-jc.prd{padding-top:2px !important;padding-bottom:2px !important;}
+  #orderDetailBox.wf-road .prd .prd-date .oc-box{height:36px;padding:1px;border-radius:9px;}
+  #orderDetailBox.wf-road .prd .prd-date .oc-box .k{display:none;}
+  #orderDetailBox.wf-road .prd .prd-date .oc-box .d{font-size:15px;line-height:1;}
+  #orderDetailBox.wf-road .prd .prd-date .oc-box .m{font-size:7.5px;letter-spacing:.06em;}
+  #orderDetailBox.wf-road .oj-step .prd .oj-jh .nm-full{font-size:14px !important;line-height:1.15 !important;}
+  #orderDetailBox.wf-road .prd .prd-who{font-size:10.5px;margin-top:0;line-height:1.1;}
+  #orderDetailBox.wf-road .prd .prd-money{height:36px;gap:0;}
+  #orderDetailBox.wf-road .prd .prd-money .prd-amt{font-size:14px;}
+  #orderDetailBox.wf-road .prd .wa-btn{padding:4px 10px;font-size:11.5px;}
+}
+/* a narrower screen: the sentences get the room (the money column takes only what it needs) */
+@media (min-width:901px) and (max-width:1250px){
+  #orderDetailBox.wf-road #orderDetailBody .oj-step .oj-jc.prd{grid-template-columns:78px 160px minmax(0,1fr) auto !important;column-gap:8px;}
+  #orderDetailBox.wf-road .prd .prd-money{padding:2px 6px;}
+  #orderDetailBox.wf-road .oj-step .prd .wf-mid{flex-basis:170px;}
+}
+</style>
 <style id="wf-road-css">
 @media (min-width:901px){
   #orderDetailBox.wf-road .oj-step:not(.hz) .doc-row-status{white-space:normal !important;min-width:0;overflow-wrap:anywhere;margin:0 !important;}
@@ -3584,6 +3627,7 @@ async function openOrderDetail(orderNumber){
   document.getElementById('orderDetailOverlay').style.display = 'flex';
   document.body.style.overflow = 'hidden';
   if (typeof wfRoadOpen === 'function') wfRoadOpen(orderNumber); // looks only: the rows on the road (js/workflow-road.js)
+  ordDressRows(findStatusOrder(orderNumber));
   await ensureOrderDocsFiles(orderNumber);
   refreshOpenOrderDetail();
 }
@@ -3599,9 +3643,42 @@ function refreshOpenOrderDetail(attentionOrderNumbers){
   const attn = attentionOrderNumbers || new Set(computeAttentionItems().map(it => it.order_number));
   document.getElementById('orderDetailBody').innerHTML = renderOrderCardBody(o, attn);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(o.order_number);
+  ordDressRows(o);
   journeyBaton(o.order_number);
 }
 
+// EACH STEP IS THE SAME CARD AS PAY & RECEIVE, ON THE ROAD WITH THE WALKING FIGURE (owner 2026-12-05, mock-up D: "has lo mismo en orders"). LOOKS ONLY, computers only:
+// the date box on the left, the name and who under it, the same buttons, eyes and sentences, the money in its box. Nothing is rebuilt and no step, state or action is decided here.
+const ORD_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+function ordRowWho(o, name){
+  if (/^(Proforma|Release|Appointment)/.test(name)) return o.plant_name || '—';
+  if (/^Wire/.test(name)) return o.financing && o.financing.financing_method === 'summar' ? 'Summar' : (o.plant_name || '—');
+  if (/^(Pickup|Pick up)/.test(name)) return o.carrier_name || o.plant_name || '—';
+  if (/customs|docs/i.test(name)) return (typeof orderCustomsName === 'object' && orderCustomsName[o.order_number]) || 'Customs';
+  return o.customer_name || '—';
+}
+// the money of a step, only where the card already shows it: its own amount, or the wire's amount inside its sentence
+function ordRowMoney(name, text, done){
+  if (!/^Wire/.test(name)) return null;
+  const m = String(text || '').match(/\$[\d,]+\.\d{2}/);
+  return m ? { k: done ? 'WIRED' : 'TO WIRE', amt: m[0] } : null;
+}
+function ordDressRows(o){
+  const box = document.getElementById('orderDetailBox'); if (!o || !box || !box.classList.contains('wf-road')) return;
+  box.querySelectorAll('#orderDetailBody .oj-step').forEach(row => {
+    const card = row.querySelector('.oj-jc'), head = card && card.querySelector('.oj-jh'); if (!card || !head || card.classList.contains('prd')) return;
+    const nameEl = head.querySelector('.nm-full') || head.querySelector('.nm'), name = nameEl ? nameEl.textContent.trim() : '';
+    const done = row.classList.contains('done'), next = row.classList.contains('wf-cur') && !done, chip = head.querySelector('.oj-chip');
+    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/), ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : null;
+    const label = chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '';
+    card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
+    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : next ? 'amber pulse' : '', '', '')}</div>`);
+    head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(ordRowWho(o, name))}</span></div>`);
+    const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
+    if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
+    card.appendChild(side);
+  });
+}
 function findStatusOrder(orderNumber){
   return statusOrders.find(o => o.order_number === orderNumber);
 }
