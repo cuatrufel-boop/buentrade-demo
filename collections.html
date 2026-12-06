@@ -835,7 +835,15 @@
 .oc.late{border-color:rgba(196,67,46,.6);box-shadow:0 24px 60px -24px rgba(196,67,46,.5);}
 .prwf + .load-detail{margin-top:22px;}
 /* the days of the load on top, and no left panel: the cubes take the whole width (owner 2026-12-05: "no necesitamos lo de la izquierda" · "y arriba ponemos el flujo") */
-#orderDetailBox .pr-flowtop > *{margin:0 0 12px;}
+#orderDetailBox .pr-flowtop > *{margin:0 auto 12px;}
+#orderDetailBox .pr-days{display:block;max-width:900px;padding:10px 18px 12px;border:1px solid rgba(90,170,255,.35);border-radius:18px;background:linear-gradient(165deg,rgba(90,170,255,.10),rgba(90,170,255,.02) 70%);}
+#orderDetailBox .pr-days-h{display:flex;justify-content:space-between;align-items:center;gap:14px;}
+#orderDetailBox .pr-moments{position:relative;display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin-top:8px;}
+#orderDetailBox .pr-moment{width:104px;text-align:center;}
+#orderDetailBox .pr-moment .oc-box .k svg{width:10px;height:10px;flex:0 0 10px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+#orderDetailBox .pr-moment .oc-box .k{white-space:nowrap;letter-spacing:.08em;}
+#orderDetailBox .pr-moment .oc-box .d{font-size:23px;}
+#orderDetailBox .pr-moment .n{margin-top:5px;font-size:11.5px;font-weight:600;line-height:1.25;color:var(--ink);}
 #orderDetailBox .prwf{grid-template-columns:minmax(0,1fr) !important;}
 #orderDetailBox .prwf .oj-side{display:none !important;}
 /* THE MONEY MAP (owner 2026-11-28): what already happened is filled in, what is pending is left to push */
@@ -1751,21 +1759,17 @@ function happened(L){
 }
 function clockBand(L){
   const c = clock(L); if (!c || c.done) return '';
-  const pct = v => Math.min(100, v / c.max * 100);
-  const start = day(L.delivered_at), at = d => pct(Math.max(0, Math.round((d - start) / 86400000)));
-  const events = start ? happened(L) : [];
-  const dots = events.map(e => `<div style="position:absolute;left:${at(e.d)}%;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#3FCB7E;border:2px solid #0f1f33;"></div>`).join('');
-  const names = events.map((e, i) => `<div style="position:absolute;left:${at(e.d)}%;top:${(i % 3) * 16}px;font-size:11px;white-space:nowrap;color:var(--ink);${at(e.d) > 75 ? 'transform:translateX(-100%);' : ''}"><b style="color:#3FCB7E;">${fmtDateStr(e.d)}</b> ${escapeHtml(e.t)}</div>`).join('');
-  return `<div class="load-next-action" style="display:block;border-color:${c.lvl === 'red' ? 'rgba(196,67,46,.7)' : c.lvl === 'amber' ? 'rgba(232,181,76,.6)' : 'var(--line)'};${c.lvl === 'red' ? 'background:rgba(196,67,46,.1);' : ''}">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;">
-      <div><div class="load-next-action-eyebrow">Since delivery</div><div style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:${LVL[c.lvl]};">Day ${c.d}</div></div>
-      <div style="text-align:right;"><div class="load-next-action-eyebrow">${L.fin === 'summar' ? 'Summar fee so far' : 'Interest so far'}</div><div class="mono" style="font-size:22px;font-weight:700;color:${LVL[c.lvl]};">${fmtMoney(c.fee)}</div><div class="muted" style="font-size:11.5px;">${c.lvl === 'red' ? `+${fmtMoney(c.per)} every day` : `+${fmtMoney(c.per)}/day${L.fin === 'summar' ? ' from day 30' : ''}`}</div></div></div>
-    <div class="pr-happened" style="position:relative;height:48px;margin-top:10px;">${names}</div>
-    <div style="position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:8px 0 18px;">
-      <div style="position:absolute;left:0;top:0;bottom:0;width:${pct(c.d)}%;border-radius:99px;background:${LVL[c.lvl]};"></div>
-      ${dots}
-      ${c.marks.map(([v, t], i) => `<div style="position:absolute;left:${pct(v)}%;top:-5px;width:2px;height:18px;background:var(--ink-soft);"></div><div class="muted" style="position:absolute;left:${pct(v)}%;top:15px;transform:translateX(${c.marks.length > 1 ? (i ? '6px' : 'calc(-100% - 6px)') : '-50%'});font-size:10.5px;white-space:nowrap;">${t} · day ${v}${start ? ' · ' + fmtDateStr(addDays(start, v)) : ''}</div>`).join('')}
-    </div></div>`;
+  // each moment is the Orders date box with its full name under it (owner 2026-12-05: "está muy ancha, falta diseño BuenTrade y no se entiende cada fecha")
+  const start = day(L.delivered_at), events = start ? happened(L) : [];
+  const dayN = d => 'Day ' + Math.max(0, Math.round((d - start) / 86400000));
+  const tile = (d, name, cls, icon, rel) => `<div class="pr-moment">${ocBox(rel, icon, ymdOf(d), cls, '', '')}<div class="n">${escapeHtml(name)}</div></div>`;
+  const past = events.map(e => tile(e.d, e.t, 'green', OC_ICO.check, dayN(e.d)));
+  const ahead = start ? c.marks.map(([v, t]) => { const d = addDays(start, v); return tile(d, `${t} · day ${v}`, d < TODAY ? 'amber pulse' : '', OC_ICO.up, prRelDay(d).toUpperCase()); }) : [];
+  return `<div class="load-next-action pr-days" style="${c.lvl === 'red' ? 'border-color:rgba(196,67,46,.7);background:rgba(196,67,46,.1);' : ''}">
+    <div class="pr-days-h">
+      <div><div class="load-next-action-eyebrow">Since delivery</div><div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:${LVL[c.lvl]};">Day ${c.d}</div></div>
+      <div style="text-align:right;"><div class="load-next-action-eyebrow">${L.fin === 'summar' ? 'Summar fee so far' : 'Interest so far'}</div><div class="mono" style="font-size:19px;font-weight:700;color:${LVL[c.lvl]};">${fmtMoney(c.fee)}</div><div class="muted" style="font-size:11px;">${c.lvl === 'red' ? `+${fmtMoney(c.per)} every day` : `+${fmtMoney(c.per)}/day${L.fin === 'summar' ? ' from day 30' : ''}`}</div></div></div>
+    <div class="pr-moments">${[...past, ...ahead].join('')}</div></div>`;
 }
 // Orders' ring + phases + phase row, over this flow's steps
 const PHASES = [['Bills', ['customs_bill', 'customs_pay', 'freight_bill']], ['Summar', ['balance', 'rem']], ['Collect', ['reminder', 'client']], ['Closing', ['carrier_pay', 'margin']]];
