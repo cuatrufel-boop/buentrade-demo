@@ -850,6 +850,29 @@
 #orderDetailBox .pr-moment .n{margin-top:6px;font-size:11px;font-weight:600;line-height:1.15;color:var(--ink);white-space:nowrap;}
 #orderDetailBox .prwf{grid-template-columns:minmax(0,1fr) !important;}
 #orderDetailBox .prwf .oj-side{display:none !important;}
+/* approved mock-up D with the walking figure (owner 2026-12-05) */
+@media (min-width:901px){
+  #orderDetailBox.wf-road .prwf .oj-step .oj-jc.prd{grid-template-columns:96px minmax(150px,230px) minmax(0,1fr) 152px !important;column-gap:12px;padding:7px 12px 7px 14px !important;min-height:0 !important;}
+  #orderDetailBox.wf-road .prwf .prd .wf-ic,#orderDetailBox.wf-road .prwf .prd .oj-jh .oj-chip,#orderDetailBox.wf-road .prwf .prd .oj-jh .dt{display:none !important;}
+  #orderDetailBox.wf-road .prwf .prd .prd-date .oc-box{height:60px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  #orderDetailBox.wf-road .prwf .prd .prd-date .oc-box .k{font-size:8px;}
+  #orderDetailBox.wf-road .prwf .prd .prd-date .oc-box .d{font-size:20px;line-height:1.1;margin:0;}
+  #orderDetailBox.wf-road .prwf .prd .prd-date .oc-box .m{font-size:8.5px;margin:0;line-height:1.2;}
+  #orderDetailBox.wf-road .prwf .prd .prd-date .oc-box .r{margin:0;font-size:8px;line-height:1.2;}
+  #orderDetailBox.wf-road .prwf .prd .oj-jh{padding:0 !important;}
+  #orderDetailBox.wf-road .prwf .oj-step .prd .oj-jh .nm-full{font-size:17px !important;white-space:normal !important;}
+  #orderDetailBox.wf-road .prwf .prd .prd-who{flex:0 0 100%;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  #orderDetailBox.wf-road .prwf .prd .prd-who svg{width:13px;height:13px;flex:none;color:var(--amber);}
+  #orderDetailBox.wf-road .prwf .prd .prd-money{height:60px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+  #orderDetailBox.wf-road .prwf .prd .prd-money .pay-amt{margin:0 !important;font:700 19px 'Space Grotesk',sans-serif !important;color:#fff;}
+  #orderDetailBox.wf-road .prwf .prd .wa-btn{width:auto !important;white-space:nowrap;border-radius:9px;padding:8px 16px;font:700 12.5px Inter,sans-serif;border:1px solid rgba(255,200,118,.55) !important;color:var(--amber) !important;background:rgba(255,200,118,.12) !important;}
+  #orderDetailBox.wf-road .prwf .prd .pr-act{width:auto !important;margin:0 !important;padding:0 !important;}
+  #orderDetailBox.wf-road .prwf .oj-step .prd .oj-jb{flex-wrap:wrap !important;row-gap:5px !important;column-gap:12px !important;justify-content:flex-end !important;}
+  #orderDetailBox.wf-road .prwf .oj-step .prd .wf-mid{flex:1 1 280px;}
+  #orderDetailBox.wf-road .prwf .oj-step .prd .wf-act{flex:0 0 auto !important;min-width:0 !important;margin-left:auto;}
+  #orderDetailBox.wf-road .prwf .oj-step .prd .pr-in{white-space:nowrap;}
+  #orderDetailBox.wf-road .prwf .oj-step.prd-next .oj-jc{border-color:rgba(255,200,118,.65) !important;box-shadow:0 0 24px -10px rgba(255,200,118,.8);}
+}
 /* THE MONEY MAP (owner 2026-11-28): what already happened is filled in, what is pending is left to push */
 .prwf .oj-step.hz .oj-jc{display:flex;flex-direction:column;}
 .prwf .oj-hz.hz4 .oj-step.hz .oj-jb{flex:1;gap:8px;}
@@ -1905,6 +1928,38 @@ function renderDetail(){
   box.innerHTML = `<div class="pr-flowtop">${clockBand(L)}</div>` + prWorkflowHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
   prBaton(L.order_number);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(L.order_number); // looks only: the same rows on the road as the Workflow of Orders
+  prDressRows(L, fl);
+}
+// EACH ROW IS THE PRODUCTS CARD, ON THE ROAD WITH THE WALKING FIGURE (owner 2026-12-05, approved mock-up D: "es la D pero con el muñeco"). LOOKS ONLY, computers only:
+// the date box on the left, the name and who under it, the same buttons and sentences, the amount in its box on the right. Nothing is rebuilt: the same elements are placed.
+const PRD_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+function prRowWho(L, s){
+  if (s.key === 'margin') return 'BuenTrade';
+  if (s.key === 'balance' || s.key === 'rem') return 'Summar';
+  if (s.key === 'carrier' || s.key === 'freight_bill' || s.key === 'carrier_pay') return (L.freight && L.freight.carrier) || 'Carrier not assigned';
+  if (s.key === 'customs' || s.key === 'customs_bill' || s.key === 'customs_pay') return L.customs_agency || 'Customs broker';
+  return L.client || '—';
+}
+function prRowKind(s){
+  const k = s.key === 'balance' ? 'RECEIVED' : s.key === 'rem' ? (s.done ? 'RECEIVED' : 'TO RECEIVE') : s.key === 'reminder' ? 'TO COLLECT' : s.key === 'client' ? 'CUSTOMER PAYS' : s.key === 'margin' ? 'PROFIT' : s.done ? 'PAID' : 'TO PAY';
+  const cls = s.done || s.key === 'margin' ? 'green' : k === 'TO PAY' ? 'amber' : '';
+  return { k, cls };
+}
+function prDressRows(L, fl){
+  const box = document.getElementById('orderDetailBox'); if (!box || !box.classList.contains('wf-road')) return;
+  const rows = [...box.querySelectorAll('.prwf .oj-step')], cubes = prCubes(fl), start = day(L.delivered_at);
+  if (rows.length !== cubes.length) return;
+  rows.forEach((row, i) => {
+    const s = cubes[i], card = row.querySelector('.oj-jc'), head = card && card.querySelector('.oj-jh'); if (!card || !head || card.classList.contains('prd')) return;
+    const isNext = (s.act || s) === fl.current, d = s.date ? ymdOf(s.date) : null;
+    const rel = !s.date ? '' : s.done ? (start ? 'Day ' + Math.max(0, Math.round((s.date - start) / 86400000)) : '') : prRelDay(s.date);
+    card.classList.add('prd'); row.classList.toggle('prd-next', isNext);
+    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(s.done ? 'DONE' : isNext ? 'NEXT' : 'WAITING', '', d, s.done ? 'green' : isNext ? 'amber pulse' : '', rel, '')}</div>`);
+    head.insertAdjacentHTML('beforeend', `<div class="prd-who">${PRD_PERSON}<span>${escapeHtml(prRowWho(L, s))}</span></div>`);
+    const amt = card.querySelector('.pay-amt'), side = document.createElement('div'); side.className = 'prd-side';
+    if (amt){ const k = prRowKind(s); side.innerHTML = `<div class="oc-box prd-money ${k.cls}"><div class="k">${k.k}</div></div>`; side.firstChild.appendChild(amt); }
+    card.appendChild(side);
+  });
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")
