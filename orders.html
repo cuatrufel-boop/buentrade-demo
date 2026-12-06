@@ -836,6 +836,45 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   #orderDetailBox.wf-road .prd .prd-money{padding:2px 6px;}
   #orderDetailBox.wf-road .oj-step .prd .wf-mid{flex-basis:170px;}
 }
+/* no left panel; the days of the load on top, as in Pay & Receive (owner 2026-12-05: "hazlo pero no inventes, eso no es igual") */
+@media (min-width:901px){
+  #orderDetailBox.wf-road #orderDetailBody .oj{grid-template-columns:minmax(0,1fr) !important;margin-top:0 !important;margin-bottom:auto !important;width:100%;}
+  #orderDetailBox.wf-road #orderDetailBody .oj-side{display:none !important;}
+  #orderDetailBox.wf-road .prd-twice{display:none;}
+  /* two lines of documents with their status (a load paid direct) stay one under the other, never on top of each other */
+  #orderDetailBox.wf-road .prd .wf-mid > .doc-row{flex:0 0 100%;height:auto !important;min-height:0;flex-wrap:wrap;row-gap:3px !important;}
+  #orderDetailBox.wf-road .oj-step .prd .wf-mid .doc-row .btn.doc-row-btn{width:auto !important;height:auto !important;min-height:26px;padding:3px 10px !important;white-space:nowrap;display:inline-flex !important;align-items:center;gap:4px;}
+  #orderDetailBox.wf-road .ord-days{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) minmax(150px,220px);align-items:center;gap:14px;max-width:1100px;margin:0 auto 8px;padding:9px 18px;border:1px solid rgba(90,170,255,.35);border-radius:18px;background:linear-gradient(165deg,rgba(90,170,255,.10),rgba(90,170,255,.02) 70%);}
+  #orderDetailBox.wf-road .ord-days .oj-orderid{text-align:left;border:0;padding:0;margin:0;}
+  #orderDetailBox.wf-road .ord-days .oj-orderid b{font-size:18px;margin:1px 0;}
+  #orderDetailBox.wf-road .ord-days .oj-fact{border:0 !important;padding:1px 0 !important;font-size:11.5px;justify-content:flex-start;gap:6px;text-align:left;}
+  #orderDetailBox.wf-road .ord-days .oj-fact span{display:none;}
+  #orderDetailBox.wf-road .ord-days .oj-fact b{text-align:left;}
+  #orderDetailBox.wf-road .ord-days-r{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:center;}
+  #orderDetailBox.wf-road .ord-days-r .oj-next{margin:0;}
+  #orderDetailBox.wf-road .ord-days-r .oj-fact{justify-content:center;}
+  #orderDetailBox.wf-road .ord-days-r .oj-cta{width:100%;margin:0;min-height:32px;}
+  #orderDetailBox.wf-road .ord-moments{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+  #orderDetailBox.wf-road .ord-moments .pr-moment{width:96px;text-align:center;}
+  #orderDetailBox.wf-road .ord-moments .oc-box{display:flex;flex-direction:column;align-items:center;padding:5px 4px;border-radius:12px;}
+  #orderDetailBox.wf-road .ord-moments .oc-box .k{display:none;}
+  #orderDetailBox.wf-road .ord-moments .oc-box .d{font-size:22px;margin:0;line-height:1.1;}
+  #orderDetailBox.wf-road .ord-moments .oc-box .m{font-size:9px;letter-spacing:.08em;margin:1px 0 0;white-space:nowrap;}
+  #orderDetailBox.wf-road .ord-moments .n{margin-top:4px;font-size:10.5px;font-weight:600;line-height:1.15;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+}
+@media (min-width:901px) and (max-height:820px){
+  #orderDetailBox.wf-road .ord-days{padding:1px 14px;margin-bottom:1px;}
+  #orderDetailBox.wf-road .ord-days .oj-orderid b{font-size:14px;}
+  #orderDetailBox.wf-road .ord-days .oj-orderid span,#orderDetailBox.wf-road .ord-days-r .oj-next .oj-k,#orderDetailBox.wf-road .ord-days-r .oj-next .oj-note,#orderDetailBox.wf-road .ord-days-r .oj-next b{display:none;}
+  #orderDetailBox.wf-road .ord-days .oj-fact{font-size:10.5px;padding:0 !important;}
+  #orderDetailBox.wf-road .ord-days-r{flex-direction:row;align-items:center;justify-content:center;}
+  #orderDetailBox.wf-road .ord-days-r .oj-cta{min-height:26px;width:auto;}
+  #orderDetailBox.wf-road .ord-moments .pr-moment{width:84px;}
+  #orderDetailBox.wf-road .ord-moments .oc-box{padding:1px 3px;}
+  #orderDetailBox.wf-road .ord-moments .oc-box .d{font-size:14px;line-height:1;}
+  #orderDetailBox.wf-road .ord-moments .oc-box .m{font-size:7.5px;}
+  #orderDetailBox.wf-road .ord-moments .n{margin-top:0;font-size:9px;line-height:1.1;}
+}
 </style>
 <style id="wf-road-css">
 @media (min-width:901px){
@@ -3669,7 +3708,7 @@ function ordDressRows(o){
     const card = row.querySelector('.oj-jc'), head = card && card.querySelector('.oj-jh'); if (!card || !head || card.classList.contains('prd')) return;
     const nameEl = head.querySelector('.nm-full') || head.querySelector('.nm'), name = nameEl ? nameEl.textContent.trim() : '';
     const done = row.classList.contains('done'), next = row.classList.contains('wf-cur') && !done, chip = head.querySelector('.oj-chip');
-    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/), ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : null;
+    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/), ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : null);
     const label = chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '';
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
     card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : next ? 'amber pulse' : '', '', '')}</div>`);
@@ -3677,7 +3716,26 @@ function ordDressRows(o){
     const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
     if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
     card.appendChild(side);
+    if (money) card.querySelectorAll('.oj-note').forEach(n => { const t = n.firstChild; if (t && t.nodeType === 3 && t.textContent.indexOf(money.amt + ' to wire — ') === 0){ const rest = t.splitText((money.amt + ' to wire — ').length), twice = document.createElement('span'); twice.className = 'prd-twice'; n.insertBefore(twice, rest); twice.appendChild(t); } });
   });
+  ordDressTop(o, box);
+  if (typeof wfRoadDraw === 'function') wfRoadDraw(o.order_number); // the cards moved: the line and the traveller are placed on them again
+}
+// NO LEFT PANEL, THE LOAD'S DAYS ON TOP, AS IN PAY & RECEIVE (owner 2026-12-05: "hazlo pero no inventes, eso no es igual"). The same elements are moved up (order number, next step and its button, QT, folder wait);
+// the dates are the ones the system already has: the days of the finished steps and the load's pick-up and delivery.
+function ordDressTop(o, box){
+  const body = box.querySelector('#orderDetailBody'), oj = body && body.querySelector('.oj'), sideEl = oj && oj.querySelector('.oj-side'); if (!sideEl || body.querySelector('.ord-days')) return;
+  const tile = (ymd, name, cls) => `<div class="pr-moment">${ocBox('', '', ymd || null, cls, '', '')}<div class="n">${escapeHtml(name)}</div></div>`;
+  const done = [...oj.querySelectorAll('.oj-step.done')].map(r => { const n = r.querySelector('.nm-full'), d = r.querySelector('.oj-jh .dt'), m = d && d.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m && n ? tile(`${m[3]}-${m[1]}-${m[2]}`, n.textContent.trim(), 'green') : ''; }).filter(Boolean).slice(-3);
+  const ahead = [tile(ocPickupDay(o), 'Pickup', o.picked_up_at ? 'green' : ''), tile(ocDeliveryDay(o), 'Delivery', o.delivered_at ? 'green' : '')];
+  const top = document.createElement('div'); top.className = 'ord-days';
+  top.innerHTML = `<div class="ord-days-l"></div><div class="ord-moments">${done.concat(ahead).join('')}</div><div class="ord-days-r"></div>`;
+  const left = top.firstChild, right = top.lastChild, move = (el, to) => { if (el) to.appendChild(el); };
+  move(sideEl.querySelector('.oj-orderid span') && sideEl.querySelector('.oj-orderid'), left);
+  [...sideEl.querySelectorAll('.oj-fact')].forEach(f => { const k = (f.querySelector('span') || {}).textContent; if (k === 'Customer' || k === 'Product') move(f, left); else if (k === 'Quote' || k === 'Closing') move(f, right); });
+  move(sideEl.querySelector('.oj-next'), right);
+  move(sideEl.querySelector('.oj-cta'), right);
+  body.insertBefore(top, oj);
 }
 function findStatusOrder(orderNumber){
   return statusOrders.find(o => o.order_number === orderNumber);
