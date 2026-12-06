@@ -836,14 +836,18 @@
 .prwf + .load-detail{margin-top:22px;}
 /* the days of the load on top, and no left panel: the cubes take the whole width (owner 2026-12-05: "no necesitamos lo de la izquierda" · "y arriba ponemos el flujo") */
 #orderDetailBox .pr-flowtop > *{margin:0 auto 12px;}
-#orderDetailBox .pr-days{display:block;max-width:900px;padding:10px 18px 12px;border:1px solid rgba(90,170,255,.35);border-radius:18px;background:linear-gradient(165deg,rgba(90,170,255,.10),rgba(90,170,255,.02) 70%);}
-#orderDetailBox .pr-days-h{display:flex;justify-content:space-between;align-items:center;gap:14px;}
-#orderDetailBox .pr-moments{position:relative;display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin-top:8px;}
-#orderDetailBox .pr-moment{width:104px;text-align:center;}
-#orderDetailBox .pr-moment .oc-box .k svg{width:10px;height:10px;flex:0 0 10px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
-#orderDetailBox .pr-moment .oc-box .k{white-space:nowrap;letter-spacing:.08em;}
-#orderDetailBox .pr-moment .oc-box .d{font-size:23px;}
-#orderDetailBox .pr-moment .n{margin-top:5px;font-size:11.5px;font-weight:600;line-height:1.25;color:var(--ink);}
+#orderDetailBox .pr-days{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;max-width:900px;padding:7px 16px;border:1px solid rgba(90,170,255,.35);border-radius:14px;background:linear-gradient(165deg,rgba(90,170,255,.10),rgba(90,170,255,.02) 70%);}
+#orderDetailBox .pr-days-h{display:contents;}
+#orderDetailBox .pr-days-h > div:first-child{grid-column:1;grid-row:1;}
+#orderDetailBox .pr-days-h > div:last-child{grid-column:3;grid-row:1;}
+#orderDetailBox .pr-moments{grid-column:2;grid-row:1;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+#orderDetailBox .pr-moment{width:96px;text-align:center;}
+#orderDetailBox .pr-moment .oc-box{display:flex;justify-content:center;align-items:baseline;gap:5px;padding:2px 4px 3px;border-radius:9px;}
+#orderDetailBox .pr-moment .oc-box .k svg{width:10px;height:10px;fill:none;stroke:currentColor;}
+#orderDetailBox .pr-moment .oc-box .k{display:none;}
+#orderDetailBox .pr-moment .oc-box .d{font-size:17px;margin:0;}
+#orderDetailBox .pr-moment .oc-box .m{font-size:8.5px;letter-spacing:.06em;margin:0;white-space:nowrap;}
+#orderDetailBox .pr-moment .n{margin-top:3px;font-size:10px;font-weight:600;line-height:1.15;color:var(--ink);white-space:nowrap;}
 #orderDetailBox .prwf{grid-template-columns:minmax(0,1fr) !important;}
 #orderDetailBox .prwf .oj-side{display:none !important;}
 /* THE MONEY MAP (owner 2026-11-28): what already happened is filled in, what is pending is left to push */
@@ -1762,13 +1766,13 @@ function clockBand(L){
   // each moment is the Orders date box with its full name under it (owner 2026-12-05: "está muy ancha, falta diseño BuenTrade y no se entiende cada fecha")
   const start = day(L.delivered_at), events = start ? happened(L) : [];
   const dayN = d => 'Day ' + Math.max(0, Math.round((d - start) / 86400000));
-  const tile = (d, name, cls, icon, rel) => `<div class="pr-moment">${ocBox(rel, icon, ymdOf(d), cls, '', '')}<div class="n">${escapeHtml(name)}</div></div>`;
+  const tile = (d, name, cls, icon, rel) => `<div class="pr-moment" title="${escapeHtml(rel)}">${ocBox(rel, icon, ymdOf(d), cls, '', '')}<div class="n">${escapeHtml(name)}</div></div>`;
   const past = events.map(e => tile(e.d, e.t, 'green', OC_ICO.check, dayN(e.d)));
   const ahead = start ? c.marks.map(([v, t]) => { const d = addDays(start, v); return tile(d, `${t} · day ${v}`, d < TODAY ? 'amber pulse' : '', OC_ICO.up, prRelDay(d).toUpperCase()); }) : [];
   return `<div class="load-next-action pr-days" style="${c.lvl === 'red' ? 'border-color:rgba(196,67,46,.7);background:rgba(196,67,46,.1);' : ''}">
     <div class="pr-days-h">
-      <div><div class="load-next-action-eyebrow">Since delivery</div><div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:${LVL[c.lvl]};">Day ${c.d}</div></div>
-      <div style="text-align:right;"><div class="load-next-action-eyebrow">${L.fin === 'summar' ? 'Summar fee so far' : 'Interest so far'}</div><div class="mono" style="font-size:19px;font-weight:700;color:${LVL[c.lvl]};">${fmtMoney(c.fee)}</div><div class="muted" style="font-size:11px;">${c.lvl === 'red' ? `+${fmtMoney(c.per)} every day` : `+${fmtMoney(c.per)}/day${L.fin === 'summar' ? ' from day 30' : ''}`}</div></div></div>
+      <div><div class="load-next-action-eyebrow">Since delivery</div><div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:${LVL[c.lvl]};">Day ${c.d}</div></div>
+      <div style="text-align:right;"><div class="load-next-action-eyebrow">${L.fin === 'summar' ? 'Summar fee so far' : 'Interest so far'}</div><div class="mono" style="font-size:16px;font-weight:700;color:${LVL[c.lvl]};">${fmtMoney(c.fee)}</div><div class="muted" style="font-size:11px;">${c.lvl === 'red' ? `+${fmtMoney(c.per)} every day` : `+${fmtMoney(c.per)}/day${L.fin === 'summar' ? ' from day 30' : ''}`}</div></div></div>
     <div class="pr-moments">${[...past, ...ahead].join('')}</div></div>`;
 }
 // Orders' ring + phases + phase row, over this flow's steps
