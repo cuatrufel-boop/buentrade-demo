@@ -917,6 +917,22 @@
 .mm-cmp b{color:var(--ink);font-family:'Space Grotesk',sans-serif;}
 .prwf .oj-jb .oj-note{font-size:11px;color:var(--ink-soft);text-align:center;line-height:1.35;}
 .prwf .oj-jb .wa-btn{font-size:12px;padding:6px 12px;}
+/* the buttons at the end of the card, the money before them; no explaining text printed (owner 2026-12-05: "botones no están bien en el extremo… llenas de texto") */
+@media (min-width:901px){
+  #orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy{grid-template-columns:96px minmax(150px,190px) minmax(0,1fr) 150px 232px !important;}
+  #orderDetailBox.wf-road .prd-tidy .wf-mid .oj-note{font-size:11.5px !important;}
+  #orderDetailBox.wf-road .oj-step .prd.prd-tidy .oj-jb{display:contents !important;}
+  #orderDetailBox.wf-road .prd-tidy .prd-date{grid-column:1;grid-row:1;}
+  #orderDetailBox.wf-road .prd-tidy .oj-jh{grid-column:2;grid-row:1;}
+  #orderDetailBox.wf-road .oj-step .prd-tidy .wf-mid{grid-column:3;grid-row:1;}
+  #orderDetailBox.wf-road .prd-tidy .prd-side{grid-column:4;grid-row:1;}
+  #orderDetailBox.wf-road .oj-step .prd-tidy .wf-act{grid-column:5;grid-row:1;max-width:none !important;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end !important;gap:8px;margin:0 !important;}
+  #orderDetailBox.wf-road .prd-why{display:none !important;}
+  #orderDetailBox.wf-road .prd-tidy .wf-act [data-short]{font-size:0 !important;}
+  #orderDetailBox.wf-road .prd-tidy .wf-act [data-short]::after{content:attr(data-short);font:700 12.5px Inter,sans-serif;}
+  #orderDetailBox.wf-road .prd-tidy .wf-act .pr-in{width:38px;height:32px;padding:0 !important;display:inline-flex;align-items:center;justify-content:center;}
+  #orderDetailBox.wf-road .prd-tidy .wf-act .pr-in span{display:none;}
+}
 </style>
 
 <style id="pr-thin-css">
@@ -1960,6 +1976,7 @@ function prDressRows(L, fl){
     if (amt){ const k = prRowKind(s); side.innerHTML = `<div class="oc-box prd-money ${k.cls}"><div class="k">${k.k}</div></div>`; side.firstChild.appendChild(amt); }
     card.appendChild(side);
   });
+  if (typeof wfTidy === 'function') wfTidy(box);
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")

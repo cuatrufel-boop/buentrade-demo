@@ -149,6 +149,30 @@
   // opening an order walks from the top; a redraw of the open order only moves from where the traveller was
   function wfRoadOpen(orderNumber){ walk.delete(orderNumber); wfRoadDraw(orderNumber); }
 
+  // NO TEXT WE DID NOT AGREE, THE BUTTONS AT THE END (owner 2026-12-05: "botones no están bien en el extremo… llenas de texto cada vez más… botones con texto largo"). LOOK ONLY, both screens:
+  // the same buttons are placed in the last column; an explaining sentence is read by standing on the card, not printed on it; a long button shows one of its own words; a "waiting for an e-mail" is the blinking envelope.
+  // Nothing is removed from the page, no text is rewritten and no action changes.
+  const SHORT = [[/^Review /, 'Review'], [/Upload/, '↑ Upload'], [/^Reply /, 'Reply'], [/^\s*Pay Invoice/, 'Pay'], [/^Add Their/, 'Add'], [/^Send Reminder/, 'Send']];
+  function wfTidy(box){
+    box.querySelectorAll('.oj-step .oj-jc.prd').forEach(card => {
+      const mid = card.querySelector('.wf-mid'), act = card.querySelector('.wf-act'); if (!mid || !act || card.classList.contains('prd-tidy')) return;
+      card.classList.add('prd-tidy');
+      mid.querySelectorAll(':scope > .pr-act, :scope > button, :scope > label, :scope > .pr-in, :scope > .pay-acts').forEach(e => act.appendChild(e));
+      const why = [];
+      card.querySelectorAll('.oj-note').forEach(n => {
+        const text = n.textContent.replace(/\s+/g, ' ').trim();
+        if (n.querySelector('a, button, input, label') || isData(n) || !(/\.$/.test(text) || /^(Expected|Final margin)/.test(text))) return;
+        n.classList.add('prd-why'); why.push(text);
+      });
+      act.querySelectorAll('.pr-in').forEach(p => { p.title = p.textContent.replace(/\s+/g, ' ').trim(); });
+      act.querySelectorAll('button:not(.eye-tip):not(.cube-tip), label').forEach(b => {
+        const text = b.textContent.replace(/\s+/g, ' ').trim(), s = SHORT.find(([re]) => re.test(text));
+        if (s && text.length > s[1].length + 2) b.dataset.short = s[1];
+      });
+      if (why.length){ const date = card.querySelector('.prd-date'); if (date) date.title = why.join('\n'); } // (on the date box: it has no action of its own)
+    });
+  }
+  window.wfTidy = wfTidy;
   window.wfRoadDraw = wfRoadDraw;
   window.wfRoadOpen = wfRoadOpen;
   if (window.matchMedia){

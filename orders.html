@@ -857,6 +857,22 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   #orderDetailBox.wf-road .ord-days-r .oj-next{margin:0;}
   #orderDetailBox.wf-road .ord-days-r .oj-cta{width:auto;margin:0;min-height:32px;}
 }
+/* the buttons at the end of the card, the money before them; no explaining text printed (owner 2026-12-05: "botones no están bien en el extremo… llenas de texto") */
+@media (min-width:901px){
+  #orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy{grid-template-columns:96px minmax(150px,190px) minmax(0,1fr) 150px 232px !important;}
+  #orderDetailBox.wf-road .prd-tidy .wf-mid .oj-note{font-size:11.5px !important;}
+  #orderDetailBox.wf-road .oj-step .prd.prd-tidy .oj-jb{display:contents !important;}
+  #orderDetailBox.wf-road .prd-tidy .prd-date{grid-column:1;grid-row:1;}
+  #orderDetailBox.wf-road .prd-tidy .oj-jh{grid-column:2;grid-row:1;}
+  #orderDetailBox.wf-road .oj-step .prd-tidy .wf-mid{grid-column:3;grid-row:1;}
+  #orderDetailBox.wf-road .prd-tidy .prd-side{grid-column:4;grid-row:1;}
+  #orderDetailBox.wf-road .oj-step .prd-tidy .wf-act{grid-column:5;grid-row:1;max-width:none !important;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end !important;gap:8px;margin:0 !important;}
+  #orderDetailBox.wf-road .prd-why{display:none !important;}
+  #orderDetailBox.wf-road .prd-tidy .wf-act [data-short]{font-size:0 !important;}
+  #orderDetailBox.wf-road .prd-tidy .wf-act [data-short]::after{content:attr(data-short);font:700 12.5px Inter,sans-serif;}
+  #orderDetailBox.wf-road .prd-tidy .wf-act .pr-in{width:38px;height:32px;padding:0 !important;display:inline-flex;align-items:center;justify-content:center;}
+  #orderDetailBox.wf-road .prd-tidy .wf-act .pr-in span{display:none;}
+}
 </style>
 <style id="wf-road-css">
 @media (min-width:901px){
@@ -3693,7 +3709,7 @@ function ordDressRows(o){
     const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/), ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : null);
     const label = chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '';
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
-    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : next ? 'amber pulse' : '', ymd ? ocRelDay(ymd) : '', '')}</div>`);
+    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : next ? 'amber pulse' : '', '', '')}</div>`);
     head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(ordRowWho(o, name))}</span></div>`);
     const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
     if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
@@ -3701,6 +3717,7 @@ function ordDressRows(o){
     if (money) card.querySelectorAll('.oj-note').forEach(n => { const t = n.firstChild; if (t && t.nodeType === 3 && t.textContent.indexOf(money.amt + ' to wire — ') === 0){ const rest = t.splitText((money.amt + ' to wire — ').length), twice = document.createElement('span'); twice.className = 'prd-twice'; n.insertBefore(twice, rest); twice.appendChild(t); } });
   });
   ordDressTop(o, box);
+  if (typeof wfTidy === 'function') wfTidy(box);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(o.order_number); // the cards moved: the line and the traveller are placed on them again
 }
 // NO LEFT PANEL, THE LOAD'S DAYS ON TOP, AS IN PAY & RECEIVE (owner 2026-12-05: "hazlo pero no inventes, eso no es igual"). The same elements are moved up (order number, next step and its button, QT, folder wait);
@@ -3714,7 +3731,7 @@ function ordDressTop(o, box){
   top.innerHTML = `<div class="pr-days-h"><div class="ord-days-l"></div><div class="ord-days-r"></div></div><div class="pr-moments">${done.concat(ahead).join('')}</div>`;
   const left = top.querySelector('.ord-days-l'), right = top.querySelector('.ord-days-r'), move = (el, to) => { if (el) to.appendChild(el); };
   move(sideEl.querySelector('.oj-orderid span') && sideEl.querySelector('.oj-orderid'), left);
-  [...sideEl.querySelectorAll('.oj-fact')].forEach(f => { const k = (f.querySelector('span') || {}).textContent; if (k === 'Customer' || k === 'Product') move(f, left); else if (k === 'Quote' || k === 'Closing') move(f, right); });
+  [...sideEl.querySelectorAll('.oj-fact')].forEach(f => { const k = (f.querySelector('span') || {}).textContent; if (k === 'Product') move(f, left); else if (k === 'Quote' || k === 'Closing') move(f, right); });
   move(sideEl.querySelector('.oj-next'), right);
   move(sideEl.querySelector('.oj-cta'), right);
   body.insertBefore(top, oj);
