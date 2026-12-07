@@ -2516,6 +2516,7 @@ async function ttFlushStateSave(){
   if (ttStateSaving) await ttStateSaving;
   const owner = ttStateOwner();
   if (!ttStateReady || !owner) return;
+  if (window.ttViewOnly) return; // looking at it in pesos (js/qt-currency.js): nothing of that view is saved
   const st = ttGetState();
   const json = JSON.stringify(st);
   if (json === ttStateSavedJson) return;
@@ -2545,7 +2546,7 @@ window.ttFlushStateSave = ttFlushStateSave;
 // Quotes' Confirm Price: this version, exactly as it is on screen now, is the confirmed pricing (summary = the numbers Quotes read from
 // it, plus the plant price it was confirmed at). Forces the next save, which carries it.
 window.ttMarkConfirmed = (summary) => {
-  if (__qp.get('prepare') === '1' || !__qp.get('ppId')) return false;
+  if (__qp.get('prepare') === '1' || !__qp.get('ppId') || window.ttViewOnly) return false;
   ttConfirmed = { ...summary, state_json: JSON.stringify(ttGetState()), ...(ttPesosCid ? { built_from: ttPesosBuiltFrom } : {}) };
   ttStateSavedJson = null;
   return true;
@@ -3622,5 +3623,7 @@ async function negoSaveDefinitive(overrideCreditCheck, confirmedDeliveryDate, ca
   </div>
 </div>
 <script src="js/qt-view.js"></script>
+<script src="js/quote-pesos.js"></script>
+<script src="js/qt-currency.js"></script>
 </body>
 </html>
