@@ -2345,6 +2345,7 @@ async function ttInitFreightPicker(plantId){
   ttApplyPendingFreightPick();
   ttSelectShipCityWhenNoRate(plantId);
   ttDropStaleFreight();
+  ttPickDefaultCarrier();
   ttFreightAttempted = true;
 }
 if (__qp.get('plantId')) ttInitFreightPicker(__qp.get('plantId'));
@@ -2570,6 +2571,13 @@ async function ttLoadPlantProductVersion(){
     const base = st.plant_price;
     const newPlantPrice = row.current_price != null && (!base || Number(base.price) !== Number(row.current_price) || String(base.date || '') !== String(row.price_date || ''));
     if (newPlantPrice && Array.isArray(st.products) && st.products[0]) st.products[0].cost = Number(row.current_price);
+    // THE QT ALWAYS OPENS ON THE PLANT'S PRICE, SELLING FOR $1,000 PROFIT (owner 2026-12-07: "los qts deben jalar siempre el precio FOB con su ciudad para el flete y Seaboard precio entregado, todos con un default de 1000 usd de profit").
+    // Only what he CONFIRMED for this same plant price and cost is kept as it was; anything else takes the plant's price and a fresh $1,000 selling price (Quotes solves it with the freight of this QT).
+    const keepConfirmed = !newPlantPrice && !!st.confirmed && Number(st.confirmed.price) === Number(row.current_price) && (st.confirmed.cost == null || Number(st.confirmed.cost) === Number(row.current_price));
+    if (!keepConfirmed && row.current_price != null && Array.isArray(st.products) && st.products[0]){
+      Object.assign(st.products[0], { cost: Number(row.current_price), sellBorder: 0, sellManual: false });
+      window.ttNeedsDefaultSale = true;
+    }
     // A price that is DELIVERED to the border (Quotes sends fob=0) has its freight inside the price: a version saved while the price was still FOB
     // must not bring its US freight back (Seaboard Jowl showed $5,700 on top of the delivered $1.15 — user 2026-10-12).
     if (__qp.get('fob') === '0'){ if (st.inputs) st.inputs.freight = '0'; st.freight_pick = ''; }
@@ -2578,8 +2586,22 @@ async function ttLoadPlantProductVersion(){
     ttApplyState(st);
     // still confirmed only for the plant price it was confirmed at (the numbers are checked again at the next save)
     ttConfirmed = (!newPlantPrice && st.confirmed && Number(st.confirmed.price) === Number(row.current_price)) ? st.confirmed : null;
-  }
+    if (!keepConfirmed) ttConfirmed = null;
+  } else if (!__qp.has('sell')) window.ttNeedsDefaultSale = true;
   ttStateReady = true;
+  ttPickDefaultCarrier();
+}
+// A FOB price pulls the freight of ITS city (owner 2026-12-07): the cheapest carrier there, unless he already has one or the version is confirmed. A delivered price takes none; no city = he picks.
+let ttDefaultCarrierDone = false;
+function ttPickDefaultCarrier(){
+  if (ttDefaultCarrierDone || !ttFreightLoaded || !ttStateReady) return;
+  if (!__qp.get('ppId') || __qp.get('offerId') || ttPesosCid || __qp.get('fob') !== '1' || ttConfirmed) return;
+  ttDefaultCarrierDone = true;
+  const ship = __qp.get('shipLocationId');
+  if (!ship || (ttFreightSelectedId && !ttFreightSelectedId.startsWith('LOC:'))) return;
+  if ((Number((document.getElementById('freight') || {}).value) || 0) > 0) return;
+  const cheapest = ttRatesForLocation(ship)[0]; // cheapest first
+  if (cheapest) ttPickFreightRate(cheapest.id);
 }
 // The pesos QT of ONE customer: his own saved version when it is still built from the USD version on file and the plant's price is the same; otherwise it starts again from the
 // confirmed USD version (its border numbers — US freight, docs, payment days) with the selling price and the Mexico costs empty, for Quotes to fill with his destination.

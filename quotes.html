@@ -4035,6 +4035,7 @@ function rqSavedConfirmation(link, plant, productId){
   const c = st && st.confirmed;
   if (!c || !c.calc || !(Number(c.calc.salePerLb) > 0) || link.current_price == null) return null;
   if (Number(c.price) !== Number(link.current_price) || String(c.price_date || '').slice(0, 10) !== String(link.price_date || '').slice(0, 10)) return null;
+  if (c.cost != null && Number(c.cost) !== Number(link.current_price)) return null; // confirmed on a purchase price that is not the plant's (typed by hand): not ready to send (owner 2026-12-07)
   const { confirmed, saved_at, saved_by, plant_price, pesos, ...version } = st; // the pesos versions of the pesos customers are theirs, never part of the USD one
   return { calc: c.calc, snapshot: { ...rqPlantOfferObj(plant, link, productId), rqPrice: c.cost != null ? Number(c.cost) : Number(link.current_price),
     rqLastCalc: c.calc, rqLastState: version, rqUsFreightRateId: c.us_freight_rate_id || null, rqCalculatorOpen: false, rqPreparedFor: rqPrepKey(link) } };
@@ -9183,7 +9184,7 @@ function rqPrefillSellingPrice(id){
   const inp = win.document.getElementById('prodSellBorder0');
   if (!inp) return;
   const current = parseFloat(inp.value) || 0;
-  if (current > 0 && (!p || current !== p.rqAutoSuggestedSell)) return; // trader's own number — leave it
+  if (current > 0 && (!p || current !== p.rqAutoSuggestedSell) && !win.ttNeedsDefaultSale) return; // trader's own number — leave it
   const k = calc.inp.payDays * (calc.inp.financeRate / 100);
   let sellBorder = (RQ_TARGET_PROFIT_USD + calc.totalCostUSD + calc.directCostsBorder) / (1 - k) / calc.totalWeight;
   // a pesos QT (js/quote-pesos.js): the $1,000 is the DESTINATION profit — what it shows — so the border price is solved against the destination numbers once its Mexican freight and Import Cost are in
@@ -9197,6 +9198,7 @@ function rqPrefillSellingPrice(id){
   const rounded = Number(sellBorder.toFixed(4));
   inp.value = rounded;
   if (p) p.rqAutoSuggestedSell = rounded;
+  if (win.ttIsSettled && win.ttIsSettled()) win.ttNeedsDefaultSale = false; // the QT's own version is in: from here a number he types is his
   inp.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
