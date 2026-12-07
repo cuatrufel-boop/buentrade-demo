@@ -119,6 +119,8 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
       linear-gradient(180deg, #0E3D8F 0%, #0A2547 18%, #111A2C 45%, #0A0E17 100%) fixed;
   }
   .wrap{max-width:1140px;margin:0 auto;padding:0 24px 40px;}
+  /* The Quoting Tool tab is the same QT as everywhere (owner 2026-12-07: "sigue qt viejo"): the page column (1092px) is narrower than the 1101px the one-screen QT needs, so it never turned on here */
+  @media (min-width:1141px){ #qPanel_quotingtool{width:min(1440px, calc(100vw - 32px));margin-left:calc(50% - min(720px, 50vw - 16px));} }
   header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:20px 32px 20px;margin-bottom:24px;position:relative;}
   header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#E8B54C 25%,#E8B54C 75%,transparent);opacity:.55;}
   .brand-word{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#fff;line-height:1;}
