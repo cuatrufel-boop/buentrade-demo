@@ -2119,10 +2119,16 @@ function ttLocationsForPlant(plantId){
     const parts = region.split(/\s*\/\s*/); // "Midwest / East Coast" = both zones
     const zone = ttRegionTerms.filter(t => t.plant_id === plantId && parts.includes(String(t.term).toLowerCase())).map(t => t.location_id);
     if (zone.length) out = out.filter(l => zone.includes(l.location_id));
+    else if (TT_STATE_ZONES[region]){ // "FOB Iowa" names a state: the plant's cities in it (none on file = all of them, as before)
+      const st = TT_STATE_ZONES[region];
+      const inState = out.filter(l => new RegExp(`,\\s*(${st}|${region})\\s*$`, 'i').test(String(l.location_name || '')));
+      if (inState.length) out = inState;
+    }
   }
   return out.sort((a, b) => (a.location_name || '').localeCompare(b.location_name || ''));
 }
 // The city of the carrier rate a sent offer went out with (Offers' QT), once both the offer and the rates are loaded.
+var TT_STATE_ZONES = { arkansas: 'AR', georgia: 'GA', illinois: 'IL', indiana: 'IN', iowa: 'IA', kansas: 'KS', minnesota: 'MN', mississippi: 'MS', missouri: 'MO', nebraska: 'NE', 'north carolina': 'NC', oklahoma: 'OK', 'south dakota': 'SD' };
 function ttOfferRateLocationId(){
   try {
     if (!negoOffer || !negoOffer.us_freight_rate_id) return null;
@@ -2446,6 +2452,13 @@ function ttApplyState(st){
   ttStateSavedJson = JSON.stringify(ttGetState());
 }
 
+// A Quotes QT of a FOB price that names its city: is this saved carrier / city another one? (An offer already sent keeps the carrier it went out with.)
+function ttPickIsOfAnotherCity(pick){
+  const ship = __qp.get('shipLocationId');
+  if (!pick || !ship || __qp.get('fob') !== '1' || !__qp.get('ppId') || __qp.get('offerId')) return false;
+  const of = pick.startsWith('LOC:') ? pick.slice(4) : (ttFreightRates.find(r => r.id === pick) || {}).location_id;
+  return !!of && of !== ship;
+}
 // The freight choice of a version (a carrier rate, a city with no rate yet, or "" = none) — applied once the carrier list is in.
 // An offer with no version yet shows the carrier it went out with.
 function ttApplyPendingFreightPick(){
@@ -2457,6 +2470,15 @@ function ttApplyPendingFreightPick(){
   if (pick == null) return;
   ttPendingFreightPick = null;
   if (pick && !pick.startsWith('LOC:') && !ttFreightRates.some(r => r.id === pick)) return; // that carrier rate is gone — the amount stays, nothing picked
+  // The price says WHERE it ships from and the saved carrier is of ANOTHER city (owner 2026-12-07: "FOB con su ciudad no está funcionando"; real: Smithfield Butt, price FOB Monmouth, the QT kept Denison's $5,600):
+  // that carrier and its freight are not this price's — both are left out, so the carrier of the price's own city is picked.
+  if (ttPickIsOfAnotherCity(pick)){
+    const el = document.getElementById('freight');
+    if (el) el.value = '';
+    ttRenderFreightDdown();
+    calc();
+    return;
+  }
   ttFreightSelectedId = pick;
   window.__ttFreightRateId = pick.startsWith('LOC:') ? null : pick;
   ttRenderFreightDdown();
