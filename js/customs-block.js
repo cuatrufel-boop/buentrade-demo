@@ -46,6 +46,21 @@
   // What the e-mail body gets after its approved text: a blank line and the block, or nothing.
   const appendCustoms = (body, a) => { const t = customsBlockText(a); return t ? `${body}\n\n${t}` : body; };
 
-  const api = { addressLine, blockLines, customsBlockText, agencyOfFO, appendCustoms };
+  // PO DELIVERED AT THE BORDER BY THE PLANT (owner 2026-12-08: "cuando la carga es entregada en frontera por la planta también debe informar a la planta consignee etc con la misma info que mandamos a aduana… pidiendo proforma y release number").
+  // Exporter and Consignee are written exactly as the customs e-mail writes them (customsEmailMarked): fixed BuenTrade data, the customer's record, nothing invented.
+  const EXPORTER = 'Exporter:\nBuenTrade LLC\nEIN (Tax ID): 30-1499465\nDUNS: 14-732-2738\n1525 N Park Dr, Suite 104, Weston, FL 33326\nPhone: +1 754 248 1016\nEmail: info@buentradegroup.com';
+  function consigneeText(customer, shipment) {
+    const c = customer || {};
+    const place = [c.city, c.state, c.country].map((x) => String(x || '').trim()).filter(Boolean).join(', ');
+    return [String(c.legal_name || c.trade_name || (shipment && shipment.customer_name) || '').trim(), String(c.address || '').trim(), place, c.phone ? 'Phone: ' + String(c.phone).trim() : ''].filter(Boolean).join('\n');
+  }
+  const PO_ASKS = 'Kindly confirm receipt and share the order confirmation and the proforma invoice once available.';
+  const PO_ASKS_DELIVERED = 'Kindly confirm receipt and share the order confirmation, the proforma invoice and the release number once available.';
+  // Exporter and Consignee go above DELIVER TO (the order of the e-mail he typed to Seaboard on 11-05); the closing line also asks for the release number.
+  const poDelivered = (body, customer, shipment) => body
+    .replace('DELIVER TO — CUSTOMS AGENCY:', () => `${EXPORTER}\n\nConsignee:\n${consigneeText(customer, shipment)}\n\nDELIVER TO — CUSTOMS AGENCY:`)
+    .replace(PO_ASKS, () => PO_ASKS_DELIVERED);
+
+  const api = { addressLine, blockLines, customsBlockText, agencyOfFO, appendCustoms, consigneeText, poDelivered };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BTCustomsBlock = api;
 })(typeof window !== 'undefined' ? window : globalThis);
