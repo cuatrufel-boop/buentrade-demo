@@ -1732,7 +1732,7 @@ async function requestCustomsDocsClick(orderNumber){
   const waInfo = waPhone ? { phone: waPhone, message: requestCustomsDocsMessage(o) } : null;
 
   try {
-    await sendEmailApi('logistics', [toEmail], subject, body, [], waInfo);
+    await sendEmailApi('logistics', [toEmail], subject, body, [], waInfo, undefined, (hasCarrier && o.carrier.email) ? undefined : (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // bold release number / proforma when it goes to the plant (owner 2026-12-09)
     showToast('Customs documents requested', toEmail);
   } catch (e) {
     if (e.cancelled) return;
@@ -1881,7 +1881,7 @@ async function askPlantStatusClick(orderNumber){
   const waPhone = String((o.plant && (o.plant.whatsapp || o.plant.phone)) || '').replace(/\D/g, '');
   const waInfo = waPhone ? { phone: waPhone, message: statusCheckMessage(o) } : null;
   try {
-    await sendEmailApi('logistics', [toEmail], subject, body, [], waInfo, cc);
+    await sendEmailApi('logistics', [toEmail], subject, body, [], waInfo, cc, (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // to the plant: release number / proforma in bold (owner 2026-12-09)
     showToast('Status requested', toEmail);
     await markDocSent(orderNumber, 'pickup_status');
     await loadStatusOrders();
@@ -4138,7 +4138,7 @@ async function requestPickupDocsOnPickup(orderNumber){
   const subject = requestCustomsDocsSubject(orderNumber);
   const body = requestCustomsDocsMessage(o);
   try {
-    await sendEmailApi('logistics', to, subject, body, [], waPhone ? { phone: waPhone, message: body } : null, cc, undefined, true); // the window lets him attach files from his computer (owner 2026-11-27)
+    await sendEmailApi('logistics', to, subject, body, [], waPhone ? { phone: waPhone, message: body } : null, cc, (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined), true); // the window lets him attach files from his computer (owner 2026-11-27); to the plant: release number / proforma in bold (owner 2026-12-09)
     showToast('Documents requested from the plant', to.join(', '));
     if (typeof logSends === 'function') await logSends(orderNumber, 'pickup_docs_request');
   } catch (e) {
@@ -4715,7 +4715,7 @@ async function confirmPlantPaymentSent(orderNumber){
     // Real ask 2026-09-14: "un solo boton de whatsapp por pantalla" — this row already has its own
     // separate WhatsApp button (confirmPlantPaymentWhatsApp) right next to Email, so the modal's
     // inner "También por WhatsApp" would just duplicate it.
-    await sendEmailApi('purchasing', paymentsEmails, subject, body, [{ filename: file.name, content: base64, contentType: file.type }], null, salesEmails);
+    await sendEmailApi('purchasing', paymentsEmails, subject, body, [{ filename: file.name, content: base64, contentType: file.type }], null, salesEmails, (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // to the plant: bold (owner 2026-12-09)
   } catch (e) {
     if (e.cancelled) return;
     // Real bug found live 2026-09-14: "el sistema no reconoce bien que se envio" — this used to
@@ -4748,7 +4748,7 @@ async function resendPaymentEmail(orderNumber){
   }
   const { subject, body } = paymentReleaseEmailContent(o, orderNumber);
   try {
-    await sendEmailApi('purchasing', paymentsEmails, subject, body, [], null, salesEmails);
+    await sendEmailApi('purchasing', paymentsEmails, subject, body, [], null, salesEmails, (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // to the plant: bold (owner 2026-12-09)
     showToast('Release number requested again', paymentsEmails.join(', '));
   } catch (e) {
     if (e.cancelled) return;
@@ -4880,7 +4880,7 @@ async function sendReleaseNumberByEmail(o){
     + `Kindly reply to this email confirming the pick-up appointment: date, time and full address.\n\nThank you in advance for your support.\n\nBest regards,`;
   try {
     // Owner 2026-11-24: to the plant's appointments contact (the pick-up location's e-mail), copying the carrier, so they answer with the appointment.
-    await sendEmailApi('logistics', copyEmails, subject, body, [], (o.carrier && o.carrier.phone) ? { phone: o.carrier.phone, message: releaseNumberMessage(o) } : null, ccEmails);
+    await sendEmailApi('logistics', copyEmails, subject, body, [], (o.carrier && o.carrier.phone) ? { phone: o.carrier.phone, message: releaseNumberMessage(o) } : null, ccEmails, (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // to the plant: bold (owner 2026-12-09)
     showToast('Release number sent', copyEmails.join(', '));
     await markDocSent(o.order_number, 'release_number');
     await loadStatusOrders();
@@ -5745,7 +5745,7 @@ async function sharePO(orderNumber){
     // Real ask 2026-09-14: "un solo boton de whatsapp por pantalla" — this preview already has its
     // own standalone WhatsApp button (waCardPO, same screen) so the Email modal doesn't need a
     // second "También por WhatsApp" duplicating it — passing no waInfo just hides that inner button.
-    await sendEmailApi('purchasing', emails, subject, body, [pdfAttachment(built.doc, filename)], null, await bcSummarCopy(callApi, orderNumber)); // paid with Summar: copy achavez (owner 2026-11-19)
+    await sendEmailApi('purchasing', emails, subject, body, [pdfAttachment(built.doc, filename)], null, await bcSummarCopy(callApi, orderNumber), (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // paid with Summar: copy achavez (owner 2026-11-19); release number / proforma in bold (owner 2026-12-09)
     showToast('PO sent', emails.join(', '));
     await markDocSent(orderNumber, 'po');
     await loadStatusOrders();

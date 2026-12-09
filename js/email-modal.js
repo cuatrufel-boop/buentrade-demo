@@ -19,6 +19,12 @@
 // THE HISTORY OF WHAT WENT OUT (owner 2026-11-21): every real send (an e-mail that left, a WhatsApp the trader confirmed) is noted here, and the page hands it to the server with the document it just marked as sent
 // (bcTakeSends). Only what mentions that order in its subject / message is handed over, and only what is under two minutes old, so a send of another order or an older one is never written on the wrong step.
 let bcSendLog = [];
+// E-MAILS TO A PLANT: "release number" and "proforma" are in BOLD (owner 2026-12-09: "pon en negrita release number y proforma… para todos los correos a planta").
+// The HTML twin of the plain text (the window sends it only while the text is unedited, like the customs e-mail): escaped, lines kept, the two words wrapped. "proforma invoice" is one bold phrase.
+function btPlantBoldHtml(text){
+  const esc = String(text == null ? '' : text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  return esc.replace(/\b(release number|proforma invoice|proforma)\b/gi, '<b>$1</b>').replace(/\n/g, '<br>');
+}
 function bcNoteSend(s){
   bcSendLog = bcSendLog.filter(x => Date.now() - x.at < 120000);
   bcSendLog.push(Object.assign({ at: Date.now(), ref: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random() }, s));

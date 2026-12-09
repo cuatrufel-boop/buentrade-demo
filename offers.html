@@ -2070,7 +2070,7 @@ async function sharePO(orderNumber){
     // Real ask 2026-09-14: "un solo boton de whatsapp por pantalla" — this preview already has its
     // own standalone WhatsApp button (waCardPO), so no waInfo here to avoid a duplicate inside the
     // Email modal.
-    await sendEmailApi('purchasing', emails, subject, body, [pdfAttachment(built.doc, filename)], null, await bcSummarCopy(callApi, orderNumber)); // paid with Summar: copy achavez (owner 2026-11-19)
+    await sendEmailApi('purchasing', emails, subject, body, [pdfAttachment(built.doc, filename)], null, await bcSummarCopy(callApi, orderNumber), (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // paid with Summar: copy achavez (owner 2026-11-19); release number / proforma in bold (owner 2026-12-09)
     showToast('PO sent', emails.join(', '));
     markDocSent(orderNumber, 'po');
   } catch(e){
