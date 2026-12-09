@@ -88,6 +88,16 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .table-scroll{overflow-x:auto;}
   /* ===== Orders route cards (owner 2026-11-20, approved mock-up "B") ===== */
   .oc-list{display:grid;gap:16px;}
+  /* CANCELLED ORDERS (owner 2026-12-09): a dashed card with its reason, a red band inside the order, the Cancel window. Nothing is deleted. */
+  .oc.cx{opacity:.82;outline:1px dashed rgba(255,156,138,.55);outline-offset:-1px;}
+  .oc.cx h3 .nm{text-decoration:line-through;text-decoration-color:rgba(255,156,138,.7);}
+  .oc-pill.cx{color:#FF9C8A;border-color:rgba(196,67,46,.55);background:rgba(196,67,46,.12);display:inline-flex;margin-top:6px;white-space:nowrap;}
+  .cx-banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1.5px solid rgba(255,156,138,.55);background:rgba(196,67,46,.14);border-radius:14px;padding:11px 16px;margin:0 0 12px;color:#fff;}
+  .cx-banner b{color:#FF9C8A;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;font-size:15px;}
+  .cx-f{display:flex;flex-direction:column;gap:2px;margin-right:18px;}.cx-f i{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#9DB4D3;font-style:normal;}.cx-f strong{font-size:14.5px;}
+  body.cx-open #orderDetailBody .oj{opacity:.45;pointer-events:none;}
+  .cx-chip{height:34px;border-radius:999px;padding:0 14px;margin:0 6px 6px 0;}
+  .cx-chip.on{background:rgba(232,181,76,.16) !important;border-color:rgba(232,181,76,.65) !important;color:#E8B54C !important;}
   .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
   .oc:hover{border-color:rgba(90,170,255,.45);}
   .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
@@ -1548,6 +1558,7 @@ const LOAD_STAGES = [
 ];
 
 let statusOrders = [];
+let statusView = 'active'; // 'active' = the loads of the day, 'cx' = the cancelled orders (the red Cancelled card)
 let openOrderNumber = null; // order_number whose detail modal is currently open, if any
 
 // ============ GUIDED FLOW (real ask 2026-09-14: "el sistema me esta llevando de un paso al
@@ -1568,7 +1579,7 @@ async function loadStatusOrders(){
   wrap.innerHTML = '<div class="empty">Loading…</div>';
 
   let orders;
-  try { orders = (await callApi('shipments-search', { limit: 500 })).results || []; }
+  try { orders = (await callApi('shipments-search', { limit: 500, include_cancelled: true })).results || []; } // include_cancelled: Orders shows them under the red Cancelled card (owner 2026-12-09)
   catch (e) { wrap.innerHTML = ''; document.getElementById('statusEmpty').style.display = 'block'; document.getElementById('statusEmpty').textContent = 'Error loading: ' + e.message; return; }
 
   // Real ask 2026-09-28 ("cuando termina el ultimo paso de orders debe pasar a pay and rec... no
@@ -2559,24 +2570,26 @@ function pickupReadinessBadge(o){
 }
 
 function renderStatusStats(){
-  const inTransit = statusOrders.filter(o => o.load_status !== 'delivered').length;
-  const uniqueCustomers = new Set(statusOrders.map(o => o.customer_name)).size;
-  const today = new Date();
-  const deliveredRecent = statusOrders.filter(o => o.load_status === 'delivered').length;
+  // Owner 2026-12-09: "salgan loads in transit, delivered y cancelled arriba" — Customers active is gone; Cancelled is a card you can press (it shows the cancelled orders).
+  const live = statusOrders.filter(o => !o.cancelled_at);
+  const inTransit = live.filter(o => o.load_status !== 'delivered').length;
+  const deliveredRecent = live.filter(o => o.load_status === 'delivered').length;
+  const cancelled = statusOrders.filter(o => o.cancelled_at).length;
   const stats = [
-    { accent: '#5AAAFF', accentSoft: 'rgba(90,170,255,.4)', value: String(inTransit), label: 'Loads in transit', hero: true,
+    { accent: '#5AAAFF', accentSoft: 'rgba(90,170,255,.4)', value: String(inTransit), label: 'Loads in transit', hero: true, go: 'active',
       icon: '<rect x="1" y="7" width="15" height="10" rx="1"/><path d="M16 10h3.5L22 14v3h-6z"/><circle cx="6" cy="19" r="2"/><circle cx="17.5" cy="19" r="2"/>' },
-    { accent: '#5AAAFF', accentSoft: 'rgba(90,170,255,.4)', value: String(uniqueCustomers), label: 'Customers active',
-      icon: '<path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.5"/><path d="M21 20v-1a4 4 0 0 0-3-3.87"/><path d="M15.5 3.6a3.5 3.5 0 0 1 0 6.8"/>' },
     { accent: '#3FCB7E', accentSoft: 'rgba(63,203,126,.4)', value: String(deliveredRecent), label: 'Delivered',
       icon: '<path d="M20 6 9 17l-5-5"/>' },
+    { accent: '#FF9C8A', accentSoft: 'rgba(255,156,138,.4)', value: String(cancelled), label: 'Cancelled', go: 'cx',
+      icon: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>' },
   ];
   document.getElementById('statusStats').innerHTML = stats.map(s => `
-    <div class="stat-card ${s.hero ? 'hero' : ({ '#5AAAFF': 'blue', '#FF9C8A': 'danger', '#3FCB7E': 'ok' })[s.accent] || ''}" style="--stat-accent:${s.accent};--stat-accent-soft:${s.accentSoft};">
+    <div class="stat-card ${s.hero ? 'hero' : ({ '#5AAAFF': 'blue', '#FF9C8A': 'danger', '#3FCB7E': 'ok' })[s.accent] || ''}" style="--stat-accent:${s.accent};--stat-accent-soft:${s.accentSoft};${s.go ? 'cursor:pointer;' : ''}${s.go && s.go === statusView ? 'outline:2px solid #5AAAFF;outline-offset:2px;' : ''}"${s.go ? ` onclick="ordSetView('${s.go}')"` : ''}>
       <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></div>
       <div><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div></div>
     </div>`).join('');
 }
+function ordSetView(v){ statusView = v === 'cx' ? 'cx' : 'active'; renderStatusOrders(); }
 
 // Real ask 2026-09-06: "yo debo ver en el sistema de OS que es lo que me esta notificando y cual
 // es la accion que me pide" — always visible on this page, not only as a push notification that
@@ -2588,6 +2601,7 @@ function computeAttentionItems(){
   const items = [];
 
   statusOrders.forEach(o => {
+    if (o.cancelled_at) return; // a cancelled order asks for nothing
     const stage = o.load_status || 'pending_pickup';
     const plantName = o.plant_name || 'plant';
     const productName = fullProductLabel(o);
@@ -3061,8 +3075,9 @@ function renderStatusOrders(){
   // Real ask 2026-09-16: "SEARCH unificado" — matches by order number, customer, product (either
   // language), or plant, same fields a trader would actually be scanning for on this screen.
   const q = (document.getElementById('st_search').value || '').trim().toLowerCase();
-  const filtered = (!q ? statusOrders.slice() : statusOrders.filter(o => [
-    o.order_number, o.customer_name, o.product_name, o.product_name_es, o.product_spec, o.product_spec_es, o.plant_name,
+  const inView = statusOrders.filter(o => statusView === 'cx' ? !!o.cancelled_at : !o.cancelled_at);
+  const filtered = (!q ? inView.slice() : inView.filter(o => [
+    o.order_number, o.customer_name, o.product_name, o.product_name_es, o.product_spec, o.product_spec_es, o.plant_name, o.cancel_reason,
     ocPickupCity(o), orderCustomsCity[o.order_number],
   ].some(v => v && String(v).toLowerCase().includes(q))));
   // Owner 2026-11-20: "debo ver en orden de fecha de mas cerca a mas lejos" — soonest date first; delivered loads sink to the bottom; no date = after the dated ones.
@@ -3071,7 +3086,7 @@ function renderStatusOrders(){
   if (!filtered.length){
     wrap.innerHTML = '';
     emptyEl.style.display = 'block';
-    emptyEl.textContent = 'No loads match your search.';
+    emptyEl.textContent = q ? 'No loads match your search.' : statusView === 'cx' ? 'No cancelled orders yet.' : 'No active loads right now.';
     closeOrderDetail();
     return;
   }
@@ -3281,11 +3296,13 @@ function renderOrderRow(o, attentionOrderNumbers){
   const fromTip = [ocPlantShort(o), city].filter(Boolean).join(' · ');
   const toTip = [borderTxt, orderCustomsName[o.order_number]].filter(Boolean).join(' · ');
   const word = delivered || onRoad ? pill : ''; // ON ROAD / DELIVERED keep their words
-  return `<div class="oc thin ${onRoad ? 'live' : ''}" data-order="${escapeHtml(o.order_number)}">
+  return `<div class="oc thin ${onRoad ? 'live' : ''}${o.cancelled_at ? ' cx' : ''}" data-order="${escapeHtml(o.order_number)}">
     <div class="oc-tk p">${ocBox('PICKUP', OC_ICO.up, pu, puCls, puRel, shade ? 'DEL. BORDER' : '')}</div>
     <div class="oc-meta">
       <h3 onclick="openOrderDetail('${o.order_number}')" title="${escapeHtml(o.order_number)}"><span class="nm">${escapeHtml(o.customer_name || '—')}</span>${word}</h3>
       <div class="sub" title="${escapeHtml(productName || '')}">${escapeHtml(productName || '—')}</div>
+      ${o.cancelled_at ? `<div><span class="oc-pill cx">CANCELLED · ${escapeHtml(ordCancelDay(o.cancelled_at))}</span></div><div class="sub" style="color:#FF9C8A">${escapeHtml(o.cancel_reason || '')}</div>`
+        : !delivered ? `<div style="margin-top:7px"><button class="btn danger small" onclick="event.stopPropagation();ordCancelAsk('${escapeHtml(o.order_number)}')">Cancel order</button></div>` : ''}
     </div>
     <div class="oc-route"><div class="oc-rl">
       <div class="end p" title="${escapeHtml(fromTip)}">${OC_ICO.pin}<span>${escapeHtml(from)}</span></div>
@@ -3702,11 +3719,14 @@ async function openOrderDetail(orderNumber){
   document.body.style.overflow = 'hidden';
   if (typeof wfRoadOpen === 'function') wfRoadOpen(orderNumber); // looks only: the rows on the road (js/workflow-road.js)
   ordDressRows(findStatusOrder(orderNumber));
+  ordCancelDress(findStatusOrder(orderNumber));
   await ensureOrderDocsFiles(orderNumber);
   refreshOpenOrderDetail();
 }
 function closeOrderDetail(){
   openOrderNumber = null;
+  document.body.classList.remove('cx-open');
+  const cxSlot = document.querySelector('#orderDetailOverlay .tt-overlay-head > div:first-child'); if (cxSlot) cxSlot.innerHTML = '';
   document.getElementById('orderDetailOverlay').style.display = 'none';
   document.body.style.overflow = '';
 }
@@ -3718,9 +3738,58 @@ function refreshOpenOrderDetail(attentionOrderNumbers){
   document.getElementById('orderDetailBody').innerHTML = renderOrderCardBody(o, attn);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(o.order_number);
   ordDressRows(o);
+  ordCancelDress(o);
   journeyBaton(o.order_number);
 }
 
+// ===== CANCEL AN ORDER (owner 2026-12-09: "entrar a la orden y cancelarla, poner la razón y que quede en orden cancelada para que no se pierda") =====
+// Nothing is deleted: orders-cancel keeps the order with its reason, note, who and when, and a CANCELLED PDF in its PC folder. The reasons are the same list the function accepts.
+const ORD_CANCEL_REASONS = ['Customer cancelled', 'Plant could not supply', 'Price or terms changed', 'Carrier problem', 'Other'];
+let ordCancelPick = null;
+function ordCancelDay(iso){ try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }); } catch (e) { return ''; } }
+// inside the order: the Cancel button (top left, where the Workflow window has room) and, once cancelled, the red band with the reason
+function ordCancelDress(o){
+  const body = document.getElementById('orderDetailBody'); if (!o || !body) return;
+  document.body.classList.toggle('cx-open', !!o.cancelled_at);
+  body.querySelectorAll('.cx-banner').forEach(n => n.remove());
+  const slot = document.querySelector('#orderDetailOverlay .tt-overlay-head > div:first-child');
+  if (slot) slot.innerHTML = (!o.cancelled_at && o.load_status !== 'delivered') ? `<button class="btn danger" style="height:36px;padding:0 18px;font-size:13px" onclick="ordCancelAsk('${escapeHtml(o.order_number)}')">Cancel order</button>` : '';
+  if (o.cancelled_at){
+    const by = String(o.cancelled_by || '').split('@')[0] || '—';
+    body.insertAdjacentHTML('afterbegin', `<div class="cx-banner"><b>CANCELLED</b><span class="cx-f"><i>Reason</i><strong>${escapeHtml(o.cancel_reason || '—')}</strong></span>${o.cancel_note ? `<span class="cx-f"><i>Note</i><strong style="font-weight:500">“${escapeHtml(o.cancel_note)}”</strong></span>` : ''}<span class="cx-f"><i>When / who</i><strong style="font-weight:500">${escapeHtml(ordCancelDay(o.cancelled_at))} · ${escapeHtml(by)}</strong></span></div>`);
+  }
+}
+function ordCancelAsk(n, keep){
+  const o = findStatusOrder(n); if (!o) return;
+  if (!keep) ordCancelPick = null;
+  const prevEl = document.getElementById('ordCancelNote'), prev = prevEl ? prevEl.value : '';
+  let ov = document.getElementById('ordCancelAsk');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'ordCancelAsk'; ov.className = 'email-modal-overlay'; document.body.appendChild(ov); }
+  ov.innerHTML = `<div class="email-modal-box" style="max-width:520px"><h3>Cancel ${escapeHtml(n)}</h3>
+    <div class="email-modal-from">${escapeHtml(o.customer_name || '')} · ${escapeHtml(fullProductLabel(o) || '')} · ${escapeHtml(o.plant_name || '')}</div>
+    <div class="email-modal-field"><label>Why?</label><div>${ORD_CANCEL_REASONS.map(r => `<button class="btn secondary small cx-chip${ordCancelPick === r ? ' on' : ''}" onclick="ordCancelSet('${r}','${escapeHtml(n)}')">${r}</button>`).join('')}</div></div>
+    <div class="email-modal-field"><label>Note (optional)</label><textarea id="ordCancelNote" rows="2"></textarea></div>
+    <div class="email-modal-from">It is not deleted: it stays saved as a cancelled order.</div>
+    <div class="email-modal-actions"><button class="btn secondary" onclick="ordCancelClose()">Keep order</button><button class="btn danger" id="ordCancelGo" ${ordCancelPick ? '' : 'disabled style="opacity:.4;cursor:default"'} onclick="ordCancelDo('${escapeHtml(n)}')">Cancel order</button></div></div>`;
+  ov.style.display = 'flex';
+  document.getElementById('ordCancelNote').value = prev;
+}
+function ordCancelSet(r, n){ ordCancelPick = r; ordCancelAsk(n, true); }
+function ordCancelClose(){ const ov = document.getElementById('ordCancelAsk'); if (ov) ov.style.display = 'none'; }
+let ordCancelBusy = false;
+async function ordCancelDo(n){
+  if (!ordCancelPick || ordCancelBusy) return;
+  ordCancelBusy = true;
+  const go = document.getElementById('ordCancelGo'); if (go){ go.disabled = true; go.textContent = 'Cancelling…'; }
+  try {
+    await callApi('orders-cancel', { actor: currentActor(), order_number: n, reason: ordCancelPick, note: (document.getElementById('ordCancelNote').value || '').trim() });
+  } catch (e) {
+    ordCancelBusy = false; if (go){ go.disabled = false; go.textContent = 'Cancel order'; }
+    await btAlert('Could not cancel: ' + (e.message || e)); return;
+  }
+  ordCancelBusy = false; ordCancelClose(); closeOrderDetail(); statusView = 'active';
+  await loadStatusOrders();
+}
 // EACH STEP IS THE SAME CARD AS PAY & RECEIVE, ON THE ROAD WITH THE WALKING FIGURE (owner 2026-12-05, mock-up D: "has lo mismo en orders"). LOOKS ONLY, computers only:
 // the date box on the left, the name and who under it, the same buttons, eyes and sentences, the money in its box. Nothing is rebuilt and no step, state or action is decided here.
 const ORD_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
