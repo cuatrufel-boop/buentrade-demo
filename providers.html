@@ -913,6 +913,8 @@ const ROLE_LABELS = {carrier:'Carrier', customs_broker:'Customs Broker'};
 const CUSTOMS_TYPES = [
   {value:'tramite_aduanal', label:'Trámite aduanal (customs processing)'},
   {value:'bodega_americana', label:'Bodega americana (US warehouse)'},
+  {value:'inspection_cases', label:'USDA inspection — Cases'},
+  {value:'inspection_combos', label:'USDA inspection — Combos'},
   {value:'lumper_fee', label:'Lumper fee'},
   {value:'inbond_release', label:'INBOND release'},
   {value:'customs', label:'Other / lump customs cost'},
@@ -1857,6 +1859,8 @@ function parseMexicanFreightLine(line){
 const CUSTOMS_KEYWORDS = [
   { value: 'tramite_aduanal', words: ['tramite aduanal', 'aduanal', 'customs processing', 'customs clearance'] },
   { value: 'bodega_americana', words: ['bodega americana', 'us warehouse', 'american warehouse'] },
+  { value: 'inspection_combos', words: ['inspection combo', 'combo inspection', 'inspection — combo', 'inspection - combo'] },
+  { value: 'inspection_cases', words: ['usda inspection', 'inspection'] },
   { value: 'lumper_fee', words: ['lumper'] },
   { value: 'inbond_release', words: ['inbond'] },
 ];

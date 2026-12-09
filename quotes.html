@@ -8722,10 +8722,18 @@ function rqIsComboForPlant(p){
 // carry different packaging and owe different inspection costs). "Docs" means the plant already
 // includes it, so it costs us nothing. Most plants quote No Docs, so that's the default — Docs is
 // the toggle-off exception. Seaboard never has this cost either way.
+// Owner 2026-12-09: every customs agency charges its own inspection (EB $350 cases / $200 combos, RG $480):
+// the price is the one on file in the profile of the agency where THIS customer crosses (Providers →
+// Customs & Fees: "USDA inspection — Cases / Combos"). Only that agency's own row counts — never another
+// agency's. Without one on file (or no customer yet) the old EB default stays, so nothing turns into $0.
 function rqInspectionForPlant(p){
   if (rqIsSeaboard(p)) return 0;
   if (p.rqDocsOn === true) return 0;
-  return rqIsComboForPlant(p) ? 200 : 350;
+  const isCombo = rqIsComboForPlant(p);
+  const agencyId = rqCustomsAgencyForPlant(p);
+  const own = agencyId && rqAllProviderRates.find(x => x.provider_id === agencyId && x.service_type === (isCombo ? 'inspection_combos' : 'inspection_cases') && Number(x.rate) > 0);
+  if (own) return Number(own.rate);
+  return isCombo ? 200 : 350;
 }
 
 // Customs costs (Trámite aduanal, Bodega americana) are provider-level. Every customer clears
