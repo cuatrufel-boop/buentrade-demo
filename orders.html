@@ -3303,9 +3303,10 @@ function renderOrderRow(o, attentionOrderNumbers){
   const toTip = [borderTxt, orderCustomsName[o.order_number]].filter(Boolean).join(' · ');
   const word = delivered || onRoad ? pill : ''; // ON ROAD / DELIVERED keep their words
   // THE CARD OF A LOAD (owner 2026-12-09, approved mock-up "DB3", same card on every screen that shows a load): the order number over the customer; then ORIGIN + PICKUP date, the road, DELIVERY date + CROSSING.
-  // Origin and crossing are the same green box; the plant's name is never shown (it was mistaken for the pick-up place): a load the plant delivers says DEL. BORDER.
+  // Origin and crossing are the same green box: the big line is the place (the pick-up city, or DEL. BORDER when the plant delivers) and the small line under it is the plant, as the crossing has the agency.
   const agencyName = orderCustomsName[o.order_number] || '';
-  const originBox = plantDelivers ? '<small>ORIGIN</small><span>DEL. BORDER</span>' : `<small>PICK-UP</small><span>${escapeHtml(from)}</span>`;
+  const plantLine = `<em>${escapeHtml(ocPlantShort(o))}</em>`; // the plant's short name under the origin, as the agency's short name goes under the crossing (owner 2026-12-09)
+  const originBox = (plantDelivers ? '<small>ORIGIN</small><span>DEL. BORDER</span>' : `<small>PICK-UP</small><span>${escapeHtml(from)}</span>`) + plantLine;
   return `<div class="oc thin ${onRoad ? 'live' : ''}${o.cancelled_at ? ' cx' : ''}${plantDelivers ? ' pd' : ''}" data-order="${escapeHtml(o.order_number)}">
     <i class="oc-bar"></i>
     <div class="oc-meta">

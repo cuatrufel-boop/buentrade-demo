@@ -2513,7 +2513,7 @@ function prCard(L){
   const fromTip = [L.plant, L.fin === 'summar' ? 'Summar' : 'Direct'].filter(Boolean).join(' · ');
   // THE SAME CARD AS THE ORDERS LIST (owner 2026-12-09, "igual para todo el OS"): order number over the customer; ORIGIN + the day it was delivered, the road, the day it is due + CROSSING.
   const pd = ocPlantDelivers(L), crossing = ocCrossing(L.customs_agency_city) || '', agencyShort = ocAgencyLabel(L.customs_agency_short, L.customs_agency);
-  const originBox = pd ? '<small>ORIGIN</small><span>DEL. BORDER</span>' : `<small>PICK-UP</small><span>${escapeHtml(String(L.pickup_city || '—').split(',')[0])}</span>`;
+  const originBox = (pd ? '<small>ORIGIN</small><span>DEL. BORDER</span>' : `<small>PICK-UP</small><span>${escapeHtml(String(L.pickup_city || '—').split(',')[0])}</span>`) + `<em>${escapeHtml(String(L.plant || '').trim().split(/\s+/)[0])}</em>`; // the plant's short name under the origin, as the agency goes under the crossing (owner 2026-12-09)
   const toTip2 = [crossing, agencyShort].filter(Boolean).join(' · ');
   return `<div class="oc thin ${late ? 'late' : ''}${pd ? ' pd' : ''}" data-order="${escapeHtml(L.order_number)}" onclick="openDetail('${L.order_number}')" style="cursor:pointer;">
     <i class="oc-bar"></i>
