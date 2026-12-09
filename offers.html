@@ -1100,7 +1100,7 @@ function renderStats(){
   const money = n => '$' + (n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
   const pending = offers.filter(o => o.status === 'sent');
   const hot = pending.filter(offerIsLive); // the live bids (either side of the negotiation), not only the customer's: the card is the one place they show
-  const won = offers.filter(o => o.status === 'won');
+  const won = offers.filter(o => o.status === 'won' && !o.order_cancelled_at); // a cancelled order is not a win (owner 2026-12-09)
   const lost = offers.filter(o => o.status === 'lost');
   const pipelineValue = pending.reduce((s, o) => s + (o.total_sale || 0), 0);
   const closedCount = won.length + lost.length;
@@ -1191,7 +1191,7 @@ function offerCardHtml(o){
     : `<div class="oc-box"><div class="k">PRICE</div><div class="d">$${sale.toFixed(4)}</div><div class="m">per lb</div></div>`;
   const plant = (o.plant_id && offerPlantsById[o.plant_id]) || {}, logo = plant.logo_url || plant.logo_url_dark;
   const acts = won
-    ? `<span class="pkg-tag won">Win${o.order_number ? ' · ' + escapeHtml(o.order_number) : ''}</span><button class="row-menu-btn" title="Actions" onclick="toggleRowMenu(event,'${o.id}','${o.order_number}',${o.customs_agency_provider_id ? 'true' : 'false'},${(o.negotiation_log || []).length})">${KEBAB_ICON}</button>`
+    ? (o.order_cancelled_at ? `<span class="pkg-tag lost">Cancelled${o.order_number ? ' · ' + escapeHtml(o.order_number) : ''}</span>` : `<span class="pkg-tag won">Win${o.order_number ? ' · ' + escapeHtml(o.order_number) : ''}</span>`) + `<button class="row-menu-btn" title="Actions" onclick="toggleRowMenu(event,'${o.id}','${o.order_number}',${o.customs_agency_provider_id ? 'true' : 'false'},${(o.negotiation_log || []).length})">${KEBAB_ICON}</button>`
     : '';
   return `<div class="oc of${live ? ' live-bid' : ''}${o.over_credit_limit ? ' over-limit-row' : ''}" id="offer_${o.id}" data-cust="${escapeHtml(custKey(o))}">
     <div class="oc-tk p" title="Sent ${escapeHtml(sentAt)}${o.channel ? ' by ' + escapeHtml(o.channel) : ''}">${ocBox('SENT', OC_ICO.down, o.sent_at ? nyYmd(o.sent_at) : '', open ? 'green' : '', '')}</div>
