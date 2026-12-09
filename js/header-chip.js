@@ -305,3 +305,28 @@ window.btFetch = async function(url, opts){
     + '*::-webkit-scrollbar-thumb:hover{background:rgba(90,170,255,.65);background-clip:padding-box;}*::-webkit-scrollbar-corner{background:transparent;}';
   (document.head || document.documentElement).appendChild(s);
 })();
+
+// A CUSTOMER LOGO DRAWN IN WHITE IS NEVER LOST ON A WHITE TILE (owner 2026-12-08: "hay muchos con errores con blancos"): on every screen, a see-through logo whose ink is mostly white sits on navy.
+(function () {
+  if (typeof document === 'undefined' || !document.addEventListener) return;
+  const NAVY = '#0F2149';
+  // px = the logo shrunk to 40×40 (r,g,b,a…). See-through enough to need a ground, and more than half of what is drawn is white.
+  function btLogoNeedsNavy(px) {
+    let ink = 0, light = 0, clear = 0;
+    for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 40) { clear++; continue; } ink++; if (px[i] > 225 && px[i + 1] > 225 && px[i + 2] > 225) light++; }
+    return clear > 200 && ink > 0 && light / ink > .5;
+  }
+  window.btLogoNeedsNavy = btLogoNeedsNavy;
+  document.addEventListener('load', (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG' || String(img.src).indexOf('/customer-logos/') < 0) return;
+    const probe = new Image(); probe.crossOrigin = 'anonymous';
+    probe.onload = () => { try {
+      const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(probe, 0, 0, 40, 40);
+      const navy = btLogoNeedsNavy(x.getImageData(0, 0, 40, 40).data);
+      img.style.background = navy ? NAVY : '';
+      if (navy) img.style.borderRadius = 'inherit';
+    } catch (err) { /* the tile stays as it was */ } };
+    probe.src = img.src + (img.src.indexOf('?') >= 0 ? '&' : '?') + 'probe=1';
+  }, true);
+})();
