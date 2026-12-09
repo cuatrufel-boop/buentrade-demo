@@ -3255,6 +3255,8 @@ function ocRibbonModel(o, journey, nameOf){
   // THE CURRENT STAGE OF AN ORDER — ONE RULE FOR EVERY SCREEN (owner 2026-12-09: "es todo el sistema… todas las órdenes… debe quedar igual"): the first stage that is not done; a stage that is N/A is passed, one that is waiting is not.
   // The list's ribbon and the Workflow's road both read it from here (the road gets it as data-stage on the spine); nobody works it out a second time.
   const cur = segs.findIndex(g => g.state !== 'd' && !g.na);
+  // ONLY THE CURRENT STAGE BLINKS (owner 2026-12-09, on 1005: "hay algo blinking más adelante en el proceso, arreglar"): a stage after the one the order is in is "not yet", even if the Workflow could already act on it.
+  segs.forEach((g, i) => { if (cur >= 0 && i > cur && (g.state === 'a' || g.state === 'e')){ g.state = 'w'; g.tip = tipOf(g.name, 'w', null); } });
   const nx = (journey || []).find(x => x.now);
   const next = nx ? (nx.onClickRaw ? { kind: 'act', text: nx.actionTitle || nameOf(nx.label) } : { kind: 'ev', text: nx.info || 'waiting' }) : null;
   const FULL = { 'Sales Conf.': 'Sales Confirmation', 'Appt.': 'Appointment' }; // the status of the order IS the stage it is in (owner 2026-11-28: "los status de las órdenes… waiting pickup no va con wire")

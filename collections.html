@@ -2495,6 +2495,7 @@ function prRibbonModel(L, fl){
   const segs = cubes.map(s => { const A = s.act || s, state = s.done ? 'd' : A === cur ? 'a' : A === wait ? 'e' : 'w';
     return { name: s.label, state, tip: s.label + '\n' + ({ d: '✓ done' + (s.date ? ' ' + fmtDateStr(s.date) : ''), a: 'your turn', e: 'waiting: ' + (s.why || 'for its turn'), w: 'not yet' }[state]) }; });
   const idx = segs.findIndex(g => g.state !== 'd'), nx = cur || wait;
+  segs.forEach((g, i) => { if (idx >= 0 && i > idx && (g.state === 'a' || g.state === 'e')){ g.state = 'w'; g.tip = g.tip.split('\n')[0] + '\nnot yet'; } }); // only the stage the load is in blinks, as on Orders (owner 2026-12-09)
   const nc = nx ? cubes.find(z => (z.act || z) === nx) : null, ncLabel = nc ? nc.label : (nx ? nx.label : '');
   return { segs, cur: idx < 0 ? segs.length - 1 : idx, allDone: idx < 0, next: nx ? (cur ? { kind: 'act', text: ncLabel } : { kind: 'ev', text: nx.why || ncLabel }) : null, stage: nx ? { name: ncLabel, state: cur ? 'a' : 'e' } : null };
 }
