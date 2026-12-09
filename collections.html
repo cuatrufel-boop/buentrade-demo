@@ -936,9 +936,8 @@
 
 <style id="pr-thin-css">
   /* Pay & Receive list wears the thin card of the Orders list (owner 2026-12-05: "despliega mismo diseño en pay and receive") */
-  .oc-list .oc.thin{grid-template-areas:none;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;padding:8px 14px;border-radius:14px;}
+  .oc-list .oc.thin{grid-template-columns:116px minmax(0,240px) minmax(0,1fr) 116px;gap:22px;padding:8px 14px;border-radius:14px;}
   .oc-list .oc.thin.live::after{border-radius:14px;}
-  .oc-list .oc.thin .oc-tk.p,.oc-list .oc.thin .oc-tk.d,.oc-list .oc.thin .oc-meta,.oc-list .oc.thin .oc-route{grid-area:auto;}
   .oc-list .oc.thin .oc-box{height:58px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
   .oc-list .oc.thin .oc-box .k{font-size:8px;letter-spacing:.14em;}
   .oc-list .oc.thin .oc-box .d{font-size:20px;line-height:1.1;margin:1px 0 0;}
@@ -949,21 +948,36 @@
   .oc-list .oc.thin .oc-pill{font-size:8.5px;padding:1px 7px;flex:none;}
   .oc-list .oc.thin .sub{font-size:12.5px;line-height:1.35;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .oc-list .oc.thin .oc-route{margin:0;min-width:0;}
-  .oc-list .oc.thin .oc-rl{grid-template-columns:132px 116px minmax(0,1fr) 116px 132px;gap:12px;align-items:center;}
-  .oc-list .oc.thin .end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;height:58px;box-sizing:border-box;padding:4px 8px;border-radius:14px;border:1.5px solid rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 75%);box-shadow:0 6px 18px -10px rgba(63,203,126,.6),inset 0 1px 0 rgba(255,255,255,.16);text-align:center;}
-  .oc-list .oc.thin .end small{font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.22em;color:var(--green-bright);text-transform:uppercase;}
-  .oc-list .oc.thin .end span{max-width:100%;font:600 16px/1.15 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .oc-list .oc.thin .end em{font:500 8.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase;font-style:normal;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .oc-list .oc.thin .oc-no{font:700 14px/1.1 'Space Grotesk',sans-serif;color:#fff;margin:0 0 4px;}
-  .oc-list .oc.thin>.oc-bar{position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 4px 4px 0;background:var(--blue-bright);box-shadow:0 0 14px var(--blue-bright);pointer-events:none;} .oc-list .oc.thin.pd>.oc-bar{background:var(--amber);box-shadow:0 0 14px var(--amber);}
+  .oc-list .oc.thin .oc-rl{grid-template-columns:84px minmax(0,1fr) 84px;gap:12px;align-items:center;}
+  .oc-list .oc.thin .end{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;font:500 11.5px Inter,sans-serif;line-height:1.2;color:var(--ink-soft);}
+  .oc-list .oc.thin .end span{max-width:100%;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .oc-list .oc.thin .end svg.i{font-size:17px;color:var(--amber);} .oc-list .oc.thin .end.d svg.i{color:var(--green-bright);}
   .oc-list .oc.thin .oc-rib{height:56px;gap:4px;margin:0;align-items:center;}
   .oc-list .oc.thin .oc-sg{height:7px;}
   .oc-list .oc.thin .oc-sg span{display:none;top:12px;font-size:10px;}
   .oc-list .oc.thin .oc-sg:has(.oc-rt) span{display:block;color:#fff;}
   .oc-list .oc.thin .oc-rt{width:30px;height:30px;top:-27px;border-width:2px;box-shadow:0 0 0 3px rgba(90,170,255,.18);}
   .oc-list .oc.thin .oc-rt svg{width:16px;height:16px;} .oc-list .oc.thin .oc-rt.walk svg{width:19px;height:19px;animation:uWalkBob .8s ease-in-out infinite;}
-  @media(max-width:1040px){.oc-list .oc.thin{grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;}.oc-list .oc.thin .oc-rl{grid-template-columns:112px 100px minmax(0,1fr) 100px 112px;gap:8px;}.oc-list .oc.thin .end span{font-size:14px;}}
-  @media(max-width:760px){.oc-list .oc.thin{grid-template-columns:minmax(0,1fr);gap:10px;}.oc-list .oc.thin .oc-rl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}.oc-list .oc.thin .oc-rib,.oc-list .oc.thin .oc-lane{grid-column:1 / -1;}.oc-list .oc.thin .oc-sg span{font-size:9px;}}
+  /* THE CARD OF A LOAD IN PAY & RECEIVE (owner 2026-12-09, mock-up "v2-3", "el foco es la fecha de cobro"): the collection day, what the customer owes, the stage line, and the money in one box */
+  .oc-list .oc.thin.pr3{grid-template-areas:none;grid-template-columns:minmax(0,250px) minmax(0,1fr);--lc:#5AAAFF;--lt:90,170,255;}
+  .oc-list .oc.thin.pr3.amber{--lc:#FFC876;--lt:255,200,118;} .oc-list .oc.thin.pr3.red{--lc:#FF8A78;--lt:255,138,120;} .oc-list .oc.thin.pr3.paid{--lc:#3FCB7E;--lt:63,203,126;}
+  .oc-list .oc.thin.pr3 .oc-meta,.oc-list .oc.thin.pr3 .oc-route{grid-area:auto;}
+  .oc-list .oc.thin .oc-no{font:700 14px/1.1 'Space Grotesk',sans-serif;color:#fff;margin:0 0 4px;}
+  .oc-list .oc.thin.pr3>.oc-bar{position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 4px 4px 0;background:var(--lc);box-shadow:0 0 14px var(--lc);pointer-events:none;}
+  .pr3-row{display:grid;grid-template-columns:124px 124px minmax(0,1fr) 178px;gap:12px;align-items:center;}
+  .pr3-bx{--c:90,170,255;--t:#5AAAFF;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;height:58px;box-sizing:border-box;padding:4px 8px;border-radius:14px;border:1.5px solid rgba(var(--c),.55);background:linear-gradient(165deg,rgba(var(--c),.22),rgba(var(--c),.04) 75%);box-shadow:0 6px 18px -10px rgba(var(--c),.6),inset 0 1px 0 rgba(255,255,255,.16);text-align:center;}
+  .pr3-bx.grn{--c:63,203,126;--t:#3FCB7E;} .pr3-bx.lv{--c:var(--lt);--t:var(--lc);}
+  .pr3-bx small{font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--t);text-transform:uppercase;white-space:nowrap;}
+  .pr3-bx b{font:600 17px/1.1 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;}
+  .pr3-bx em{font:500 8.5px 'IBM Plex Mono',monospace;letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase;font-style:normal;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pr3-bx.hero{padding-bottom:10px;} .pr3-bx.hero b{font-size:22px;line-height:1;margin-top:2px;} .pr3-bx.hero b u{text-decoration:none;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#B9CBE6;margin-left:4px;}
+  .pr3-bx .bar{position:absolute;left:10px;right:10px;bottom:5px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;} .pr3-bx .bar i{display:block;height:100%;background:var(--t);box-shadow:0 0 8px var(--t);border-radius:2px;}
+  .pr3-mb{display:flex;flex-direction:column;gap:5px;padding:7px 12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.14);min-width:0;}
+  .pr3-mb div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:7px;font:600 11px Inter,sans-serif;color:#B9CBE6;}
+  .pr3-mb div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;} .pr3-mb div b{font:700 13px 'Space Grotesk',sans-serif;color:#fff;} .pr3-mb div b.z{color:rgba(255,255,255,.4);font-weight:600;} .pr3-mb div i{font-style:normal;font-size:12px;}
+  .pr3-mb .o i{color:#FFC876;} .pr3-mb .n i{color:#3FCB7E;} .pr3-mb .p i{color:#5AAAFF;} .pr3-mb .p span u{text-decoration:none;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#7FA7D8;margin-left:4px;}
+  @media(max-width:1040px){.oc-list .oc.thin.pr3{grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;}.pr3-row{grid-template-columns:112px 112px minmax(0,1fr) 160px;gap:8px;}}
+  @media(max-width:760px){.oc-list .oc.thin.pr3{grid-template-columns:minmax(0,1fr);gap:10px;}.pr3-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}.pr3-row .oc-rib,.pr3-row .oc-lane,.pr3-row .pr3-mb{grid-column:1 / -1;}.oc-list .oc.thin .oc-sg span{font-size:9px;}}
 </style>
 <style id="wf-road-css">
 @media (min-width:901px){
@@ -1508,7 +1522,6 @@ async function loadCollections(){
     invoice_sent_at: r.invoice_sent_at, payment_due_date: dateOnly(r.payment_due_date), paid_at: r.paid_at, amount_paid: Number(r.amount_paid || 0),
     interest_amount: r.interest_amount, won_by: r.won_by, customs_agency: r.customs_agency_name, invoice_signed_at: r.invoice_signed_at, invoice_signed_by: r.invoice_signed_by, invoice_url: r.invoice_url, invoice_certificate_url: r.invoice_certificate_url,
     carrier_id: r.carrier_id, carrier_days: r.carrier_days, customs_agency_id: r.customs_agency_id, customs_agency_days: r.customs_agency_days,
-    has_freight_order: !!r.has_freight_order, pickup_city: (r.pickup_city || '').trim(), customs_agency_city: r.customs_agency_city || '', customs_agency_short: (r.customs_agency_short || '').trim(),
     customer_phone: r.customer_phone, payments_contact_name: r.payments_contact_name, payments_contact_email: r.payments_contact_email,
     payments_contact_whatsapp: r.payments_contact_whatsapp, payments_contact_phone: r.payments_contact_phone,
   }));
@@ -2452,24 +2465,6 @@ const OC_ICO = {
   up: '<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   down: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
 };
-// THE SAME CARD AS ORDERS (owner 2026-12-09): the crossing and the agency's short name are worked out exactly as Orders does
-function ocCleanCity(c){ return String(c || '').trim().replace(/[,\s]+\d{5}(-\d{4})?$/, ''); }
-// The customs side of the card names the CROSSING, not the agency's own town (owner 2026-11-20: "no quiero la ciudad como mission, solo laredo, mcallen, san diego o nogales"):
-// the towns of the McAllen crossing (the Rio Grande Valley) say McAllen, Laredo says Laredo, San Diego / Otay Mesa say San Diego, Nogales says Nogales. A town that is in none of these is shown as the agency typed it — never guessed.
-const OC_CROSSING = {
-  'laredo': 'Laredo', 'nogales': 'Nogales', 'san diego': 'San Diego', 'otay mesa': 'San Diego',
-  'brownsville': 'Brownsville', 'eagle pass': 'Eagle Pass', 'del rio': 'Del Rio', 'el paso': 'El Paso', 'calexico': 'Calexico', 'rio grande city': 'Rio Grande City', 'roma': 'Roma', // the other borders the system already knows (Quotes map): each one names itself
-  'mcallen': 'McAllen', 'mission': 'McAllen', 'pharr': 'McAllen', 'hidalgo': 'McAllen', 'edinburg': 'McAllen', 'san juan': 'McAllen', 'alamo': 'McAllen', 'donna': 'McAllen', 'weslaco': 'McAllen', 'mercedes': 'McAllen', 'palmview': 'McAllen', 'penitas': 'McAllen',
-};
-function ocCrossing(city){
-  if (!city) return city;
-  const k = ocCleanCity(city).split(',')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  return OC_CROSSING[k] || ocCleanCity(city);
-}
-// under the crossing the card says the agency's SHORT name ("Integrity", "Portus", "Palos Garza"), never the long one; no short name on file = its full name
-function ocAgencyLabel(short, full){ return String(short || full || '').trim(); }
-// a load the plant delivers itself: no carrier of ours and no pick-up place (as on Orders)
-function ocPlantDelivers(L){ return !L.has_freight_order && !L.pickup_city; }
 // the load is delivered: nobody drives it any more, a person walks it through the money (owner 2026-12-09: "ya no es un camión porque se entregó la carga, es un muñeco")
 const OC_WALKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4" r="2"/><path d="M12.5 8 10.5 14l3.5 3 1 5"/><path d="M10.5 14 9 18.500 6 21.500"/><path d="M12.500 8 9 9.500 7.500 12.500"/><path d="M12.500 8l2.500 3.500 3.500 1"/></svg>';
 const ymdOf = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
@@ -2518,26 +2513,45 @@ function ocRibbonHtml(m){
 }
 function ocNextPill(m){ return m && m.next ? `<div class="oc-nx"><span class="oc-np ${m.next.kind}"><i></i>NEXT · ${escapeHtml(m.next.text)}</span></div>` : ''; }
 // OUTSIDE — the card of a load
+// THE CARD OF A LOAD IN PAY & RECEIVE (owner 2026-12-09, approved mock-up "v2-3": "el foco es la fecha de cobro"). The load is delivered, so where it came from no longer matters: what matters is WHEN it is collected,
+// HOW MUCH the customer owes, TO WHOM we pay and FROM WHOM we receive, and the profit. Every number is the page's own (steps, clock, flow, profitOf); nothing here is a new rule.
+// who a money line names: the first word of each name, two at most, "+N" for the rest ("GLT · RG")
+function prWho(names){ const u = [...new Set((names || []).filter(Boolean).map(n => String(n).trim().split(/\s+/)[0]))]; return u.slice(0, 2).join(' · ') + (u.length > 2 ? ' +' + (u.length - 2) : ''); }
+// the colour of the collection day: closed = green; late (the day passed, or the page's own clock is red) = red; the clock's amber = amber; else the calm blue
+function prDueLevel(closed, left, clockLvl){ return closed ? 'paid' : (left != null && left < 0) || clockLvl === 'red' ? 'red' : clockLvl === 'amber' ? 'amber' : ''; }
+// days left to the collection day, days since it was delivered, and how much of the term has passed (the little bar)
+function prDueFacts(due, delivered, today){
+  const left = due ? Math.round((due - today) / 86400000) : null, term = due && delivered ? Math.max(1, Math.round((due - delivered) / 86400000)) : null, d = delivered ? Math.max(0, Math.round((today - delivered) / 86400000)) : 0;
+  return { left, d, pct: term ? Math.max(0, Math.min(100, Math.round(d / term * 100))) : 0 };
+}
 function prCard(L){
-  const fl = flow(L), m = prRibbonModel(L, fl), c = clock(L), closed = isClosed(L), cx = steps(L).find(z => z.key === 'client');
+  const fl = flow(L), m = prRibbonModel(L, fl), c = clock(L), closed = isClosed(L), st = steps(L), cx = st.find(z => z.key === 'client');
   const dl = day(L.delivered_at), due = day(L.payment_due_date) || (cx && cx.due), late = !closed && isLate(L); // the day the customer's 30 days END (the invoice's due date, e.g. 12/23), not the day we start reminding (day 29)
-  const pill = closed ? `<span class="oc-pill ok">${OC_ICO.check} CLOSED</span>` : ''; // the stage is named under the line, as on the Orders card
-  // the thin card of the Orders list: customer and product, a name at each end of the line, only the current stage named; order number, financing and agency on hover
-  const fromTip = [L.plant, L.fin === 'summar' ? 'Summar' : 'Direct'].filter(Boolean).join(' · ');
-  // THE SAME CARD AS THE ORDERS LIST (owner 2026-12-09, "igual para todo el OS"): order number over the customer; ORIGIN + the day it was delivered, the road, the day it is due + CROSSING.
-  const pd = ocPlantDelivers(L), crossing = ocCrossing(L.customs_agency_city) || '', agencyShort = ocAgencyLabel(L.customs_agency_short, L.customs_agency);
-  const originBox = (pd ? '<small>ORIGIN</small><span>DEL. BORDER</span>' : `<small>PICK-UP</small><span>${escapeHtml(String(L.pickup_city || '—').split(',')[0])}</span>`) + `<em>${escapeHtml(String(L.plant || '').trim().split(/\s+/)[0])}</em>`; // the plant's short name under the origin, as the agency goes under the crossing (owner 2026-12-09)
-  const toTip2 = [crossing, agencyShort].filter(Boolean).join(' · ');
-  return `<div class="oc thin ${late ? 'late' : ''}${pd ? ' pd' : ''}" data-order="${escapeHtml(L.order_number)}" onclick="openDetail('${L.order_number}')" style="cursor:pointer;">
+  const f = prDueFacts(due, dl, TODAY), lvl = prDueLevel(closed, f.left, c && c.lvl);
+  const pill = closed ? `<span class="oc-pill ok">${OC_ICO.check} CLOSED</span>` : '';
+  const mon = d => d ? d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() + ' ' + d.getDate() : '';
+  const paidOn = closed ? ((fl.f.find(z => z.key === 'client') || {}).date || null) : null;
+  const n = f.left == null ? null : Math.abs(f.left);
+  const heroLabel = closed ? 'PAID' + (paidOn ? ' ' + mon(paidOn) : '') : (f.left != null && f.left < 0 ? 'LATE ' : 'COLLECT ') + mon(due);
+  const heroBig = closed ? '✓' : n == null ? '—' : n + '<u>' + (n === 1 ? 'DAY' : 'DAYS') + '</u>';
+  const heroTip = due ? (due.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) + ' · ' + (closed ? 'paid' : prRelDay(due))) : 'No collection day yet';
+  const out = st.filter(s => s.dir === 'out' && !s.done), inn = st.filter(s => s.dir === 'in' && !s.done && s.key !== 'client'); // the customer's own payment is the "owes" box, not a second line
+  const sum = a => a.reduce((t, s) => t + Number(s.amount || 0), 0), whole = v => '$' + Math.round(Number(v || 0)).toLocaleString('en-US');
+  const lines = a => a.map(s => `${s.label} · ${s.who} ${fmtMoney(s.amount)}`).join('\n');
+  const p = typeof profitOf === 'function' ? profitOf(L) : null;
+  return `<div class="oc thin pr3 ${lvl} ${late ? 'late' : ''}" data-order="${escapeHtml(L.order_number)}" onclick="openDetail('${L.order_number}')" style="cursor:pointer;">
     <i class="oc-bar"></i>
     <div class="oc-meta"><div class="oc-no">${escapeHtml(L.order_number)}</div><h3 title="${escapeHtml(L.order_number)}"><span class="nm">${escapeHtml(L.client || '—')}</span>${pill}</h3>
       <div class="sub" title="${escapeHtml(L.product || '')}">${escapeHtml(L.product || '—')}</div></div>
-    <div class="oc-route"><div class="oc-rl">
-      <div class="end p" title="${escapeHtml(fromTip)}">${originBox}</div>
-      <div class="oc-tk p">${ocBox('DELIVERED', OC_ICO.down, ymdOf(dl), dl ? 'green' : '', c ? 'Day ' + c.d : '', '')}</div>
+    <div class="oc-route"><div class="pr3-row">
+      <div class="pr3-bx hero lv" title="${escapeHtml(heroTip)}"><small>${escapeHtml(heroLabel)}</small><b>${heroBig}</b><span class="bar"><i style="width:${closed ? 100 : f.pct}%"></i></span></div>
+      <div class="pr3-bx grn" title="${escapeHtml(cx ? fmtMoney(cx.amount) + ' · ' + (L.fin === 'summar' ? 'the customer pays Summar' : 'the customer pays us') : '')}"><small>CUSTOMER OWES</small><b>${cx ? whole(cx.amount) : '—'}</b><em>${closed ? 'Paid' : L.fin === 'summar' ? 'Pays Summar' : 'Pays us'}</em></div>
       ${ocRibbonHtml(m) || '<div class="oc-lane"></div>'}
-      <div class="oc-tk d">${ocBox(L.fin === 'summar' ? 'CUSTOMER PAYS' : 'DUE', OC_ICO.up, ymdOf(due), closed ? 'green' : late ? 'amber pulse' : '', closed ? 'Paid' : prRelDay(due), '')}</div>
-      <div class="end d" title="${escapeHtml(toTip2 || L.customs_agency || '')}"><small>CROSSING</small><span>${escapeHtml(crossing || agencyShort || 'Customs')}</span>${crossing && agencyShort ? `<em>${escapeHtml(agencyShort)}</em>` : ''}</div>
+      <div class="pr3-mb">
+        <div class="o" title="${escapeHtml(lines(out))}"><i>↑</i><span>${out.length ? 'Pay ' + escapeHtml(prWho(out.map(s => s.who))) : 'To pay'}</span><b class="${out.length ? '' : 'z'}">${out.length ? whole(sum(out)) : '—'}</b></div>
+        <div class="n" title="${escapeHtml(lines(inn))}"><i>↓</i><span>${inn.length ? 'From ' + escapeHtml(prWho(inn.map(s => s.who))) : 'To receive'}</span><b class="${inn.length ? '' : 'z'}">${inn.length ? whole(sum(inn)) : '—'}</b></div>
+        <div class="p" title="${closed ? 'Final profit' : 'Estimate: the final profit closes when everything is paid'}"><i>★</i><span>Profit${closed ? '' : '<u>EST.</u>'}</span><b>${p ? whole(p.profit) : '—'}</b></div>
+      </div>
     </div></div>
   </div>`;
 }
