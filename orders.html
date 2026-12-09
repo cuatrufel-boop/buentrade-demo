@@ -777,8 +777,9 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .st-search-input::placeholder{color:rgba(255,255,255,.5);}
   .st-search-input:focus{outline:none;}
   /* Orders list: clean thin card, the same size as the other BuenTrade lists (owner 2026-12-04, approved mock-up) */
-  #statusCards .oc.thin{grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;padding:8px 14px;border-radius:14px;}
+  #statusCards .oc.thin{grid-template-areas:none;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;padding:8px 14px;border-radius:14px;}
   #statusCards .oc.thin.live::after{border-radius:14px;}
+  #statusCards .oc.thin .oc-tk.p,#statusCards .oc.thin .oc-tk.d,#statusCards .oc.thin .oc-meta,#statusCards .oc.thin .oc-route{grid-area:auto;}
   #statusCards .oc.thin .oc-box{height:58px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
   #statusCards .oc.thin .oc-box .k{font-size:8px;letter-spacing:.14em;}
   #statusCards .oc.thin .oc-box .d{font-size:20px;line-height:1.1;margin:1px 0 0;}
@@ -798,7 +799,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   #statusCards .oc.thin .oc-rib{height:56px;gap:4px;margin:0;align-items:center;}
   #statusCards .oc.thin .oc-sg{height:7px;}
   #statusCards .oc.thin .oc-sg span{display:none;top:12px;font-size:10px;}
-  #statusCards .oc.thin .oc-sg:has(.oc-rt) span{display:block;}
+  #statusCards .oc.thin .oc-sg:has(.oc-rt) span{display:block;color:#fff;}
   #statusCards .oc.thin .oc-rt{width:30px;height:30px;top:-27px;border-width:2px;box-shadow:0 0 0 3px rgba(90,170,255,.18);}
   #statusCards .oc.thin .oc-rt svg{width:16px;height:16px;} #statusCards .oc.thin .oc-rt.walk svg{width:19px;height:19px;animation:uWalkBob .8s ease-in-out infinite;}
   @media(max-width:1040px){#statusCards .oc.thin{grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;}#statusCards .oc.thin .oc-rl{grid-template-columns:112px 100px minmax(0,1fr) 100px 112px;gap:8px;}#statusCards .oc.thin .end span{font-size:14px;}}
@@ -3266,11 +3267,16 @@ function ocRibbonModel(o, journey, nameOf){
 const OC_WALKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4" r="2"/><path d="M12.5 8 10.5 14l3.5 3 1 5"/><path d="M10.5 14 9 18.500 6 21.500"/><path d="M12.500 8 9 9.500 7.500 12.500"/><path d="M12.500 8l2.500 3.500 3.500 1"/></svg>';
 // the stage name the ribbon model gives (Orders, Sales Confirmation, Proforma, Wire, Release, Appointment, Pickup, Customs, Invoice): what the Workflow's road reads, so list and Workflow always agree
 function ordStageName(o, journey){ try { const m = ocRibbonModel(o, journey, (typeof stepName === 'function' ? stepName : (l => l))); return m && m.stage ? m.stage.name : ''; } catch (e) { return ''; } }
+// THE SAME STAGE IS ALWAYS IN THE SAME PLACE (owner 2026-12-09: "por qué no están alineados"): an order with no carrier of ours has no Release stage, so its line had 8 stages and Proforma sat further left than on a 9-stage order.
+// Every stage has its own slot of the nine; a missing stage leaves its slot empty. The order's own stage names (Docs 2 Factoring, for a non-Summar order) take the Sales Conf. + Proforma slots together.
 function ocRibbonHtml(m){
   if (!m || m.segs.length < 2) return '';
   const left = m.segs.some(g => g.name === 'Pickup' && g.state === 'd'); // picked up: only then is there a truck, before that a person walks (owner 2026-12-04)
   const trk = `<div class="oc-rt ${m.allDone ? 'ok' : left ? '' : 'walk'}">${m.allDone ? OC_ICO.check : left ? OC_ICO.truck : OC_WALKER}</div>`;
-  return `<div class="oc-rib" style="--n:${m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}" data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}</div>`;
+  const SLOTS = ['Orders', 'Sales Conf.', 'Proforma', 'Wire', 'Release', 'Appt.', 'Pickup', 'Customs', 'Invoice'];
+  const unknown = m.segs.filter(g => SLOTS.indexOf(g.name) < 0);
+  const slots = unknown.length > 1 ? null : m.segs.map(g => { const i = SLOTS.indexOf(g.name); return i >= 0 ? `grid-column:${i + 1}` : 'grid-column:2 / span 2'; }); // an order whose stages are not the known ones keeps the plain line
+  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}</div>`;
 }
 function renderOrderRow(o, attentionOrderNumbers){
   const delivered = o.load_status === 'delivered';

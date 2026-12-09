@@ -935,8 +935,9 @@
 
 <style id="pr-thin-css">
   /* Pay & Receive list wears the thin card of the Orders list (owner 2026-12-05: "despliega mismo diseño en pay and receive") */
-  .oc-list .oc.thin{grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;padding:8px 14px;border-radius:14px;}
+  .oc-list .oc.thin{grid-template-areas:none;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;padding:8px 14px;border-radius:14px;}
   .oc-list .oc.thin.live::after{border-radius:14px;}
+  .oc-list .oc.thin .oc-tk.p,.oc-list .oc.thin .oc-tk.d,.oc-list .oc.thin .oc-meta,.oc-list .oc.thin .oc-route{grid-area:auto;}
   .oc-list .oc.thin .oc-box{height:58px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
   .oc-list .oc.thin .oc-box .k{font-size:8px;letter-spacing:.14em;}
   .oc-list .oc.thin .oc-box .d{font-size:20px;line-height:1.1;margin:1px 0 0;}
@@ -957,7 +958,7 @@
   .oc-list .oc.thin .oc-rib{height:56px;gap:4px;margin:0;align-items:center;}
   .oc-list .oc.thin .oc-sg{height:7px;}
   .oc-list .oc.thin .oc-sg span{display:none;top:12px;font-size:10px;}
-  .oc-list .oc.thin .oc-sg:has(.oc-rt) span{display:block;}
+  .oc-list .oc.thin .oc-sg:has(.oc-rt) span{display:block;color:#fff;}
   .oc-list .oc.thin .oc-rt{width:30px;height:30px;top:-27px;border-width:2px;box-shadow:0 0 0 3px rgba(90,170,255,.18);}
   .oc-list .oc.thin .oc-rt svg{width:16px;height:16px;} .oc-list .oc.thin .oc-rt.walk svg{width:19px;height:19px;animation:uWalkBob .8s ease-in-out infinite;}
   @media(max-width:1040px){.oc-list .oc.thin{grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;}.oc-list .oc.thin .oc-rl{grid-template-columns:112px 100px minmax(0,1fr) 100px 112px;gap:8px;}.oc-list .oc.thin .end span{font-size:14px;}}
@@ -2493,7 +2494,7 @@ function prCubes(fl){
 function prRibbonModel(L, fl){
   const cur = fl.current, wait = fl.waiting, cubes = prCubes(fl);
   const segs = cubes.map(s => { const A = s.act || s, state = s.done ? 'd' : A === cur ? 'a' : A === wait ? 'e' : 'w';
-    return { name: s.label, state, tip: s.label + '\n' + ({ d: '✓ done' + (s.date ? ' ' + fmtDateStr(s.date) : ''), a: 'your turn', e: 'waiting: ' + (s.why || 'for its turn'), w: 'not yet' }[state]) }; });
+    return { name: s.label, key: s.key, state, tip: s.label + '\n' + ({ d: '✓ done' + (s.date ? ' ' + fmtDateStr(s.date) : ''), a: 'your turn', e: 'waiting: ' + (s.why || 'for its turn'), w: 'not yet' }[state]) }; });
   const idx = segs.findIndex(g => g.state !== 'd'), nx = cur || wait;
   segs.forEach((g, i) => { if (idx >= 0 && i > idx && (g.state === 'a' || g.state === 'e')){ g.state = 'w'; g.tip = g.tip.split('\n')[0] + '\nnot yet'; } }); // only the stage the load is in blinks, as on Orders (owner 2026-12-09)
   const nc = nx ? cubes.find(z => (z.act || z) === nx) : null, ncLabel = nc ? nc.label : (nx ? nx.label : '');
@@ -2502,7 +2503,11 @@ function prRibbonModel(L, fl){
 function ocRibbonHtml(m){
   if (!m || m.segs.length < 2) return '';
   const trk = `<div class="oc-rt ${m.allDone ? 'ok' : ''}">${m.allDone ? OC_ICO.check : OC_ICO.truck}</div>`;
-  return `<div class="oc-rib" style="--n:${m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}" data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}</div>`;
+  // THE SAME STAGE IS ALWAYS IN THE SAME PLACE (owner 2026-12-09, as on Orders): a direct-pay load has no Factoring Advance and no Closing Payment, so its line had fewer stages and everything sat further left.
+  // Every stage has its own slot; a missing one leaves its slot empty. A load whose stages are not the known ones keeps the plain line.
+  const SLOTS = ['delivery', 'balance', 'carrier', 'customs', 'reminder', 'client', 'rem', 'margin'];
+  const slots = m.segs.every(g => SLOTS.indexOf(g.key) >= 0) ? m.segs.map(g => `grid-column:${SLOTS.indexOf(g.key) + 1}`) : null;
+  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}</div>`;
 }
 function ocNextPill(m){ return m && m.next ? `<div class="oc-nx"><span class="oc-np ${m.next.kind}"><i></i>NEXT · ${escapeHtml(m.next.text)}</span></div>` : ''; }
 // OUTSIDE — the card of a load
