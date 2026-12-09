@@ -211,6 +211,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .oc-rib{position:relative;display:grid;grid-template-columns:repeat(var(--n,9),1fr);gap:5px;align-items:center;height:40px;margin:0 4px;}
   .oc-sg{position:relative;height:12px;border-radius:7px;background:rgba(255,255,255,.12);}
   .oc-sg.d{background:linear-gradient(90deg,#3FCB7E,#5fe3a0);}
+  .oc-sg.na{background:none;border:1.5px dashed rgba(255,255,255,.26);box-sizing:border-box;animation:none;box-shadow:none;}
   .oc-sg.a{background:#0d3a34;border:1.5px solid #3FCB7E;animation:ocSgG 1.4s infinite;} .oc-sg.e{background:#0f2a5a;border:1.5px solid #5AAAFF;animation:ocSgB 2.4s infinite;}
   @keyframes ocSgG{0%,100%{box-shadow:0 0 0 0 rgba(63,203,126,.8);}50%{box-shadow:0 0 0 7px rgba(63,203,126,0);}} @keyframes ocSgB{0%,100%{box-shadow:0 0 0 0 rgba(90,170,255,.8);}50%{box-shadow:0 0 0 7px rgba(90,170,255,0);}}
   .oc-sg span{position:absolute;top:19px;left:50%;transform:translateX(-50%);font:600 10px Inter,sans-serif;color:var(--ink-soft);white-space:nowrap;} .oc-sg.d span{color:#9fe8bd;} .oc-sg.a span,.oc-sg.e span{color:#fff;}
@@ -3276,7 +3277,11 @@ function ocRibbonHtml(m){
   const SLOTS = ['Orders', 'Sales Conf.', 'Proforma', 'Wire', 'Release', 'Appt.', 'Pickup', 'Customs', 'Invoice'];
   const unknown = m.segs.filter(g => SLOTS.indexOf(g.name) < 0);
   const slots = unknown.length > 1 ? null : m.segs.map(g => { const i = SLOTS.indexOf(g.name); return i >= 0 ? `grid-column:${i + 1}` : 'grid-column:2 / span 2'; }); // an order whose stages are not the known ones keeps the plain line
-  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}</div>`;
+  // a stage this order does not have (Release when the plant delivers) is drawn as a dashed "N/A" mark in its slot, so the line reads as skipped, not as a hole (owner 2026-12-09: "este hueco… quedó mal")
+  const used = new Set(m.segs.map(g => SLOTS.indexOf(g.name) >= 0 ? SLOTS.indexOf(g.name) : 1).concat(unknown.length ? [2] : []));
+  const lo = Math.min(...used), hi = Math.max(...used);
+  const skipped = !slots ? '' : SLOTS.map((n, i) => (i > lo && i < hi && !used.has(i)) ? `<div class="oc-sg na" style="grid-column:${i + 1};grid-row:1" data-tip="${escapeHtml(n + '\nN/A on this order')}"></div>` : '').join('');
+  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}${skipped}</div>`;
 }
 function renderOrderRow(o, attentionOrderNumbers){
   const delivered = o.load_status === 'delivered';

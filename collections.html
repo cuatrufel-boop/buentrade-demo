@@ -630,6 +630,7 @@
 .oc-rib{position:relative;display:grid;grid-template-columns:repeat(var(--n,9),1fr);gap:5px;align-items:center;height:40px;margin:0 4px;}
 .oc-sg{position:relative;height:12px;border-radius:7px;background:rgba(255,255,255,.12);}
 .oc-sg.d{background:linear-gradient(90deg,#3FCB7E,#5fe3a0);}
+.oc-sg.na{background:none;border:1.5px dashed rgba(255,255,255,.26);box-sizing:border-box;animation:none;box-shadow:none;}
 .oc-sg.a{background:#0d3a34;border:1.5px solid #3FCB7E;animation:ocSgG 1.4s infinite;}
 .oc-sg.e{background:#0f2a5a;border:1.5px solid #5AAAFF;animation:ocSgB 2.4s infinite;}
 @keyframes ocSgG{0%,100%{box-shadow:0 0 0 0 rgba(63,203,126,.8);}50%{box-shadow:0 0 0 7px rgba(63,203,126,0);}}
@@ -2509,7 +2510,11 @@ function ocRibbonHtml(m){
   // Every stage has its own slot; a missing one leaves its slot empty. A load whose stages are not the known ones keeps the plain line.
   const SLOTS = ['delivery', 'balance', 'carrier', 'customs', 'reminder', 'client', 'rem', 'margin'];
   const slots = m.segs.every(g => SLOTS.indexOf(g.key) >= 0) ? m.segs.map(g => `grid-column:${SLOTS.indexOf(g.key) + 1}`) : null;
-  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}</div>`;
+  // a stage this load does not have (Factoring Advance / Closing Payment on a direct-pay load) is drawn as a dashed "N/A" mark in its slot, as on Orders
+  const NAMES = { delivery: 'Delivery Day', balance: 'Factoring Advance', carrier: 'Pay Carrier', customs: 'Pay Customs', reminder: 'Collection Day', client: 'Customer Paid', rem: 'Factoring Closing Payment', margin: 'BuenTrade Final Profit' };
+  const used = new Set(m.segs.map(g => SLOTS.indexOf(g.key))), lo = Math.min(...used), hi = Math.max(...used);
+  const skipped = !slots ? '' : SLOTS.map((k, i) => (i > lo && i < hi && !used.has(i)) ? `<div class="oc-sg na" style="grid-column:${i + 1};grid-row:1" data-tip="${escapeHtml(NAMES[k] + '\nN/A on this load')}"></div>` : '').join('');
+  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}${skipped}</div>`;
 }
 function ocNextPill(m){ return m && m.next ? `<div class="oc-nx"><span class="oc-np ${m.next.kind}"><i></i>NEXT · ${escapeHtml(m.next.text)}</span></div>` : ''; }
 // OUTSIDE — the card of a load
