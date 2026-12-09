@@ -3232,7 +3232,7 @@ function ocRibbonModel(o, journey, nameOf){
   const by = l => (journey || []).find(x => x.label === l);
   const st = x => x.done ? 'd' : x.now ? (x.onClickRaw ? 'a' : 'e') : 'w';
   const tipOf = (name, state, x) => name + '\n' + ({ d: '✓ done', a: 'your turn: ' + ((x && (x.actionTitle || nameOf(x.label))) || ''), e: 'waiting: ' + ((x && x.info) || 'for it to arrive'), w: 'not yet' }[state]);
-  const segs = [], add = (name, state, x) => segs.push({ name, state, tip: tipOf(name, state, x) });
+  const segs = [], add = (name, state, x) => segs.push({ name, state, na: !!(x && x.na), tip: tipOf(name, state, x) });
   const docs = ['PO', 'SO', 'FO'].map(by).filter(Boolean);
   if (docs.length){ const open = docs.find(x => !x.done); add('Orders', open ? st(open) : 'd', open); }
   const df = by('Docs 2 Factoring');
@@ -3250,7 +3250,9 @@ function ocRibbonModel(o, journey, nameOf){
   const pay = by('Pay Plant'), ps = by('Plant status');
   if (pay){ const eff = ps && !ps.done && !pay.done ? { ...pay, now: ps.now || pay.now, onClickRaw: ps.now ? ps.onClickRaw : pay.onClickRaw, actionTitle: ps.now ? ps.actionTitle : pay.actionTitle, info: pay.info || ps.info } : pay; add('Wire', st(eff), eff); }
   [['Send Release #', 'Release'], ['Confirm PU', 'Appt.'], ['Pick up', 'Pickup'], ['Sent to customs', 'Customs'], ['Invoice', 'Invoice']].forEach(([l, n]) => { const x = by(l); if (x) add(n, st(x), x); });
-  const cur = segs.findIndex(g => g.state !== 'd');
+  // THE CURRENT STAGE OF AN ORDER — ONE RULE FOR EVERY SCREEN (owner 2026-12-09: "es todo el sistema… todas las órdenes… debe quedar igual"): the first stage that is not done; a stage that is N/A is passed, one that is waiting is not.
+  // The list's ribbon and the Workflow's road both read it from here (the road gets it as data-stage on the spine); nobody works it out a second time.
+  const cur = segs.findIndex(g => g.state !== 'd' && !g.na);
   const nx = (journey || []).find(x => x.now);
   const next = nx ? (nx.onClickRaw ? { kind: 'act', text: nx.actionTitle || nameOf(nx.label) } : { kind: 'ev', text: nx.info || 'waiting' }) : null;
   const FULL = { 'Sales Conf.': 'Sales Confirmation', 'Appt.': 'Appointment' }; // the status of the order IS the stage it is in (owner 2026-11-28: "los status de las órdenes… waiting pickup no va con wire")
@@ -3258,6 +3260,8 @@ function ocRibbonModel(o, journey, nameOf){
   return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next, stage };
 }
 const OC_WALKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4" r="2"/><path d="M12.5 8 10.5 14l3.5 3 1 5"/><path d="M10.5 14 9 18.500 6 21.500"/><path d="M12.500 8 9 9.500 7.500 12.500"/><path d="M12.500 8l2.500 3.500 3.500 1"/></svg>';
+// the stage name the ribbon model gives (Orders, Sales Confirmation, Proforma, Wire, Release, Appointment, Pickup, Customs, Invoice): what the Workflow's road reads, so list and Workflow always agree
+function ordStageName(o, journey){ try { const m = ocRibbonModel(o, journey, (typeof stepName === 'function' ? stepName : (l => l))); return m && m.stage ? m.stage.name : ''; } catch (e) { return ''; } }
 function ocRibbonHtml(m){
   if (!m || m.segs.length < 2) return '';
   const left = m.segs.some(g => g.name === 'Pickup' && g.state === 'd'); // picked up: only then is there a truck, before that a person walks (owner 2026-12-04)
@@ -3634,7 +3638,7 @@ function renderJourney(o, attentionOrderNumbers){
       <div class="oj-card">${orderRouteHtml(o.order_number, pct, nx ? (typeof stepName === 'function' ? stepName : (l => l))(nx.label, o) : nxWait ? (typeof stepName === 'function' ? stepName : (l => l))(nxWait.label, o) : 'All done')}<div class="oj-fact" style="border-top:0;padding-top:0"><span>Customer</span><b>${escapeHtml(o.customer_name || '—')}</b></div><div class="oj-fact"><span>Product</span><b>${escapeHtml(fullProductLabel(o) || '—')}</b></div><div class="oj-fact"><span>Plant</span><b>${escapeHtml(o.plant_name || '—')}</b></div>${carrier}<div class="oj-fact"><span>Pickup</span><b>${pu ? escapeHtml(ocFmtDay(pu)) : '—'}</b></div><div class="oj-fact"><span>Delivery</span><b>${de ? escapeHtml(ocFmtDay(de)) : '—'}</b></div>${qt}${backupWait}</div>
       <div class="oj-legend"><span><i style="background:#3FCB7E"></i>done</span><span><i style="background:#5AAAFF"></i>next</span><span><i style="background:rgba(255,255,255,.3)"></i>waiting</span></div>
     </div>
-    <div class="oj-spine"><div class="oj-fillbar" style="height:calc((100% - 20px) * ${pct.toFixed(3)})"></div>${spine}</div>
+    <div class="oj-spine" data-stage="${escapeHtml(typeof ordStageName === 'function' ? ordStageName(o, tl.journey) : '')}"><div class="oj-fillbar" style="height:calc((100% - 20px) * ${pct.toFixed(3)})"></div>${spine}</div>
   </div>`;
 }
 
