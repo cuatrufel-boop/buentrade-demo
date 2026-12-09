@@ -935,7 +935,7 @@
 
 <style id="pr-thin-css">
   /* Pay & Receive list wears the thin card of the Orders list (owner 2026-12-05: "despliega mismo diseño en pay and receive") */
-  .oc-list .oc.thin{grid-template-columns:116px minmax(0,240px) minmax(0,1fr) 116px;gap:22px;padding:8px 14px;border-radius:14px;}
+  .oc-list .oc.thin{grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;padding:8px 14px;border-radius:14px;}
   .oc-list .oc.thin.live::after{border-radius:14px;}
   .oc-list .oc.thin .oc-box{height:58px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
   .oc-list .oc.thin .oc-box .k{font-size:8px;letter-spacing:.14em;}
@@ -947,18 +947,21 @@
   .oc-list .oc.thin .oc-pill{font-size:8.5px;padding:1px 7px;flex:none;}
   .oc-list .oc.thin .sub{font-size:12.5px;line-height:1.35;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .oc-list .oc.thin .oc-route{margin:0;min-width:0;}
-  .oc-list .oc.thin .oc-rl{grid-template-columns:84px minmax(0,1fr) 84px;gap:12px;align-items:center;}
-  .oc-list .oc.thin .end{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;font:500 11.5px Inter,sans-serif;line-height:1.2;color:var(--ink-soft);}
-  .oc-list .oc.thin .end span{max-width:100%;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  .oc-list .oc.thin .end svg.i{font-size:17px;color:var(--amber);} .oc-list .oc.thin .end.d svg.i{color:var(--green-bright);}
+  .oc-list .oc.thin .oc-rl{grid-template-columns:132px 116px minmax(0,1fr) 116px 132px;gap:12px;align-items:center;}
+  .oc-list .oc.thin .end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;height:58px;box-sizing:border-box;padding:4px 8px;border-radius:14px;border:1.5px solid rgba(63,203,126,.55);background:linear-gradient(165deg,rgba(63,203,126,.2),rgba(63,203,126,.04) 75%);box-shadow:0 6px 18px -10px rgba(63,203,126,.6),inset 0 1px 0 rgba(255,255,255,.16);text-align:center;}
+  .oc-list .oc.thin .end small{font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.22em;color:var(--green-bright);text-transform:uppercase;}
+  .oc-list .oc.thin .end span{max-width:100%;font:600 16px/1.15 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .oc-list .oc.thin .end em{font:500 8.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase;font-style:normal;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .oc-list .oc.thin .oc-no{font:700 14px/1.1 'Space Grotesk',sans-serif;color:#fff;margin:0 0 4px;}
+  .oc-list .oc.thin>.oc-bar{position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 4px 4px 0;background:var(--blue-bright);box-shadow:0 0 14px var(--blue-bright);pointer-events:none;} .oc-list .oc.thin.pd>.oc-bar{background:var(--amber);box-shadow:0 0 14px var(--amber);}
   .oc-list .oc.thin .oc-rib{height:56px;gap:4px;margin:0;align-items:center;}
   .oc-list .oc.thin .oc-sg{height:7px;}
   .oc-list .oc.thin .oc-sg span{display:none;top:12px;font-size:10px;}
   .oc-list .oc.thin .oc-sg:has(.oc-rt) span{display:block;}
   .oc-list .oc.thin .oc-rt{width:30px;height:30px;top:-27px;border-width:2px;box-shadow:0 0 0 3px rgba(90,170,255,.18);}
   .oc-list .oc.thin .oc-rt svg{width:16px;height:16px;} .oc-list .oc.thin .oc-rt.walk svg{width:19px;height:19px;animation:uWalkBob .8s ease-in-out infinite;}
-  @media(max-width:1040px){.oc-list .oc.thin{grid-template-columns:104px minmax(0,200px) minmax(0,1fr) 104px;gap:14px;}.oc-list .oc.thin .oc-rl{grid-template-columns:68px minmax(0,1fr) 68px;gap:8px;}}
-  @media(max-width:760px){.oc-list .oc.thin{grid-template-columns:104px minmax(0,1fr) 104px;grid-template-areas:"pu . del" "meta meta meta" "route route route";gap:10px;}.oc-list .oc.thin .oc-route{grid-area:route;}.oc-list .oc.thin .oc-sg span{font-size:9px;}}
+  @media(max-width:1040px){.oc-list .oc.thin{grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;}.oc-list .oc.thin .oc-rl{grid-template-columns:112px 100px minmax(0,1fr) 100px 112px;gap:8px;}.oc-list .oc.thin .end span{font-size:14px;}}
+  @media(max-width:760px){.oc-list .oc.thin{grid-template-columns:minmax(0,1fr);gap:10px;}.oc-list .oc.thin .oc-rl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}.oc-list .oc.thin .oc-rib,.oc-list .oc.thin .oc-lane{grid-column:1 / -1;}.oc-list .oc.thin .oc-sg span{font-size:9px;}}
 </style>
 <style id="wf-road-css">
 @media (min-width:901px){
@@ -1503,6 +1506,7 @@ async function loadCollections(){
     invoice_sent_at: r.invoice_sent_at, payment_due_date: dateOnly(r.payment_due_date), paid_at: r.paid_at, amount_paid: Number(r.amount_paid || 0),
     interest_amount: r.interest_amount, won_by: r.won_by, customs_agency: r.customs_agency_name, invoice_signed_at: r.invoice_signed_at, invoice_signed_by: r.invoice_signed_by, invoice_url: r.invoice_url, invoice_certificate_url: r.invoice_certificate_url,
     carrier_id: r.carrier_id, carrier_days: r.carrier_days, customs_agency_id: r.customs_agency_id, customs_agency_days: r.customs_agency_days,
+    has_freight_order: !!r.has_freight_order, pickup_city: (r.pickup_city || '').trim(), customs_agency_city: r.customs_agency_city || '', customs_agency_short: (r.customs_agency_short || '').trim(),
     customer_phone: r.customer_phone, payments_contact_name: r.payments_contact_name, payments_contact_email: r.payments_contact_email,
     payments_contact_whatsapp: r.payments_contact_whatsapp, payments_contact_phone: r.payments_contact_phone,
   }));
@@ -2446,6 +2450,24 @@ const OC_ICO = {
   up: '<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   down: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
 };
+// THE SAME CARD AS ORDERS (owner 2026-12-09): the crossing and the agency's short name are worked out exactly as Orders does
+function ocCleanCity(c){ return String(c || '').trim().replace(/[,\s]+\d{5}(-\d{4})?$/, ''); }
+// The customs side of the card names the CROSSING, not the agency's own town (owner 2026-11-20: "no quiero la ciudad como mission, solo laredo, mcallen, san diego o nogales"):
+// the towns of the McAllen crossing (the Rio Grande Valley) say McAllen, Laredo says Laredo, San Diego / Otay Mesa say San Diego, Nogales says Nogales. A town that is in none of these is shown as the agency typed it — never guessed.
+const OC_CROSSING = {
+  'laredo': 'Laredo', 'nogales': 'Nogales', 'san diego': 'San Diego', 'otay mesa': 'San Diego',
+  'brownsville': 'Brownsville', 'eagle pass': 'Eagle Pass', 'del rio': 'Del Rio', 'el paso': 'El Paso', 'calexico': 'Calexico', 'rio grande city': 'Rio Grande City', 'roma': 'Roma', // the other borders the system already knows (Quotes map): each one names itself
+  'mcallen': 'McAllen', 'mission': 'McAllen', 'pharr': 'McAllen', 'hidalgo': 'McAllen', 'edinburg': 'McAllen', 'san juan': 'McAllen', 'alamo': 'McAllen', 'donna': 'McAllen', 'weslaco': 'McAllen', 'mercedes': 'McAllen', 'palmview': 'McAllen', 'penitas': 'McAllen',
+};
+function ocCrossing(city){
+  if (!city) return city;
+  const k = ocCleanCity(city).split(',')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return OC_CROSSING[k] || ocCleanCity(city);
+}
+// under the crossing the card says the agency's SHORT name ("Integrity", "Portus", "Palos Garza"), never the long one; no short name on file = its full name
+function ocAgencyLabel(short, full){ return String(short || full || '').trim(); }
+// a load the plant delivers itself: no carrier of ours and no pick-up place (as on Orders)
+function ocPlantDelivers(L){ return !L.has_freight_order && !L.pickup_city; }
 const ymdOf = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
 function ocBox(label, icon, d, cls, rel, flag){
   if (!d) return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">—</div><div class="m">No date</div></div>`;
@@ -2488,14 +2510,22 @@ function prCard(L){
   const dl = day(L.delivered_at), due = day(L.payment_due_date) || (cx && cx.due), late = !closed && isLate(L); // the day the customer's 30 days END (the invoice's due date, e.g. 12/23), not the day we start reminding (day 29)
   const pill = closed ? `<span class="oc-pill ok">${OC_ICO.check} CLOSED</span>` : ''; // the stage is named under the line, as on the Orders card
   // the thin card of the Orders list: customer and product, a name at each end of the line, only the current stage named; order number, financing and agency on hover
-  const fromTip = [L.plant, L.fin === 'summar' ? 'Summar' : 'Direct'].filter(Boolean).join(' · '), toTip = [L.client, L.customs_agency].filter(Boolean).join(' · ');
-  return `<div class="oc thin ${late ? 'late' : ''}" data-order="${escapeHtml(L.order_number)}" onclick="openDetail('${L.order_number}')" style="cursor:pointer;">
-    <div class="oc-tk p">${ocBox('DELIVERED', OC_ICO.down, ymdOf(dl), dl ? 'green' : '', c ? 'Day ' + c.d : '', '')}</div>
-    <div class="oc-meta"><h3 title="${escapeHtml(L.order_number)}"><span class="nm">${escapeHtml(L.client || '—')}</span>${pill}</h3>
+  const fromTip = [L.plant, L.fin === 'summar' ? 'Summar' : 'Direct'].filter(Boolean).join(' · ');
+  // THE SAME CARD AS THE ORDERS LIST (owner 2026-12-09, "igual para todo el OS"): order number over the customer; ORIGIN + the day it was delivered, the road, the day it is due + CROSSING.
+  const pd = ocPlantDelivers(L), crossing = ocCrossing(L.customs_agency_city) || '', agencyShort = ocAgencyLabel(L.customs_agency_short, L.customs_agency);
+  const originBox = pd ? '<small>ORIGIN</small><span>DEL. BORDER</span>' : `<small>PICK-UP</small><span>${escapeHtml(String(L.pickup_city || '—').split(',')[0])}</span>`;
+  const toTip2 = [crossing, agencyShort].filter(Boolean).join(' · ');
+  return `<div class="oc thin ${late ? 'late' : ''}${pd ? ' pd' : ''}" data-order="${escapeHtml(L.order_number)}" onclick="openDetail('${L.order_number}')" style="cursor:pointer;">
+    <i class="oc-bar"></i>
+    <div class="oc-meta"><div class="oc-no">${escapeHtml(L.order_number)}</div><h3 title="${escapeHtml(L.order_number)}"><span class="nm">${escapeHtml(L.client || '—')}</span>${pill}</h3>
       <div class="sub" title="${escapeHtml(L.product || '')}">${escapeHtml(L.product || '—')}</div></div>
-    <div class="oc-route"><div class="oc-rl"><div class="end p" title="${escapeHtml(fromTip)}">${OC_ICO.pin}<span>${escapeHtml(String(L.plant || '—').trim().split(/\s+/)[0])}</span></div>${ocRibbonHtml(m) || '<div class="oc-lane"></div>'}<div class="end d" title="${escapeHtml(toTip)}">${OC_ICO.shield}<span>${escapeHtml(L.customs_agency || 'Customs')}</span></div></div>
-      </div>
-    <div class="oc-tk d">${ocBox(L.fin === 'summar' ? 'CUSTOMER PAYS' : 'DUE', OC_ICO.up, ymdOf(due), closed ? 'green' : late ? 'amber pulse' : '', closed ? 'Paid' : prRelDay(due), '')}</div>
+    <div class="oc-route"><div class="oc-rl">
+      <div class="end p" title="${escapeHtml(fromTip)}">${originBox}</div>
+      <div class="oc-tk p">${ocBox('DELIVERED', OC_ICO.down, ymdOf(dl), dl ? 'green' : '', c ? 'Day ' + c.d : '', '')}</div>
+      ${ocRibbonHtml(m) || '<div class="oc-lane"></div>'}
+      <div class="oc-tk d">${ocBox(L.fin === 'summar' ? 'CUSTOMER PAYS' : 'DUE', OC_ICO.up, ymdOf(due), closed ? 'green' : late ? 'amber pulse' : '', closed ? 'Paid' : prRelDay(due), '')}</div>
+      <div class="end d" title="${escapeHtml(toTip2 || L.customs_agency || '')}"><small>CROSSING</small><span>${escapeHtml(crossing || agencyShort || 'Customs')}</span>${crossing && agencyShort ? `<em>${escapeHtml(agencyShort)}</em>` : ''}</div>
+    </div></div>
   </div>`;
 }
 // INSIDE — the Workflow of the load
