@@ -2824,6 +2824,7 @@ let rqAllCities = []; // every known city (id → city, state): the pickup city 
 let rqRegionTerms = []; // a plant's zone words → its cities (plant_region_terms), e.g. Smithfield "Midwest" (2026-10-05)
 let rqAllProviders = [];
 let rqAllProviderRates = [];
+let rqCustomsAgencies = []; // providers with the customs_broker role — the choices of the QT's "Crossing through" bar
 
 // lookups-search replaces the separate temperature-search/packaging-search calls — every Edge
 // Function call pays the same ~1-1.5s Postgres connection cost regardless of query size (measured
@@ -2836,6 +2837,7 @@ async function fetchQuotesLookups(){
     callApi('plant-locations-search', {}),
     callApi('providers-search', {}),
     callApi('provider-rates-search', {}),
+    callApi('providers-search', { role: 'customs_broker' }), // the agencies a QT can cross through (Crossing through bar)
   ]);
 }
 
@@ -2846,13 +2848,13 @@ async function fetchQuotesLookups(){
 // done here, not from zero.
 
 async function loadQuotesPage(){
-  let lookupsRes, prodRes, plantRes, locRes, provRes, rateRes;
+  let lookupsRes, prodRes, plantRes, locRes, provRes, rateRes, agencyRes;
   try {
-    [lookupsRes, prodRes, plantRes, locRes, provRes, rateRes] = await fetchQuotesLookups();
+    [lookupsRes, prodRes, plantRes, locRes, provRes, rateRes, agencyRes] = await fetchQuotesLookups();
   } catch (e) {
     // Firebase token can still be propagating right after sign-in — retry once.
     await new Promise(r => setTimeout(r, 800));
-    [lookupsRes, prodRes, plantRes, locRes, provRes, rateRes] = await fetchQuotesLookups();
+    [lookupsRes, prodRes, plantRes, locRes, provRes, rateRes, agencyRes] = await fetchQuotesLookups();
   }
   temperatures = lookupsRes.temperatures || [];
   packagings = lookupsRes.packagings || [];
@@ -2864,6 +2866,7 @@ async function loadQuotesPage(){
   rqRegionTerms = locRes.region_terms || [];
   rqAllProviders = provRes.results || [];
   rqAllProviderRates = rateRes.results || [];
+  rqCustomsAgencies = (agencyRes && agencyRes.results) || [];
 
   // Full Name only, never the bare cut name — a bare name doesn't say which real product it is
   // (Fresh vs Frozen, Combo vs Box), so the suggestion IS the full spec, one entry PER VARIANT.
@@ -8735,6 +8738,23 @@ function rqInspectionForPlant(p){
   if (own) return Number(own.rate);
   return isCombo ? 200 : 350;
 }
+// Which box of the QT the inspection belongs in: a Combo product pays the agency's COMBOS price and it sits in "Inspection — Combos";
+// anything else pays the CASES price, in "Inspection — Cases" (owner 2026-12-09: "el costo real de combos o cajas").
+function rqInspectionKindForPlant(p){ return rqIsComboForPlant(p) ? 'combos' : 'cases'; }
+// The choices of the "Crossing through" bar: every customs agency with the inspection price it has on file (null = none yet).
+function rqAgencyChoices(){
+  const price = (id, type) => { const r = rqAllProviderRates.find(x => x.provider_id === id && x.service_type === type && Number(x.rate) > 0); return r ? Number(r.rate) : null; };
+  return rqCustomsAgencies.map(a => ({ id: a.id, name: a.name, city: a.city || '', cases: price(a.id, 'inspection_cases'), combos: price(a.id, 'inspection_combos') }));
+}
+// Called by the embedded QT when an agency is picked in its "Crossing through" bar (or when a saved version comes back with its agency).
+function rqToolAgencyChanged(agencyId){
+  const p = rqSelectedPlants.find(x => x.rqCalculatorOpen);
+  if (!p) return;
+  const own = rqCustomerCustomsAgencyForPlant(p);
+  p.rqCustomsAgencyId = (agencyId && agencyId !== own) ? agencyId : null; // the customer's own agency is the default: nothing to remember
+  rqInvalidateCalc(p);
+  rqSyncOpenCalculator(p);
+}
 
 // Customs costs (Trámite aduanal, Bodega americana) are provider-level. Every customer clears
 // through their own customs agency at the border/destination — BUENTRADE can't make them use
@@ -8753,6 +8773,16 @@ function rqCustomsRate(serviceType, providerId){
 // The customer matched to this plant's Delivery location (if any) is whose customs agency
 // applies — same match used to show "Customer: ..." under the field.
 function rqCustomsAgencyForPlant(p){
+  if (p.rqCustomsAgencyId) return p.rqCustomsAgencyId; // picked in the QT's "Crossing through" bar (owner 2026-12-09): a customer can cross through several agencies
+  return rqCustomerCustomsAgencyForPlant(p);
+}
+// The customer's OWN agency (his profile), by the Delivery location — the default of the bar, and who it is for.
+function rqCustomerForPlantDestination(p){
+  if (!p.rqMexicanDestRateId) return null;
+  const rate = rqMexicanFreightRates().find(r => r.id === p.rqMexicanDestRateId);
+  return rate ? (rqCustomersForDestination(rate.destination)[0] || null) : null;
+}
+function rqCustomerCustomsAgencyForPlant(p){
   if (!p.rqMexicanDestRateId) return null;
   const rate = rqMexicanFreightRates().find(r => r.id === p.rqMexicanDestRateId);
   const customer = rate ? rqCustomersForDestination(rate.destination)[0] : null;
@@ -8769,6 +8799,7 @@ function rqMexicanFreightRates(){
 function rqSetMexicanDest(plantId, rateId){
   const p = rqSelectedPlants.find(x => x.id === plantId);
   if (!p) return;
+  if ((p.rqMexicanDestRateId || null) !== (rateId || null)) p.rqCustomsAgencyId = null; // another delivery = another customer: his own agency is the default again
   p.rqMexicanDestRateId = rateId || null;
   rqInvalidateCalc(p);
   renderRqPlants();
@@ -8889,6 +8920,7 @@ function rqBuildToolParams(p){
     freight: String(freight),
     hideFreight: showFreight ? '0' : '1',
     inspection: String(inspection),
+    inspectionKind: rqInspectionKindForPlant(p),
     hideInspection: inspection > 0 ? '0' : '1',
     hideImportCost: '1', // generic Import Cost field stays out of the Quotes flow entirely
     // The Trading Tool only activates its real Mexico (MXN/kg) price panel once both Import
@@ -8914,6 +8946,14 @@ function rqBuildToolParams(p){
     label: `${rqSpecEnForPlant(p) || ''} — ${p.name}`.slice(0, 70),
   });
   if (priorSell != null) params.set('sell', String(priorSell));
+  // the "Crossing through" bar of the QT (Seaboard has no inspection cost, so no bar): the agencies with their prices, the one in use and the customer's own
+  if (!rqIsSeaboard(p) && rqCustomsAgencies.length){
+    const cust = rqCustomerForPlantDestination(p);
+    params.set('agencies', JSON.stringify(rqAgencyChoices()));
+    params.set('agencyId', rqCustomsAgencyForPlant(p) || '');
+    params.set('agencyDefaultId', (cust && cust.customs_agency_provider_id) || '');
+    params.set('agencyCustomer', cust ? (cust.trade_name || cust.legal_name || '') : '');
+  }
   // where this price ships from (city, or zone) and whether it is FOB — the QT's freight picker offers only those cities and
   // a FOB price can't be confirmed without US freight (user 2026-10-05)
   // whose last version this QT is (2026-10-06): the plant × product link — the QT reads and saves it itself (trading-tool ttLoadPlantProductVersion)

@@ -318,6 +318,14 @@
   .field.ff-picker{flex-wrap:wrap;}
   .field.ff-picker > label{flex:1 0 100%;}
 
+  /* "Crossing through" bar (owner 2026-12-09, mockup C): the customs agency of this QT, at the top of Direct Costs. Same dropdown look as the carrier list above. */
+  .ag-tag{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#E8B54C;border:1px solid rgba(232,181,76,.45);border-radius:20px;padding:1px 7px;white-space:nowrap;flex-shrink:0;}
+  .ag-note{font-size:10.5px;color:var(--ink-soft);margin:-6px 0 10px 0;}
+  .ag-opt-off{opacity:.45;cursor:default !important;}
+  .ag-opt-off:hover{background:transparent !important;}
+  .ag-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;padding:10px 12px;border:1.5px solid rgba(232,181,76,.4);border-radius:12px;background:rgba(232,181,76,.06);}
+  .ag-bar .ag-bar-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;}
+  .ag-bar .rq-ddown{flex:1 1 170px;}
   .section-label{
     font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
     color:var(--ink-soft); margin:2px 0 10px;
@@ -936,6 +944,10 @@ if (FIREBASE_READY) {
       <div class="card-head collapsible" onclick="toggleCard(this)"><h2>Direct Costs</h2><span class="card-chevron open">▾</span></div>
       <div class="card-body">
 
+        <div id="agencyBar" style="display:none;">
+          <div class="ag-bar"><span class="ag-bar-label">Crossing through</span><div class="rq-ddown" id="agDd"></div></div>
+          <div class="ag-note" id="agNote"></div>
+        </div>
         <div id="sharedCostsSection">
           <div class="section-label">Shared — applies to both</div>
           <div class="field" id="freightField">
@@ -1943,7 +1955,9 @@ function rqShow(id, visible){ document.getElementById(id).style.display = visibl
 // only ever working once at initial load. Every visibility toggle is explicit both ways (show
 // AND hide) for the same reason — otherwise a field hidden once could never come back once the
 // trader picks a location/destination that should reveal it.
-let ttLastEmbedInspection = null;
+let ttLastEmbedInspection = null, ttLastEmbedInspectionBox = null;
+// state of the "Crossing through" bar — declared up here because applyEmbedParams runs while the page loads (the bar's code is further down)
+let ttAgencies = [], ttAgencyId = '', ttAgencyDefaultId = '', ttAgencyCustomer = '', ttAgencyKind = 'cases', ttAgencyOpen = false, ttAgencyRect = null;
 function applyEmbedParams(qp){
   // Once the real per-plant rate picker owns this field (ttFreightPlantId set — see
   // ttInitFreightPicker), Quotes' own freight/hideFreight params are stale by construction (Quotes
@@ -1960,7 +1974,15 @@ function applyEmbedParams(qp){
   // dropping it; the trader can move it to Combos if that's what the load actually was.
   // The inspection Quotes sends ($350 cases / $200 combos, 0 with docs) is the DEFAULT: it is put in the box when it CHANGES (opening, the Docs switch), never again on every sync (owner 2026-10-27: "pongo el campo y después cuando
   // meto otros costos se cambia ese número"): a number the trader typed stays until Quotes' own value changes.
-  if (qp.has('inspection')) { const v = Number(qp.get('inspection')) || 0; if (ttLastEmbedInspection !== v) { document.getElementById('inspectionCases').value = v; ttLastEmbedInspection = v; } }
+  // The box is the product's kind (owner 2026-12-09): a Combo product pays the agency's Combos price and it sits in "Inspection — Combos", every other one in Cases. The amount Quotes put in the OTHER box is taken out, so a load never counts it twice.
+  if (qp.has('inspection')) {
+    const v = Number(qp.get('inspection')) || 0, box = qp.get('inspectionKind') === 'combos' ? 'inspectionCombos' : 'inspectionCases';
+    if (ttLastEmbedInspection !== v || ttLastEmbedInspectionBox !== box) {
+      if (ttLastEmbedInspectionBox && ttLastEmbedInspectionBox !== box) document.getElementById(ttLastEmbedInspectionBox).value = '';
+      document.getElementById(box).value = v; ttLastEmbedInspection = v; ttLastEmbedInspectionBox = box;
+    }
+  }
+  ttApplyAgencyParams(qp);
   // Docs are always on screen, to put or take off in any QT (user 2026-10-06: "quitar y poner docs") — hideInspection no longer hides them.
   rqShow('inspectionCasesField', true);
   rqShow('inspectionCombosField', true);
@@ -2084,6 +2106,55 @@ let ttFreightRates = [];
 let ttRegionTerms = []; // plant zone words → cities (plant_region_terms), e.g. Smithfield "Midwest" (2026-10-05)
 let ttFreightSelectedId = '';
 let ttFreightBorderZero = false; // a FOB price the trader chose to run at "Del Border $0" (owner 2026-11-30: both options always offered, never blocked)
+// ===== "Crossing through" bar — the customs agency of this QT (owner 2026-12-09) =====
+// Quotes sends every customs agency with the inspection price its profile has on file, the one in use and the customer's own. The customer's own is the default; any other
+// can be picked (a customer can cross through several). Picking tells Quotes, which sends back the inspection (Cases or Combos) and customs costs of THAT agency.
+function ttAgencyPrice(a, kind){ return a ? (kind === 'combos' ? a.combos : a.cases) : null; }
+function ttApplyAgencyParams(qp){
+  if (!qp.has('agencies')) return;
+  try { ttAgencies = JSON.parse(qp.get('agencies')) || []; } catch (e) { ttAgencies = []; }
+  ttAgencyId = qp.get('agencyId') || '';
+  ttAgencyDefaultId = qp.get('agencyDefaultId') || '';
+  ttAgencyCustomer = qp.get('agencyCustomer') || '';
+  ttAgencyKind = qp.get('inspectionKind') === 'combos' ? 'combos' : 'cases';
+  ttRenderAgency();
+}
+function ttRenderAgency(){
+  const bar = document.getElementById('agencyBar'), host = document.getElementById('agDd'), note = document.getElementById('agNote');
+  if (!bar || !host) return;
+  bar.style.display = ttAgencies.length ? '' : 'none';
+  if (!ttAgencies.length) return;
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const cur = ttAgencies.find(a => a.id === ttAgencyId) || null, def = ttAgencies.find(a => a.id === ttAgencyDefaultId) || null;
+  const opts = ttAgencies.map(x => {
+    const has = x.cases != null || x.combos != null, price = (v) => v == null ? '—' : '$' + Number(v).toLocaleString('en-US');
+    return '<div class="rq-ddown-option ' + (x.id === ttAgencyId ? 'selected ' : '') + (has ? '' : 'ag-opt-off') + '" ' + (has ? 'onclick="ttAgencyPick(\'' + esc(x.id) + '\')"' : '') + '>'
+      + '<div><div class="rq-ddown-option-name">' + esc(x.name) + (x.id === ttAgencyDefaultId && ttAgencyCustomer ? ' <span class="ag-tag">' + esc(ttAgencyCustomer) + ' default</span>' : '') + '</div>'
+      + '<div class="rq-ddown-option-sub">' + (esc(x.city) || '&nbsp;') + '</div></div>'
+      + '<div class="rq-ddown-option-price">' + (has ? price(x.cases) + ' / ' + price(x.combos) : 'no price yet') + '</div></div>';
+  }).join('');
+  const panel = ttAgencyOpen && ttAgencyRect ? '<div class="rq-ddown-panel" style="top:' + (ttAgencyRect.bottom + 4) + 'px;left:' + Math.max(8, Math.min(ttAgencyRect.left, innerWidth - 340)) + 'px;"><div class="rq-ddown-option-sub" style="text-align:right;padding:2px 10px 4px">Cases / Combos</div>' + opts + '</div>' : '';
+  host.innerHTML = '<button type="button" class="rq-ddown-btn ' + (cur ? 'has-value' : '') + '" onclick="ttAgencyToggle()" aria-expanded="' + ttAgencyOpen + '"><span class="rq-ddown-btn-label">' + (cur ? esc(cur.name) : 'Choose agency') + '</span>'
+    + (cur && cur.id === ttAgencyDefaultId ? '<span class="ag-tag">default</span>' : '')
+    + '<svg class="rq-ddown-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>' + panel;
+  if (note){
+    note.textContent = !cur ? '' : (def && cur.id === def.id ? ttAgencyCustomer + ' crosses through ' + cur.name : (def ? 'Changed for this quote only — ' + ttAgencyCustomer + ' usually crosses through ' + def.name : ''));
+    note.style.display = note.textContent ? '' : 'none';
+  }
+}
+function ttAgencyToggle(){
+  ttAgencyOpen = !ttAgencyOpen;
+  if (ttAgencyOpen){ const b = document.querySelector('#agDd .rq-ddown-btn'); ttAgencyRect = b ? b.getBoundingClientRect() : null; }
+  ttRenderAgency();
+}
+// The inspection box ALWAYS takes the picked agency's number, even over one the trader typed (he picked the agency to get its price): the next push from Quotes is applied as a change.
+function ttAgencyPick(id){
+  ttAgencyId = id; ttAgencyOpen = false; ttLastEmbedInspection = null;
+  ttRenderAgency();
+  try { if (window.parent !== window && window.parent.rqToolAgencyChanged) window.parent.rqToolAgencyChanged(id); } catch (e) {}
+}
+document.addEventListener('click', (e) => { if (ttAgencyOpen && !(e.target.closest && e.target.closest('#agDd'))){ ttAgencyOpen = false; ttRenderAgency(); } }, true);
+
 let ttFreightDdownOpen = false;
 let ttFreightDdownRect = null; // button's screen position when opened — see ttToggleFreightDdown
 // window.__ttFreightRateId — same read pattern as window.__calc: a top-level `let` never becomes
@@ -2416,6 +2487,7 @@ function ttGetState(){
     products: products.map(p => ({ name: p.name, weight: p.weight, weightManual: !!p.weightManual, cost: p.cost, sellBorder: p.sellBorder, sellManual: !!p.sellManual, sellMx: p.sellMx, sellMxManual: !!p.sellMxManual })),
     inputs,
     freight_pick: ttFreightSelectedId || '',
+    customs_agency: ttAgencyId || '', // the agency picked in "Crossing through" (a version keeps it, like the carrier)
     border_zero: !!ttFreightBorderZero,
     fx_manual: !!fxRateManuallySet,
     fx_rate: fxRateManuallySet ? (document.getElementById('fxRate') || {}).value || '' : null,
@@ -2443,6 +2515,14 @@ function ttApplyState(st){
     if ((parseFloat(inp.freightMx) || 0) !== 0){ const mf = document.getElementById('mexicanFreightField'); if (mf) mf.style.display = ''; }
     const shared = document.getElementById('sharedCostsSection');
     if (shared) shared.style.display = '';
+    // the agency of this version comes back with it, and Quotes is told so its inspection / customs costs are that agency's; a number the trader typed in the box stays
+    if (ttAgencies.length && typeof st.customs_agency === 'string' && st.customs_agency && st.customs_agency !== ttAgencyId && ttAgencies.some(a => a.id === st.customs_agency)){
+      ttAgencyId = st.customs_agency;
+      const price = ttAgencyPrice(ttAgencies.find(a => a.id === st.customs_agency), ttAgencyKind);
+      if (price != null) ttLastEmbedInspection = price;
+      ttRenderAgency();
+      try { if (window.parent !== window && window.parent.rqToolAgencyChanged) window.parent.rqToolAgencyChanged(st.customs_agency); } catch (e) {}
+    }
     ttPendingFreightPick = typeof st.freight_pick === 'string' ? st.freight_pick : null;
     ttFreightBorderZero = !!st.border_zero && !st.freight_pick;
     buildProductRows();
