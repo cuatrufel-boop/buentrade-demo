@@ -10639,7 +10639,7 @@ async function rqLogSentOffersRows(withCalc, customers, channel, dryRun, draft, 
     // from whether the trader actually put a real number in one of the Mexico-side Direct Costs
     // fields. A Border-only quote leaves all three at 0/blank, same as always.
     const wentToMexico = !!(calc && (calc.freightMx > 0 || calc.tramiteAduanal > 0 || calc.bodegaAmericana > 0));
-    const agencyId = wentToMexico ? rqCustomsAgencyForPlant(plant) : null;
+    const agencyId = (wentToMexico || plant.rqCustomsAgencyId) ? rqCustomsAgencyForPlant(plant) : null; // an agency picked in the QT's bar goes with the offer even on a Border-only quote (owner 2026-12-09)
     customers.forEach(c => {
       // Deterministic, not random — a genuine double-click/double-fire of this exact same send
       // (same plant, customer, product, channel) within the same minute reuses the same key, so

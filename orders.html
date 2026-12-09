@@ -3296,7 +3296,7 @@ function renderOrderRow(o, attentionOrderNumbers){
   </div>`;
 }
 
-// the customs city of every load: customer's own agency, else the offer's (the same order as shareCustoms); read once, never blocks the list
+// the customs city of every load: the order's own agency (the offer's, which shipments-search already carries), else the customer's (the same order as shareCustoms); read once, never blocks the list
 async function loadCustomsCities(){
   const orders = statusOrders.slice();
   const agencyOf = {};
@@ -3305,7 +3305,7 @@ async function loadCustomsCities(){
   try { (((await callApi('customers-search', { ids })).results) || []).forEach(c => { custAgency[c.id] = c.customs_agency_provider_id || null; }); } catch (e) { return; }
   // every question at once, never one after another (owner 2026-11-20: "no puede haber nada lento")
   await Promise.all(orders.map(async o => {
-    let a = custAgency[o.customer_id];
+    let a = o.offer_customs_agency_provider_id || custAgency[o.customer_id];
     if (!a){
       try { const so = ((await callApi('sent-offers-search', { order_number: o.order_number, limit: 1 })).results || [])[0]; a = so && so.customs_agency_provider_id; }
       catch (e) { return; }
@@ -5474,8 +5474,8 @@ async function invoiceManualCtx(orderNumber, url, filename, needLink){
   const waPhone = waTo.phone;
   let customs = null;
   try {
-    let agencyId = customer && customer.customs_agency_provider_id;
-    if (!agencyId){ const so = ((await callApi('sent-offers-search', { order_number: orderNumber, limit: 1 })).results || [])[0]; agencyId = so && so.customs_agency_provider_id; }
+    const so = ((await callApi('sent-offers-search', { order_number: orderNumber, limit: 1 })).results || [])[0]; // this order's agency first (owner 2026-12-09), then the customer's own
+    let agencyId = (so && so.customs_agency_provider_id) || (customer && customer.customs_agency_provider_id);
     const agency = agencyId ? ((await callApi('providers-search', { id: agencyId })).results || [])[0] : null;
     const agencyEmails = agency ? collectEmails(agency) : [];
     if (agencyEmails.length) customs = { emails: agencyEmails, name: agency.name, ...bcInvoiceCustomsEmail({ ...facts, agencyName: agency.name }) };
@@ -5998,14 +5998,15 @@ async function shareCustoms(orderNumber){
   const shipment = ((await callApi('shipments-search', { order_number: orderNumber, limit: 1 })).results || [])[0];
   if (!shipment){ await btAlert('Order not found.'); return; }
 
+  // the agency of THIS order first — the one the QT crossed through (owner 2026-12-09: a customer can cross through several agencies) — then the customer's own
   let agencyId = null;
-  if (shipment.customer_id){
-    const customer = ((await callApi('customers-search', { ids: [shipment.customer_id] })).results || [])[0];
-    agencyId = customer && customer.customs_agency_provider_id;
-  }
-  if (!agencyId){
+  {
     const sentOffer = ((await callApi('sent-offers-search', { order_number: orderNumber, limit: 1 })).results || [])[0];
     agencyId = sentOffer && sentOffer.customs_agency_provider_id;
+  }
+  if (!agencyId && shipment.customer_id){
+    const customer = ((await callApi('customers-search', { ids: [shipment.customer_id] })).results || [])[0];
+    agencyId = customer && customer.customs_agency_provider_id;
   }
   if (!agencyId){ await btAlert('No customs agency on file for this customer.'); return; }
   const agency = ((await callApi('providers-search', { id: agencyId })).results || [])[0];

@@ -1955,9 +1955,22 @@ function rqShow(id, visible){ document.getElementById(id).style.display = visibl
 // only ever working once at initial load. Every visibility toggle is explicit both ways (show
 // AND hide) for the same reason — otherwise a field hidden once could never come back once the
 // trader picks a location/destination that should reveal it.
-let ttLastEmbedInspection = null, ttLastEmbedInspectionBox = null;
+let ttLastEmbedInspection = null;
+let ttInspKind = 'cases'; // which box Quotes' inspection default sits in (see ttPlaceInspectionKind)
 // state of the "Crossing through" bar — declared up here because applyEmbedParams runs while the page loads (the bar's code is further down)
 let ttAgencies = [], ttAgencyId = '', ttAgencyDefaultId = '', ttAgencyCustomer = '', ttAgencyKind = 'cases', ttAgencyOpen = false, ttAgencyRect = null;
+// A Combo product pays the agency's COMBOS price and it sits in "Inspection — Combos"; every other one in Cases (owner 2026-12-09). applyEmbedParams puts a CHANGED number in Cases; this moves it
+// to Combos for a combo product and takes it out of the other box when the kind switches, so a load never counts it twice. A box the trader typed in is left alone while the kind stays.
+function ttPlaceInspectionKind(qp, before){
+  if (!qp.has('inspection')) return;
+  const v = Number(qp.get('inspection')) || 0, kind = qp.get('inspectionKind') === 'combos' ? 'combos' : 'cases';
+  const changed = before !== v, switched = kind !== ttInspKind;
+  if (!changed && !switched) return;
+  ttInspKind = kind;
+  const cases = document.getElementById('inspectionCases'), combos = document.getElementById('inspectionCombos');
+  if (kind === 'combos'){ combos.value = v; cases.value = ''; }
+  else if (switched){ cases.value = v; combos.value = ''; }
+}
 function applyEmbedParams(qp){
   // Once the real per-plant rate picker owns this field (ttFreightPlantId set — see
   // ttInitFreightPicker), Quotes' own freight/hideFreight params are stale by construction (Quotes
@@ -1974,14 +1987,9 @@ function applyEmbedParams(qp){
   // dropping it; the trader can move it to Combos if that's what the load actually was.
   // The inspection Quotes sends ($350 cases / $200 combos, 0 with docs) is the DEFAULT: it is put in the box when it CHANGES (opening, the Docs switch), never again on every sync (owner 2026-10-27: "pongo el campo y después cuando
   // meto otros costos se cambia ese número"): a number the trader typed stays until Quotes' own value changes.
-  // The box is the product's kind (owner 2026-12-09): a Combo product pays the agency's Combos price and it sits in "Inspection — Combos", every other one in Cases. The amount Quotes put in the OTHER box is taken out, so a load never counts it twice.
-  if (qp.has('inspection')) {
-    const v = Number(qp.get('inspection')) || 0, box = qp.get('inspectionKind') === 'combos' ? 'inspectionCombos' : 'inspectionCases';
-    if (ttLastEmbedInspection !== v || ttLastEmbedInspectionBox !== box) {
-      if (ttLastEmbedInspectionBox && ttLastEmbedInspectionBox !== box) document.getElementById(ttLastEmbedInspectionBox).value = '';
-      document.getElementById(box).value = v; ttLastEmbedInspection = v; ttLastEmbedInspectionBox = box;
-    }
-  }
+  const ttInspBefore = ttLastEmbedInspection;
+  if (qp.has('inspection')) { const v = Number(qp.get('inspection')) || 0; if (ttLastEmbedInspection !== v) { document.getElementById('inspectionCases').value = v; ttLastEmbedInspection = v; } }
+  ttPlaceInspectionKind(qp, ttInspBefore);
   ttApplyAgencyParams(qp);
   // Docs are always on screen, to put or take off in any QT (user 2026-10-06: "quitar y poner docs") — hideInspection no longer hides them.
   rqShow('inspectionCasesField', true);
@@ -2943,7 +2951,7 @@ async function createAndShareInvoice(){
   // The customs agency gets the invoice too (its own e-mail): the customer's agency, else the offer's, the same order as everywhere else.
   let customsCtx = null;
   try {
-    const agencyId = (customer && customer.customs_agency_provider_id) || negoOffer.customs_agency_provider_id || null;
+    const agencyId = negoOffer.customs_agency_provider_id || (customer && customer.customs_agency_provider_id) || null; // this order's agency first (owner 2026-12-09), then the customer's own
     const agency = agencyId ? ((await callApi('providers-search', { id: agencyId })).results || [])[0] : null;
     const agencyEmails = agency ? [...new Set([agency.email, ...String(agency.email_cc || '').split(',')].map(x => (x || '').trim()).filter(Boolean))] : [];
     if (agencyEmails.length) customsCtx = { emails: agencyEmails, name: agency.name, ...bcInvoiceCustomsEmail({ ...facts, agencyName: agency.name }) };
