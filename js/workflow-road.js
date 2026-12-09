@@ -75,12 +75,15 @@
     const pi = steps.findIndex(el => nameOf(el) === 'Pickup');
     const pay = isPay(spine);
     const picked = pay || (pi >= 0 && steps[pi].classList.contains('done'));
-    const fi = steps.every(el => el.classList.contains('done')) ? steps.length - 1 : steps.indexOf(focus);
+    // THE WALKER STOPS AT THE FIRST STEP THAT IS NOT DONE (owner 2026-12-09: "si no ha llegado la proforma el muñeco no puede ir en Appointment"): a step that is not applicable (N/A) is passed, one still waiting is not.
+    // The card that blinks (the next thing he can DO) keeps its light; only the traveller waits where the flow is really stuck.
+    const open = steps.find(el => !el.classList.contains('done') && !/\bN\/A\b/.test(el.innerText || ''));
+    const fi = steps.every(el => el.classList.contains('done')) ? steps.length - 1 : steps.indexOf(open || focus);
     const y0 = mid(steps[0]), yEnd = mid(steps[steps.length - 1]), yP = pi >= 0 ? mid(steps[pi]) : yEnd, yT = mid(steps[fi]);
     const add = (cls, y, height) => { const d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true'); d.style.top = y + 'px'; if (height != null) d.style.height = Math.max(0, height) + 'px'; spine.appendChild(d); return d; };
     add('wf-pill', y0 - 26, yEnd - y0 + 52);
     add('wf-base', y0, yEnd - y0);
-    if (!picked && pi >= 0 && fi !== pi) add('wf-park', yP).innerHTML = truckIcon(); // the truck waits at Pickup
+    // NO TRUCK ON THE ROAD BEFORE THE PICK-UP (owner 2026-12-09: "el camión sale solo cuando se hace pickup, no antes"): the truck is born from the walker when Pickup is done, never parked ahead.
     const trail = add('wf-trail', y0, yT - y0);
     const man = add('wf-man', yT);
     const set = (truck, y) => { const t = truck && !pay; man.className = 'wf-man ' + (t ? 'is-truck' : 'is-walk'); man.innerHTML = t ? truckIcon() : WALKER; man.style.top = y + 'px'; };

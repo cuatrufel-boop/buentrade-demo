@@ -3750,8 +3750,9 @@ function ordCancelDress(o){
   const body = document.getElementById('orderDetailBody'); if (!o || !body) return;
   document.body.classList.toggle('cx-open', !!o.cancelled_at);
   body.querySelectorAll('.cx-banner').forEach(n => n.remove());
-  body.querySelectorAll('.cx-foot').forEach(n => n.remove());
-  if (!o.cancelled_at && o.load_status !== 'delivered') body.insertAdjacentHTML('beforeend', `<div class="cx-foot" style="display:flex;justify-content:flex-end;margin:18px 0 6px;"><button class="btn danger" style="height:36px;padding:0 18px;font-size:13px" onclick="ordCancelAsk('${escapeHtml(o.order_number)}')">Cancel order</button></div>`);
+  document.querySelectorAll('#orderDetailBox .cx-foot').forEach(n => n.remove());
+  // OUTSIDE the Workflow's own body (the road is protected: no control may be added to its cards) — right under it, bottom right
+  if (!o.cancelled_at && o.load_status !== 'delivered') body.insertAdjacentHTML('afterend', `<div class="cx-foot" style="display:flex;justify-content:flex-end;margin:18px 0 6px;"><button class="btn danger" style="height:36px;padding:0 18px;font-size:13px" onclick="ordCancelAsk('${escapeHtml(o.order_number)}')">Cancel order</button></div>`);
   if (o.cancelled_at){
     const by = String(o.cancelled_by || '').split('@')[0] || '—';
     body.insertAdjacentHTML('afterbegin', `<div class="cx-banner"><b>CANCELLED</b><span class="cx-f"><i>Reason</i><strong>${escapeHtml(o.cancel_reason || '—')}</strong></span>${o.cancel_note ? `<span class="cx-f"><i>Note</i><strong style="font-weight:500">“${escapeHtml(o.cancel_note)}”</strong></span>` : ''}<span class="cx-f"><i>When / who</i><strong style="font-weight:500">${escapeHtml(ordCancelDay(o.cancelled_at))} · ${escapeHtml(by)}</strong></span></div>`);
