@@ -4390,6 +4390,9 @@ function removeFactoringDocsFile(i){
 function readFileAsDataUrl(file){
   return new Promise((resolve, reject) => { const r = new FileReader(); r.onloadend = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
 }
+// OWNER 2026-12-10 (Summar: "el doc proforma no abre"): the plant's proforma goes out as what it IS. Seaboard sends Excel (.xls/.xlsx); it was named .pdf with a PDF type and Summar could not open it.
+function proformaExt(name){ const e = (String(name || '').match(/\.([A-Za-z0-9]{2,5})$/) || [])[1]; return e ? e.toLowerCase() : 'pdf'; }
+function proformaMime(ext){ return ({ pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })[ext] || 'application/octet-stream'; }
 async function readUrlAsBase64(url){
   const blob = await (await fetch(url)).blob();
   return readFileAsBase64(blob);
@@ -4434,7 +4437,7 @@ async function sendFactoringDocs(){
   try {
     confirmation = await factoringConfirmationAttachments(orderNumber, clientFiles);
     plantProof = [];
-    for (const [pi, f] of plantProofFiles.entries()) plantProof.push({ filename: `PF-BT-${btNum(orderNumber)}${plantProofFiles.length > 1 ? '-' + (pi + 1) : ''}.pdf`, content: await readUrlAsBase64(f.url), contentType: 'application/pdf' }); // PF- = the plant's proforma (owner 2026-11-23)
+    for (const [pi, f] of plantProofFiles.entries()) plantProof.push({ filename: `PF-BT-${btNum(orderNumber)}${plantProofFiles.length > 1 ? '-' + (pi + 1) : ''}.${proformaExt(f.name)}`, content: await readUrlAsBase64(f.url), contentType: proformaMime(proformaExt(f.name)) }); // PF- = the plant's proforma (owner 2026-11-23)
   } catch(e){ await btAlert('The confirmation could not be read: ' + e.message); return; }
   const attachments = [pdfAttachment(poBuilt.doc, `PO-BT-${btNum(orderNumber)}.pdf`), pdfAttachment(soBuilt.doc, `SO-BT-${btNum(orderNumber)}.pdf`), ...confirmation, ...plantProof];
   const orderId = `BT-${btNum(orderNumber)}`;
@@ -4466,7 +4469,7 @@ async function sendDocToAnyEmail(kind, orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
   const n = btNum(orderNumber), base = { PO: 'PO', SO: 'SO', sales_confirmation: 'SC', proforma: 'PF' }[kind] + '-BT-' + n;
-  const mimeOf = ext => ({ pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' })[ext] || 'application/octet-stream';
+  const mimeOf = ext => ({ pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv' })[ext] || 'application/octet-stream'; // xls/xlsx: the plant's Excel proforma keeps its own type (owner 2026-12-10)
   const attachments = [];
   try {
     if (kind === 'PO') attachments.push(pdfAttachment((await buildPODoc(orderNumber)).doc, base + '.pdf'));
@@ -4474,7 +4477,7 @@ async function sendDocToAnyEmail(kind, orderNumber){
     else {
       const list = kind === 'proforma' ? (o.proforma_invoices || []) : (o.received_documents || []).filter(d => d.kind === 'sales_confirmation');
       for (const [i, d] of list.entries()) {
-        const ext = kind === 'proforma' ? 'pdf' : (String(d.file_name || '').split('.').pop() || 'pdf').toLowerCase();
+        const ext = kind === 'proforma' ? ((String(d.filename || '').match(/\.([A-Za-z0-9]{2,5})$/) || [])[1] || 'pdf').toLowerCase() : (String(d.file_name || '').split('.').pop() || 'pdf').toLowerCase();
         attachments.push({ filename: `${base}${list.length > 1 ? '-' + (i + 1) : ''}.${ext}`, content: await readUrlAsBase64(d.storage_url), contentType: mimeOf(ext) });
       }
     }
