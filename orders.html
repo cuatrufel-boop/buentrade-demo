@@ -1877,11 +1877,13 @@ function pickupStatusEmailContent(orderNumber, plantName, product, pickupDateTex
 async function askPlantStatusClick(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
-  const location = await resolvePickupLocationForOrder(o, orderNumber);
+  // OWNER 2026-12-10 ("eso no debería salir en una carga entregada en frontera que no tenemos que recoger nosotros con un carrier"): a load the plant delivers at the border has no pick-up location of ours to choose — the e-mail goes to the plant; the day it tells the plant is the day it ships (the border day minus 2, the arrival rule backwards)
+  const plantDelivers = ocPlantDelivers(o);
+  const location = plantDelivers ? null : await resolvePickupLocationForOrder(o, orderNumber);
   if (location === undefined) return; // cancelled the location picker, or saving it failed
   const toEmail = (location && location.email) || (o.plant && o.plant.email) || null;
   if (!toEmail){ await btAlert(`Neither the pick-up location nor the plant has an email on file — add one in Plants before asking for the status of ${orderNumber}.`); return; }
-  const { subject, body } = pickupStatusEmailContent(orderNumber, String(o.plant_name || '').trim(), fullProductLabel(o), fmtDateStr(o.pickup_date));
+  const { subject, body } = pickupStatusEmailContent(orderNumber, String(o.plant_name || '').trim(), fullProductLabel(o), plantDelivers ? fmtDateStr(ocPickupDay(o)) : fmtDateStr(o.pickup_date));
   const cc = (o.carrier && o.carrier.email) ? [o.carrier.email] : [];
   // The same companion WhatsApp every pick-up e-mail has (owner 2026-11-19: "el mensaje del pickup solo tiene opción de email y no de whatsapp"): the plant's own WhatsApp / phone, the approved status text
   // (statusCheckMessage); the e-mail preview offers it next to the e-mail, nothing goes until he presses Send.
