@@ -3813,7 +3813,7 @@ async function ordCancelDo(n){
 // the date box on the left, the name and who under it, the same buttons, eyes and sentences, the money in its box. Nothing is rebuilt and no step, state or action is decided here.
 const ORD_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 function ordRowWho(o, name){
-  if (/^(Proforma|Release|Appointment)/.test(name)) return o.plant_name || '—';
+  if (/^(Proforma|Release|Appointment|Load Status)/.test(name)) return o.plant_name || '—'; // Load Status is asked of the plant (owner 2026-12-10)
   if (/^Wire/.test(name)) return o.financing && o.financing.financing_method === 'summar' ? 'Summar' : (o.plant_name || '—');
   if (/^(Pickup|Pick up)/.test(name)) return o.carrier_name || o.plant_name || '—';
   if (/customs|docs/i.test(name)) return (typeof orderCustomsName === 'object' && orderCustomsName[o.order_number]) || 'Customs';
