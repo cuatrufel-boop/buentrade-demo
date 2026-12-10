@@ -4254,19 +4254,29 @@ function showSummarPaymentBreakdown(orderNumber){
 // (the same one the direct payment goes to), copying BuenTrade; the plant answers with proforma, release number and, on FOB loads, the pick-up
 // appointment, and the mail reader takes it from there. The amount is still summarWireAmount — what BuenTrade owes Summar, nothing else changes.
 // Exact wording approved by the owner 2026-11-19.
-function summarPaymentEmailContent(orderNumber, plantName, product, wireAmount, plantPaymentsEmails, pickupAppointment){
-  // The 2026-11-19 e-mail the owner actually sent, with the one sentence he changed on 2026-11-24 (verbatim: "mandanos el payment confirmation copiando a (plant payment email)", "once you have wired", "they will then reply with", no "BuenTrade" at the end because his Gmail signature follows). Replaces the 2026-11-21 draft: that one was not the e-mail he sent.
-  const subject = `Payment Sent — Order BT-${btNum(orderNumber)} — ${plantName} / ${product}`;
-  const body = `Dear Summar Team,\n\nAttached is our payment confirmation for the order below.\n\n`
+function summarPaymentEmailContent(orderNumber, plantName, product, wireAmount, plantPaymentsEmails, pickupAppointment, plantWebsite){
+  // OWNER 2026-12-10 (Wire cube, approved "si"): to Angela (avargas@) copying achavez@, a professional subject, the plant's website next to its name and the 48-hour rule: the plant is paid 48 hours before the pick-up, never earlier (no interest).
+  // The order number stays in the subject: the mail readers find the order by it (the plant's and Summar's replies come back on this thread).
+  const subject = `Payment Confirmation & Wire Request – Order BT-${btNum(orderNumber)} | ${plantName}`;
+  const body = `Dear Angela,\n\nAttached is our payment confirmation for the order below.\n\n`
     + `Order: BT-${btNum(orderNumber)}\n`
-    + `Plant: ${plantName}\n`
+    + `Plant: ${plantName}${plantWebsite ? ` (${plantWebsite})` : ''}\n`
     + `Product: ${product}\n`
     + `Amount: $${wireAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n\n`
-    + `Once you have wired ${plantName}, please send us the payment confirmation, copying ${plantPaymentsEmails.join(', ')}. They will then reply with:\n`
-    + `- Release number\n` // the proforma is NOT asked any more: the plant already sent it in its first reply (owner 2026-11-24: "es solo release number y pickup appointment. proforma ya la tenemos, quitar del correo")
+    + `Please wire ${plantName} 48 hours before the scheduled pick-up, as the plant requires. Do not send it earlier.\n\n`
+    + `Once the wire is sent, please share the payment confirmation, copying ${plantPaymentsEmails.join(', ')}. The plant will then reply with:\n`
+    + `- Release number\n` // the proforma is NOT asked any more: the plant already sent it in its first reply (owner 2026-11-24)
     + (pickupAppointment ? `- Pick-up appointment\n` : '')
     + `\nPlease keep us copied on their reply.\n\nThank you,`;
   return { subject, body };
+}
+// The plant's website on file (plants.html > Website), for the Plant line of the e-mail to Summar; none on file or the lookup failing: the line carries only the name.
+async function plantWebsiteOf(plantId){
+  if (!plantId) return '';
+  try {
+    const pl = ((await callApi('plants-search', {})).results || []).find(x => String(x.id) === String(plantId));
+    return String((pl && pl.website) || '').trim();
+  } catch (e) { return ''; }
 }
 // The plant's banking instructions on file (plants.html > Documents > Banking instructions), ready to attach. None on file, or the lookup failing: nothing is attached and the e-mail does not mention them.
 async function plantBankingInstructionsFiles(plantId, plantName){
@@ -4310,11 +4320,11 @@ async function sendPaymentToSummar(orderNumber){
   catch (e) { await btAlert('No se pudo leer el archivo: ' + e.message); return; }
   const bankingFiles = await plantBankingInstructionsFiles(o.plant_id, o.plant_name);
   const isFob = !!(o.carrier && (o.carrier.name || o.carrier.email || o.carrier.phone)); // a load with our own carrier booked is FOB: only then does the plant also owe the pick-up appointment
-  const { subject, body } = summarPaymentEmailContent(orderNumber, String(o.plant_name || '').trim(), soProductName, wireAmount, plantPaymentsEmails, isFob);
+  const { subject, body } = summarPaymentEmailContent(orderNumber, String(o.plant_name || '').trim(), soProductName, wireAmount, plantPaymentsEmails, isFob, await plantWebsiteOf(o.plant_id));
   const receiptExt = (String(file.name || '').match(/\.[A-Za-z0-9]+$/) || [''])[0] || (file.type === 'application/pdf' ? '.pdf' : '');
   const wireName = `Wire2f-BT-${btNum(orderNumber)}${receiptExt}`; // the fixed name of the wire-to-factoring proof (owner 2026-11-23: Wire2f-), the same in the e-mail and on the order
   try {
-    await sendEmailApi('logistics', [SUMMAR_EMAIL], subject, body, [{ filename: wireName, content: base64, contentType: file.type }, ...bankingFiles], null); // from logistics@ as his spec says (owner 2026-11-21, step 5)
+    await sendEmailApi('logistics', [FACTORING_TO_EMAIL], subject, body, [{ filename: wireName, content: base64, contentType: file.type }, ...bankingFiles], null, [SUMMAR_EMAIL]); // from logistics@ as his spec says (owner 2026-11-21, step 5)
     showToast('Sent to Summar', FACTORING_TO_EMAIL);
     if (!summarPayResend) await markDocSent(orderNumber, 'summar_payment');
     if (!summarPayResend) await keepReceivedFile(orderNumber, 'bank_receipt', new File([file], wireName, { type: file.type }), 'bank', 'Bank wire confirmation');
@@ -4322,7 +4332,7 @@ async function sendPaymentToSummar(orderNumber){
     await loadStatusOrders();
   } catch(e) {
     if (e.cancelled) return;
-    const url = gmailComposeUrl([SUMMAR_EMAIL], subject, body + EMAIL_SIGNATURE);
+    const url = gmailComposeUrl([FACTORING_TO_EMAIL], subject, body + EMAIL_SIGNATURE);
     showToast('Automatic send failed', e.message + ' — click to finish it in Gmail:', true,
       `<br><a href="${escapeHtml(url)}" target="bt_gmail" rel="noopener" onclick="markDocSent('${orderNumber}','summar_payment')" style="color:var(--blue);text-decoration:underline;font-weight:700;">Open in Gmail →</a>`);
   }
@@ -4445,7 +4455,7 @@ async function sendFactoringDocs(){
   const body = `Dear Summar Team,\n\nPlease find attached the Purchase Order, Sales Order, and Sales Confirmation (including the financial breakdown) for Order ${orderId}.\n\n${breakdown}Let us know once everything is reviewed on your end.\n\n${wireLine}Best regards,`;
   try {
     await sendEmailApi('logistics', [FACTORING_TO_EMAIL], subject, body, attachments, SUMMAR_WHATSAPP ? { phone: SUMMAR_WHATSAPP, message: body } : null, [SUMMAR_EMAIL]); // Docs 2 Factoring goes from logistics@ (owner 2026-11-22: his spec says From logistics@); the WhatsApp carries HIS e-mail text, nothing written by me (owner 2026-11-23)
-    showToast('Sent to Summar', SUMMAR_EMAIL);
+    showToast('Sent to Summar', FACTORING_TO_EMAIL);
     await markDocSent(orderNumber, 'factoring_docs');
     for (const f of clientFiles) if (!f.stored) await keepReceivedFile(orderNumber, 'sales_confirmation', f, 'client', o.customer_name || '');
     closeFactoringDocsOverlay();
