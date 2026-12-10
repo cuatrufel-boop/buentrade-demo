@@ -976,6 +976,9 @@
   .pr3-mb div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:7px;font:600 11px Inter,sans-serif;color:#B9CBE6;}
   .pr3-mb div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;} .pr3-mb div b{font:700 13px 'Space Grotesk',sans-serif;color:#fff;} .pr3-mb div b.z{color:rgba(255,255,255,.4);font-weight:600;} .pr3-mb div i{font-style:normal;font-size:12px;}
   .pr3-mb .o i{color:#FFC876;} .pr3-mb .n i{color:#3FCB7E;} .pr3-mb .p i{color:#5AAAFF;} .pr3-mb .p span u{text-decoration:none;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#7FA7D8;margin-left:4px;}
+  /* the hover text of the last stages opens toward the inside of the card, so it never pushes the page sideways on a phone (the phone check caught 392 px on 375) */
+  .oc-list .oc.thin.pr3 .oc-sg[data-tip][style*="grid-column:6"]::after,.oc-list .oc.thin.pr3 .oc-sg[data-tip][style*="grid-column:7"]::after,.oc-list .oc.thin.pr3 .oc-sg[data-tip][style*="grid-column:8"]::after{left:auto;right:0;transform:translateY(4px);}
+  .oc-list .oc.thin.pr3 .oc-sg[data-tip][style*="grid-column:6"]:hover::after,.oc-list .oc.thin.pr3 .oc-sg[data-tip][style*="grid-column:7"]:hover::after,.oc-list .oc.thin.pr3 .oc-sg[data-tip][style*="grid-column:8"]:hover::after{transform:translateY(0);}
   @media(max-width:1040px){.oc-list .oc.thin.pr3{grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;}.pr3-row{grid-template-columns:112px 112px minmax(0,1fr) 160px;gap:8px;}}
   @media(max-width:760px){.oc-list .oc.thin.pr3{grid-template-columns:minmax(0,1fr);gap:10px;}.pr3-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}.pr3-row .oc-rib,.pr3-row .oc-lane,.pr3-row .pr3-mb{grid-column:1 / -1;}.oc-list .oc.thin .oc-sg span{font-size:9px;}}
 </style>
