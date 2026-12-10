@@ -54,7 +54,7 @@
     const place = [c.city, c.state, c.country].map((x) => String(x || '').trim()).filter(Boolean).join(', ');
     return [String(c.legal_name || c.trade_name || (shipment && shipment.customer_name) || '').trim(), String(c.address || '').trim(), place, c.phone ? 'Phone: ' + String(c.phone).trim() : ''].filter(Boolean).join('\n');
   }
-  const PO_ASKS = 'Kindly confirm receipt and share the order confirmation and the proforma invoice once available.';
+  const PO_ASKS = 'Kindly confirm receipt and share the order confirmation, the proforma invoice and the release number once available.'; // the same line for every PO (owner 2026-12-10): the release number is always asked
   const PO_ASKS_DELIVERED = 'Kindly confirm receipt and share the order confirmation, the proforma invoice and the release number once available.';
   // Exporter and Consignee go above DELIVER TO (the order of the e-mail he typed to Seaboard on 11-05); the closing line also asks for the release number.
   const poDelivered = (body, customer, shipment) => body

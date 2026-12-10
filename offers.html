@@ -2048,7 +2048,7 @@ async function sharePO(orderNumber){
   const poProductName = po.product_spec || po.product_name || '';
   // PO SEND (owner 2026-11-21, new 12-step flow: "debe ser así, incluirlo"; "Hi puede sonar feo, puede ser Dear"): his subject and text, and the same detail lines + the customs agency block that the e-mail always carried.
   const subject = `PO-BT-${btNum(orderNumber)} | Purchase Order – ${(built.plant && built.plant.name) || ''}`;
-  const poContactName = String((built.plant && built.plant.contact_name) || '').trim() || 'Team';
+  const poContactName = String((built.plant && built.plant.contact_name) || '').trim().split(/\s+/)[0] || 'Team'; // first name only (owner 2026-12-10)
   // The plant delivers (DAP): the e-mail also carries the customs agency's data (address, contact, phone…) — js/customs-block.js, owner 2026-11-04.
   let body = BTCustomsBlock.appendCustoms(`Dear ${poContactName},\n\nPlease find attached our Purchase Order PO-BT-${btNum(orderNumber)} for your review and processing.\n\n`
     + `Product: ${poProductName}\n`
@@ -2056,7 +2056,7 @@ async function sharePO(orderNumber){
     + `Unit Cost: $${(po.purchase_price || 0).toFixed(4)}\n`
     + `Total: $${(po.total_cost || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`
     + `Pick-up / Delivery Date: ${fmtDatesList(po.delivery_dates)}`, built.composed.customs_agency)
-    + `\n\nKindly confirm receipt and share the order confirmation and the proforma invoice once available.\n\nBest regards,`;
+    + `\n\nKindly confirm receipt and share the order confirmation, the proforma invoice and the release number once available.\n\nBest regards,`;
   // Delivered at the border by the plant (owner 2026-12-08): the plant also gets Exporter + Consignee, as customs does, and is asked for the release number. Without the customer nothing is sent.
   if (built.composed.customs_agency){
     try {
@@ -2070,7 +2070,7 @@ async function sharePO(orderNumber){
     // Real ask 2026-09-14: "un solo boton de whatsapp por pantalla" — this preview already has its
     // own standalone WhatsApp button (waCardPO), so no waInfo here to avoid a duplicate inside the
     // Email modal.
-    await sendEmailApi('purchasing', emails, subject, body, [pdfAttachment(built.doc, filename)], null, await bcSummarCopy(callApi, orderNumber), (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // paid with Summar: copy achavez (owner 2026-11-19); release number / proforma in bold (owner 2026-12-09)
+    await sendEmailApi('purchasing', emails, subject, body, [pdfAttachment(built.doc, filename)], null, [], (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // paid with Summar: copy achavez (owner 2026-11-19); release number / proforma in bold (owner 2026-12-09)
     showToast('PO sent', emails.join(', '));
     markDocSent(orderNumber, 'po');
   } catch(e){
