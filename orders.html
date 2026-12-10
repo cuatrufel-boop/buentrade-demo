@@ -1865,10 +1865,13 @@ async function sendAppointmentToCarrier(orderNumber, capture){
 // copiando a carrier"), always with HIS approval: "nada automatico, ese correo debe salirme para yo aprobar y anadir a quien quiera". The email opens in the usual preview
 // (To and CC editable), goes to the pick-up location's person (else the plant's email) and copies the carrier; nothing is sent until he presses Send.
 function pickupStatusEmailContent(orderNumber, plantName, product, pickupDateText){
-  const subject = `Pick-up status — Order PO-BT-${btNum(orderNumber)} — ${plantName}`;
-  const body = `Dear ${plantName} Team,\n\nPlease confirm that the load below is on track for pick-up on ${pickupDateText}.\n\n`
+  // OWNER 2026-12-10 (approved "ok hazlo"): before paying, the plant confirms the product is in stock, reserved for this order and ready for the pick-up day; we pay once it confirms.
+  const subject = `Load Confirmation Request – PO-BT-${btNum(orderNumber)} | ${plantName}`;
+  const body = `Dear ${plantName} Team,\n\nBefore we arrange payment, please confirm that the product below is in stock, reserved for this order, and ready for pick-up on ${pickupDateText}.\n\n`
     + `PO Number: PO-BT-${btNum(orderNumber)}\n`
-    + `Product: ${product}\n\nThank you,\nBuenTrade Team`;
+    + `Product: ${product}\n`
+    + `Pick-up date: ${pickupDateText}\n\n`
+    + `We will proceed with payment once we receive your confirmation.\n\nThank you,\nBuenTrade Team`;
   return { subject, body };
 }
 async function askPlantStatusClick(orderNumber){
@@ -1912,7 +1915,7 @@ function factoringAwaitsSummarOk(o){
   return !!(o && o.financing && o.financing.financing_method === 'summar' && o.factoring_docs_sent_at && !o.factoring_confirmed_at && !o.summar_payment_sent_at && !o.plant_paid_at);
 }
 // Owner 2026-11-21 (new 12-step flow): the names of the steps as he dictated them. Only what is SHOWN changes; the internal labels (the keys the phases, the Next Action and the payment rows match on) stay as they were.
-const STEP_NAMES = { PO: 'Purchase Order', SO: 'Sales Order', FO: 'Freight Order', 'Docs 2 Factoring': 'Send 2 Factoring', 'Send Release #': 'Release', 'Confirm PU': 'Appointment', 'Pick up': 'Pickup', 'Sent to customs': 'Customs', Delivered: 'Invoice', Invoice: 'Invoice', Signature: 'Sign & Close' };
+const STEP_NAMES = { 'Plant status': 'Load Status', PO: 'Purchase Order', SO: 'Sales Order', FO: 'Freight Order', 'Docs 2 Factoring': 'Send 2 Factoring', 'Send Release #': 'Release', 'Confirm PU': 'Appointment', 'Pick up': 'Pickup', 'Sent to customs': 'Customs', Delivered: 'Invoice', Invoice: 'Invoice', Signature: 'Sign & Close' };
 // The places that SHOW a name call it as `(typeof stepName === 'function' ? stepName : (l => l))(label, o)`: a page piece that is read on its own (the protected tests build the render functions alone) keeps the original label.
 function stepName(label, o){
   if (label === 'Pay Plant') return 'Wire'; // owner 2026-11-25: "mejor solo wire": the system already knows (factoring or direct) where it takes him; both go to the same bank
@@ -2302,7 +2305,7 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
   // owner 2026-11-23 ("siguiente paso esperar que llegue la proforma para poder seguir con factoring"): the documents go to Summar only once the plant's proforma has arrived (filed by the mail reader or uploaded by hand)
   const hasProforma = (o.proforma_invoices || []).length > 0;
   if (isSummarFinancedTimeline){
-    entries.push(miniEntry({ icon: '✉', label: 'Docs 2 Factoring', done: !!o.factoring_docs_sent_at, date: o.factoring_docs_sent_at, wait: !docBeforePaymentDone || !hasProforma, waitReason: !docBeforePaymentDone ? docBeforePaymentReason : "Waiting for the plant's proforma.", onClick: `sendFactoringDocsClick('${o.order_number}')` }));
+    entries.push(miniEntry({ icon: '✉', label: 'Docs 2 Factoring', done: !!o.factoring_docs_sent_at, date: o.factoring_docs_sent_at, wait: !docBeforePaymentDone || !hasProforma || !(o.pickup_status_confirmed_at || o.plant_paid_at || o.summar_payment_sent_at || o.factoring_docs_sent_at), waitReason: !docBeforePaymentDone ? docBeforePaymentReason : !hasProforma ? "Waiting for the plant's proforma." : "Waiting for the plant's load status.", onClick: `sendFactoringDocsClick('${o.order_number}')` }));
   }
   // nothing after Docs 2 Factoring jumps ahead of it while it waits for the plant's proforma (owner 2026-11-23)
   const waitsForProforma = !!isSummarFinancedTimeline && !hasProforma && !o.factoring_docs_sent_at && !(o.plant_paid_at || o.summar_payment_sent_at);
@@ -3493,17 +3496,7 @@ function journeyBatonRun(spine, fromEl, toEl){
 function renderJourney(o, attentionOrderNumbers){
   const tl = renderUnifiedTimeline(o, attentionOrderNumbers);
   let steps = tl.journey;
-  // Owner 2026-11-22 (audit): "Plant status" is not one of his 12 steps. Asking the plant for the load status and recording its answer (the gate before paying) happens INSIDE Pay 2 Factoring / Pay Plant:
-  // while the status is pending, the pay step carries that action; once recorded, the pay step carries the payment. Nothing of the gate is removed (the same functions, the same rule).
-  const psAt = steps.findIndex(x => x.label === 'Plant status');
-  if (psAt >= 0){
-    const ps = steps[psAt], payAt = steps.findIndex(x => x.label === 'Pay Plant');
-    steps = steps.filter((x, i) => i !== psAt);
-    if (payAt >= 0 && !ps.done){
-      const k = steps.findIndex(x => x.label === 'Pay Plant');
-      steps[k] = { ...steps[k], now: ps.now || steps[k].now, onClickRaw: ps.now ? ps.onClickRaw : steps[k].onClickRaw, actionTitle: ps.now ? ps.actionTitle : steps[k].actionTitle, info: steps[k].info || ps.info };
-    }
-  }
+  // OWNER 2026-12-10 ("todo esto debe ser un flujo de pasos" · "mismo diseño, no inventes"): the plant's load status is a step of its own, a cube like the others, between Proforma and Wire (it was folded into Pay Plant before, 2026-11-22).
   // Owner 2026-11-21 (step 3): "FO Send (FOB only, else N/A)". A load with no freight order of ours and no carrier booked (the plant delivers) shows the step as N/A: it is not counted, nothing is asked of it.
   if (!o.has_freight_order && !(o.carrier && o.carrier.name)){
     const soAt = steps.findIndex(x => x.label === 'SO');
@@ -3579,11 +3572,12 @@ function renderJourney(o, attentionOrderNumbers){
   })();
   const customsCubeHtml = `${cuReadLine}<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cuStack(cuDocs)}${cuDocs.length ? '<span style="align-self:center;opacity:.45;">|</span>' : ''}${waBtn('Send to Customs', `shareCustoms('${o.order_number}')`, typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)}</div>`; // ONE eye for every document (what we send, then what the agency sent back): standing on it opens the others under the row (owner 2026-11-27: "customs tiene varios ojos, no tiene unfold de una a varios"); the e-mail button on the other side, the e-mail button on the other, like the Pickup cube (owner 2026-11-27)
   const own = { PO: rows.po, SO: rows.so, FO: rows.fo, Invoice: rows.invoiceCube === undefined ? rows.invoice : rows.invoiceCube, Signature: rows.signature, 'Pick up': pickupCubeHtml, 'Confirm PU': puCaptureHtml + (pc ? '' : rows.date), 'Sent to customs': customsCubeHtml, 'Docs 2 Factoring': rows.salesConfirmation, 'Send Release #': (rows.plantOrder || '') + (rows.appointment || '') };
+  own['Plant status'] = `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;">${waBtn('Ask the plant', `askPlantStatusClick('${o.order_number}')`, typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)}</div>`; // the same green e-mail button as the Pickup cube's Plant one (owner 2026-12-10: same design)
   const opened = journeyOpen.get(o.order_number) || new Set();
   const R = 66, C = 2 * Math.PI * R;
   // nothing to press yet but something still pending: the Next card says what it is waiting for, never "All done" (owner 2026-11-21, "sentido común al flujo")
   const nxWait = !tl.nextActionEntry ? steps.find(x => !x.done && !x.na) : null;
-  const nx = tl.nextActionEntry && tl.nextActionEntry.label === 'Plant status' ? { ...tl.nextActionEntry, label: 'Pay Plant' } : tl.nextActionEntry; // the plant-status action is shown as part of the pay step (owner 2026-11-22)
+  const nx = tl.nextActionEntry; // the plant status is its own step (owner 2026-12-10), the Next card names it
   const nextBtn = nx && nx.onClickRaw ? `<button class="oj-cta wide ${urgent ? 'urgent' : ''}" onclick="${nx.onClickRaw}">${escapeHtml(nx.actionTitle || (typeof stepName === 'function' ? stepName : (l => l))(nx.label, o))} →</button>` : '';
   let spine = '', flow = '', flowBar = ''; // flow = ALL the cubes after the Orders row, one grid, one after another with no gaps (owner 2026-11-24: "todos seguidos sin espacios")
   const phaseOpenSet = journeyPhaseOpen.get(o.order_number) || new Set();
@@ -3609,7 +3603,7 @@ function renderJourney(o, attentionOrderNumbers){
         return;
       } // Pay 2 Factoring as the same four cards (owner 2026-11-23: "quita lo que hay ahí hoy y hazlo")
       if (x.label === 'Send Release #' && !x.na){ if (!releaseBesideWire) flow += releaseHzHtml(o, x, isPhaseOpen, true); return; } // Release 2 Carrier as the same card, the same size, the same pill button as Wire Factoring (owner 2026-11-24: "cuadros iguales")
-      const cube = hz4 || (x.na && x.label === 'Send Release #'); // a load with no carrier of ours: Release is N/A, drawn as the same cube in the same grid (owner 2026-11-24: "mejor NA")
+      const cube = hz4 || (x.na && x.label === 'Send Release #') || x.label === 'Plant status'; // a load with no carrier of ours: Release is N/A, drawn as the same cube in the same grid (owner 2026-11-24: "mejor NA")
       if (cube && x.label === 'Signature') return; // no cube for it (owner 2026-11-28: a signed order leaves Workflow for Pay & Receive, so the cube was never seen filled): the customer signs by his link; "signed another way" is a button of the Invoice cube
       // ONE CUBE FOR PO, SO AND FO (owner 2026-11-28: "no hay razon para 3 cubos… un solo cubo con ojos · si la orden no tiene FO solo quedan dos ojos"): the three steps stay what they are (same order, same ring count, same Next button, same send paths); only the drawing is one cube, with one eye per document that exists. Each eye opens the same preview-and-send screen the old cubes opened (Download / Email / WhatsApp / Resend live inside it).
       let docsEyes = '';
@@ -4359,6 +4353,7 @@ function sendFactoringDocsClick(orderNumber){
   if (!o) return;
   if (!(o.financing && o.financing.financing_method === 'summar')){ btAlert(`${orderNumber} is not financed with Summar.`); return; }
   if (!o.factoring_docs_sent_at && !(o.proforma_invoices || []).length){ btAlert("Waiting for the plant's proforma: the documents go to Summar once it arrives (the mail reader files it by itself, or upload it from the order folder)."); return; } // owner 2026-11-23
+  if (!(o.pickup_status_confirmed_at || o.plant_paid_at || o.summar_payment_sent_at || o.factoring_docs_sent_at)){ btAlert("Waiting for the plant's load status: ask the plant (Load Status step) and record its confirmation first; then the breakdown goes to Summar."); return; } // owner 2026-12-10
   factoringDocsOrderNumber = orderNumber;
   // what is already on the order (given by the owner, with who it came from) goes in by itself; more can be added
   factoringDocsFiles = (o.received_documents || []).filter(d => d.kind === 'sales_confirmation').map(d => ({ name: d.file_name, type: 'application/pdf', stored: true, url: d.storage_url }));
@@ -4513,7 +4508,7 @@ function factoringHzHtml(o, rows, open, cardsOnly){
   const sent = o.factoring_docs_sent_at;
   const send = sent
     ? `<button type="button" class="oj-send" onclick="sendFactoringDocsClick('${on}')" aria-label="Send 2 Factoring"><span class="oj-send-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`
-    : (sc.length && pf.length ? `<button type="button" class="oj-send" onclick="sendFactoringDocsClick('${on}')" aria-label="Send 2 Factoring"><span class="oj-send-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : `<div class="oj-note">${!pf.length ? "Waiting for the plant's proforma." : 'Upload the Sales Confirmation to send.'}</div>`);
+    : (sc.length && pf.length && (o.pickup_status_confirmed_at || o.plant_paid_at || o.summar_payment_sent_at || o.factoring_docs_sent_at) ? `<button type="button" class="oj-send" onclick="sendFactoringDocsClick('${on}')" aria-label="Send 2 Factoring"><span class="oj-send-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : `<div class="oj-note">${!pf.length ? "Waiting for the plant's proforma." : !(o.pickup_status_confirmed_at || o.plant_paid_at || o.summar_payment_sent_at || o.factoring_docs_sent_at) ? "Waiting for the plant's load status." : 'Upload the Sales Confirmation to send.'}</div>`);
   // Send 2 Factoring keeps doing what it did; the capsule is now a small check-style circle at the far RIGHT end of the cubes' timeline, the same look as the four checks; hovering it says Send 2 Factoring (owner 2026-11-24: "que tal los 4 checks igual que tiene cada cubo pero en el extremo derecho chiquito y si me paro dice send to factoring")
   const isBtn = send.startsWith('<button');
   if (cardsOnly){
