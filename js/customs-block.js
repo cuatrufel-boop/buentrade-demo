@@ -48,7 +48,7 @@
 
   // PO DELIVERED AT THE BORDER BY THE PLANT (owner 2026-12-08: "cuando la carga es entregada en frontera por la planta también debe informar a la planta consignee etc con la misma info que mandamos a aduana… pidiendo proforma y release number").
   // Exporter and Consignee are written exactly as the customs e-mail writes them (customsEmailMarked): fixed BuenTrade data, the customer's record, nothing invented.
-  const EXPORTER = 'Exporter:\nBuenTrade LLC\nEIN (Tax ID): 30-1499465\nDUNS: 14-732-2738\n1525 N Park Dr, Suite 104, Weston, FL 33326\nPhone: +1 754 248 1016\nEmail: info@buentradegroup.com';
+  const EXPORTER = 'Exporter:\nBuenTrade LLC\nEIN (Tax ID): 30-1499465\nDUNS: 14-732-2738\n1525 N Park Dr, Suite 104, Weston, FL 33326\nPhone: +1 754 248 1016\nEmail: purchasing@buentradegroup.com'; // the Exporter's e-mail is purchasing@ in every e-mail that carries the block (owner 2026-12-10); ONE definition, the customs e-mails read it from here
   function consigneeText(customer, shipment) {
     const c = customer || {};
     const place = [c.city, c.state, c.country].map((x) => String(x || '').trim()).filter(Boolean).join(', ');
@@ -61,6 +61,6 @@
     .replace('DELIVER TO — CUSTOMS AGENCY:', () => `${EXPORTER}\n\nConsignee:\n${consigneeText(customer, shipment)}\n\nDELIVER TO — CUSTOMS AGENCY:`)
     .replace(PO_ASKS, () => PO_ASKS_DELIVERED);
 
-  const api = { addressLine, blockLines, customsBlockText, agencyOfFO, appendCustoms, consigneeText, poDelivered };
+  const api = { addressLine, blockLines, customsBlockText, agencyOfFO, appendCustoms, consigneeText, poDelivered, exporterText: () => EXPORTER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BTCustomsBlock = api;
 })(typeof window !== 'undefined' ? window : globalThis);

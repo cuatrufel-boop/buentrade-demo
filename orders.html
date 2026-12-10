@@ -6083,7 +6083,7 @@ function customsEmailMarked(agencyName, num, shipment, customer){
   const consignee = [String(c.legal_name || c.trade_name || (shipment && shipment.customer_name) || '').trim(), String(c.address || '').trim(), place, c.phone ? 'Phone: ' + String(c.phone).trim() : ''].filter(Boolean).join('\n');
   return `Hi${agencyName ? ' ' + agencyName : ''} team,\n\n`
     + `Please find attached the BOL, Slaughter Letter (SL), and crossing instructions for the shipment${when ? ' scheduled to cross on \u0001' + when + '\u0002,' : ''} under Order BT-${num}.\n\n`
-    + `Exporter:\nBuenTrade LLC\nEIN (Tax ID): 30-1499465\nDUNS: 14-732-2738\n1525 N Park Dr, Suite 104, Weston, FL 33326\nPhone: +1 754 248 1016\nEmail: info@buentradegroup.com\n\n`
+    + `${BTCustomsBlock.exporterText()}\n\n`
     + `Consignee:\n${consignee}\n\n`
     + `Could you please share the Mexican carrier's details, schedule, and contact information so our carriers can coordinate and expedite the transfer? As soon as you reply with that information after inspection , \u0001we will send over the commercial invoice\u0002.\n\nBest regards,`;
 }
