@@ -4223,6 +4223,7 @@ function payPlantClick(orderNumber){
 // cost — confirmed explicitly, the document text alone doesn't spell out the reconciliation)
 // plus what BuenTrade wires them here (cost − 80% of sale; see summarWireAmount below). BuenTrade -> Summar -> Planta, never BuenTrade ->
 // Planta directly for these orders.
+const FACTORING_TO_EMAIL = 'avargas@summar.com'; // owner 2026-12-10: the Send 2 Factoring e-mail goes TO avargas@summar.com, copying achavez@summar.com
 const SUMMAR_EMAIL = BC_SUMMAR_EMAIL; // owner 2026-11-19: achavez@summar.com is the only Summar address (js/email-modal.js)
 // the number the Docs 2 Factoring WhatsApp goes to: Andres Chavez at Summar, given by the owner 2026-11-23 ("summar whatsapp andres chavez +1 7864067301")
 const SUMMAR_WHATSAPP = '+17864067301';
@@ -4314,7 +4315,7 @@ async function sendPaymentToSummar(orderNumber){
   const wireName = `Wire2f-BT-${btNum(orderNumber)}${receiptExt}`; // the fixed name of the wire-to-factoring proof (owner 2026-11-23: Wire2f-), the same in the e-mail and on the order
   try {
     await sendEmailApi('logistics', [SUMMAR_EMAIL], subject, body, [{ filename: wireName, content: base64, contentType: file.type }, ...bankingFiles], null); // from logistics@ as his spec says (owner 2026-11-21, step 5)
-    showToast('Sent to Summar', SUMMAR_EMAIL);
+    showToast('Sent to Summar', FACTORING_TO_EMAIL);
     if (!summarPayResend) await markDocSent(orderNumber, 'summar_payment');
     if (!summarPayResend) await keepReceivedFile(orderNumber, 'bank_receipt', new File([file], wireName, { type: file.type }), 'bank', 'Bank wire confirmation');
     summarPayReceipt = null;
@@ -4443,7 +4444,7 @@ async function sendFactoringDocs(){
   const wireLine = wire > 0 ? `We will wire ${usd(wire)} once you confirm these numbers are correct.\n\n` : '';
   const body = `Dear Summar Team,\n\nPlease find attached the Purchase Order, Sales Order, and Sales Confirmation (including the financial breakdown) for Order ${orderId}.\n\n${breakdown}Let us know once everything is reviewed on your end.\n\n${wireLine}Best regards,`;
   try {
-    await sendEmailApi('logistics', [SUMMAR_EMAIL], subject, body, attachments, SUMMAR_WHATSAPP ? { phone: SUMMAR_WHATSAPP, message: body } : null); // Docs 2 Factoring goes from logistics@ (owner 2026-11-22: his spec says From logistics@); the WhatsApp carries HIS e-mail text, nothing written by me (owner 2026-11-23)
+    await sendEmailApi('logistics', [FACTORING_TO_EMAIL], subject, body, attachments, SUMMAR_WHATSAPP ? { phone: SUMMAR_WHATSAPP, message: body } : null, [SUMMAR_EMAIL]); // Docs 2 Factoring goes from logistics@ (owner 2026-11-22: his spec says From logistics@); the WhatsApp carries HIS e-mail text, nothing written by me (owner 2026-11-23)
     showToast('Sent to Summar', SUMMAR_EMAIL);
     await markDocSent(orderNumber, 'factoring_docs');
     for (const f of clientFiles) if (!f.stored) await keepReceivedFile(orderNumber, 'sales_confirmation', f, 'client', o.customer_name || '');
