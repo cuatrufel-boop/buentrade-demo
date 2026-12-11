@@ -3288,16 +3288,15 @@ function ocRibbonModel(o, journey, nameOf){
   const by = l => (journey || []).find(x => x.label === l);
   const st = x => x.done ? 'd' : x.now ? (x.onClickRaw ? 'a' : 'e') : 'w';
   const tipOf = (name, state, x) => name + '\n' + ({ d: '✓ done', a: 'your turn: ' + ((x && (x.actionTitle || nameOf(x.label))) || ''), e: 'waiting: ' + ((x && x.info) || 'for it to arrive'), w: 'not yet' }[state]);
-  const segs = [], add = (name, state, x) => segs.push({ name, state, na: !!(x && x.na), tip: tipOf(name, state, x), date: state === 'd' && x && x.dateStr ? x.dateStr : '' }); // date = the day a DONE stage happened (the same date its Workflow card shows), '' when the order holds none
+  const segs = [], add = (name, state, x) => segs.push({ name, state, na: !!(x && x.na), tip: tipOf(name, state, x) });
   const docs = ['PO', 'SO', 'FO'].map(by).filter(Boolean);
-  if (docs.length){ const open = docs.find(x => !x.done); add('Orders', open ? st(open) : 'd', open); if (!open) segs[segs.length - 1].date = docs.map(x => x.dateStr).filter(Boolean).sort((a, b) => a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join(''))).pop() || ''; }
+  if (docs.length){ const open = docs.find(x => !x.done); add('Orders', open ? st(open) : 'd', open);}
   const df = by('Docs 2 Factoring');
   if (df){
     if (o && o.financing && o.financing.financing_method === 'summar'){
       const sc = ((o.received_documents || []).some(d => d.kind === 'sales_confirmation')), pf = (o.proforma_invoices || []).length > 0;
       // OWNER 2026-12-11 (the order of the money steps): ONE stage for the two documents (done when both are on the order); then Load Status, then Send 2 Factoring (its own stage), then Wire
       add('SC / PF', (sc && pf) || df.done ? 'd' : 'e', df);
-      { const g = segs[segs.length - 1], at = [(o.received_documents || []).find(d => d.kind === 'sales_confirmation'), (o.proforma_invoices || [])[0]].filter(Boolean).map(d => d.created_at).filter(Boolean).sort().pop(); g.date = g.state === 'd' && at ? new Date(at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) : ''; } // the day the second of the two documents came in (as its Workflow card says)
     } else add(nameOf('Docs 2 Factoring'), st(df), df);
   }
   const pay = by('Pay Plant'), ps = by('Plant status');
@@ -3333,8 +3332,7 @@ function ocSegCard(g, o, todayYmd){
   const fmt = iso => { const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase() + ' ' + d.getDate() + ' ' + d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(); };
   const days = iso => Math.round((new Date(iso + 'T12:00:00') - new Date(todayYmd + 'T12:00:00')) / 86400000);
   const done = g.state === 'd', waiting = g.state === 'e';
-  const doneIso = done && /^\d{2}\/\d{2}\/\d{4}$/.test(g.date || '') ? g.date.slice(6) + '-' + g.date.slice(0, 2) + '-' + g.date.slice(3, 5) : null; // a DONE stripe shows the day it happened, only when the order holds it
-  const iso = doneIso || (!done && OC_SEG_KEY[g.name] ? dayOf(OC_SEG_KEY[g.name]) : null), n = iso && !done ? days(iso) : null;
+  const iso = OC_SEG_KEY[g.name] ? dayOf(OC_SEG_KEY[g.name]) : null, n = iso && !done ? days(iso) : null; // THE DAY EACH ACTION HAS TO BE DONE (owner 2026-12-11: "no la que guarda sino la fecha en que se tiene que hacer cada accion"), done or not; the late / today / in-days count only while it is not done
   const wire = (typeof summarWireAmount === 'function' && summar) ? summarWireAmount(o, Number(o.sale_amount) || 0) : null;
   const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const T = {
