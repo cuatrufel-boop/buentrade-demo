@@ -3844,7 +3844,7 @@ function ordDressRows(o){
     const card = row.querySelector('.oj-jc'), head = card && card.querySelector('.oj-jh'); if (!card || !head || card.classList.contains('prd')) return;
     const nameEl = head.querySelector('.nm-full') || head.querySelector('.nm'), name = nameEl ? nameEl.textContent.trim() : '';
     const done = row.classList.contains('done'), next = row.classList.contains('wf-cur') && !done, chip = head.querySelector('.oj-chip');
-    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/), ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : null);
+    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/), ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date ? (/^Load Status/.test(name) ? loadAlertDay(o.pickup_date, ocPlantDelivers(o), 4) : /^Wire/.test(name) ? loadAlertDay(o.pickup_date, ocPlantDelivers(o), 3) : null) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): Load Status is due 4 days before the ship day, the Wire 3 days before (weekends move to Friday)
     const label = chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '';
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
     card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : next ? 'amber pulse' : '', '', '')}</div>`);
