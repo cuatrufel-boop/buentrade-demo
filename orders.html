@@ -3255,7 +3255,7 @@ function ocRibbonModel(o, journey, nameOf){
   const pay = by('Pay Plant'), ps = by('Plant status');
   // OWNER 2026-12-10 ("no parches, todo el OS"): the plant's load status is a stage of its own, in the list as in the Workflow
   if (ps) add('Status', st(ps), ps);
-  if (df && o && o.financing && o.financing.financing_method === 'summar') add('Factoring', st(df), df); // Send 2 Factoring: after Load Status, before Wire (owner 2026-12-11)
+  if (df && o && o.financing && o.financing.financing_method === 'summar') add('Factoring', df.done && !(o.factoring_confirmed_at || o.summar_payment_sent_at || o.plant_paid_at) ? 'e' : st(df), df); // Send 2 Factoring: after Load Status, before Wire (owner 2026-12-11); sent but Summar has not answered = the traveller waits here (blue), "el muñeco no baja hasta tener respuesta a cada email"
   if (pay) add('Wire', st(pay), pay);
   [['Send Release #', 'Release'], ['Confirm PU', 'Appt.'], ['Pick up', 'Pickup'], ['Sent to customs', 'Customs'], ['Invoice', 'Invoice']].forEach(([l, n]) => { const x = by(l); if (x) add(n, st(x), x); });
   // THE CURRENT STAGE OF AN ORDER — ONE RULE FOR EVERY SCREEN (owner 2026-12-09: "es todo el sistema… todas las órdenes… debe quedar igual"): the first stage that is not done; a stage that is N/A is passed, one that is waiting is not.
