@@ -2165,7 +2165,9 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
     // [[project_order_lifecycle_and_alerting_spec]]).
     const deliveredBlocked = s.key === 'delivered' && !customsDoneAt(o);
     // PU 2 Client (step 8) comes after Confirm PU (step 7): the load cannot be marked picked up before the pick-up was captured, so the Pick up button never blinks ahead of it (owner 2026-11-21, "sentido común al flujo")
-    const waitsForConfirm = !borderLoad && s.key === 'picked_up' && i === stageIdx + 1 && !o.pu_confirmed_at; // FOB only: a border load's Pickup never waits for an Appointment
+    // FOB: Pickup waits for the Appointment. DEL. BORDER: it never waits for an Appointment (there is none), but it does not jump ahead of the money either: it waits until the plant is paid (the owner's rule: no step before the one that comes first)
+    const borderWaitsForPay = borderLoad && s.key === 'picked_up' && i === stageIdx + 1 && !o.plant_paid_at;
+    const waitsForConfirm = (!borderLoad && s.key === 'picked_up' && i === stageIdx + 1 && !o.pu_confirmed_at) || borderWaitsForPay;
     // THE CARRIER'S PICK-UP PAGE (owner 2026-11-25: "a la hora de recogida… que la persona pueda subir en el cel y dar recogida"): with a carrier of ours and the Appointment done, Pickup blinks only (a) at the hour of the appointment, to SEND the carrier
     // the WhatsApp link, and (b) once the carrier tapped "Picked up", to notify the customer (the same approved message, the same preview). In between it does not blink; touching it still marks it by hand.
     const puLink = s.key === 'picked_up' && isNext && !!o.pu_confirmed_at && !!(o.carrier && o.carrier.phone) && typeof pickupMomentReached === 'function';
@@ -2214,6 +2216,7 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
     if (!realOnClick){
       if (s.key === 'pending_pickup' && i === stageIdx && !confirmPrereqDone) infoMsg = confirmBlockedReason;
       else if (puHold) infoMsg = o.pickup_link_sent_at ? 'The pick-up link was sent: waiting for the carrier to tap Picked up (or mark it by hand).' : 'The pick-up link goes to the carrier at the hour of the appointment.';
+      else if (borderWaitsForPay && isNext) infoMsg = 'The plant must be paid first.';
       else if (waitsForConfirm && isNext) infoMsg = confirmPrereqDone ? 'Confirm the pick-up first.' : confirmBlockedReason;
       else if (deliveredBlocked && isNext) infoMsg = 'Send the pickup documents to customs first.';
       else if (i <= stageIdx) infoMsg = dateStr ? `${displayLabel}: ${dateStr}` : `${displayLabel} already reached.`;
