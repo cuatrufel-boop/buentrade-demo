@@ -2119,6 +2119,9 @@ function renderMilestoneTimeline(o){
 // literally, exactly as shown, rather than keeping the SVGs the mockup itself never used.
 const PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
 function renderUnifiedTimeline(o, attentionOrderNumbers){
+  // DEL. BORDER vs FOB (owner 2026-12-11, FROZEN, G268: "ojo con confundir del border con fob"): a load the PLANT delivers at the border (no freight order, no pick-up location of ours) has NO Release and NO Appointment (no carrier, no pick-up appointment) and its Pickup (the plant ships it) never waits for an Appointment.
+  // One function decides it for the whole screen (ocPlantDelivers); read on its own (the protected tests build this function alone) it says FOB, exactly as before.
+  const borderLoad = typeof ocPlantDelivers === 'function' && !!ocPlantDelivers(o);
   // CUSTOMS IS DONE WHEN WE SENT THE DOCUMENTS OR WHEN THE AGENCY ANSWERED (owner 2026-11-26: "cuando se terminan los docs y se empieza invoice con pedimento… llega pedimento parpadea invoice, la siguiente cubo"): the agency's papers on the order (customs_document) close the Customs cube and the next cube (Create Invoice) is the one that blinks.
   function customsDoneAt(o){
     if (o.customs_sent_at) return o.customs_sent_at;
@@ -2136,7 +2139,8 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
     const i = LOAD_STAGES.findIndex(s => s.key === stageKey);
     const s = LOAD_STAGES[i];
     const puConfirmed = s.key === 'pending_pickup' && !!o.pu_confirmed_at; // Confirm PU is done once the pick-up was captured (owner 2026-11-21, step 7)
-    const cls = (i < stageIdx || puConfirmed) ? 'done' : (i === stageIdx ? 'current' : '');
+    const apptNA = s.key === 'pending_pickup' && borderLoad; // a load the plant delivers has no pick-up appointment: Confirm PU is N/A, passed, never asked (owner 2026-12-11)
+    const cls = (i < stageIdx || puConfirmed || apptNA) ? 'done' : (i === stageIdx ? 'current' : '');
     const isNext = i === stageIdx + 1;
     const isUrgent = isNext && attentionOrderNumbers.has(o.order_number);
     // Real correction 2026-09-07 (final): "preguntas estupidas has lo que digo" — no more separate
@@ -2152,7 +2156,7 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
     // hands (sent to them if one's booked, just recorded otherwise) before you can confirm the load.
     const confirmPrereqDone = hasCarrier ? !!o.release_number_sent_at : !!o.release_number;
     const confirmBlockedReason = hasCarrier ? 'Send the release number to the carrier first.' : 'Record the release number first.';
-    const isPendingPickupConfirm = s.key === 'pending_pickup' && i === stageIdx && !o.pu_confirmed_at && confirmPrereqDone;
+    const isPendingPickupConfirm = !borderLoad && s.key === 'pending_pickup' && i === stageIdx && !o.pu_confirmed_at && confirmPrereqDone;
     // Real bug found live 2026-09-14: "me dejo clickear en unloading" — the physical stage had no
     // gate at all tied to Customs docs/Sent to customs actually being done first; clicking it just
     // fired advanceLoadStatus regardless. Same "no puede pasar de una a otra" rule the mini-entries
@@ -2161,7 +2165,7 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
     // [[project_order_lifecycle_and_alerting_spec]]).
     const deliveredBlocked = s.key === 'delivered' && !customsDoneAt(o);
     // PU 2 Client (step 8) comes after Confirm PU (step 7): the load cannot be marked picked up before the pick-up was captured, so the Pick up button never blinks ahead of it (owner 2026-11-21, "sentido común al flujo")
-    const waitsForConfirm = s.key === 'picked_up' && i === stageIdx + 1 && !o.pu_confirmed_at;
+    const waitsForConfirm = !borderLoad && s.key === 'picked_up' && i === stageIdx + 1 && !o.pu_confirmed_at; // FOB only: a border load's Pickup never waits for an Appointment
     // THE CARRIER'S PICK-UP PAGE (owner 2026-11-25: "a la hora de recogida… que la persona pueda subir en el cel y dar recogida"): with a carrier of ours and the Appointment done, Pickup blinks only (a) at the hour of the appointment, to SEND the carrier
     // the WhatsApp link, and (b) once the carrier tapped "Picked up", to notify the customer (the same approved message, the same preview). In between it does not blink; touching it still marks it by hand.
     const puLink = s.key === 'picked_up' && isNext && !!o.pu_confirmed_at && !!(o.carrier && o.carrier.phone) && typeof pickupMomentReached === 'function';
@@ -2235,7 +2239,8 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
       actionTitle: puSendNow ? 'Send the pick-up link to the carrier' : puLoaded ? 'Carrier loaded: notify the customer' : (isNext || isPendingPickupConfirm) ? (typeof stepName === 'function' ? stepName : (l => l))(displayLabel, o) : '', // the Next card says Confirm PU, never the old "Pending Pickup" (owner 2026-11-24)
       dateStr,
       info: realOnClick ? '' : infoMsg,
-      lineDone: i < stageIdx || puConfirmed,
+      lineDone: i < stageIdx || puConfirmed || apptNA,
+      na: apptNA,
       reached: s.key !== 'pending_pickup' && i <= stageIdx, // Pick up and Create Invoice are done in the Journey once the load reached them (the classic line keeps its own rule)
       actionableNow: (isNext && !deliveredBlocked && !waitsForConfirm && !puHold) || isPendingPickupConfirm,
       raised,
@@ -2524,7 +2529,7 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
     // the route card's one-line rail (owner 2026-11-20): every step, done / current / waiting, from the SAME entries and blinkIdx as the timeline
     railSteps: entries.map((e, i) => ({ label: e.label, done: !!e.lineDone, current: i === blinkIdx })),
     // the order detail (Journey): every step with its state, date, the reason it waits, and what clicking it does
-    journey: entries.map((e, i) => ({ label: e.label, icon: e.icon, done: !!(e.lineDone || e.reached), now: i === blinkIdx, dateStr: e.dateStr || '', info: e.info || '', onClickRaw: e.onClickRaw || null, actionTitle: e.actionTitle || '', redo: e.redo || '' })),
+    journey: entries.map((e, i) => ({ label: e.label, icon: e.icon, na: !!e.na, done: !e.na && !!(e.lineDone || e.reached), now: i === blinkIdx, dateStr: e.dateStr || '', info: e.info || '', onClickRaw: e.onClickRaw || null, actionTitle: e.actionTitle || '', redo: e.redo || '' })),
     stepNumber: blinkIdx >= 0 ? blinkIdx + 1 : totalSteps,
     totalSteps,
     allDone: doneSteps === totalSteps,
@@ -2635,7 +2640,7 @@ function computeAttentionItems(){
       if (daysUntil < 0){
         items.push({ orderNumber: label, order_number: o.order_number, text: `⚠ Missed pickup — was ${fmtDateStr(o.pickup_date)} — ${productName}`,
           btn: pickupBtns(`Hi, following up on order PO-BT-${btNum(o.order_number)} — ${productName}. This load is past its pickup date, please advise.`, `PO-BT-${btNum(o.order_number)} — Missed pickup`) });
-      } else if (daysUntil === 1){
+      } else if (daysUntil === 1 && !ocPlantDelivers(o)){ // a border load has no pick-up of ours (its ship day has its own reminder on the server)
         const carrierName = o.carrier && o.carrier.name ? ` with ${o.carrier.name}` : '';
         items.push({ orderNumber: label, order_number: o.order_number, text: `Pickup tomorrow (${fmtDateStr(o.pickup_date)})${carrierName} — confirm everything is ready — ${productName}`,
           btn: pickupBtns(`Hi, following up on order PO-BT-${btNum(o.order_number)} — ${productName}. Can you confirm everything is ready for tomorrow's pickup?`, `PO-BT-${btNum(o.order_number)} — Pickup tomorrow`) });
@@ -2689,7 +2694,7 @@ function computeAttentionItems(){
       items.push({ orderNumber: label, order_number: o.order_number, text: `Send the release number to the carrier so it can get the pick-up appointment — ${productName}`,
         btn: `<button class="wa-btn" onclick="sendReleaseNumberToCarrier('${o.order_number}')">Release</button>` });
     }
-    if (stage === 'pending_pickup' && o.plant_paid_at && !o.release_number){
+    if (stage === 'pending_pickup' && o.plant_paid_at && !o.release_number && !ocPlantDelivers(o)){ // a border load has no Release to wait for
       // Same escalation as the timeline's own Release # icon and shipment-alerts-poll's server
       // side text — one condition, computed the same way in all three places.
       let releaseLabelPrefix = '';
@@ -3255,7 +3260,7 @@ function ocRibbonModel(o, journey, nameOf){
   if (ps) add('Status', st(ps), ps);
   if (df && o && o.financing && o.financing.financing_method === 'summar') add('Factoring', df.done && !(o.factoring_confirmed_at || o.summar_payment_sent_at || o.plant_paid_at) ? 'e' : st(df), df); // Send 2 Factoring: after Load Status, before Wire (owner 2026-12-11); sent but Summar has not answered = the traveller waits here (blue), "el muñeco no baja hasta tener respuesta a cada email"
   if (pay) add('Wire', st(pay), pay);
-  [['Send Release #', 'Release'], ['Confirm PU', 'Appt.'], ['Pick up', 'Pickup'], ['Sent to customs', 'Customs'], ['Invoice', 'Invoice']].forEach(([l, n]) => { const x = by(l); if (x) add(n, st(x), x); });
+  [['Send Release #', 'Release'], ['Confirm PU', 'Appt.'], ['Pick up', 'Pickup'], ['Sent to customs', 'Customs'], ['Invoice', 'Invoice']].forEach(([l, n]) => { const x = by(l); if (x && !x.na) add(n, st(x), x); });
   // THE CURRENT STAGE OF AN ORDER — ONE RULE FOR EVERY SCREEN (owner 2026-12-09: "es todo el sistema… todas las órdenes… debe quedar igual"): the first stage that is not done; a stage that is N/A is passed, one that is waiting is not.
   // The list's ribbon and the Workflow's road both read it from here (the road gets it as data-stage on the spine); nobody works it out a second time.
   const cur = segs.findIndex(g => g.state !== 'd' && !g.na);
@@ -3846,7 +3851,7 @@ function ordDressRows(o){
     const card = row.querySelector('.oj-jc'), head = card && card.querySelector('.oj-jh'); if (!card || !head || card.classList.contains('prd')) return;
     const nameEl = head.querySelector('.nm-full') || head.querySelector('.nm'), name = nameEl ? nameEl.textContent.trim() : '';
     const done = row.classList.contains('done'), next = row.classList.contains('wf-cur') && !done, chip = head.querySelector('.oj-chip');
-    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
+    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = chip && /N\/A/.test(chip.textContent) ? null : md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
     // OWNER 2026-12-10 ("debería decir enviado esperando respuesta" · "no texto"): once the e-mail went, the box says SENT with that day; once answered, DONE / OK with that day (ordAnswerBox)
     const ans = !done || /^(Load Status|Send 2 Factoring)/.test(name) ? ordAnswerBox(o, name) : null;
     const label = ans ? ans.label : (chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '');
