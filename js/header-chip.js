@@ -96,14 +96,24 @@
   document.head.appendChild(css);
   // PHONE BEST PRACTICES (owner 2026-12-11: "déjalo funcionando perfecto en el celular… mejores prácticas"): ADDED on top of the rules above, none of them touched.
   // Finger-size targets (Apple 44 pt / Google 48 dp: here 40+ px, or an invisible 44 px hit area where the look must not change), a floor of 10 px for the small
-  // capital labels, no iPhone auto-resize of text, a soft tap flash, and the notch / home-bar safe areas (the viewport is viewport-fit=cover, so the installed
-  // home-screen app draws edge to edge). The measuring tool is scripts/phone-check.js (+ the tap/text audit in scripts/phone-audit.js).
+  // capital labels, no iPhone auto-resize of text, a soft tap flash, and the notch / home-bar safe areas (the page stays BELOW the status bar: black bar, no viewport-fit=cover — owner 2026-12-11 saw the brand and the Workflow close button cut under it). The measuring tool is scripts/phone-check.js (+ the tap/text audit in scripts/phone-audit.js).
   css.textContent += 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:rgba(90,160,255,.22);}' +
     'body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);}' +
     '@media (max-width: 760px){' +
       'html body header{padding-top:max(12px,env(safe-area-inset-top)) !important;}' +
       // a last stat card with no partner (3 or 5 cards in a 2-column grid) takes the whole line instead of leaving a hole
       '.stats-row > .stat-card:last-child:nth-child(odd){grid-column:1 / -1;}' +
+      // a row of tabs is a tidy grid of equal buttons (two per line, the odd last one across), not a ragged wrap (Customers: 4 + 2)
+      'html body .tab-row{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:6px !important;}' +
+      'html body .tab-row > .tab-btn{flex:none !important;width:auto !important;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;}' +
+      'html body .tab-row > .tab-btn:last-child:nth-child(odd){grid-column:1 / -1;}' +
+      // search boxes as wide as the cards under them (they were 160-280 px pills hanging off the left)
+      '.cu-search-wrap,.pv-search-wrap,.pd-search-wrap,.pl-search-wrap{width:100% !important;max-width:100% !important;box-sizing:border-box;}' +
+      // Dashboard / Sales Mix: customers, products and traders are three stacked lists on a phone, not three narrow columns that cut the names
+      '#dashPanel_mix > div[style*="repeat(3"]{grid-template-columns:minmax(0,1fr) !important;}' +
+      // Quotes / Messaging: the send buttons sit on their own row right-aligned like every other line of the card
+      'table.bt-stack td .rq-sheet-actions{width:auto !important;flex:0 0 auto !important;justify-content:flex-end !important;}' +
+      'table.bt-stack td .qm-msg-cell{text-align:left;display:block;}' +
       'html body header .nav-row .nav-pill{min-height:40px;display:inline-flex;align-items:center;}' +
       'html body #userChip .hdr-logout{width:32px;height:32px;}' +
       'html body #userChip .hdr-notify{min-height:34px;padding:0 13px;font-size:12px;}' +
@@ -117,6 +127,13 @@
       'a.name-link,a.tdo-c,.name-link{position:relative;}' +
       'a.name-link::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px;}' +
       '.oc-box .k,.oc-box .m,.oc-box .w,.oc-box .r,.oc-pill,.oc small,.oc em,#statusCards .oc.thin .oc-box .k,#statusCards .oc.thin .oc-box .m,#statusCards .oc.thin .oc-pill,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .k,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .m,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .r{font-size:10px !important;}' +
+      // form buttons (Save / Cancel / Delete) wrap instead of running past a 320 px screen; a long field name breaks inside its box
+      '.kact{flex-wrap:wrap !important;gap:8px !important;}' +
+      '.profile-row .view-label{min-width:0;max-width:100%;overflow-wrap:anywhere;}' +
+      '.oc-sg span,.pr3-bx.hero b u,.pr3-mb .p span u{font-size:10px !important;}' +
+      'html body #userAvatar{width:26px !important;height:26px !important;font-size:11px !important;}' +
+      // the narrowest phones (320 px): the account chip's finger-size buttons still fit on one line
+      '}@media (max-width: 360px){html body #userChip{gap:3px !important;}html body #userChip .hdr-notify{padding:0 8px;font-size:11px;margin-right:0;}html body #userChip .btb{min-width:36px;}html body #userAvatar{width:24px !important;height:24px !important;font-size:10px !important;}html body #userChip .hdr-logout{width:30px;height:30px;}}@media (max-width: 760px){' +
       '.qb-group-label,.pkg-plant-sub,.sfx,.pfx,.quickbar label,.nego-date,.ag-tag,.prod-grid .mini span,.prod-grid2 .mini span,.totals-mini .t span,#fxRateStatus{font-size:10px !important;}' +
     '}';
 
@@ -209,8 +226,92 @@
   var badge = document.getElementById('userBadge');
   var avatar = document.getElementById('userAvatar');
   var chip = document.getElementById('userChip');
+  // BACK in the installed phone app (owner 2026-12-11: "no puedo volver a la página anterior"): a home-screen app has no browser back button, so the chip carries one,
+  // only there (standalone) and only when there is a page to go back to. A browser tab keeps its own.
+  if (chip && (window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) && history.length > 1 && !document.getElementById('btBack')) {
+    var bk = document.createElement('button'); bk.type = 'button'; bk.id = 'btBack'; bk.className = 'hdr-back'; bk.setAttribute('aria-label', 'Back'); bk.textContent = '\u2039';
+    css.textContent += '.hdr-back{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font:600 24px/1 Inter,system-ui,sans-serif;padding:0 0 3px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;}';
+    bk.addEventListener('click', function(){ history.back(); });
+    chip.insertBefore(bk, chip.firstChild);
+  }
   // the bell (js/os-bell.js): what arrived, in the header of every screen (owner 2026-10-27); not inside the embedded QT
   if (chip && !/(?:^|[?&])embed=1/.test(location.search)) { var bellJs = document.createElement('script'); bellJs.src = 'js/os-bell.js'; document.head.appendChild(bellJs); }
+
+  // PHONE TAB BAR (owner 2026-12-11: "analiza qué hacen los mejores en web apps y ejecútalo"): what the best phone apps do (Instagram, Slack, Linear, banking apps) is a BOTTOM bar of 4-5 destinations
+  // under the thumb, the rest in a "More" sheet, the top kept for the title. The 8 module links wrapped over two lines and ate a fifth of the screen. Built from the header's own links,
+  // so a profile that hides a module (profile-access.js) hides it here too; the links stay in the page (nothing removed), only hidden on a phone. Phones only (CSS media query).
+  (function(){
+    var navRow = document.querySelector('header .nav-row');
+    if (!navRow || window.top !== window || /(?:^|[?&])embed=1/.test(location.search)) return;
+    var ICON = {
+      quotes: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/>',
+      offers: '<path d="M12 3v18M16.5 7.5c-.6-1.4-2.3-2.2-4.5-2.2-2.6 0-4.3 1.2-4.3 3s1.5 2.5 4.3 3.1c2.8.6 4.5 1.4 4.5 3.2s-1.8 3-4.5 3c-2.3 0-4.1-.9-4.7-2.4"/>',
+      orders: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
+      collections: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 15h2.5"/>',
+      providers: '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+      customers: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c.4-3.6 3-5.5 6-5.5s5.6 1.9 6 5.5M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.8c1.8.6 3 2.3 3.2 5.2"/>',
+      plants: '<path d="M3 20V9l6 3V9l6 3V5h3v15z"/><path d="M7 20v-3M12 20v-3"/>',
+      products: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+      more: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'
+    };
+    var keyOf = function(href){ return String(href || '').split('?')[0].split('#')[0].replace(/^.*\//, '').replace(/\.html$/, ''); };
+    var svg = function(k){ return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[k] || ICON.more) + '</svg>'; };
+    var bar = document.createElement('nav'); bar.id = 'btTabBar'; bar.setAttribute('aria-label', 'Modules'); bar.hidden = true;
+    var sheet = document.createElement('div'); sheet.id = 'btMoreSheet'; sheet.hidden = true;
+    sheet.innerHTML = '<div class="bt-more-back"></div><div class="bt-more-panel" role="dialog" aria-label="More modules"><div class="bt-more-grip"></div><div class="bt-more-grid"></div></div>';
+    var here = keyOf(location.pathname) || 'dashboard';
+    var build = function(){
+      var pills = Array.prototype.filter.call(navRow.querySelectorAll('a.nav-pill'), function(a){ return getComputedStyle(a).display !== 'none' && !a.hidden; });
+      if (!pills.length) { document.body.classList.remove('bt-has-tabbar'); bar.hidden = true; return; }
+      var main = pills.length > 5 ? pills.slice(0, 4) : pills, rest = pills.length > 5 ? pills.slice(4) : [];
+      var item = function(a, cls){ var k = keyOf(a.getAttribute('href')); return '<a class="' + cls + (k === here ? ' on' : '') + '" href="' + a.getAttribute('href') + '"' + (k === here ? ' aria-current="page"' : '') + '>' + svg(k) + '<span>' + a.textContent.replace(/\s+/g, ' ').trim() + '</span></a>'; };
+      var moreOn = rest.some(function(a){ return keyOf(a.getAttribute('href')) === here; });
+      bar.innerHTML = main.map(function(a){ return item(a, 'bt-tab'); }).join('') + (rest.length ? '<button type="button" class="bt-tab' + (moreOn ? ' on' : '') + '" id="btMoreBtn" aria-haspopup="dialog" aria-expanded="false">' + svg('more') + '<span>More</span></button>' : '');
+      sheet.querySelector('.bt-more-grid').innerHTML = rest.map(function(a){ return item(a, 'bt-more-item'); }).join('');
+      var app = document.getElementById('appContent'), gate = document.getElementById('authGate');
+      var live = (!app || app.offsetHeight > 0) && !(gate && getComputedStyle(gate).display !== 'none');
+      bar.hidden = !live; document.body.classList.toggle('bt-has-tabbar', live);
+    };
+    var closeSheet = function(){ sheet.hidden = true; var b = document.getElementById('btMoreBtn'); if (b) b.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('bt-sheet-open'); };
+    css.textContent += '#btTabBar,#btMoreSheet{display:none}' +
+      '@media (max-width: 760px){' +
+        'body.bt-has-tabbar{padding-bottom:calc(72px + env(safe-area-inset-bottom)) !important;}' +
+        'body.bt-has-tabbar header .nav-row{display:none !important;}' +
+        '#btTabBar:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:402;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(8,22,52,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -10px 30px -12px rgba(0,0,0,.7);}' +
+        '#btTabBar::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(232,181,76,.6) 25%,rgba(232,181,76,.6) 75%,transparent);pointer-events:none;}' +
+        '.bt-tab{flex:1 1 0;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:600 11px/1.1 "Space Grotesk",Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}' +
+        '.bt-tab span{max-width:100%;text-align:center;overflow-wrap:anywhere;}' +
+        '.bt-tab.on{color:#5AAAFF;background:rgba(90,170,255,.14);}' +
+        '.bt-tab:active{background:rgba(255,255,255,.1);}' +
+        'html.bt-kbd #btTabBar{display:none !important;}' +
+        '#btMoreSheet:not([hidden]){display:block;position:fixed;inset:0;z-index:401;}' +
+        '.bt-more-back{position:absolute;inset:0;background:rgba(2,8,22,.6);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}' +
+        '.bt-more-panel{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(84px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:linear-gradient(180deg,#143268,#0b1f45);border-top:1px solid rgba(255,255,255,.18);animation:btSheetUp .22s ease-out;}' +
+        '@keyframes btSheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}' +
+        '.bt-more-grip{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:0 auto 14px;}' +
+        '.bt-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}' +
+        '.bt-more-item{min-height:64px;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;text-decoration:none;font:600 15px "Space Grotesk",Inter,system-ui,sans-serif;}' +
+        '.bt-more-item.on{border-color:#5AAAFF;color:#5AAAFF;background:rgba(90,170,255,.14);}' +
+        'html.bt-sheet-open body{overflow:hidden;}' +
+        'html body .rqcl .rqcl-send.sdB{bottom:calc(84px + env(safe-area-inset-bottom));}' +
+      '}';
+    var mount = function(){
+      document.body.appendChild(bar); document.body.appendChild(sheet); build();
+      bar.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#btMoreBtn'); if (!b) return; if (!sheet.hidden) { closeSheet(); return; } sheet.hidden = false; b.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('bt-sheet-open'); });
+      sheet.addEventListener('click', function(e){ if (e.target.classList.contains('bt-more-back') || (e.target.closest && e.target.closest('a'))) closeSheet(); });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+      var t; var again = function(){ clearTimeout(t); t = setTimeout(build, 120); };
+      new MutationObserver(again).observe(navRow, { attributes: true, childList: true, subtree: true });
+      var app = document.getElementById('appContent'), gate = document.getElementById('authGate');
+      if (app) new MutationObserver(again).observe(app, { attributes: true, attributeFilter: ['style', 'class'] });
+      if (gate) new MutationObserver(again).observe(gate, { attributes: true, attributeFilter: ['style', 'class'] });
+      setTimeout(build, 600); setTimeout(build, 2000);
+      // the keyboard hides the bar (it would ride on top of the keyboard and cover the field being typed in)
+      document.addEventListener('focusin', function(e){ if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.documentElement.classList.add('bt-kbd'); });
+      document.addEventListener('focusout', function(){ setTimeout(function(){ var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.documentElement.classList.remove('bt-kbd'); }, 150); });
+    };
+    if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  })();
 
   // "Enable notifications" (user 2026-10-05, OS added to the iPhone home screen): iPhone only lets a page ask for
   // notification permission after a tap, so the automatic ask on login (orders/offers) never reached the phone.

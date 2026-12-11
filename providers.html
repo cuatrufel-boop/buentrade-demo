@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0A2547">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="BuenTrade">
 <title>BuenTrade Trading OS — Freight & Logistics Providers</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -458,6 +458,15 @@
 
   #locationRows.oc-list{margin-top:14px;}
   #locationRows .pr.edit button.no{border-color:var(--line);background:transparent;color:var(--ink-soft);}
+  /* PHONE (owner 2026-12-11: audit of every module, inside and out): a location card is STATE | city | PRICED on the first line, the carriers' rates in two equal columns under it (the desktop row ran 400 px past the screen) */
+  @media(max-width:760px){
+    #locationRows .oc.loc{grid-template-columns:78px minmax(0,1fr) 78px !important;grid-template-areas:"pu city del" "prices prices prices" !important;gap:10px;padding:12px;align-items:center;}
+    #locationRows .oc.loc .oc-tk.p{grid-area:pu;} #locationRows .oc.loc .oc-tk.d{grid-area:del;}
+    #locationRows .oc.loc .city{grid-area:city;min-width:0;overflow-wrap:anywhere;font-size:16px;text-align:center;}
+    #locationRows .oc.loc .prices{grid-area:prices;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    #locationRows .oc.loc .pr{min-width:0;width:100%;box-sizing:border-box;}
+    #locationRows .pr.edit form{flex-wrap:wrap;justify-content:center;} #locationRows .pr.edit input{width:100%;flex:1 1 100%;}
+  }
   /* carriers: option A, one button (owner 2026-12-03) */
   #providerRows .oc.carrier{grid-template-columns:116px 100px minmax(0,1fr) 170px 116px;gap:22px;}
   #providerRows .oc.carrier .oc-box .d{font-size:19px;}

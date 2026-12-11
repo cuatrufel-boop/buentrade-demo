@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0A2547">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="BuenTrade">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -781,6 +781,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .st-search-ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:rgba(255,255,255,.55);pointer-events:none;}
   .st-search-input{width:100%;height:100%;padding:0 14px 0 38px;border:none;background:transparent;color:#fff;font-size:13px;font-family:inherit;}
   .st-search-input::placeholder{color:rgba(255,255,255,.5);}
+  @media (max-width:760px){ .st-search-wrap{width:100% !important;max-width:100%;box-sizing:border-box;} } /* phone: as wide as the cards under it (owner 2026-12-11) */
   .st-search-input:focus{outline:none;}
   /* Orders list: clean thin card, the same size as the other BuenTrade lists (owner 2026-12-04, approved mock-up) */
   #statusCards .oc.thin{grid-template-areas:none;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;padding:8px 14px;border-radius:14px;}
