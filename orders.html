@@ -3884,7 +3884,7 @@ function ordDressTop(o, box){
   const payDay = summar && o.pickup_date ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), 'plantPaid') : null;
   const tiles = [nextTile,
     payDay ? tile(payDay, 'Pay Plant', o.plant_paid_at ? 'green' : '') : '',
-    tile(ocPickupDay(o), 'Pickup', o.picked_up_at ? 'green' : (nextIsShip ? 'amber pulse' : '')),
+    tile(ocPickupDay(o), 'Ship', o.picked_up_at ? 'green' : (nextIsShip ? 'amber pulse' : '')), // the SHIP day (FOB: the pick-up day; the plant delivers: the day it ships): always marked (owner 2026-12-11: "siempre hay que tener en cuenta el día de shipment… esos días deben estar marcados")
     tile(ocDeliveryDay(o), 'Delivery', o.delivered_at ? 'green' : '')].filter(Boolean);
   const top = document.createElement('div'); top.className = 'load-next-action pr-days ord-days';
   top.innerHTML = `<div class="pr-days-h"><div class="ord-days-l"></div><div class="ord-days-r"></div></div><div class="pr-moments">${tiles.join('')}</div>`;
