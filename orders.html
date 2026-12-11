@@ -1094,6 +1094,27 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #orderDetailBox#orderDetailBox.wf-road .prwf .pr-in{display:none !important;}
 }
 </style>
+<style id="ord-right-boxes">
+/* THE BOX AT THE RIGHT END OF EACH CARD (owner 2026-12-11, approved mock-up WORKFLOW-DERECHA-LISTO: "este esta bien pero no cambies diseno, todo centrado y alineado"): only an addition inside the empty last column; the dates, names, buttons and the road with its traveller are untouched. */
+@media (min-width:901px){
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side{display:flex !important;justify-content:flex-end !important;align-items:center !important;gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.prd-two{grid-template-columns:96px minmax(150px,250px) minmax(0,1fr) 232px 292px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb{height:60px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb .prd-amt{margin:0 !important;font:700 19px 'Space Grotesk',sans-serif !important;color:#fff;white-space:nowrap;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-two .prd-side .ord-rb{flex:1 1 0;min-width:0;width:auto;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-ck .ord-ckc{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#7CF0AE;border:2px solid var(--green-bright);background:rgba(63,203,126,.14);}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-ck .ord-ckc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb.wait{border:1.5px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.025);box-shadow:none;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb.wait::before{display:none;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb.wait .k{color:var(--ink-soft);}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb.wait .ord-ckc{border:2px dashed rgba(255,255,255,.3);background:none;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-money.green .k::before{content:"✓ ";}
+  /* a check on the e-mail button that already went (Load Status: asked the plant · Send 2 Factoring: sent to Summar) */
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent{position:relative !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent .ord-badge{position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:#1f9d5e;border:1.5px solid #0A2547;display:grid;place-items:center;font-style:normal;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent .ord-badge svg{width:8px !important;height:8px !important;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;}
+}
+</style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
 <body>
@@ -3836,6 +3857,27 @@ function ordRowMoney(name, text, done){
   const m = String(text || '').match(/\$[\d,]+\.\d{2}/);
   return m ? { k: done ? 'WIRED' : 'TO WIRE', amt: m[0] } : null;
 }
+// THE BOX AT THE RIGHT END OF EACH CARD (owner 2026-12-11, approved mock-up WORKFLOW-DERECHA-LISTO): Orders = the PO amount and the SO amount; Sales Confirmation / Proforma, Load Status and Send 2 Factoring = a check box that
+// turns green only when it really happened (documents in · the plant answered · Summar's OK); Wire keeps its own money box (a check once wired, CSS). Only what the order already holds; nothing is decided here.
+const ORD_CK = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+function ordRowSide(o, name, done){
+  const usd = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const amt = (k, n) => `<div class="oc-box ord-rb ${done ? 'green' : ''}"><div class="k">${k}</div><div class="prd-amt">${usd(n)}</div></div>`;
+  const ck = (k, yes) => `<div class="oc-box ord-rb ord-ck ${yes ? 'green' : 'wait'}"><div class="ord-ckc">${yes ? ORD_CK : ''}</div><div class="k">${k}</div></div>`;
+  const summar = !!(o && o.financing && o.financing.financing_method === 'summar');
+  if (/^Orders$/.test(name)){
+    const po = Number(o && o.financing && o.financing.total_cost), so = Number(o && o.so_total_sale);
+    return { html: (po > 0 ? amt('PO', po) : '') + (so > 0 ? amt('SO', so) : ''), two: po > 0 && so > 0 };
+  }
+  if (/^Sales Confirmation/.test(name)) return { html: ck('PROFORMA', !!done) };
+  if (/^Load Status/.test(name)) return { html: ck('PLANT OK', !!(o && o.pickup_status_confirmed_at)) };
+  if (/^Send 2 Factoring/.test(name) && summar) return { html: ck('SUMMAR OK', !!(o && o.factoring_confirmed_at)) };
+  return null;
+}
+function ordMarkSent(card, name, o){
+  const sentAt = /^Load Status/.test(name) ? o.pickup_status_sent_at : /^Send 2 Factoring/.test(name) ? o.factoring_docs_sent_at : null;
+  if (sentAt) card.querySelectorAll('.btn, button').forEach(b => { if (/askPlantStatusClick|sendFactoringDocsClick/.test(b.getAttribute('onclick') || '')) { b.classList.add('ord-sent'); if (!b.querySelector('.ord-badge')) b.insertAdjacentHTML('beforeend', `<i class="ord-badge">${ORD_CK}</i>`); } });
+}
 // The date box of the two cubes that wait for an ANSWER (owner 2026-12-10: "tengo que darme cuenta de si ya mandé, si respondieron y si hay OK" · "no texto"): no words, the box itself says it —
 // SENT + the day it went (amber, waiting), then OK/DONE + the day it was answered (green). Load Status = the plant; Wire on a Summar order = Summar's OK to the breakdown. Only what went through the app and what the readers read.
 function ordAnswerBox(o, name){
@@ -3867,6 +3909,9 @@ function ordDressRows(o){
     head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(ordRowWho(o, name))}</span></div>`);
     const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
     if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
+    else { const box = ordRowSide(o, name, done); if (box){ side.innerHTML = box.html; if (box.two) card.classList.add('prd-two'); } }
+    // the e-mail button that already went gets a check (CSS draws it): Load Status = asked the plant, Send 2 Factoring = breakdown sent to Summar
+    ordMarkSent(card, name, o);
     card.appendChild(side);
     if (money) card.querySelectorAll('.oj-note').forEach(n => { const t = n.firstChild; if (t && t.nodeType === 3 && t.textContent.indexOf(money.amt + ' to wire — ') === 0){ const rest = t.splitText((money.amt + ' to wire — ').length), twice = document.createElement('span'); twice.className = 'prd-twice'; n.insertBefore(twice, rest); twice.appendChild(t); } });
   });
