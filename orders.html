@@ -3273,7 +3273,7 @@ function ocRibbonModel(o, journey, nameOf){
   const next = nx ? (nx.onClickRaw ? { kind: 'act', text: nx.actionTitle || nameOf(nx.label) } : { kind: 'ev', text: nx.info || 'waiting' }) : null;
   const FULL = { 'SC / PF': 'Sales Confirmation / Proforma', 'Appt.': 'Appointment', 'Status': 'Load Status', 'Factoring': 'Send 2 Factoring' }; // the status of the order IS the stage it is in (owner 2026-11-28: "los status de las órdenes… waiting pickup no va con wire")
   const stage = cur < 0 ? null : { name: FULL[segs[cur].name] || segs[cur].name, state: segs[cur].state };
-  return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next, stage };
+  return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next, stage, border: !!(typeof ocPlantDelivers === 'function' && o && ocPlantDelivers(o)) };
 }
 const OC_WALKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4" r="2"/><path d="M12.5 8 10.5 14l3.5 3 1 5"/><path d="M10.5 14 9 18.500 6 21.500"/><path d="M12.500 8 9 9.500 7.500 12.500"/><path d="M12.500 8l2.500 3.500 3.500 1"/></svg>';
 // the stage name the ribbon model gives (Orders, Sales Confirmation, Proforma, Wire, Release, Appointment, Pickup, Customs, Invoice): what the Workflow's road reads, so list and Workflow always agree
@@ -3284,7 +3284,9 @@ function ocRibbonHtml(m){
   if (!m || m.segs.length < 2) return '';
   const left = m.segs.some(g => g.name === 'Pickup' && g.state === 'd'); // picked up: only then is there a truck, before that a person walks (owner 2026-12-04)
   const trk = `<div class="oc-rt ${m.allDone ? 'ok' : left ? '' : 'walk'}">${m.allDone ? OC_ICO.check : left ? OC_ICO.truck : OC_WALKER}</div>`;
-  const SLOTS = ['Orders', 'SC / PF', 'Status', 'Factoring', 'Wire', 'Release', 'Appt.', 'Pickup', 'Customs', 'Invoice'];
+  const SLOTS_ALL = ['Orders', 'SC / PF', 'Status', 'Factoring', 'Wire', 'Release', 'Appt.', 'Pickup', 'Customs', 'Invoice'];
+  // DEL. BORDER (owner 2026-12-11, "sigo viendo en las del border lo que no debería"): a load the plant delivers has no Release and no Appointment, so its line has 8 slots, with no dashed marks for them (a FOB load keeps its ten)
+  const SLOTS = m.border ? SLOTS_ALL.filter(n => n !== 'Release' && n !== 'Appt.') : SLOTS_ALL;
   const unknown = m.segs.filter(g => SLOTS.indexOf(g.name) < 0);
   const slots = unknown.length > 1 ? null : m.segs.map(g => { const i = SLOTS.indexOf(g.name); return i >= 0 ? `grid-column:${i + 1}` : 'grid-column:2'; }); // an order whose stages are not the known ones keeps the plain line
   // a stage this order does not have (Release when the plant delivers) is drawn as a dashed "N/A" mark in its slot, so the line reads as skipped, not as a hole (owner 2026-12-09: "este hueco… quedó mal")
@@ -3340,7 +3342,7 @@ function renderOrderRow(o, attentionOrderNumbers){
     </div>
     <div class="oc-route"><div class="oc-rl">
       <div class="end p" title="${escapeHtml(fromTip)}">${originBox}</div>
-      <div class="oc-tk p">${ocBox('PICKUP', OC_ICO.up, pu, puCls, puRel, '')}</div>
+      <div class="oc-tk p">${ocBox(plantDelivers ? 'SHIP' : 'PICKUP', OC_ICO.up, pu, puCls, puRel, '')}</div>
       ${ribbon || `<div class="oc-lane"><div class="fill ${fillCls}" style="width:${pct}%"></div><div class="tr ${trCls}" style="left:${pct}%"><div class="b">${delivered ? OC_ICO.check : OC_ICO.truck}</div></div></div>`}
       <div class="oc-tk d">${ocBox('DELIVERY', OC_ICO.down, de, deCls, deRel, '')}</div>
       <div class="end d" title="${escapeHtml(toTip)}"><small>CROSSING</small><span>${escapeHtml(to)}</span>${agencyName ? `<em>${escapeHtml(agencyName)}</em>` : ''}</div>
