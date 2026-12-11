@@ -11061,7 +11061,8 @@ function rqWaShareFiles(it){
   return ((it && it.downloadFiles) || []).map(f => new File([f.bytes], f.filename, { type: f.type || 'application/octet-stream' }));
 }
 function rqWaCanShare(it){
-  try { const files = rqWaShareFiles(it); return !!(files.length && typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files })); } catch (e) { return false; }
+  // SHARE IS FOR THE PHONE (owner 2026-12-11: "ese share no se para que" · "ocultarlo"): the system share sheet that carries the picture and the text in one bubble exists on the phone; on a computer the button is not shown
+  try { if (typeof matchMedia === 'function' && !matchMedia('(pointer:coarse)').matches) return false; const files = rqWaShareFiles(it); return !!(files.length && typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files })); } catch (e) { return false; }
 }
 async function rqWaModalShareOne(i){
   const it = rqWaModalItems[i];
