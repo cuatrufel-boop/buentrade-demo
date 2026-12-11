@@ -1127,6 +1127,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 .oc-sg.tl .oc-tip{left:0;transform:translate(0,6px);} .oc-sg.tl:hover .oc-tip{transform:translate(0,0);} .oc-sg.tl .oc-tip::before{left:26px;}
 .oc-sg.tr .oc-tip{left:auto;right:0;transform:translate(0,6px);} .oc-sg.tr:hover .oc-tip{transform:translate(0,0);} .oc-sg.tr .oc-tip::before{left:auto;right:26px;}
 .oc-tip .tn{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--blue-bright);} .oc-tip .td{margin-top:5px;font:700 24px/1 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:#fff;}
+.oc-tip .td.nd{font:500 15px/1.2 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--ink-soft);margin-top:9px;}
 .oc-tip .ta{margin-top:7px;font:600 14px/1.3 Inter,sans-serif;color:#fff;} .oc-tip .tw{margin-top:3px;font:400 12px Inter,sans-serif;color:var(--ink-soft);}
 .oc-tip .tx{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.16);font:400 11.5px Inter,sans-serif;color:var(--amber);}
 .oc-tc{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-style:normal;padding:3px 10px;border-radius:20px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;border:1px solid;}
@@ -3352,7 +3353,7 @@ function ocSegCard(g, o, todayYmd){
   if (g.name === 'Factoring' && waiting) note = 'Waiting for Summar’s OK';
   if (g.name === 'Status' && waiting && o.pickup_status_sent_at) note = 'Waiting for the plant’s answer';
   const chip = done ? `<em class="oc-tc ok">${ORD_CK}DONE</em>` : n == null ? '<em class="oc-tc wait">WAITING</em>' : `<em class="oc-tc ${n < 0 ? 'late' : n === 0 ? 'today' : 'soon'}">${n < 0 ? 'LATE ' + (-n) + ' DAY' + (n < -1 ? 'S' : '') : n === 0 ? 'TODAY' : 'IN ' + n + ' DAY' + (n > 1 ? 'S' : '')}</em>`;
-  const html = `<div class="oc-tip"><div class="tn">${esc(OC_SEG_FULL[g.name] || g.name)}</div>${iso ? `<div class="td">${esc(fmt(iso))}</div>` : ''}<div class="ta">${esc(done || (waiting && g.name === 'Factoring') ? T[0] : T[1])}</div>${who ? `<div class="tw">${esc(who)}</div>` : ''}${note ? `<div class="tx">${esc(note)}</div>` : ''}${chip}</div>`;
+  const html = `<div class="oc-tip"><div class="tn">${esc(OC_SEG_FULL[g.name] || g.name)}</div>${iso ? `<div class="td">${esc(fmt(iso))}</div>` : '<div class="td nd">NO DATE</div>'}<div class="ta">${esc(done || (waiting && g.name === 'Factoring') ? T[0] : T[1])}</div>${who ? `<div class="tw">${esc(who)}</div>` : ''}${note ? `<div class="tx">${esc(note)}</div>` : ''}${chip}</div>`;
   return { html, pip: iso && !done ? (n < 0 ? 'late' : n === 0 ? 'today' : 'soon') : '' };
 }
 function ocRibbonHtml(m, o){
