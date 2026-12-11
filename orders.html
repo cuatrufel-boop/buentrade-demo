@@ -3839,10 +3839,13 @@ function ordDressRows(o){
     const card = row.querySelector('.oj-jc'), head = card && card.querySelector('.oj-jh'); if (!card || !head || card.classList.contains('prd')) return;
     const nameEl = head.querySelector('.nm-full') || head.querySelector('.nm'), name = nameEl ? nameEl.textContent.trim() : '';
     const done = row.classList.contains('done'), next = row.classList.contains('wf-cur') && !done, chip = head.querySelector('.oj-chip');
-    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/), ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
-    const label = chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '';
+    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
+    // OWNER 2026-12-10 ("load status sigue como si no lo hubiera mandado, debería decir enviado esperando respuesta"): once the e-mail to the plant is sent the Load Status cube says SENT with that day, and waits for the plant's answer
+    const asked = /^Load Status/.test(name) && !done && o.pickup_status_sent_at && !o.pickup_status_confirmed_at;
+    const label = asked ? 'SENT' : (chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '');
+    if (asked) ymd = BTLoadTimeline.ymdOfDay(new Date(o.pickup_status_sent_at));
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
-    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : next ? 'amber pulse' : '', '', '')}</div>`);
+    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : asked ? 'amber' : next ? 'amber pulse' : '', '', '')}</div>`);
     head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(ordRowWho(o, name))}</span></div>`);
     const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
     if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
