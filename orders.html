@@ -1114,6 +1114,27 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent .ord-badge svg{width:8px !important;height:8px !important;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;}
 }
 </style>
+<style id="oc-seg-cards">
+/* THE CARD ON EACH STRIPE (owner 2026-12-11, approved mock-up ORDERS-DIAS-A2): only an addition; the stripes, the traveller and the old text tip are not changed (the old tip is replaced only on stripes that have a card) */
+.oc:has(.oc-sg.card:hover){z-index:6;}
+.oc-sg.card{cursor:default;transition:height .16s,box-shadow .16s;} .oc-sg.card:hover{height:16px;box-shadow:0 0 14px rgba(124,240,174,.5);}
+.oc-sg.card[data-tip]::after{display:none;}
+.oc-pip{position:absolute;left:50%;top:-9px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px rgba(255,200,118,.9);text-decoration:none;}
+.oc-pip.late{background:#ff8a76;box-shadow:0 0 8px rgba(255,138,118,.9);} .oc-pip.today{background:#7CF0AE;box-shadow:0 0 8px rgba(124,240,174,.9);}
+.oc-tip{position:absolute;left:50%;top:36px;transform:translate(-50%,6px);min-width:230px;max-width:290px;padding:12px 15px 13px;border-radius:14px;background:linear-gradient(165deg,rgba(18,40,82,.97),rgba(10,26,56,.97));border:1px solid rgba(90,170,255,.5);box-shadow:0 22px 50px -14px rgba(0,0,0,.85);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;z-index:40;text-align:left;white-space:normal;}
+.oc-tip::before{content:"";position:absolute;left:50%;top:-6px;width:11px;height:11px;margin-left:-5px;transform:rotate(45deg);background:#12285a;border-left:1px solid rgba(90,170,255,.5);border-top:1px solid rgba(90,170,255,.5);}
+.oc-sg.card:hover .oc-tip{opacity:1;transform:translate(-50%,0);}
+.oc-sg.tl .oc-tip{left:0;transform:translate(0,6px);} .oc-sg.tl:hover .oc-tip{transform:translate(0,0);} .oc-sg.tl .oc-tip::before{left:26px;}
+.oc-sg.tr .oc-tip{left:auto;right:0;transform:translate(0,6px);} .oc-sg.tr:hover .oc-tip{transform:translate(0,0);} .oc-sg.tr .oc-tip::before{left:auto;right:26px;}
+.oc-tip .tn{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--blue-bright);} .oc-tip .td{margin-top:5px;font:700 24px/1 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:#fff;}
+.oc-tip .ta{margin-top:7px;font:600 14px/1.3 Inter,sans-serif;color:#fff;} .oc-tip .tw{margin-top:3px;font:400 12px Inter,sans-serif;color:var(--ink-soft);}
+.oc-tip .tx{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.16);font:400 11.5px Inter,sans-serif;color:var(--amber);}
+.oc-tc{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-style:normal;padding:3px 10px;border-radius:20px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;border:1px solid;}
+.oc-tc svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;}
+.oc-tc.ok{color:#7CF0AE;border-color:rgba(63,203,126,.6);background:rgba(63,203,126,.14);} .oc-tc.late{color:#ff8a76;border-color:rgba(255,138,118,.7);background:rgba(255,138,118,.14);}
+.oc-tc.today{color:#7CF0AE;border-color:rgba(63,203,126,.7);background:rgba(63,203,126,.16);} .oc-tc.soon{color:var(--amber);border-color:rgba(255,200,118,.6);background:rgba(255,200,118,.12);} .oc-tc.wait{color:var(--ink-soft);border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.05);}
+@media(max-width:700px){.oc-tip,.oc-pip{display:none;}}
+</style>
 <link rel="stylesheet" href="css/bt-ui.css">
 </head>
 <body>
@@ -3300,7 +3321,41 @@ const OC_WALKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function ordStageName(o, journey){ try { const m = ocRibbonModel(o, journey, (typeof stepName === 'function' ? stepName : (l => l))); return m && m.stage ? m.stage.name : ''; } catch (e) { return ''; } }
 // THE SAME STAGE IS ALWAYS IN THE SAME PLACE (owner 2026-12-09: "por qué no están alineados"): an order with no carrier of ours has no Release stage, so its line had 8 stages and Proforma sat further left than on a 9-stage order.
 // Every stage has its own slot of the nine; a missing stage leaves its slot empty. The order's own stage names (Docs 2 Factoring, for a non-Summar order) take the Sales Conf. + Proforma slots together.
-function ocRibbonHtml(m){
+// A CARD ON EVERY STRIPE OF THE LIST'S LINE (owner 2026-12-11, approved mock-up ORDERS-DIAS-A2: "me pare en cada raya y me diga la fecha y la accion"): standing on a stripe shows its date (counted in ONE place, js/load-timeline.js), the action, who, and where it stands
+// (DONE · LATE n DAYS · TODAY · IN n DAYS · WAITING). A day exists only where the timeline defines one (Status, Factoring, Wire, Ship/Pickup); the other stripes show the action and their state, never a made-up day.
+const OC_SEG_KEY = { Status: 'loadStatus', Factoring: 'factoring', Wire: 'wire', Pickup: 'ship' };
+const OC_SEG_FULL = { 'SC / PF': 'Sales Confirmation / Proforma', 'Appt.': 'Appointment', 'Status': 'Load Status', 'Factoring': 'Send 2 Factoring' };
+function ocSegCard(g, o, todayYmd){
+  if (!g || !o || g.na || typeof BTLoadTimeline === 'undefined') return null;
+  const esc = escapeHtml, summar = !!(o.financing && o.financing.financing_method === 'summar'), plantDelivers = ocPlantDelivers(o), pick = ocDay(o.pickup_date);
+  const dayOf = key => { try { return pick ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
+  const fmt = iso => { const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase() + ' ' + d.getDate() + ' ' + d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(); };
+  const days = iso => Math.round((new Date(iso + 'T12:00:00') - new Date(todayYmd + 'T12:00:00')) / 86400000);
+  const done = g.state === 'd', waiting = g.state === 'e';
+  const iso = !done && OC_SEG_KEY[g.name] ? dayOf(OC_SEG_KEY[g.name]) : null, n = iso ? days(iso) : null;
+  const wire = (typeof summarWireAmount === 'function' && summar) ? summarWireAmount(o, Number(o.sale_amount) || 0) : null;
+  const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const T = {
+    'Orders': o.has_freight_order ? ['PO, SO and FO sent', 'Send the PO, SO and FO'] : ['PO and SO sent', 'Send the PO and SO'],
+    'SC / PF': ['Documents in', 'Waiting for the documents'],
+    'Status': ['The plant confirmed the load', 'Ask the plant: product ready?'],
+    'Factoring': ['Breakdown sent to Summar', 'Send breakdown to Summar'],
+    'Wire': summar ? [wire > 0 ? 'Wired to Summar' : 'Nothing to wire', wire > 0 ? 'Wire ' + usd(wire) + ' to Summar' : wire === 0 ? 'Not needed: Summar’s 80% covers the cost' : 'Wire to Summar'] : ['The plant is paid', 'Pay the plant'],
+    'Release': ['Release number sent', 'Release number to the carrier'], 'Appt.': ['Appointment set', 'Pick-up appointment'],
+    'Pickup': plantDelivers ? ['The plant shipped the load', 'Plant ships the load'] : ['The load was picked up', 'Carrier picks up the load'],
+    'Customs': ['Docs sent to the border', 'Docs to the border'], 'Invoice': ['Invoiced and signed', 'Invoice and signature'],
+  }[g.name];
+  if (!T) return null;
+  const who = g.name === 'Status' ? o.plant_name : (g.name === 'Factoring' || g.name === 'Wire') ? (summar ? 'Summar' : o.plant_name) : g.name === 'Pickup' ? (o.carrier_name || o.plant_name) : '';
+  let note = '';
+  if (g.name === 'Wire' && summar && !done){ const pays = dayOf('plantPaid'); if (pays) note = 'Summar pays the plant ' + fmt(pays); }
+  if (g.name === 'Factoring' && waiting) note = 'Waiting for Summar’s OK';
+  if (g.name === 'Status' && waiting && o.pickup_status_sent_at) note = 'Waiting for the plant’s answer';
+  const chip = done ? `<em class="oc-tc ok">${ORD_CK}DONE</em>` : n == null ? '<em class="oc-tc wait">WAITING</em>' : `<em class="oc-tc ${n < 0 ? 'late' : n === 0 ? 'today' : 'soon'}">${n < 0 ? 'LATE ' + (-n) + ' DAY' + (n < -1 ? 'S' : '') : n === 0 ? 'TODAY' : 'IN ' + n + ' DAY' + (n > 1 ? 'S' : '')}</em>`;
+  const html = `<div class="oc-tip"><div class="tn">${esc(OC_SEG_FULL[g.name] || g.name)}</div>${iso ? `<div class="td">${esc(fmt(iso))}</div>` : ''}<div class="ta">${esc(done || (waiting && g.name === 'Factoring') ? T[0] : T[1])}</div>${who ? `<div class="tw">${esc(who)}</div>` : ''}${note ? `<div class="tx">${esc(note)}</div>` : ''}${chip}</div>`;
+  return { html, pip: iso ? (n < 0 ? 'late' : n === 0 ? 'today' : 'soon') : '' };
+}
+function ocRibbonHtml(m, o){
   if (!m || m.segs.length < 2) return '';
   const left = m.segs.some(g => g.name === 'Pickup' && g.state === 'd'); // picked up: only then is there a truck, before that a person walks (owner 2026-12-04)
   const trk = `<div class="oc-rt ${m.allDone ? 'ok' : left ? '' : 'walk'}">${m.allDone ? OC_ICO.check : left ? OC_ICO.truck : OC_WALKER}</div>`;
@@ -3313,7 +3368,8 @@ function ocRibbonHtml(m){
   const used = new Set(m.segs.map(g => SLOTS.indexOf(g.name) >= 0 ? SLOTS.indexOf(g.name) : 1).concat([]));
   const lo = Math.min(...used), hi = Math.max(...used);
   const skipped = !slots ? '' : SLOTS.map((n, i) => (i > lo && i < hi && !used.has(i)) ? `<div class="oc-sg na" style="grid-column:${i + 1};grid-row:1" data-tip="${escapeHtml(n + '\nN/A on this order')}"></div>` : '').join('');
-  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => `<div class="oc-sg ${g.state}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}</div>`).join('')}${skipped}</div>`;
+  const today = (typeof BTLoadTimeline !== 'undefined' && BTLoadTimeline.miamiNow) ? BTLoadTimeline.miamiNow().ymd : null;
+  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => { let c = null; try { c = o && today ? ocSegCard(g, o, today) : null; } catch (e) { c = null; } return `<div class="oc-sg ${g.state}${c ? ' card' : ''}${c && i === 0 ? ' tl' : ''}${c && i >= m.segs.length - 2 ? ' tr' : ''}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}${c && c.pip ? `<u class="oc-pip ${c.pip}"></u>` : ''}${c ? c.html : ''}</div>`; }).join('')}${skipped}</div>`;
 }
 function renderOrderRow(o, attentionOrderNumbers){
   const delivered = o.load_status === 'delivered';
@@ -3340,7 +3396,7 @@ function renderOrderRow(o, attentionOrderNumbers){
   const trCls = delivered ? 'ok' : onRoad ? 'go' : shade ? 'dim' : 'wait';
   const fillCls = delivered ? 'full' : onRoad ? 'mv' : shade ? 'hide' : '';
   let ribbonModel = null, ribbon = '';
-  try { ribbonModel = ocRibbonModel(o, renderUnifiedTimeline(o, attentionOrderNumbers || new Set()).journey, (typeof stepName === 'function' ? stepName : (l => l))); ribbon = ocRibbonHtml(ribbonModel); } catch (e) { ribbon = ''; } // if the steps cannot be read the card keeps the line and the truck it always had
+  try { ribbonModel = ocRibbonModel(o, renderUnifiedTimeline(o, attentionOrderNumbers || new Set()).journey, (typeof stepName === 'function' ? stepName : (l => l))); ribbon = ocRibbonHtml(ribbonModel, o); } catch (e) { ribbon = ''; } // if the steps cannot be read the card keeps the line and the truck it always had
   // the clean thin card (owner 2026-12-04, approved mock-up): a city at each end of the line, only the current stage named; plant, agency and order number on hover
   const from = plantDelivers ? ocPlantShort(o) : (String(city || '').split(',')[0] || ocPlantShort(o));
   const to = String(borderTxt || '').split(',')[0];
