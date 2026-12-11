@@ -866,6 +866,10 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   #orderDetailBox.wf-road .pr-days .oj-orderid b{font:700 20px 'Space Grotesk',sans-serif;margin:0;}
   #orderDetailBox.wf-road .pr-days .oj-fact{border:0 !important;padding:0 !important;font-size:11px;text-align:left;}
   #orderDetailBox.wf-road .pr-days .oj-fact span{display:none;}
+  #orderDetailBox.wf-road .pr-days .pr-moment .n{white-space:normal;}
+  #orderDetailBox.wf-road .pr-days .pr-moment.pr-next{width:128px;}
+  #orderDetailBox.wf-road .pr-days .pr-moment.pr-next .n{color:var(--amber);}
+  #orderDetailBox.wf-road .pr-days .pr-moment .t{margin-top:2px;font-size:10px;font-weight:600;line-height:1.15;color:var(--amber);}
   #orderDetailBox.wf-road .ord-days-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;}
   #orderDetailBox.wf-road .ord-days-r .oj-next .oj-k,#orderDetailBox.wf-road .ord-days-r .oj-next > b{display:none;}
   #orderDetailBox.wf-road .ord-days-r .oj-next{margin:0;}
@@ -3872,8 +3876,16 @@ function ordDressTop(o, box){
   const tile = (ymd, name, cls) => `<div class="pr-moment">${ocBox('', '', ymd || null, cls, '', '')}<div class="n">${escapeHtml(name)}</div></div>`;
   const done = [...oj.querySelectorAll('.oj-step.done')].map(r => { const n = r.querySelector('.nm-full'), d = r.querySelector('.oj-jh .dt'), m = d && d.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m && n ? tile(`${m[3]}-${m[1]}-${m[2]}`, n.textContent.trim(), 'green') : ''; }).filter(Boolean).slice(-3);
   const ahead = [tile(ocPickupDay(o), 'Pickup', o.picked_up_at ? 'green' : ''), tile(ocDeliveryDay(o), 'Delivery', o.delivered_at ? 'green' : '')];
+  // THE NEXT STEP, ON TOP (owner 2026-12-11: "debe darme siguiente fecha blinking con tarea clara"): the day of the step that is next (the same box its card shows), blinking, with its name and the task (the name of its button: Ask the plant, Send 2 Factoring...); nothing new is written: it copies what the card already says
+  const nextRow = oj.querySelector('.oj-step.wf-cur:not(.done)') || oj.querySelector('.oj-step.now'), nextBox = nextRow && nextRow.querySelector('.prd-date .oc-box');
+  let nextTile = '';
+  if (nextRow && nextBox){
+    const nm = (nextRow.querySelector('.nm-full') || {}).textContent || '', btn = nextRow.querySelector('button[aria-label]'), task = btn ? btn.getAttribute('aria-label') : '';
+    const box = nextBox.cloneNode(true); box.classList.add('amber', 'pulse');
+    nextTile = `<div class="pr-moment pr-next">${box.outerHTML}<div class="n">${escapeHtml(nm.trim())}</div>${task && task !== nm.trim() ? `<div class="t">${escapeHtml(task)}</div>` : ''}</div>`;
+  }
   const top = document.createElement('div'); top.className = 'load-next-action pr-days ord-days';
-  top.innerHTML = `<div class="pr-days-h"><div class="ord-days-l"></div><div class="ord-days-r"></div></div><div class="pr-moments">${done.concat(ahead).join('')}</div>`;
+  top.innerHTML = `<div class="pr-days-h"><div class="ord-days-l"></div><div class="ord-days-r"></div></div><div class="pr-moments">${done.concat(nextTile ? [nextTile] : [], ahead).join('')}</div>`;
   const left = top.querySelector('.ord-days-l'), right = top.querySelector('.ord-days-r'), move = (el, to) => { if (el) to.appendChild(el); };
   move(sideEl.querySelector('.oj-orderid span') && sideEl.querySelector('.oj-orderid'), left);
   [...sideEl.querySelectorAll('.oj-fact')].forEach(f => { const k = (f.querySelector('span') || {}).textContent; if (k === 'Product') move(f, left); else if (k === 'Closing') move(f, right); }); // owner 2026-12-11: the QT and the next-step button are NOT on the top card (he never asked for them); the left panel stays hidden, each step keeps its own buttons
