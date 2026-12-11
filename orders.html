@@ -810,6 +810,8 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
      Without that class (phone, or if the road fails) the Workflow looks as before: nothing above this block was changed. -->
 <style id="ord-card-d">
 /* ORDERS IS PAY & RECEIVE: these are Pay & Receive's own rules, line by line, with only the container's name changed (owner 2026-12-05: "eso no es igual") — a test compares them */
+  #orderDetailBox.wf-road #orderDetailBody .prd .prd-state{flex:0 0 100%;font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.02em;color:var(--amber);margin-top:3px;}
+  #orderDetailBox.wf-road #orderDetailBody .prd .prd-state.ok{color:#3FCB7E;}
 /* approved mock-up D with the walking figure (owner 2026-12-05) */
 @media (min-width:901px){
   #orderDetailBox.wf-road #orderDetailBody .oj-step .oj-jc.prd{grid-template-columns:96px minmax(150px,230px) minmax(0,1fr) 152px !important;column-gap:12px;padding:7px 12px 7px 14px !important;min-height:0 !important;}
@@ -3833,6 +3835,23 @@ function ordRowMoney(name, text, done){
   const m = String(text || '').match(/\$[\d,]+\.\d{2}/);
   return m ? { k: done ? 'WIRED' : 'TO WIRE', amt: m[0] } : null;
 }
+// What each cube that waits for an ANSWER says in words (owner 2026-12-10): Load Status (the plant) and Wire (Summar's OK to the breakdown, then the wire). Only what the system knows: what went through the app and what the readers read.
+function ordAnswerState(o, name){
+  const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (/^Load Status/.test(name)){
+    if (o.pickup_status_confirmed_at) return { ok: true, text: `Plant confirmed ${day(o.pickup_status_confirmed_at)}` };
+    if (o.pickup_status_sent_at) return { text: `E-mail sent ${day(o.pickup_status_sent_at)} · waiting for the plant` };
+    return { text: 'E-mail not sent yet' };
+  }
+  if (/^Wire/.test(name) && o.financing && o.financing.financing_method === 'summar'){
+    if (o.plant_paid_at) return { ok: true, text: `Summar paid the plant ${day(o.plant_paid_at)}` };
+    if (o.summar_payment_sent_at) return { ok: true, text: `Wired to Summar ${day(o.summar_payment_sent_at)} · waiting for Summar to pay the plant` };
+    if (o.factoring_confirmed_at) return { ok: true, text: `Summar OK ${day(o.factoring_confirmed_at)}${o.pickup_status_confirmed_at ? '' : ' · plant status pending'}` };
+    if (o.factoring_docs_sent_at) return { text: `Breakdown sent ${day(o.factoring_docs_sent_at)} · waiting for Summar's OK` };
+    return { text: 'Breakdown not sent yet' };
+  }
+  return null;
+}
 function ordDressRows(o){
   const box = document.getElementById('orderDetailBox'); if (!o || !box || !box.classList.contains('wf-road')) return;
   box.querySelectorAll('#orderDetailBody .oj-step').forEach(row => {
@@ -3847,6 +3866,9 @@ function ordDressRows(o){
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
     card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : asked ? 'amber' : next ? 'amber pulse' : '', '', '')}</div>`);
     head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(ordRowWho(o, name))}</span></div>`);
+    // OWNER 2026-12-10 ("tengo que darme cuenta de si ya mandé, si respondieron y si hay OK"): the two cubes that wait for an answer say it in words — sent or not, when, waiting or answered
+    const st = ordAnswerState(o, name);
+    if (st) head.insertAdjacentHTML('beforeend', `<div class="prd-state${st.ok ? ' ok' : ''}">${escapeHtml(st.text)}</div>`);
     const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
     if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
     card.appendChild(side);
