@@ -1710,7 +1710,7 @@ function requestCustomsDocsMessage(o){
   return `Hi, for order PO-BT-${btNum(o.order_number)} — ${fullProductLabel(o)}, please send us: ${docsLine}. Thank you.`;
 }
 function requestCustomsDocsSubject(orderNumber){
-  return `Documents needed — Order PO-BT-${btNum(orderNumber)}`;
+  return `PO-BT-${btNum(orderNumber)} | Documents needed`; // the consecutive always comes first (owner 2026-12-10)
 }
 // Real ask 2026-09-14: "debe abrir email primero whatsapp opcional despues de mandar email. el
 // email es mejor para que la lea el api despues" — this used to be WhatsApp-only, which the
@@ -1868,7 +1868,7 @@ async function sendAppointmentToCarrier(orderNumber, capture){
 function pickupStatusEmailContent(orderNumber, plantName, product, pickupDateText, borderDateText){
   // OWNER 2026-12-10 (approved "ok hazlo"): before paying, the plant confirms the product is in stock, reserved for this order and ready for the pick-up day; we pay once it confirms.
   // A load the plant DELIVERS at the border is not picked up by us (owner 2026-12-10: "no puede decir ready for pick-up si la carga es del border"): it says ready to ship, with the ship day and the border day.
-  const subject = `Load Confirmation Request – PO-BT-${btNum(orderNumber)} | ${plantName}`;
+  const subject = `PO-BT-${btNum(orderNumber)} | Load Confirmation Request – ${plantName}`; // the consecutive always comes first (owner 2026-12-10)
   const delivered = !!borderDateText;
   const body = `Dear ${plantName} Team,\n\nBefore we arrange payment, please confirm that the product below is in stock, reserved for this order, and ${delivered ? `ready to ship on ${pickupDateText} for delivery at the border on ${borderDateText}` : `ready for pick-up on ${pickupDateText}`}.\n\n`
     + `PO Number: PO-BT-${btNum(orderNumber)}\n`
@@ -1887,7 +1887,8 @@ async function askPlantStatusClick(orderNumber){
   const toEmail = (location && location.email) || (o.plant && o.plant.email) || null;
   if (!toEmail){ await btAlert(`Neither the pick-up location nor the plant has an email on file — add one in Plants before asking for the status of ${orderNumber}.`); return; }
   const { subject, body } = pickupStatusEmailContent(orderNumber, String(o.plant_name || '').trim(), fullProductLabel(o), plantDelivers ? fmtDateStr(ocPickupDay(o)) : fmtDateStr(o.pickup_date), plantDelivers ? fmtDateStr(o.pickup_date) : '');
-  const cc = (o.carrier && o.carrier.email) ? [o.carrier.email] : [];
+  // CC: our carrier and the plant's own copy list (plants.html > CC e-mails: Cynthia at Seaboard; owner 2026-12-10: "en Seaboard debe estar copiada Cynthia"), never twice and never the one already in To
+  const cc = [...new Set([(o.carrier && o.carrier.email) || '', ...String((o.plant && o.plant.email_cc) || '').split(/[,;\s]+/)].map(e => String(e).trim()).filter(e => e && e.toLowerCase() !== String(toEmail).toLowerCase()))];
   // The same companion WhatsApp every pick-up e-mail has (owner 2026-11-19: "el mensaje del pickup solo tiene opción de email y no de whatsapp"): the plant's own WhatsApp / phone, the approved status text
   // (statusCheckMessage); the e-mail preview offers it next to the e-mail, nothing goes until he presses Send.
   const waPhone = String((o.plant && (o.plant.whatsapp || o.plant.phone)) || '').replace(/\D/g, '');
@@ -2048,7 +2049,7 @@ async function sendSignatureThankYou(orderNumber){
     const waInfo = phone ? { phone: phone.replace(/\D/g, ''), message } : null;
     const r = await bcOpenEmailModal({
       title: `Thank you — ${orderNumber}`, fromAlias: 'offers', fromDisplay: FROM_DISPLAY.offers,
-      to: [email], subject: `Gracias — ${orderNumber}`, text: message, waInfo,
+      to: [email], subject: `${orderNumber} | Gracias`, text: message, waInfo, // the consecutive always comes first (owner 2026-12-10)
     });
     if (r && r.sent) await mfLogSends(callApi, marketNote, o.customer_id, 'email', currentActor());
   } else {
@@ -4252,7 +4253,7 @@ function showSummarPaymentBreakdown(orderNumber){
 function summarPaymentEmailContent(orderNumber, plantName, product, wireAmount, plantPaymentsEmails, pickupAppointment, plantWebsite){
   // OWNER 2026-12-10 (Wire cube, approved "si"): to Angela (avargas@) copying achavez@, a professional subject, the plant's website next to its name and the 48-hour rule: the plant is paid 48 hours before the pick-up, never earlier (no interest).
   // The order number stays in the subject: the mail readers find the order by it (the plant's and Summar's replies come back on this thread).
-  const subject = `Payment Confirmation & Wire Request – Order BT-${btNum(orderNumber)} | ${plantName}`;
+  const subject = `BT-${btNum(orderNumber)} | Payment Confirmation & Wire Request – ${plantName}`; // the consecutive always comes first (owner 2026-12-10)
   const body = `Dear Angela,\n\nAttached is our payment confirmation for the order below.\n\n`
     + `Order: BT-${btNum(orderNumber)}\n`
     + `Plant: ${plantName}${plantWebsite ? ` (${plantWebsite})` : ''}\n`
