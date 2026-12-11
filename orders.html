@@ -1116,14 +1116,14 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 </style>
 <style id="oc-seg-cards">
 /* THE CARD ON EACH STRIPE (owner 2026-12-11, approved mock-up ORDERS-DIAS-A2): only an addition; the stripes, the traveller and the old text tip are not changed (the old tip is replaced only on stripes that have a card) */
-.oc:has(.oc-sg.card:hover){z-index:6;}
-.oc-sg.card{cursor:default;transition:height .16s,box-shadow .16s;} .oc-sg.card:hover{height:16px;box-shadow:0 0 14px rgba(124,240,174,.5);}
-.oc-sg.card[data-tip]::after{display:none;}
+.oc:has(.oc-sg.hastip:hover){z-index:6;}
+.oc-sg.hastip{cursor:default;transition:height .16s,box-shadow .16s;} .oc-sg.hastip:hover{height:16px;box-shadow:0 0 14px rgba(124,240,174,.5);}
+.oc-sg.hastip[data-tip]::after{display:none;}
 .oc-pip{position:absolute;left:50%;top:-9px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px rgba(255,200,118,.9);text-decoration:none;}
 .oc-pip.late{background:#ff8a76;box-shadow:0 0 8px rgba(255,138,118,.9);} .oc-pip.today{background:#7CF0AE;box-shadow:0 0 8px rgba(124,240,174,.9);}
 .oc-tip{position:absolute;left:50%;top:36px;transform:translate(-50%,6px);min-width:230px;max-width:290px;padding:12px 15px 13px;border-radius:14px;background:linear-gradient(165deg,rgba(18,40,82,.97),rgba(10,26,56,.97));border:1px solid rgba(90,170,255,.5);box-shadow:0 22px 50px -14px rgba(0,0,0,.85);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;z-index:40;text-align:left;white-space:normal;}
 .oc-tip::before{content:"";position:absolute;left:50%;top:-6px;width:11px;height:11px;margin-left:-5px;transform:rotate(45deg);background:#12285a;border-left:1px solid rgba(90,170,255,.5);border-top:1px solid rgba(90,170,255,.5);}
-.oc-sg.card:hover .oc-tip{opacity:1;transform:translate(-50%,0);}
+.oc-sg.hastip:hover .oc-tip{opacity:1;transform:translate(-50%,0);}
 .oc-sg.tl .oc-tip{left:0;transform:translate(0,6px);} .oc-sg.tl:hover .oc-tip{transform:translate(0,0);} .oc-sg.tl .oc-tip::before{left:26px;}
 .oc-sg.tr .oc-tip{left:auto;right:0;transform:translate(0,6px);} .oc-sg.tr:hover .oc-tip{transform:translate(0,0);} .oc-sg.tr .oc-tip::before{left:auto;right:26px;}
 .oc-tip .tn{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--blue-bright);} .oc-tip .td{margin-top:5px;font:700 24px/1 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:#fff;}
@@ -3369,7 +3369,7 @@ function ocRibbonHtml(m, o){
   const lo = Math.min(...used), hi = Math.max(...used);
   const skipped = !slots ? '' : SLOTS.map((n, i) => (i > lo && i < hi && !used.has(i)) ? `<div class="oc-sg na" style="grid-column:${i + 1};grid-row:1" data-tip="${escapeHtml(n + '\nN/A on this order')}"></div>` : '').join('');
   const today = (typeof BTLoadTimeline !== 'undefined' && BTLoadTimeline.miamiNow) ? BTLoadTimeline.miamiNow().ymd : null;
-  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => { let c = null; try { c = o && today ? ocSegCard(g, o, today) : null; } catch (e) { c = null; } return `<div class="oc-sg ${g.state}${c ? ' card' : ''}${c && i === 0 ? ' tl' : ''}${c && i >= m.segs.length - 2 ? ' tr' : ''}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}${c && c.pip ? `<u class="oc-pip ${c.pip}"></u>` : ''}${c ? c.html : ''}</div>`; }).join('')}${skipped}</div>`;
+  return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => { let c = null; try { c = o && today ? ocSegCard(g, o, today) : null; } catch (e) { c = null; } return `<div class="oc-sg ${g.state}${c ? ' hastip' : ''}${c && i === 0 ? ' tl' : ''}${c && i >= m.segs.length - 2 ? ' tr' : ''}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}${c && c.pip ? `<u class="oc-pip ${c.pip}"></u>` : ''}${c ? c.html : ''}</div>`; }).join('')}${skipped}</div>`;
 }
 function renderOrderRow(o, attentionOrderNumbers){
   const delivered = o.load_status === 'delivered';
