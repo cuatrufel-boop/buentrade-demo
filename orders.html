@@ -3873,6 +3873,17 @@ function ordRowSide(o, name, done){
   if (/^Send 2 Factoring/.test(name) && summar) return { html: ck('SUMMAR OK', !!(o && o.factoring_confirmed_at)) };
   return null;
 }
+// The sentence "Summar confirmed the numbers — read." on the Wire card is not printed (owner 2026-12-11: "quien pidio este texto, por que danas la visual"): the check box of Send 2 Factoring says it. The same link stays as an eye with the
+// other documents and the sentence is read on the date box, exactly as every other explaining sentence of the road (owner 2026-12-05: the document stays, as an eye).
+function ordHideSummarSentence(card){
+  card.querySelectorAll('.oj-note').forEach(n => {
+    const t = n.textContent.replace(/\s+/g, ' ').trim(); if (!/^Summar confirmed the numbers/.test(t)) return;
+    n.classList.add('prd-why');
+    const a = n.querySelector('a[href]'), act = card.querySelector('.wf-act');
+    if (a && act){ a.classList.add('btn', 'secondary', 'eye-tip'); a.setAttribute('aria-label', t.replace(/\s*—\s*read\.?$/, '')); a.innerHTML = PREVIEW_ICON; act.prepend(a); }
+    const date = card.querySelector('.prd-date'); if (date) date.title = [date.title, t].filter(Boolean).join('\n');
+  });
+}
 function ordMarkSent(card, name, o){
   const sentAt = /^Load Status/.test(name) ? o.pickup_status_sent_at : /^Send 2 Factoring/.test(name) ? o.factoring_docs_sent_at : null;
   if (sentAt) card.querySelectorAll('.btn, button').forEach(b => { if (/askPlantStatusClick|sendFactoringDocsClick/.test(b.getAttribute('onclick') || '')) { b.classList.add('ord-sent'); if (!b.querySelector('.ord-badge')) b.insertAdjacentHTML('beforeend', `<i class="ord-badge">${ORD_CK}</i>`); } });
@@ -3911,6 +3922,7 @@ function ordDressRows(o){
     else { const box = ordRowSide(o, name, done); if (box){ side.innerHTML = box.html; if (box.two) card.classList.add('prd-two'); } }
     // the e-mail button that already went gets a check (CSS draws it): Load Status = asked the plant, Send 2 Factoring = breakdown sent to Summar
     ordMarkSent(card, name, o);
+    ordHideSummarSentence(card);
     card.appendChild(side);
     if (money) card.querySelectorAll('.oj-note').forEach(n => { const t = n.firstChild; if (t && t.nodeType === 3 && t.textContent.indexOf(money.amt + ' to wire — ') === 0){ const rest = t.splitText((money.amt + ' to wire — ').length), twice = document.createElement('span'); twice.className = 'prd-twice'; n.insertBefore(twice, rest); twice.appendChild(t); } });
   });
