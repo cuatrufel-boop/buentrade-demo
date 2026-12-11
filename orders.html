@@ -3604,6 +3604,7 @@ function renderJourney(o, attentionOrderNumbers){
     let releaseBesideWire = false;
     idxs.forEach(i => {
       let x = steps[i];
+      if (x.na && (x.label === 'Send Release #' || x.label === 'Confirm PU')) return; // DEL. BORDER (owner 2026-12-11: "sigo viendo en las del border lo que no debería"): a load the plant delivers has no Release and no Appointment, so those two cards are NOT drawn at all (not even as N/A); the list's ribbon keeps its dashed mark for them
       if (ph.name === 'Prepayment' && i === idxs[0] && o.financing && o.financing.financing_method === 'summar'){ const f = factoringHzHtml(o, rows, isPhaseOpen, true); flow += f.cards + f.note; flowBar = f.bar; } // the documents as cards side by side, the same as the Orders row (owner 2026-11-23); drawn once, before the first money step. Send 2 Factoring is its own cube after Load Status (owner 2026-12-11)
       if (x.label === 'Pay Plant' && o.financing && o.financing.financing_method === 'summar'){
         const rel = idxs.map(k => steps[k]).find(z => z.label === 'Send Release #' && !z.na); // the Release cubes sit on the same row, beside Wire Factoring (owner 2026-11-24)
