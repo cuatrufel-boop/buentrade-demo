@@ -3879,9 +3879,7 @@ function ordDressTop(o, box){
   top.innerHTML = `<div class="pr-days-h"><div class="ord-days-l"></div><div class="ord-days-r"></div></div><div class="pr-moments">${done.concat(ahead).join('')}</div>`;
   const left = top.querySelector('.ord-days-l'), right = top.querySelector('.ord-days-r'), move = (el, to) => { if (el) to.appendChild(el); };
   move(sideEl.querySelector('.oj-orderid span') && sideEl.querySelector('.oj-orderid'), left);
-  [...sideEl.querySelectorAll('.oj-fact')].forEach(f => { const k = (f.querySelector('span') || {}).textContent; if (k === 'Product') move(f, left); else if (k === 'Quote' || k === 'Closing') move(f, right); });
-  move(sideEl.querySelector('.oj-next'), right);
-  move(sideEl.querySelector('.oj-cta'), right);
+  [...sideEl.querySelectorAll('.oj-fact')].forEach(f => { const k = (f.querySelector('span') || {}).textContent; if (k === 'Product') move(f, left); else if (k === 'Closing') move(f, right); }); // owner 2026-12-11: the QT and the next-step button are NOT on the top card (he never asked for them); the left panel stays hidden, each step keeps its own buttons
   body.insertBefore(top, oj);
 }
 function findStatusOrder(orderNumber){
