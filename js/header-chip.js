@@ -94,6 +94,31 @@
     // the Pickup / Delivery boxes of an Orders card: tighter letters so the dates fit the half-width box
     '.oc-box .k,.oc-box .m,.oc-box .w,.oc-box .r{letter-spacing:.02em !important;white-space:normal !important;}.oc-box .d{font-size:22px !important;}.oc{padding:16px 12px !important;gap:10px !important;}.oc-box{padding:6px 3px 7px !important;}}';
   document.head.appendChild(css);
+  // PHONE BEST PRACTICES (owner 2026-12-11: "déjalo funcionando perfecto en el celular… mejores prácticas"): ADDED on top of the rules above, none of them touched.
+  // Finger-size targets (Apple 44 pt / Google 48 dp: here 40+ px, or an invisible 44 px hit area where the look must not change), a floor of 10 px for the small
+  // capital labels, no iPhone auto-resize of text, a soft tap flash, and the notch / home-bar safe areas (the viewport is viewport-fit=cover, so the installed
+  // home-screen app draws edge to edge). The measuring tool is scripts/phone-check.js (+ the tap/text audit in scripts/phone-audit.js).
+  css.textContent += 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:rgba(90,160,255,.22);}' +
+    'body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);}' +
+    '@media (max-width: 760px){' +
+      'html body header{padding-top:max(12px,env(safe-area-inset-top)) !important;}' +
+      // a last stat card with no partner (3 or 5 cards in a 2-column grid) takes the whole line instead of leaving a hole
+      '.stats-row > .stat-card:last-child:nth-child(odd){grid-column:1 / -1;}' +
+      'html body header .nav-row .nav-pill{min-height:40px;display:inline-flex;align-items:center;}' +
+      'html body #userChip .hdr-logout{width:32px;height:32px;}' +
+      'html body #userChip .hdr-notify{min-height:34px;padding:0 13px;font-size:12px;}' +
+      'html body #userChip #btViewAs select:not(#x){min-height:34px !important;width:34px !important;}' +
+      'html body .btn.small:not(td .btn),html body .btn.secondary.small:not(td .btn){min-height:40px !important;}' +
+      'html body #userChip .btb{min-width:40px;min-height:40px;}' +
+      '.btn.small,.btn.secondary,.btn.sm,.seg-btn,.tab-btn,.phase-tab,.of-chip,.bt-icon-btn,.add-btn-sm,.oc-btn,.tdg-go,.tdo-c{min-height:40px;box-sizing:border-box;}' +
+      '.btn.small,.btn.secondary,.btn.sm,.of-chip,.oc-btn,.tdg-go{display:inline-flex;align-items:center;justify-content:center;}' +
+      '.bt-icon-btn{min-width:40px;}' +
+      'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select{min-height:40px;box-sizing:border-box;}' +
+      'a.name-link,a.tdo-c,.name-link{position:relative;}' +
+      'a.name-link::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px;}' +
+      '.oc-box .k,.oc-box .m,.oc-box .w,.oc-box .r,.oc-pill,.oc small,.oc em,#statusCards .oc.thin .oc-box .k,#statusCards .oc.thin .oc-box .m,#statusCards .oc.thin .oc-pill,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .k,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .m,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .r{font-size:10px !important;}' +
+      '.qb-group-label,.pkg-plant-sub,.sfx,.pfx,.quickbar label,.nego-date,.ag-tag,.prod-grid .mini span,.prod-grid2 .mini span,.totals-mini .t span,#fxRateStatus{font-size:10px !important;}' +
+    '}';
 
   // Phones: a wide table that isn't already inside a sideways-scrolling box gets one, so the table scrolls
   // sideways instead of stretching (and shifting) the whole page. Tables are drawn after data loads, so keep watching.
