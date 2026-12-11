@@ -3252,14 +3252,18 @@ function ocRibbonModel(o, journey, nameOf){
       else {
         const missing = [!sc && 'Sales Conf.', !pf && 'Proforma'].filter(Boolean), first = missing[0];
         add('Sales Conf.', sc ? 'd' : (first === 'Sales Conf.' && df.now ? 'e' : 'w'), df);
-        add('Proforma', pf ? (!missing.length && df.now && df.onClickRaw ? 'a' : 'd') : (first === 'Proforma' && df.now ? 'e' : 'w'), df);
+        add('Proforma', pf ? 'd' : (first === 'Proforma' && df.now ? 'e' : 'w'), df); // OWNER 2026-12-10 ("el muñeco no baja hasta no tener respuesta a cada email"): the proforma is DONE when it is here; sending the breakdown and waiting for Summar's OK belong to the Wire stage, so the traveller never goes back up
       }
     } else add(nameOf('Docs 2 Factoring'), st(df), df);
   }
   const pay = by('Pay Plant'), ps = by('Plant status');
   // OWNER 2026-12-10 ("no parches, todo el OS"): the plant's load status is a stage of its own, between Proforma and Wire, in the list as in the Workflow (it rode inside Wire before)
   if (ps) add('Status', st(ps), ps);
-  if (pay) add('Wire', st(pay), pay);
+  if (pay){
+    // Wire = breakdown to Summar -> Summar's OK -> the wire (P-3): while the breakdown is still to send (the plant's status is in) it is HIS turn there; after, it waits for Summar's answer
+    const breakdownToSend = !!(df && !df.done && df.now && df.onClickRaw && o && o.financing && o.financing.financing_method === 'summar');
+    add('Wire', breakdownToSend ? 'a' : st(pay), breakdownToSend ? df : pay);
+  }
   [['Send Release #', 'Release'], ['Confirm PU', 'Appt.'], ['Pick up', 'Pickup'], ['Sent to customs', 'Customs'], ['Invoice', 'Invoice']].forEach(([l, n]) => { const x = by(l); if (x) add(n, st(x), x); });
   // THE CURRENT STAGE OF AN ORDER — ONE RULE FOR EVERY SCREEN (owner 2026-12-09: "es todo el sistema… todas las órdenes… debe quedar igual"): the first stage that is not done; a stage that is N/A is passed, one that is waiting is not.
   // The list's ribbon and the Workflow's road both read it from here (the road gets it as data-stage on the spine); nobody works it out a second time.
