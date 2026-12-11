@@ -2310,15 +2310,13 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
   // owner 2026-11-23: "todo es financiado por Summar y no sale el paso 4" — every Summar order shows step 4, also the one paid before the step existed (it stays NOT done until he records it)
   // owner 2026-11-23 ("siguiente paso esperar que llegue la proforma para poder seguir con factoring"): the documents go to Summar only once the plant's proforma has arrived (filed by the mail reader or uploaded by hand)
   const hasProforma = (o.proforma_invoices || []).length > 0;
-  if (isSummarFinancedTimeline){
-    entries.push(miniEntry({ icon: '✉', label: 'Docs 2 Factoring', done: !!o.factoring_docs_sent_at, date: o.factoring_docs_sent_at, wait: !docBeforePaymentDone || !hasProforma, waitReason: !docBeforePaymentDone ? docBeforePaymentReason : "Waiting for the plant's proforma.", onClick: `sendFactoringDocsClick('${o.order_number}')` }));
-  }
-  // nothing after Docs 2 Factoring jumps ahead of it while it waits for the plant's proforma (owner 2026-11-23)
+  // OWNER 2026-12-11 (the order of the money steps, approved on the real Workflow): Orders -> Sales Confirmation / Proforma -> LOAD STATUS (P-4) -> SEND 2 FACTORING (P-3, only after the plant answered Load Status) -> WIRE (only with Summar's OK). Replaces G259 (breakdown first): it sent three breakdowns to Summar weeks before their days.
   const waitsForProforma = !!isSummarFinancedTimeline && !hasProforma && !o.factoring_docs_sent_at && !(o.plant_paid_at || o.summar_payment_sent_at);
-  // OWNER 2026-12-10 (new flow): on a Summar order the plant's load status is asked only AFTER Summar answered the breakdown; an order that already asked, or is paid, never goes back to waiting
-  const waitsForSummarOk = !!isSummarFinancedTimeline && !o.factoring_confirmed_at && !o.pickup_status_sent_at && !o.pickup_status_confirmed_at && !(o.plant_paid_at || o.summar_payment_sent_at);
   if (o.pickup_status_sent_at || o.pickup_status_confirmed_at || !(o.plant_paid_at || o.summar_payment_sent_at)){
-    entries.push(miniEntry({ icon: '✉', label: 'Plant status', done: !!o.pickup_status_confirmed_at, date: o.pickup_status_confirmed_at, wait: !docBeforePaymentDone || waitsForProforma || waitsForSummarOk, waitReason: waitsForProforma ? "Waiting for the plant's proforma." : waitsForSummarOk ? "Waiting for Summar's OK to the breakdown." : docBeforePaymentReason, onClick: o.pickup_status_sent_at ? `confirmPlantStatusClick('${o.order_number}')` : `askPlantStatusClick('${o.order_number}')` }));
+    entries.push(miniEntry({ icon: '✉', label: 'Plant status', done: !!o.pickup_status_confirmed_at, date: o.pickup_status_confirmed_at, wait: !docBeforePaymentDone || waitsForProforma, waitReason: waitsForProforma ? "Waiting for the plant's proforma." : docBeforePaymentReason, onClick: o.pickup_status_sent_at ? `confirmPlantStatusClick('${o.order_number}')` : `askPlantStatusClick('${o.order_number}')` }));
+  }
+  if (isSummarFinancedTimeline){
+    entries.push(miniEntry({ icon: '✉', label: 'Docs 2 Factoring', done: !!o.factoring_docs_sent_at, date: o.factoring_docs_sent_at, wait: !docBeforePaymentDone || !hasProforma || !(o.pickup_status_confirmed_at || o.plant_paid_at || o.summar_payment_sent_at || o.factoring_docs_sent_at), waitReason: !docBeforePaymentDone ? docBeforePaymentReason : !hasProforma ? "Waiting for the plant's proforma." : "Waiting for the plant's load status.", onClick: `sendFactoringDocsClick('${o.order_number}')` }));
   }
   // Owner 2026-11-23: when Summar's reply saying the breakdown is correct is read, the wire is due — Pay 2 Factoring blinks (the same urgent blink as Release #) until the payment to Summar is recorded.
   const wireNow = !!(isSummarFinancedTimeline && o.factoring_confirmed_at && !o.summar_payment_sent_at && !o.plant_paid_at && docBeforePaymentDone && plantStatusAllowsPayment(o));
@@ -2668,7 +2666,7 @@ function computeAttentionItems(){
       }
     }
     // Owner 2026-11-19: three days before pick-up, ask the plant for the status of the load (same day-count as shipment-alerts-poll); the email opens for HIS approval.
-    if (stage === 'pending_pickup' && o.pickup_date && !o.pickup_status_sent_at && !plantStatusAllowsPayment(o) && !(o.financing && o.financing.financing_method === 'summar' && !o.factoring_confirmed_at)){ // on a Summar order the plant is asked only after Summar answered the breakdown (owner 2026-12-10)
+    if (stage === 'pending_pickup' && o.pickup_date && !o.pickup_status_sent_at && !plantStatusAllowsPayment(o)){
       if (BTLoadTimeline.isDue(o.pickup_date, ocPlantDelivers(o), 'loadStatus', today)){ // the days of the whole OS live in js/load-timeline.js (owner 2026-12-10)
         items.push({ orderNumber: label, order_number: o.order_number, text: `Ask the plant for the load status — ${productName}`,
           btn: `<button class="wa-btn" onclick="askPlantStatusClick('${o.order_number}')">Ask Plant Status</button> <button class="wa-btn outline" onclick="confirmPlantStatusSentClick('${o.order_number}')">Did You Send It?</button>` });
@@ -2682,7 +2680,7 @@ function computeAttentionItems(){
       }
     }
     // Owner 2026-11-21: the plant's proforma arrived on a Summar order whose documents have not gone to Summar -> one e-mail to Summar with the PO, the SO, the client's confirmation and the proforma, now (nothing else waits for it).
-    if (stage === 'pending_pickup' && o.financing && o.financing.financing_method === 'summar' && !o.factoring_docs_sent_at && !o.summar_payment_sent_at && !o.plant_paid_at && (o.proforma_invoices || []).length){
+    if (stage === 'pending_pickup' && o.financing && o.financing.financing_method === 'summar' && !o.factoring_docs_sent_at && !o.summar_payment_sent_at && !o.plant_paid_at && (o.proforma_invoices || []).length && o.pickup_status_confirmed_at){
       items.push({ orderNumber: label, order_number: o.order_number, text: `The plant's proforma arrived — send the documents to Summar — ${productName}`,
         btn: `<button class="wa-btn" onclick="sendFactoringDocsClick('${o.order_number}')">Docs 2 Factoring</button>` });
     }
@@ -3250,16 +3248,14 @@ function ocRibbonModel(o, journey, nameOf){
   if (df){
     if (o && o.financing && o.financing.financing_method === 'summar'){
       const sc = ((o.received_documents || []).some(d => d.kind === 'sales_confirmation')), pf = (o.proforma_invoices || []).length > 0;
-      // OWNER 2026-12-10 (one cube, and "el muñeco no baja hasta no tener respuesta a cada email"): ONE stage for both documents; it is done only when Summar answered the breakdown (the OK is read by the mail reader)
-      const answered = !!(o.factoring_confirmed_at || o.summar_payment_sent_at || o.plant_paid_at);
-      if (df.done) add('SC / PF', answered ? 'd' : 'e', df);
-      else if (!(sc && pf)) add('SC / PF', df.now ? 'e' : 'w', df);
-      else add('SC / PF', df.now && df.onClickRaw ? 'a' : 'w', df);
+      // OWNER 2026-12-11 (the order of the money steps): ONE stage for the two documents (done when both are on the order); then Load Status, then Send 2 Factoring (its own stage), then Wire
+      add('SC / PF', (sc && pf) || df.done ? 'd' : 'e', df);
     } else add(nameOf('Docs 2 Factoring'), st(df), df);
   }
   const pay = by('Pay Plant'), ps = by('Plant status');
-  // OWNER 2026-12-10 ("no parches, todo el OS"): the plant's load status is a stage of its own, between Proforma and Wire, in the list as in the Workflow (it rode inside Wire before)
+  // OWNER 2026-12-10 ("no parches, todo el OS"): the plant's load status is a stage of its own, in the list as in the Workflow
   if (ps) add('Status', st(ps), ps);
+  if (df && o && o.financing && o.financing.financing_method === 'summar') add('Factoring', st(df), df); // Send 2 Factoring: after Load Status, before Wire (owner 2026-12-11)
   if (pay) add('Wire', st(pay), pay);
   [['Send Release #', 'Release'], ['Confirm PU', 'Appt.'], ['Pick up', 'Pickup'], ['Sent to customs', 'Customs'], ['Invoice', 'Invoice']].forEach(([l, n]) => { const x = by(l); if (x) add(n, st(x), x); });
   // THE CURRENT STAGE OF AN ORDER — ONE RULE FOR EVERY SCREEN (owner 2026-12-09: "es todo el sistema… todas las órdenes… debe quedar igual"): the first stage that is not done; a stage that is N/A is passed, one that is waiting is not.
@@ -3269,7 +3265,7 @@ function ocRibbonModel(o, journey, nameOf){
   segs.forEach((g, i) => { if (cur >= 0 && i > cur && (g.state === 'a' || g.state === 'e')){ g.state = 'w'; g.tip = tipOf(g.name, 'w', null); } });
   const nx = (journey || []).find(x => x.now);
   const next = nx ? (nx.onClickRaw ? { kind: 'act', text: nx.actionTitle || nameOf(nx.label) } : { kind: 'ev', text: nx.info || 'waiting' }) : null;
-  const FULL = { 'SC / PF': 'Sales Confirmation / Proforma', 'Appt.': 'Appointment', 'Status': 'Load Status' }; // the status of the order IS the stage it is in (owner 2026-11-28: "los status de las órdenes… waiting pickup no va con wire")
+  const FULL = { 'SC / PF': 'Sales Confirmation / Proforma', 'Appt.': 'Appointment', 'Status': 'Load Status', 'Factoring': 'Send 2 Factoring' }; // the status of the order IS the stage it is in (owner 2026-11-28: "los status de las órdenes… waiting pickup no va con wire")
   const stage = cur < 0 ? null : { name: FULL[segs[cur].name] || segs[cur].name, state: segs[cur].state };
   return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next, stage };
 }
@@ -3282,7 +3278,7 @@ function ocRibbonHtml(m){
   if (!m || m.segs.length < 2) return '';
   const left = m.segs.some(g => g.name === 'Pickup' && g.state === 'd'); // picked up: only then is there a truck, before that a person walks (owner 2026-12-04)
   const trk = `<div class="oc-rt ${m.allDone ? 'ok' : left ? '' : 'walk'}">${m.allDone ? OC_ICO.check : left ? OC_ICO.truck : OC_WALKER}</div>`;
-  const SLOTS = ['Orders', 'SC / PF', 'Status', 'Wire', 'Release', 'Appt.', 'Pickup', 'Customs', 'Invoice'];
+  const SLOTS = ['Orders', 'SC / PF', 'Status', 'Factoring', 'Wire', 'Release', 'Appt.', 'Pickup', 'Customs', 'Invoice'];
   const unknown = m.segs.filter(g => SLOTS.indexOf(g.name) < 0);
   const slots = unknown.length > 1 ? null : m.segs.map(g => { const i = SLOTS.indexOf(g.name); return i >= 0 ? `grid-column:${i + 1}` : 'grid-column:2'; }); // an order whose stages are not the known ones keeps the plain line
   // a stage this order does not have (Release when the plant delivers) is drawn as a dashed "N/A" mark in its slot, so the line reads as skipped, not as a hole (owner 2026-12-09: "este hueco… quedó mal")
@@ -3577,6 +3573,7 @@ function renderJourney(o, attentionOrderNumbers){
   })();
   const customsCubeHtml = `${cuReadLine}<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cuStack(cuDocs)}${cuDocs.length ? '<span style="align-self:center;opacity:.45;">|</span>' : ''}${waBtn('Send to Customs', `shareCustoms('${o.order_number}')`, typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)}</div>`; // ONE eye for every document (what we send, then what the agency sent back): standing on it opens the others under the row (owner 2026-11-27: "customs tiene varios ojos, no tiene unfold de una a varios"); the e-mail button on the other side, the e-mail button on the other, like the Pickup cube (owner 2026-11-27)
   const own = { PO: rows.po, SO: rows.so, FO: rows.fo, Invoice: rows.invoiceCube === undefined ? rows.invoice : rows.invoiceCube, Signature: rows.signature, 'Pick up': pickupCubeHtml, 'Confirm PU': puCaptureHtml + (pc ? '' : rows.date), 'Sent to customs': customsCubeHtml, 'Docs 2 Factoring': rows.salesConfirmation, 'Send Release #': (rows.plantOrder || '') + (rows.appointment || '') };
+  own['Docs 2 Factoring'] = `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;">${waBtn('Send 2 Factoring', `sendFactoringDocsClick('${o.order_number}')`, typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)}</div>`; // Send 2 Factoring: its own cube, the same green e-mail button as Load Status (owner 2026-12-11)
   own['Plant status'] = `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;">${waBtn('Ask the plant', `askPlantStatusClick('${o.order_number}')`, typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)}</div>`; // the same green e-mail button as the Pickup cube's Plant one (owner 2026-12-10: same design)
   const opened = journeyOpen.get(o.order_number) || new Set();
   const R = 66, C = 2 * Math.PI * R;
@@ -3601,14 +3598,14 @@ function renderJourney(o, attentionOrderNumbers){
     let releaseBesideWire = false;
     idxs.forEach(i => {
       let x = steps[i];
-      if (x.label === 'Docs 2 Factoring' && o.financing && o.financing.financing_method === 'summar'){ const f = factoringHzHtml(o, rows, isPhaseOpen, true); flow += f.cards + f.note; flowBar = f.bar; return; } // the four documents as cards side by side, the same as the Orders row (owner 2026-11-23)
+      if (ph.name === 'Prepayment' && i === idxs[0] && o.financing && o.financing.financing_method === 'summar'){ const f = factoringHzHtml(o, rows, isPhaseOpen, true); flow += f.cards + f.note; flowBar = f.bar; } // the documents as cards side by side, the same as the Orders row (owner 2026-11-23); drawn once, before the first money step. Send 2 Factoring is its own cube after Load Status (owner 2026-12-11)
       if (x.label === 'Pay Plant' && o.financing && o.financing.financing_method === 'summar'){
         const rel = idxs.map(k => steps[k]).find(z => z.label === 'Send Release #' && !z.na); // the Release cubes sit on the same row, beside Wire Factoring (owner 2026-11-24)
         if (rel){ releaseBesideWire = true; flow += payHzHtml(o, isPhaseOpen, releaseHzHtml(o, rel, isPhaseOpen, true, 1), true); } else flow += payHzHtml(o, isPhaseOpen, '', true);
         return;
       } // Pay 2 Factoring as the same four cards (owner 2026-11-23: "quita lo que hay ahí hoy y hazlo")
       if (x.label === 'Send Release #' && !x.na){ if (!releaseBesideWire) flow += releaseHzHtml(o, x, isPhaseOpen, true); return; } // Release 2 Carrier as the same card, the same size, the same pill button as Wire Factoring (owner 2026-11-24: "cuadros iguales")
-      const cube = hz4 || (x.na && x.label === 'Send Release #') || x.label === 'Plant status'; // a load with no carrier of ours: Release is N/A, drawn as the same cube in the same grid (owner 2026-11-24: "mejor NA")
+      const cube = hz4 || (x.na && x.label === 'Send Release #') || x.label === 'Plant status' || (x.label === 'Docs 2 Factoring' && o.financing && o.financing.financing_method === 'summar'); // a load with no carrier of ours: Release is N/A, drawn as the same cube in the same grid (owner 2026-11-24: "mejor NA")
       if (cube && x.label === 'Signature') return; // no cube for it (owner 2026-11-28: a signed order leaves Workflow for Pay & Receive, so the cube was never seen filled): the customer signs by his link; "signed another way" is a button of the Invoice cube
       // ONE CUBE FOR PO, SO AND FO (owner 2026-11-28: "no hay razon para 3 cubos… un solo cubo con ojos · si la orden no tiene FO solo quedan dos ojos"): the three steps stay what they are (same order, same ring count, same Next button, same send paths); only the drawing is one cube, with one eye per document that exists. Each eye opens the same preview-and-send screen the old cubes opened (Download / Email / WhatsApp / Resend live inside it).
       let docsEyes = '';
@@ -3819,7 +3816,7 @@ async function ordCancelDo(n){
 const ORD_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 function ordRowWho(o, name){
   if (/^(Proforma|Release|Appointment|Load Status)/.test(name)) return o.plant_name || '—'; // Load Status is asked of the plant (owner 2026-12-10)
-  if (/^Wire/.test(name)) return o.financing && o.financing.financing_method === 'summar' ? 'Summar' : (o.plant_name || '—');
+  if (/^(Wire|Send 2 Factoring)/.test(name)) return o.financing && o.financing.financing_method === 'summar' ? 'Summar' : (o.plant_name || '—');
   if (/^(Pickup|Pick up)/.test(name)) return o.carrier_name || o.plant_name || '—';
   if (/customs|docs/i.test(name)) return (typeof orderCustomsName === 'object' && orderCustomsName[o.order_number]) || 'Customs';
   return o.customer_name || '—';
@@ -3838,8 +3835,8 @@ function ordAnswerBox(o, name){
     if (o.pickup_status_sent_at) return { label: 'SENT', iso: o.pickup_status_sent_at, cls: 'amber' };
     return null;
   }
-  // Sales Confirmation / Proforma on a Summar order: SENT (the breakdown went, waiting for Summar) -> OK (Summar answered)
-  if (/^Sales Confirmation/.test(name) && o.financing && o.financing.financing_method === 'summar'){
+  // Send 2 Factoring on a Summar order: SENT (the breakdown went, waiting for Summar) -> OK (Summar answered)
+  if (/^Send 2 Factoring/.test(name) && o.financing && o.financing.financing_method === 'summar'){
     if (o.factoring_confirmed_at) return { label: 'OK', iso: o.factoring_confirmed_at, cls: 'green' };
     if (o.factoring_docs_sent_at) return { label: 'SENT', iso: o.factoring_docs_sent_at, cls: 'amber' };
   }
@@ -3853,7 +3850,7 @@ function ordDressRows(o){
     const done = row.classList.contains('done'), next = row.classList.contains('wf-cur') && !done, chip = head.querySelector('.oj-chip');
     const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
     // OWNER 2026-12-10 ("debería decir enviado esperando respuesta" · "no texto"): once the e-mail went, the box says SENT with that day; once answered, DONE / OK with that day (ordAnswerBox)
-    const ans = !done || /^(Load Status|Sales Confirmation)/.test(name) ? ordAnswerBox(o, name) : null;
+    const ans = !done || /^(Load Status|Send 2 Factoring)/.test(name) ? ordAnswerBox(o, name) : null;
     const label = ans ? ans.label : (chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '');
     if (ans) ymd = BTLoadTimeline.ymdOfDay(new Date(ans.iso));
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
@@ -4374,6 +4371,7 @@ function sendFactoringDocsClick(orderNumber){
   if (!o) return;
   if (!(o.financing && o.financing.financing_method === 'summar')){ btAlert(`${orderNumber} is not financed with Summar.`); return; }
   if (!o.factoring_docs_sent_at && !(o.proforma_invoices || []).length){ btAlert("Waiting for the plant's proforma: the documents go to Summar once it arrives (the mail reader files it by itself, or upload it from the order folder)."); return; } // owner 2026-11-23
+  if (!(o.pickup_status_confirmed_at || o.plant_paid_at || o.summar_payment_sent_at || o.factoring_docs_sent_at)){ btAlert("Waiting for the plant's load status: ask the plant (Load Status step) and record its confirmation first; then the breakdown goes to Summar."); return; } // owner 2026-12-10, back 2026-12-11
   factoringDocsOrderNumber = orderNumber;
   // what is already on the order (given by the owner, with who it came from) goes in by itself; more can be added
   factoringDocsFiles = (o.received_documents || []).filter(d => d.kind === 'sales_confirmation').map(d => ({ name: d.file_name, type: 'application/pdf', stored: true, url: d.storage_url }));
@@ -4548,11 +4546,11 @@ function factoringHzHtml(o, rows, open, cardsOnly){
     // OWNER 2026-12-10 ("en una sola ficha Sales Confirmation / Proforma"): ONE cube with both documents (one eye each, or its upload), the day of the later one, and the green Send 2 Factoring e-mail (the other e-mails to any address stand inside it)
     const both = sc.length && pf.length, later = [sc[0], pf[0]].filter(Boolean).map(d => d.created_at).sort().pop();
     const anyBtn = (sc.length || pf.length) ? mailBtn('docs') : '';
-    const docsMail = isBtn ? `<span class="eye-stack">${facBtn}<span class="eye-more">${anyBtn}</span></span>` : anyBtn;
+    const docsMail = anyBtn; // OWNER 2026-12-11: Send 2 Factoring is NOT inside this cube any more, it has its own cube after Load Status; here only the e-mail to any address
     // each eye says what it is when you stand on it (owner 2026-12-10: "si me paro en el ojo no me dice que es")
     const eyeDoc = (d, name) => `<a class="btn secondary eye-tip" style="padding:6px 10px;" href="${esc(d.storage_url)}" target="_blank" rel="noopener" data-tip="${esc(name + '\nFiled ' + day(d.created_at))}" aria-label="${esc(name)}" onclick="event.stopPropagation()">${PREVIEW_ICON}</a>`;
     const docsCube = card('Sales Confirmation / Proforma', !!both, both ? day(later) : '', row('', (sc.length ? eyeDoc(sc[0], 'Sales Confirmation') : up('sales_confirmation')) + (pf.length ? eyeDoc(pf[0], 'Proforma') : up('proforma')), docsMail));
-    const four = ordersCube + docsCube; return { cards: four, bar: '', note: isBtn ? '' : `<section class="fd-send${open ? '' : ' pc'}">${send}</section>` }; } // the same four cards, handed back to be part of the one grid of cubes
+    const four = ordersCube + docsCube; return { cards: four, bar: '', note: '' }; } // the same four cards, handed back to be part of the one grid of cubes
   return `<div class="fd-wrap"><div class="oj-hz hz4 hz4-top${open ? ' open' : ''}">`
     + card('Purchase Order', true, day(o.po_sent_at), row(`<a href="#" class="doc-row-link" onclick="event.stopPropagation();openDocPreview('PO','${on}');return false;">Purchase Order</a>`, eyePrev('PO'), ''), `sendDocToAnyEmail('PO','${on}')`)
     + card('Sales Order', true, day(o.so_sent_at), row(`<a href="#" class="doc-row-link" onclick="event.stopPropagation();openDocPreview('SO','${on}');return false;">Sales Order</a>`, eyePrev('SO'), ''), `sendDocToAnyEmail('SO','${on}')`)
