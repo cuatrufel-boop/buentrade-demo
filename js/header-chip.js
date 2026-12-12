@@ -940,6 +940,7 @@ window.btFetch = async function(url, opts){
     'html body #orderDetailBox#orderDetailBox .oj-step:not(.wf-cur) .oj-jc.prd-tidy.prd-tidy{border-color:' + LINE + ' !important;}' +
     'html body #orderDetailBox#orderDetailBox .oj-step.wf-cur .oj-jc.prd-tidy.prd-tidy{border-color:#e8b54c !important;}' +
     'html body .tdk .oc{background:#131519 !important;}' +
+    'html body .tt-overlay-head{background:#0b0c0f !important;border-bottom:1px solid rgba(232,181,76,.35) !important;}' +
     // the Trading Tool's top band and its box headings on the same ground
     'html body #qbBar,html body .quickbar{background:#0b0c0f !important;}html body .card-head{background:#1a1d23 !important;}';
   document.head.appendChild(st);

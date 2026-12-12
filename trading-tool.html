@@ -3746,5 +3746,79 @@ async function negoSaveDefinitive(overrideCreditCheck, confirmedDeliveryDate, ca
 <script src="js/qt-view.js"></script>
 <script src="js/quote-pesos.js"></script>
 <script src="js/qt-currency.js"></script>
+<!-- THE QT ON THE PHONE (owner 2026-12-12: "muy mal hechos los qts en mobil… el boton flotando arriba se corta. el trader tiene que poder meter costo selling price flete y docs facilmente. deben salir cards faciles limpias").
+     Order only and looks: price first, then freight and docs, then the profit, then the button; terms and factoring at the end. No field, formula or value is touched. -->
+<style id="qt-phone-clean">
+@media (max-width:760px){
+  html{overflow-x:hidden;}
+  html,html body{background:#0b0c0f !important;background-image:none !important;}
+  html body{padding-bottom:16px !important;}
+  html body .wrap{padding:8px 0 !important;}
+  html body .grid{display:flex !important;flex-direction:column !important;gap:12px !important;padding:0 10px !important;margin:0 !important;}
+  html body .grid > *{order:9;margin:0 !important;width:100% !important;box-sizing:border-box;}
+  html body .grid > #productsCard{order:1;}
+  html body .grid > #directCostsCard{order:2;}
+  html body .grid > #profitCard{order:3;}
+  html body .grid > #qtAct{order:4;}
+  html body .grid > #negoCard{order:5;}
+  html body .grid .card{background:#131519 !important;background-image:none !important;border:1px solid rgba(255,255,255,.09) !important;border-radius:16px !important;box-shadow:none !important;overflow:hidden;}
+  html body .grid .card-head{background:transparent !important;border-bottom:1px solid rgba(255,255,255,.08) !important;padding:12px 14px !important;}
+  html body .grid .card-head h2{font-size:12px !important;letter-spacing:.14em !important;text-transform:uppercase;color:#e8b54c !important;}
+  html body .grid .card-body{padding:12px 14px !important;}
+  /* the price: purchase and selling big, side by side; the weight under them */
+  html body #productsCard .prod-item{border:0 !important;padding:0 !important;background:none !important;}
+  html body #productsCard .prod-grid.prod-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;}
+  html body #productsCard .prod-grid > .mini:first-child{order:3;grid-column:1 / -1;flex-direction:row;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  html body #productsCard .prod-grid > .mini:first-child .inputwrap{width:55%;}
+  html body #productsCard .prod-grid .mini > span{font-size:11px !important;color:#aab0bc !important;letter-spacing:.06em;}
+  html body #productsCard .prod-grid .mini:not(:first-child) input{font-size:24px !important;height:56px !important;font-weight:700;text-align:center;}
+  html body .grid .inputwrap{background:#1b1e24 !important;border-color:rgba(255,255,255,.14) !important;border-radius:12px !important;align-items:center !important;}
+  html body .grid .inputwrap input{background:transparent !important;min-height:46px;}
+  html body .grid .inputwrap .pfx{align-self:center !important;background:transparent !important;border:0 !important;}
+  html body .grid .inputwrap:focus-within{border-color:#e8b54c !important;}
+  /* freight and docs: label on the left, box on the right, one per line */
+  html body #directCostsCard .field{display:flex !important;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px !important;}
+  html body #directCostsCard .field > label{flex:1 1 auto;min-width:0;font-size:13px !important;color:#dfe3ea !important;}
+  html body #directCostsCard .field > .inputwrap{flex:0 0 52%;}
+  html body #directCostsCard .field input{font-size:18px !important;font-weight:700;}
+  html body #directCostsCard .section-label{font-size:10px !important;letter-spacing:.12em;color:#8b909b !important;}
+  /* the result: the profit large, every other figure one line, name left and number right */
+  html body #profitCard .totals-mini{display:block !important;}
+  html body #profitCard .totals-mini .t{display:flex !important;flex-direction:row !important;justify-content:space-between !important;align-items:center !important;min-height:40px !important;padding:0 2px !important;background:none !important;border:0 !important;border-bottom:1px solid rgba(255,255,255,.07) !important;border-radius:0 !important;box-shadow:none !important;width:100% !important;}
+  html body #profitCard .totals-mini .t span{font-size:13px !important;color:#aab0bc !important;text-transform:none !important;}
+  html body #profitCard .totals-mini .t b{font-size:15px !important;}
+  /* the button: in its place, solid, never over the figures */
+  html body #qtAct{display:flex;flex-direction:column;gap:10px;}
+  html body #qtAct #qbConfirmPriceBtn,html body #qtAct #negoCreateOrderBtn{position:static !important;width:100% !important;height:56px !important;font-size:17px !important;font-weight:700 !important;border-radius:16px !important;background:#1f9d5e !important;border:0 !important;color:#fff !important;justify-content:center !important;}
+  /* the terms, at the end: everything on the screen, nothing cut */
+  html body .quickbar{margin:12px 10px 0 !important;width:auto !important;background:#131519 !important;background-image:none !important;border:1px solid rgba(255,255,255,.09) !important;border-radius:16px !important;box-shadow:none !important;overflow:hidden !important;}
+  html body .quickbar::after{display:none !important;}
+  html body .quickbar #qbBar#qbBar{display:flex !important;flex-direction:column !important;align-items:stretch !important;overflow:visible !important;width:100% !important;padding:10px !important;gap:10px !important;box-sizing:border-box;}
+  html body .quickbar #qbBar .qb-group-label{justify-content:center;}
+  html body .quickbar .qb-group{width:100% !important;box-sizing:border-box;}
+  /* the factoring card reads like the others */
+  html body #summarCard#summarCard{margin:12px 10px 0 !important;background:#131519 !important;border:1px solid rgba(255,255,255,.09) !important;border-radius:16px !important;box-shadow:none !important;overflow:hidden;}
+  html body #summarCard .card-head{background:transparent !important;border-bottom:1px solid rgba(255,255,255,.08) !important;}
+  html body #summarCard .card-head h2{font-size:12px !important;letter-spacing:.14em;text-transform:uppercase;color:#e8b54c !important;}
+  html body #summarCard .t{display:flex !important;flex-direction:row !important;justify-content:space-between !important;align-items:center !important;min-height:40px !important;margin:0 !important;background:none !important;border:0 !important;border-bottom:1px solid rgba(255,255,255,.07) !important;border-radius:0 !important;box-shadow:none !important;}
+  html body .grid .inputwrap .pfx{display:flex !important;align-items:center !important;align-self:stretch !important;padding-top:0 !important;padding-bottom:0 !important;}
+  html body #productsBody > div{border:0 !important;padding:0 !important;background:none !important;box-shadow:none !important;}
+  html body .quickbar .qb-group-row{flex-wrap:wrap !important;}
+  html body .quickbar .qb-item{flex:1 1 120px !important;min-width:0 !important;}
+}
+</style>
+<script>
+(function(){
+  if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+  var arrange = function(){
+    var grid = document.querySelector('.grid'), wrap = document.querySelector('.wrap'), bar = document.querySelector('.quickbar');
+    if (!grid || document.getElementById('qtAct')) return;
+    var act = document.createElement('div'); act.id = 'qtAct'; grid.appendChild(act);
+    ['qbConfirmPriceBtn', 'negoCreateOrderBtn'].forEach(function(id){ var b = document.getElementById(id); if (b) act.appendChild(b); });
+    if (bar && wrap) wrap.appendChild(bar); // the terms move under the cards, with everything they hold
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrange); else arrange();
+})();
+</script>
 </body>
 </html>
