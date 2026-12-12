@@ -418,6 +418,15 @@
       'html body #orderDetailBox{overflow-x:hidden !important;}' +
       // EVERY CARD OF A LIST HAS THE SAME HEIGHT (owner 2026-12-12: "texto por fuera, texto desordenado, cards de distintos tamanos"): the name and each line of facts are one line, cut with an ellipsis instead of spilling or wrapping, so the cards of a list are the same size.
       'html body .oc-meta h3,html body .oc-meta .sub,html body .oc-meta .loc,html body .oc-meta .info,html body .oc-meta .nm,html body .oc-meta .on{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;min-width:0;}' +
+      // SAME HEIGHT PER LIST (owner 2026-12-12: "mismos tamanos"): the cards of a list reserve the height of the tallest one, so a short card is not smaller than its neighbours.
+      'html body .customer-item > .oc{min-height:180px;}html body .plant-item > .oc{min-height:236px;}html body .product-item > .oc{min-height:214px;}html body #offerRows > .oc{min-height:200px;}' +
+      'html body .oc-meta h3{display:block !important;}html body .oc-meta h3 .name-link,html body .oc-meta h3 .nm{display:inline !important;}' +
+      'html body .oc-meta .info > *,html body .oc-meta .loc span,html body .oc-meta .adu{display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;min-width:0;}' +
+      'html body .tdk .oc-meta h3{white-space:normal !important;max-height:2.55em;overflow:hidden !important;line-height:1.25 !important;text-overflow:clip !important;}' +
+      'html body .tdk .oc-meta .sub{white-space:normal !important;max-height:2.6em;overflow:hidden !important;text-overflow:clip !important;}' +
+      'html body .tdk .oc.tdk-card.thin{min-height:170px;}html body .tdk .oc.tdk-card.thin .who{flex-wrap:nowrap !important;overflow:hidden !important;}' +
+      'html body .tdl{min-height:176px;}' +
+      'html body .tdo-cs{max-width:100% !important;min-width:0 !important;flex-wrap:wrap !important;box-sizing:border-box;}' +
       'html body .oc-meta .loc{display:block !important;}' +
       'html body .oc-meta .loc > *{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;display:block;max-width:100%;}' +
       // THE TOOLBAR OF EVERY LIST IS THE SAME (owner 2026-12-12: "texto fuera de imagenes, errores"): the search text sits in the middle of its field (it was cut at the bottom edge), the segmented control is a full-width line with buttons as tall as it, and the filters stack one per line with search and its toggle together.
@@ -432,11 +441,11 @@
       'html body .bt-toolbar > .bt-range{width:100% !important;box-sizing:border-box !important;}' +
       'html body #offerRows .oc.of .acts:empty,html body #offerRows .oc.of .oc-meta:empty{display:none !important;}' +
       // THE LIST CARDS OF CLIENTS, PLANTS, PRODUCTS AND LOGISTICS FOLLOW THE SAME THREE SLOTS AS OFFERS AND QUOTES (owner 2026-12-11): box · logo · box on the first line, then the name and the facts, then the buttons.
-      '@media (max-width:900px){html body .oc:not(.thin){grid-template-columns:92px minmax(0,1fr) 92px !important;grid-template-areas:"pu lg del" "meta meta meta" "btns btns btns" !important;gap:10px !important;padding:12px !important;align-items:center !important;}' +
-      'html body .oc:not(.thin) > .oc-tk.p{grid-area:pu !important;}html body .oc:not(.thin) > .oc-tk.d{grid-area:del !important;}' +
-      'html body .oc:not(.thin) > .logo,html body .oc:not(.thin) > .lg{grid-area:lg !important;justify-self:stretch !important;width:100% !important;max-width:100% !important;min-width:0 !important;}' +
-      'html body .oc:not(.thin) > .oc-meta{grid-area:meta !important;}html body .oc:not(.thin) > .btns{grid-area:btns !important;}' +
-      'html body .oc:not(.thin) .oc-box{width:92px !important;}}' +
+      '@media (max-width:900px){html body .oc:not(.thin):not(.loc){grid-template-columns:92px minmax(0,1fr) 92px !important;grid-template-areas:"pu lg del" "meta meta meta" "btns btns btns" !important;gap:10px !important;padding:12px !important;align-items:center !important;}' +
+      'html body .oc:not(.thin):not(.loc) > .oc-tk.p{grid-area:pu !important;}html body .oc:not(.thin):not(.loc) > .oc-tk.d{grid-area:del !important;}' +
+      'html body .oc:not(.thin):not(.loc) > .logo,html body .oc:not(.thin):not(.loc) > .lg{grid-area:lg !important;justify-self:stretch !important;width:100% !important;max-width:100% !important;min-width:0 !important;}' +
+      'html body .oc:not(.thin):not(.loc) > .oc-meta{grid-area:meta !important;}html body .oc:not(.thin):not(.loc) > .btns{grid-area:btns !important;}' +
+      'html body .oc:not(.thin):not(.loc) .oc-box{width:92px !important;}}' +
       '.bt-pin{position:sticky !important;top:52px;z-index:240;padding:8px 0 8px !important;margin-top:0 !important;margin-bottom:8px !important;background:linear-gradient(rgba(6,20,43,.97),rgba(6,20,43,.9));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}' +
       '.bt-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0 10px;margin:0;}' +
       '.bt-chips::-webkit-scrollbar{display:none;}' +
@@ -472,7 +481,7 @@
       [].slice.call(document.querySelectorAll('div,p,td,span')).forEach(function(e){
         if (e.children.length || inWin(e)) return;
         var t = (e.textContent || '').trim();
-        if (/^loading[\s.…]*$/i.test(t) && vis(e)) e.classList.add('bt-skel'); else if (e.classList.contains('bt-skel') && !/^loading/i.test(t)) e.classList.remove('bt-skel');
+        if ((/^loading[\s.…]*$/i.test(t) || (e.classList.contains('empty') && /^loading[^]{0,40}…$/i.test(t))) && vis(e)) e.classList.add('bt-skel'); else if (e.classList.contains('bt-skel') && !/^loading/i.test(t)) e.classList.remove('bt-skel');
       });
     };
     var run = function(){ try { pinSearch(); chipify(); skel(); } catch (e) {} };
@@ -498,7 +507,7 @@
     var st = document.createElement('style');
     st.textContent = '.bt-x{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(90,170,255,.75);background:rgba(10,37,71,.92);color:#fff;font:600 20px/1 Inter,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}';
     document.head.appendChild(st);
-    var SKIP = /^(btTabBar|btMoreSheet|authGate)$/;
+    var SKIP = /^(btTabBar|btMoreSheet|authGate|btBoot)$/;
     var isWin = function(el){
       if (!el || el.nodeType !== 1 || SKIP.test(el.id) || el.classList.contains('bt-x')) return false;
       var cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return false;
@@ -674,4 +683,53 @@ window.btFetch = async function(url, opts){
     } catch (err) { /* the tile stays as it was */ } };
     probe.src = img.src + (img.src.indexOf('?') >= 0 ? '&' : '?') + 'probe=1';
   }, true);
+})();
+
+// LOADING LIKE AN APP (owner 2026-12-12: "aplicale las mejores practicas de carga de pantallas") — phone only, once for every screen:
+// while the sign-in answers there is a spinner instead of an empty page (after 10 s, a reload button), and a thin bar on top moves while data is on its way. No words, no cached prices.
+(function(){
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !window.matchMedia || !matchMedia('(max-width: 760px)').matches || window.self !== window.top || /(?:^|[?&])embed=1/.test(location.search)) return;
+  var st = document.createElement('style');
+  st.textContent =
+    '#btBar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:10001;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent,#5AAAFF,transparent) 0 0 / 50% 100% no-repeat;}' +
+    '#btBar.on{opacity:1;animation:btBarRun 1s linear infinite;}' +
+    '@keyframes btBarRun{from{background-position:-100% 0}to{background-position:200% 0}}' +
+    '#btBoot{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#0B2545;}' +
+    '#btBoot i{width:38px;height:38px;border-radius:50%;border:3px solid rgba(90,170,255,.25);border-top-color:#5AAAFF;animation:btBootSpin .8s linear infinite;}' +
+    '#btBoot button{width:56px;height:56px;border-radius:50%;border:1px solid #5AAAFF;background:#103a73;color:#fff;font-size:26px;cursor:pointer;}' +
+    '#btBoot button[hidden]{display:none;}' +
+    '@keyframes btBootSpin{to{transform:rotate(360deg)}}' +
+    '@media (prefers-reduced-motion: reduce){#btBar.on,#btBoot i{animation-duration:3s;}}';
+  (document.head || document.documentElement).appendChild(st);
+
+  var open = 0, bar = null, show = null, giveUp = null;
+  var paint = function(){
+    if (!bar && document.body) { bar = document.createElement('div'); bar.id = 'btBar'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); }
+    if (!bar) return;
+    clearTimeout(show); clearTimeout(giveUp);
+    if (open > 0) { show = setTimeout(function(){ bar.classList.add('on'); }, 150); giveUp = setTimeout(function(){ bar.classList.remove('on'); }, 20000); }
+    else bar.classList.remove('on');
+  };
+  var real = window.btFetch;
+  if (real) window.btFetch = function(url, opts){
+    var background = false; // the Messaging drafts the AI writes behind the screen take up to a minute each: nobody is waiting for them
+    try { background = JSON.parse((opts && opts.body) || '{}').action === 'compose'; } catch (e) {}
+    var p = real(url, opts);
+    if (!background) { open++; paint(); var end = function(){ open--; paint(); }; p.then(end, end); }
+    return p;
+  };
+
+  var boot = function(){
+    var gate = document.getElementById('authGate'), app = document.getElementById('appContent');
+    if (!gate || !app) return;
+    var seen = function(){ return getComputedStyle(gate).display !== 'none' || getComputedStyle(app).display !== 'none'; };
+    if (seen()) return;
+    var box = document.createElement('div'); box.id = 'btBoot'; box.setAttribute('role', 'status'); box.setAttribute('aria-label', 'Loading');
+    box.innerHTML = '<i></i><button type="button" aria-label="Reload" hidden>\u21BB</button>';
+    document.body.appendChild(box);
+    var again = box.querySelector('button'); again.addEventListener('click', function(){ location.reload(); });
+    var slow = setTimeout(function(){ again.hidden = false; }, 10000);
+    var tick = setInterval(function(){ if (seen()) { clearInterval(tick); clearTimeout(slow); box.remove(); } }, 150);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
