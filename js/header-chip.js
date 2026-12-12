@@ -406,6 +406,72 @@
     setInterval(addRows, 1000);
   })();
 
+  // THE APP LAYER (owner 2026-12-11: "dame la mejor version del mercado de lo que te dio el scanneo y ejecuta"): what the best apps have on every list screen, once for all modules — the search stays pinned under the app bar while you scroll, a filter that was a dropdown becomes a row of chips (the dropdown is still there, hidden, and still does the filtering), a list that is loading shows the shape of the rows shimmering instead of the word "Loading", and pulling the page down refreshes it.
+  (function(){
+    if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches || /(?:^|[?&])embed=1/.test(location.search) || window.self !== window.top) return;
+    var st = document.createElement('style');
+    st.textContent =
+      // THE LIST CARDS OF CLIENTS, PLANTS, PRODUCTS AND LOGISTICS FOLLOW THE SAME THREE SLOTS AS OFFERS AND QUOTES (owner 2026-12-11): box · logo · box on the first line, then the name and the facts, then the buttons.
+      '@media (max-width:900px){html body .oc:not(.thin){grid-template-columns:92px minmax(0,1fr) 92px !important;grid-template-areas:"pu lg del" "meta meta meta" "btns btns btns" !important;gap:10px !important;padding:12px !important;align-items:center !important;}' +
+      'html body .oc:not(.thin) > .oc-tk.p{grid-area:pu !important;}html body .oc:not(.thin) > .oc-tk.d{grid-area:del !important;}' +
+      'html body .oc:not(.thin) > .logo,html body .oc:not(.thin) > .lg{grid-area:lg !important;justify-self:stretch !important;width:100% !important;max-width:100% !important;min-width:0 !important;}' +
+      'html body .oc:not(.thin) > .oc-meta{grid-area:meta !important;}html body .oc:not(.thin) > .btns{grid-area:btns !important;}' +
+      'html body .oc:not(.thin) .oc-box{width:92px !important;}}' +
+      '.bt-pin{position:sticky !important;top:52px;z-index:240;padding:8px 0 8px !important;margin-top:0 !important;margin-bottom:8px !important;background:linear-gradient(rgba(6,20,43,.97),rgba(6,20,43,.9));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}' +
+      '.bt-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0 10px;margin:0;}' +
+      '.bt-chips::-webkit-scrollbar{display:none;}' +
+      '.bt-chip{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#b9c9e6;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;}' +
+      '.bt-chip.on{background:rgba(90,170,255,.22);border-color:#5AAAFF;color:#fff;}' +
+      '.bt-skel{color:transparent !important;min-height:260px;border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.14),rgba(255,255,255,.05)) 0 0 / 200% 100%;animation:btShimmer 1.1s linear infinite;-webkit-mask:repeating-linear-gradient(#000 0 84px,transparent 84px 96px);mask:repeating-linear-gradient(#000 0 84px,transparent 84px 96px);text-indent:-9999px;overflow:hidden;}' +
+      '@keyframes btShimmer{to{background-position:-200% 0}}' +
+      '#btPtr{position:fixed;left:50%;top:58px;transform:translate(-50%,-70px);opacity:0;visibility:hidden;z-index:320;padding:8px 16px;border-radius:99px;background:#103a73;border:1px solid #5AAAFF;color:#fff;font:600 13px Inter,system-ui,sans-serif;transition:transform .18s;pointer-events:none;white-space:nowrap;}' +
+      '#btPtr.on{transform:translate(-50%,0);opacity:1;visibility:visible;}';
+    document.head.appendChild(st);
+    var inWin = function(el){ for (var e = el; e && e !== document.body; e = e.parentElement) { var id = e.id || ''; if (/Overlay$/.test(id) || id === 'btMoreSheet') return true; var cs = getComputedStyle(e); if (cs.position === 'fixed' && e !== el) return true; } return false; };
+    var vis = function(e){ var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    var pinned = false;
+    var pinSearch = function(){
+      if (pinned && document.querySelector('.bt-pin')) return;
+      var inp = [].slice.call(document.querySelectorAll('input[type=text],input[type=search],input:not([type])')).filter(function(i){ return vis(i) && /^search/i.test(i.placeholder || '') && !inWin(i) && !i.closest('header'); })[0];
+      if (!inp) return;
+      var el = inp.parentElement, bar = el;
+      for (var k = 0; k < 3 && el && el.parentElement && el.parentElement !== document.body; k++) { var pw = el.parentElement.getBoundingClientRect().width; if (el.getBoundingClientRect().width >= pw * 0.9 || k === 0) bar = el; el = el.parentElement; if (el.getBoundingClientRect().width >= pw * 0.98) break; }
+      bar.classList.add('bt-pin'); pinned = true;
+    };
+    var chipify = function(){
+      [].slice.call(document.querySelectorAll('select')).forEach(function(sel){
+        var wrap = sel.closest('.bt-select-wrap'), shown = wrap || sel;
+        if (sel.__btChips || !vis(shown) || inWin(shown) || sel.closest('header') || sel.closest('form') || sel.options.length < 2 || sel.options.length > 8) return;
+        var box = document.createElement('div'); box.className = 'bt-chips'; box.setAttribute('role', 'tablist');
+        var draw = function(){ box.innerHTML = ''; [].forEach.call(sel.options, function(o, i){ var b = document.createElement('button'); b.type = 'button'; b.className = 'bt-chip' + (i === sel.selectedIndex ? ' on' : ''); b.textContent = o.text; b.addEventListener('click', function(){ sel.selectedIndex = i; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); draw(); }); box.appendChild(b); }); };
+        draw(); sel.__btChips = true; shown.parentNode.insertBefore(box, shown.nextSibling); shown.style.setProperty('display', 'none', 'important');
+        sel.addEventListener('change', draw);
+      });
+    };
+    var skel = function(){
+      [].slice.call(document.querySelectorAll('div,p,td,span')).forEach(function(e){
+        if (e.children.length || inWin(e)) return;
+        var t = (e.textContent || '').trim();
+        if (/^loading[\s.…]*$/i.test(t) && vis(e)) e.classList.add('bt-skel'); else if (e.classList.contains('bt-skel') && !/^loading/i.test(t)) e.classList.remove('bt-skel');
+      });
+    };
+    var run = function(){ try { pinSearch(); chipify(); skel(); } catch (e) {} };
+    var t; var again = function(){ clearTimeout(t); t = setTimeout(run, 200); };
+    var start = function(){ run(); setTimeout(run, 1500); setTimeout(run, 4000); new MutationObserver(again).observe(document.body, { childList: true, subtree: true }); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+    // pull the page down from the top to refresh it
+    var ptr = document.createElement('div'); ptr.id = 'btPtr'; ptr.textContent = 'Release to refresh'; document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(ptr); });
+    if (document.body) document.body.appendChild(ptr);
+    var y0 = null, pulled = 0;
+    document.addEventListener('touchstart', function(e){ y0 = (window.pageYOffset <= 0 && e.touches[0] && !document.querySelector('html.bt-sheet-open') && !e.target.closest('[id$="Overlay"], .bt-chips, .stats-row, .tab-row, input, select, textarea')) ? e.touches[0].clientY : null; pulled = 0; }, { passive: true });
+    document.addEventListener('touchmove', function(e){ if (y0 == null) return; pulled = e.touches[0].clientY - y0; ptr.classList.toggle('on', pulled > 90); }, { passive: true });
+    document.addEventListener('touchend', function(){
+      if (y0 != null && pulled > 90) { ptr.textContent = 'Refreshing…'; ptr.classList.add('on'); var b = [].slice.call(document.querySelectorAll('button,a')).filter(function(x){ return vis(x) && /refresh/i.test((x.getAttribute('aria-label') || '') + ' ' + (x.getAttribute('title') || '') + ' ' + (x.id || '')); })[0]; if (b) { b.click(); setTimeout(function(){ ptr.classList.remove('on'); ptr.textContent = 'Release to refresh'; }, 1200); } else location.reload(); }
+      else ptr.classList.remove('on');
+      y0 = null; pulled = 0;
+    }, { passive: true });
+  })();
+
   // AN X ON EVERY WINDOW (phone; owner 2026-12-11: "no tengo x para salir de cada ventana"): any full-screen window that shows no close control of its own gets one, top right, 44 px; it uses the window's own close button when it has one, else Escape, else hides it.
   (function(){
     if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
