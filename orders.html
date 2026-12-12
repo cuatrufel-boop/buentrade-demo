@@ -1124,6 +1124,18 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 }
 </style>
 <script>window.WF_PHONE = true;</script>
+<style id="ord-phone-list">
+/* THE ORDERS LIST ON THE PHONE FOLLOWS THE ONE ROW PATTERN (owner 2026-12-11: "homogeneidad · alineamiento · simetria", mobile strategy): the first line is box · stage bar · box (ship · progress · delivery), the second line the two end boxes (origin · crossing); the same cards, buttons and data as the computer. */
+@media (max-width:900px){
+  html body #statusCards .oc.thin .oc-rl{display:grid !important;grid-template-columns:repeat(6,minmax(0,1fr)) !important;grid-template-areas:"tkp tkp rib rib tkd tkd" "endp endp endp endd endd endd" !important;gap:8px !important;align-items:center !important;}
+  html body #statusCards .oc.thin .oc-rl > .oc-tk.p{grid-area:tkp !important;}
+  html body #statusCards .oc.thin .oc-rl > .oc-rib{grid-area:rib !important;width:100% !important;min-width:0 !important;align-self:center !important;}
+  html body #statusCards .oc.thin .oc-rl > .oc-tk.d{grid-area:tkd !important;}
+  html body #statusCards .oc.thin .oc-rl > .end.p{grid-area:endp !important;}
+  html body #statusCards .oc.thin .oc-rl > .end.d{grid-area:endd !important;}
+  html body #statusCards .oc.thin .oc-rl .oc-box{width:100% !important;height:58px !important;}
+}
+</style>
 <style id="ord-phone-road">
 /* THE WORKFLOW ON THE PHONE IS THE SAME CARD AS ON THE COMPUTER (owner 2026-12-11: "no es responsive, cosas viejas"): date box, name and who, the same buttons, the box at the right end — in a compact phone layout. Looks only; no step, state or action changes. */
 @media (max-width:900px){
