@@ -1188,6 +1188,15 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date{width:96px !important;min-width:0 !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .nm-full,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who{min-width:0 !important;max-width:100% !important;white-space:normal !important;overflow-wrap:anywhere !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date{align-self:start !important;}
+  /* THE TOP CARD IS THE DESKTOP ONE (owner 2026-12-12: "versiones viejas de orders eso ya no esta, te lo he dicho varias veces"): no wavy line, no "NOW ..." caption, no hairlines, no "Product" label — the order number on the left, the product on the right, then the four days. */
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days{margin:0 auto 12px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-orderid{text-align:left !important;border:0 !important;padding:0 !important;margin:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-orderid svg,html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-orderid .oj-here{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-orderid span{font-size:10px !important;color:rgba(255,255,255,.55);}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-orderid b{font:700 20px 'Space Grotesk',sans-serif !important;margin:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-fact{border:0 !important;padding:0 !important;font-size:12px !important;text-align:right !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .oj-fact span{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-l{display:flex !important;justify-content:space-between !important;align-items:center !important;gap:12px !important;}
   /* THE OLD LEFT PANEL IS GONE ON THE PHONE TOO (owner 2026-12-11: "esta es la 3 vez que te mando esta version vieja de orders... quitar esa version antigua"): the ring and the facts table do not exist in the card version; the top card and the step cards say everything, as on the computer. */
   html body #orderDetailBox#orderDetailBox.wf-road #orderDetailBody .oj{grid-template-columns:minmax(0,1fr) !important;margin-top:0 !important;margin-bottom:0 !important;width:100%;}
   html body #orderDetailBox#orderDetailBox.wf-road #orderDetailBody .oj-side{display:none !important;}
