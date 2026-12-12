@@ -1544,6 +1544,34 @@ function prPhoneAcc(on){
   html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .n{font-size:11px !important;white-space:normal;text-align:center;line-height:1.15;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy{min-height:0 !important;}
 </style>
+<style id="pr-phone-clean">
+/* EVERY PAY & RECEIVE CARD ON THE PHONE IS BUILT LIKE THE WORKFLOW ONE (owner 2026-12-12: "que queden bien en TODOS los modulos"): one date box size, open or closed; closed cards are one height; in an open card the money box takes a full line and each row of buttons shares its line. Looks only. */
+@media (max-width:900px){
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step .oj-jc.prd-tidy.prd-tidy{grid-template-columns:96px minmax(0,1fr) !important;grid-template-areas:"date head" "side side" "docs docs" "mid mid" !important;column-gap:12px !important;row-gap:10px !important;padding:10px 40px 10px 10px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy.prd-tidy{grid-template-areas:"date head" !important;min-height:106px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step .oj-jc.prd-tidy.prd-tidy .prd-date{width:96px !important;align-self:center !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step .oj-jc.prd-tidy.prd-tidy .prd-date .oc-box{width:96px !important;height:84px !important;padding:4px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step .oj-jc.prd-tidy.prd-tidy .prd-date .oc-box .d{font-size:22px !important;}
+  html body #orderDetailBox#orderDetailBox .prd-date .oc-box,html body #orderDetailBox#orderDetailBox .pr-days .oc-box{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;text-align:center !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy::after{top:52px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-side{width:calc(100% + 30px) !important;flex-wrap:nowrap !important;justify-content:stretch !important;gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-side .oc-box{flex:1 1 0 !important;width:auto !important;min-width:0 !important;height:60px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs{width:calc(100% + 30px) !important;display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs .doc-row{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;gap:8px !important;width:100% !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs .doc-row-label{flex:0 0 64px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs .doc-row > .eye-stack{flex:1 1 0 !important;display:flex !important;min-width:0 !important;gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs .btn{flex:1 1 0 !important;width:auto !important;height:44px !important;min-height:44px !important;padding:0 !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .wf-act{width:calc(100% + 30px) !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs .pr-doc-b{flex:1 1 0 !important;display:flex !important;gap:8px !important;min-width:0 !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy{row-gap:0 !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy > .prd-side,html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy > .prd-docs,html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy > .oj-jb > .wf-mid,html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy > .oj-jb > .wf-act,html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy > .wf-mid,html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy > .wf-act{margin-top:10px !important;}
+  html body .load-route{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:4px !important;}
+  html body .load-route .load-route-node{width:100% !important;max-width:none !important;justify-content:flex-start !important;}
+  html body .load-route .load-route-node .rname{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important;}
+  html body .load-route .load-route-arrow{align-self:center !important;transform:rotate(90deg);}
+  html body #orderDetailBox#orderDetailBox.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .wf-act > *{flex:1 1 0 !important;}
+}
+</style>
 <script src="js/workflow-road.js"></script>
 <script>
 // ============ PAY & RECEIVE — Collections + Payments in one screen (approved 2026-09-28) ============

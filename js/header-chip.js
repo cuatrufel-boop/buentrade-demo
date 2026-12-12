@@ -424,6 +424,27 @@
       // THE NAME OF A PRODUCT OR A PLANT IS NEVER CUT (owner 2026-12-12: "Sí, arréglalos"): it takes two lines, and every card keeps that room so they stay the same size.
       'html body .product-item > .oc .oc-meta h3,html body .plant-item > .oc .oc-meta h3{white-space:normal !important;text-overflow:clip !important;overflow:visible !important;line-height:1.25 !important;min-height:2.5em;overflow-wrap:anywhere;}' +
       'html body .plant-item > .oc .oc-meta h3 .pkg-plant-sub{display:inline-block !important;}' +
+      // THE SAME FOR CLIENTS AND LOGISTICS (owner 2026-12-12: "que queden bien en TODOS los modulos"): names and the facts under them wrap instead of ending in "…"
+      'html body .oc:not(.thin):not(.tdk-card):not(.loc) > .oc-meta h3{white-space:normal !important;text-overflow:clip !important;overflow:visible !important;line-height:1.25 !important;overflow-wrap:anywhere;}' +
+      'html body .oc:not(.thin):not(.tdk-card):not(.loc) > .oc-meta .loc > *,html body .oc:not(.thin):not(.tdk-card):not(.loc) > .oc-meta .info > *{white-space:normal !important;text-overflow:clip !important;overflow:visible !important;overflow-wrap:anywhere;}' +
+      // the label of a card box stays on one line ("SELL TODAY", "FROM DEC 24", "LAST PRICE")
+      'html body .oc:not(.thin) .oc-box .k{letter-spacing:.02em !important;white-space:nowrap !important;gap:3px !important;}' +
+      // a card with no buttons keeps the height of its neighbours with its content in the middle, not an empty strip below
+      'html body #offerRows > .oc{align-content:center !important;}' +
+      // DASHBOARD "TODAY" (owner 2026-12-12): the whole product name, and each section title on one line with its count at the end
+      'html body .tdk .oc-meta h3,html body .tdk .oc-meta .sub{max-height:none !important;overflow:visible !important;}' +
+      'html body .tdk .cl-bar{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:10px !important;text-align:left !important;}' +
+      'html body .tdk .cl-bar .t{flex:1 1 auto !important;min-width:0;text-align:left !important;}' +
+      'html body .tdk .cl-bar .who{flex:0 0 auto !important;white-space:nowrap !important;}' +
+      // the pinned search has round corners: it reads as part of the page, not as a black strip
+      'html body .bt-pin{border-radius:16px !important;}' +
+      // QUOTES → MESSAGING: inside a client's card every part is label on top, content under it, to the left; the two send buttons share one line
+      'html body table.bt-stack tr:has(.rq-sheet-actions) > td:not([data-first]){flex-direction:column !important;align-items:stretch !important;gap:6px !important;text-align:left !important;}' +
+      'html body table.bt-stack tr:has(.rq-sheet-actions) > td:not([data-first])::before{max-width:none !important;}' +
+      // same left edge as the client's name, and the label always on its own line
+      'html body #qm_rows table.bt-stack tr > td:not([data-first]){padding-left:14px !important;padding-right:14px !important;flex-direction:column !important;align-items:stretch !important;text-align:left !important;}' +
+      'html body table.bt-stack tr .rq-sheet-actions{display:flex !important;gap:8px !important;width:100% !important;}' +
+      'html body table.bt-stack tr .rq-sheet-actions .wa-btn{flex:1 1 0 !important;min-height:44px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;}' +
       'html body .oc-meta .info > *,html body .oc-meta .loc span,html body .oc-meta .adu{display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;min-width:0;}' +
       'html body .tdk .oc-meta h3{white-space:normal !important;max-height:2.55em;overflow:hidden !important;line-height:1.25 !important;text-overflow:clip !important;}' +
       'html body .tdk .oc-meta .sub{white-space:normal !important;max-height:2.6em;overflow:hidden !important;text-overflow:clip !important;}' +
