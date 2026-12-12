@@ -1608,8 +1608,8 @@ const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const COLLECT_FROM_DAY = 29, FREIGHT_DAYS = 30;
 const SUMMAR_RATES = { transitFeePct: 0.234, factoringBaseFeePct: 1.20, extraDayFeePct: 0.0417 };
 // what Summar REALLY charges and keeps, from the agreement of 2026-11-18 (owner 2026-12-05: "ejecuta en pay and receive lo que dice el contrato"): 0.04% each day beyond 30, 10% reserve (90% advanced on the invoice). The QT's own plan keeps SUMMAR_RATES.
-// The agreed term with Summar is 30 days; the QT's 40 is only its cushion and stays in the QT (owner 2026-12-05: "el pacto es 30").
-const SUMMAR_CONTRACT = { extraDayFeePct: 0.04, reservePct: 10, termDays: 30 };
+// The agreed term is 30 days, but while a load is unpaid its money is CALCULATED with 40 (owner 2026-12-12: "se calculan los números con 40 para tener un margen, ellos se demoran un poco más"; it replaces the 30 of 2026-12-05). Once paid: the real days.
+const SUMMAR_CONTRACT = { extraDayFeePct: 0.04, reservePct: 10, termDays: 30, planDays: 40 };
 
 let prData = null, LOADS = [], TODAY = null, INTEREST_ANNUAL = 0.15;
 
@@ -1823,7 +1823,7 @@ function summarDays(L){
   // planned days = the order's own (its QT version at Create Order); 0 is a real answer ("at delivery"), only a missing one falls back
   // the contract counts from the day Summar BOUGHT the invoice (its balance), not from delivery; without it, delivery
   const bought = recordsFor(L, 'summar_remanente').map(r => String(r.bank_entry_date)).sort()[0];
-  const deliv = day(bought) || day(L.delivered_at), planned = SUMMAR_CONTRACT.termDays;
+  const deliv = day(bought) || day(L.delivered_at), planned = SUMMAR_CONTRACT.planDays;
   const paid = recordsFor(L, 'client_paid_summar')[0];
   if (deliv && paid) return { days: Math.max(0, Math.round((day(paid.bank_entry_date) - deliv) / 86400000)), real: true, paidOn: day(paid.bank_entry_date) };
   if (deliv) return { days: Math.max(planned, Math.round((TODAY - deliv) / 86400000)), soFar: Math.max(0, Math.round((TODAY - deliv) / 86400000)), planned };
@@ -1872,7 +1872,7 @@ function steps(L){
     add('customs', 'out', 'here', 'Customs', L.customs_agency || 'Customs broker', CUSTOMS_ICON, customs + sum$(cs), delivery && customsInvoiced(L) ? addDays(delivery, customsDays(L)) : null, r.some(x => x.settles), termsText(L.customs_agency_days, 0) + (cs.length ? ` · base ${fmtMoney(customs)} + surcharges ${fmtMoney(sum$(cs))}` : ''), r);
     Object.assign(out[out.length - 1], { base: customs, surcharges: cs }); }
   if (L.fin === 'summar'){
-    const plannedDays = SUMMAR_CONTRACT.termDays;
+    const plannedDays = SUMMAR_CONTRACT.planDays;
     const fee = summarFeeFor(L, plannedDays), r = recordsFor(L, 'summar_remanente');
     let total = finBase(L) ? Math.round((0.2 * finBase(L) - fee) * 100) / 100 : null, note = `20% of sale − Summar fee ${fmtMoney(fee)} (${plannedDays} days)`;
     // Summar's balance already came: what is left is the customer's invoice − the 90% Summar advanced − the factoring fee (the P.O. fee and the wire expenses were taken from the balance)
@@ -1919,8 +1919,10 @@ function profitOf(L){
   const st = steps(L), paidOf = k => { const x = st.find(s => s.key === k); return x && x.done && x.recs.length ? x.recorded : null; };
   const total$ = a => a.reduce((n, x) => n + Number(x.amount), 0);
   const fsur = total$(surchargesFor(L, 'freight')), csur = total$(surchargesFor(L, 'customs'));
-  const freightPaid = paidOf('freight'), freight = freightPaid ?? (Number(L.us_freight_amount ?? (L.freight ? L.freight.rate : 0)) + fsur);
-  const customsPaid = paidOf('customs'), customs = customsPaid ?? (L.inspection + csur);
+  // ONE NUMBER (owner 2026-12-12): what was paid; else what the provider billed (an invoice of this load alone); else the estimate. _shared/loadProfit.ts does the same for the Dashboard
+  const billed = k => { if (typeof invoiceFor !== 'function') return null; const i = invoiceFor(L, k); return i && invLoads(i).length === 1 && Number(i.invoice_total) > 0 ? Number(i.invoice_total) : null; };
+  const freightPaid = paidOf('freight') ?? billed('freight'), freight = freightPaid ?? (Number(L.us_freight_amount ?? (L.freight ? L.freight.rate : 0)) + fsur);
+  const customsPaid = paidOf('customs') ?? billed('customs'), customs = customsPaid ?? (L.inspection + csur);
   // the order's own charges and the surcharges all live in order_extra_costs; a recorded bill payment already includes the
   // order's own charges on that bill (customs processing, storage… / the lumper fee), so they are counted once
   const extras = L.extra_costs_total - fsur - csur - (customsPaid != null ? total$(chargesFor(L, 'customs')) : 0) - (freightPaid != null ? total$(chargesFor(L, 'freight')) : 0);
@@ -1946,13 +1948,15 @@ const payeeKey = x => x.who;
 function loadMoney(L){
   const st = steps(L), val = x => (x.done && x.recs.length ? x.recorded : x.amount) || 0;
   const out = st.filter(x => x.dir === 'out'), inn = st.filter(x => x.dir === 'in');
-  return { outPaid: out.filter(x => x.done).reduce((n, x) => n + val(x), 0), outPend: out.filter(x => !x.done).reduce((n, x) => n + val(x), 0),
-           inGot: inn.filter(x => x.done).reduce((n, x) => n + val(x), 0), inPend: inn.filter(x => !x.done).reduce((n, x) => n + val(x), 0) };
+  // a payment made in parts counts what already moved (owner 2026-12-12, one number: "Received" said $0 with Summar's advance in)
+  const moved = a => a.reduce((n, x) => n + (x.done ? val(x) : Number(x.recorded || 0)), 0);
+  return { outPaid: moved(out), outPend: out.filter(x => !x.done).reduce((n, x) => n + val(x), 0),
+           inGot: moved(inn), inPend: inn.filter(x => !x.done).reduce((n, x) => n + val(x), 0) };
 }
 function cards(list){
   const open = list.filter(L => !isClosed(L)), closed = list.filter(isClosed), m = open.map(loadMoney), add = k => m.reduce((n, x) => n + x[k], 0);
   const prof = a => a.reduce((n, L) => { const p = profitOf(L); return n + (p ? p.profit : 0); }, 0);
-  const sumRows = summarRows().filter(r => list.includes(r.L) && !r.x.done && delivered(r.L)), feeSoFar = sumRows.reduce((n, r) => n + (summarFeeFor(r.L, r.sd.soFar) || 0), 0);
+  const sumRows = summarRows().filter(r => list.includes(r.L) && !r.x.done && delivered(r.L)), feeSoFar = sumRows.reduce((n, r) => n + (summarReal(r.L, r.sd.soFar) ?? (summarFeeFor(r.L, r.sd.soFar) || 0)), 0); // the same figure the load shows
   const perDayNow = sumRows.filter(r => r.sd.soFar > 30).reduce((n, r) => n + summarPerDay(r.L), 0);
   const C = [
     { cls: 'warn', v: fmtWhole(add('outPend')), l: 'OUT — to pay', sub: `Paid ${fmtWhole(add('outPaid'))}`, icon: IC.out },
@@ -1988,7 +1992,8 @@ function clock(L){
   const d = Math.max(0, Math.round((TODAY - deliv) / 86400000)), p = profitOf(L), x = steps(L).find(s => s.key === 'client');
   if (x.done) return { done: true, d, lvl: 'ok', per: 0, fee: p ? p.finance : 0, short: 'Paid' };
   if (L.fin === 'summar'){
-    const fee = summarReal(L, d) ?? (summarFeeFor(L, d) || 0), per = summarPerDay(L), lvl = d >= 30 ? 'red' : d >= COLLECT_FROM_DAY - 7 ? 'amber' : 'ok';
+    const sd = summarDays(L).soFar ?? d; // from the day Summar bought the invoice, as the profit counts it
+    const fee = summarReal(L, sd) ?? (summarFeeFor(L, sd) || 0), per = summarPerDay(L), lvl = d >= 30 ? 'red' : d >= COLLECT_FROM_DAY - 7 ? 'amber' : 'ok';
     return { d, lvl, fee, per, max: 40, marks: [[COLLECT_FROM_DAY, 'Collect'], [30, 'Fee grows']], short: `Day ${d}` };
   }
   const per = L.sale ? L.sale * INTEREST_ANNUAL / 365 : 0, due = x.due, dl = due ? Math.round((due - TODAY) / 86400000) : null, termDays = due ? Math.round((due - deliv) / 86400000) : 30;
