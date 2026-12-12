@@ -4754,10 +4754,10 @@ function payHzHtml(o, open, besideCards, cardsOnly){
   const note = t => `<div class="oj-note">${t}</div>`;
   let b1 = '';
   if (okRead && o.factoring_confirmed_at) b1 += `<div class="oj-note" style="color:#7CF0AE;">Summar confirmed the numbers${okDoc ? ` — <a href="${esc(okDoc.storage_url)}" target="_blank" rel="noopener" class="doc-row-link">read</a>` : ''}.</div>`;
-  if ((ready || wired || okRead) && wire > 0) b1 += `<div class="pay-amt">${money(wire)}</div>`; // owner 2026-12-11 ("que paso con la tarjeta que tenia el valor del wire"): once Summar's OK is read the amount shows even while the plant's status is still pending // the amount stays once it is paid: nothing disappears (owner 2026-11-23)
+  if ((ready || wired) && wire > 0) b1 += `<div class="pay-amt">${money(wire)}</div>`; // the amount stays once it is paid: nothing disappears (owner 2026-11-23) // the amount stays once it is paid: nothing disappears (owner 2026-11-23)
   if (!o.factoring_docs_sent_at && !wired) b1 += note('Send the documents to Summar first.');
   else if (!okRead) b1 += note(`${wire == null ? 'The amount' : money(wire)} to wire — Summar's OK comes first (read automatically).`);
-  else if (!wired && !plantStatusAllowsPayment(o)) b1 += note('The plant must confirm the load status first.');
+  else if (!wired && !plantStatusAllowsPayment(o)) b1 += note(`${wire > 0 ? money(wire) + ' to wire — ' : ''}The plant must confirm the load status first.`); // owner 2026-12-11 ("que paso con la tarjeta que tenia el valor del wire"): the amount rides in the sentence like before Summar's OK, so its TO WIRE box stays; nothing new is drawn in the middle
   else if (!wired && wire == null) b1 += note("The plant cost or the sale price is missing, so the amount to wire Summar can't be calculated.");
   else if (!wired && wire === 0) b1 += note("Summar's 80% advance already covers the plant cost — there is nothing to wire.");
   const summarPaidDoc = rd('summar_plant_payment')[0]; // Summar's own confirmation that it paid the plant, read from its e-mail (owner 2026-11-24)
