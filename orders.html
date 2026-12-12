@@ -4425,10 +4425,14 @@ function summarPaymentEmailContent(orderNumber, plantName, product, wireAmount, 
     + `Product: ${product}\n`
     + `Amount: $${wireAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n\n`
     + `Please wire ${plantName} 48 hours before the scheduled pick-up, as the plant requires. Do not send it earlier.\n\n`
-    + `Once the wire is sent, please share the payment confirmation, copying ${plantPaymentsEmails.join(', ')}. The plant will then reply with:\n`
-    + `- Release number\n` // the proforma is NOT asked any more: the plant already sent it in its first reply (owner 2026-11-24)
-    + (pickupAppointment ? `- Pick-up appointment\n` : '')
-    + `\nPlease keep us copied on their reply.\n\nThank you,`;
+    + `Once the wire is sent, please share the payment confirmation, copying ${plantPaymentsEmails.join(', ')}.`
+    // OWNER 2026-12-11 ("release es para recoger no para delborder"): only a FOB load (our carrier picks it up) waits for the plant's Release number and appointment. A load the plant delivers at the border has none, so the e-mail does not ask for them.
+    + (pickupAppointment
+      ? ` The plant will then reply with:\n`
+        + `- Release number\n` // the proforma is NOT asked any more: the plant already sent it in its first reply (owner 2026-11-24)
+        + `- Pick-up appointment\n`
+        + `\nPlease keep us copied on their reply.\n\nThank you,`
+      : `\n\nThank you,`);
   return { subject, body };
 }
 // The plant's website on file (plants.html > Website), for the Plant line of the e-mail to Summar; none on file or the lookup failing: the line carries only the name.
