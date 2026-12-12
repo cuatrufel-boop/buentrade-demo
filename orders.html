@@ -1164,9 +1164,10 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .dt,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .oj-chip{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who{display:flex !important;align-items:center !important;gap:6px !important;font-size:13px !important;color:var(--ink-soft,#9fb0cc) !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who svg{width:14px !important;height:14px !important;flex:0 0 14px !important;}
-  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box{min-width:0 !important;width:96px !important;height:64px !important;padding:6px 4px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box{min-width:0 !important;width:96px !important;height:70px !important;padding:4px !important;display:flex !important;flex-direction:column !important;justify-content:center !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side .oc-box.prd-money,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side .oc-box{width:96px !important;min-width:96px !important;height:60px !important;padding:3px !important;}
-  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.prd-two{grid-template-columns:72px minmax(0,1fr) !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.prd-two{grid-template-columns:96px minmax(0,1fr) !important;grid-template-areas:"date head" "side side" "docs docs" "mid mid" !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.prd-two .prd-side{width:100% !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:8px !important;min-width:0 !important;align-self:center !important;width:96px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side:empty{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-spine{padding-left:46px !important;}
@@ -1174,7 +1175,19 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date{width:96px !important;min-width:0 !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .nm-full,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who{min-width:0 !important;max-width:100% !important;white-space:normal !important;overflow-wrap:anywhere !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date{align-self:start !important;}
-  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;width:100% !important;}
+  /* THE OLD LEFT PANEL IS GONE ON THE PHONE TOO (owner 2026-12-11: "esta es la 3 vez que te mando esta version vieja de orders... quitar esa version antigua"): the ring and the facts table do not exist in the card version; the top card and the step cards say everything, as on the computer. */
+  html body #orderDetailBox#orderDetailBox.wf-road #orderDetailBody .oj{grid-template-columns:minmax(0,1fr) !important;margin-top:0 !important;margin-bottom:0 !important;width:100%;}
+  html body #orderDetailBox#orderDetailBox.wf-road #orderDetailBody .oj-side{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road #orderDetailBody .prd .oj-jh .nm-full~.nm,html body #orderDetailBox#orderDetailBox.wf-road #orderDetailBody .prd .oj-jh .cv{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road #orderDetailBody .prd:not(.prd-dated) .oj-jh .dt:empty{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-twice{display:none;}
+  html body #orderDetailBox#orderDetailBox.wf-road #orderDetailBody .oj-step.wf-prd-next .oj-jc{border-color:rgba(255,200,118,.65) !important;box-shadow:0 0 24px -10px rgba(255,200,118,.8);}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;width:100% !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .oc-box{height:58px !important;padding:3px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .oc-box .d{font-size:18px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .oc-box .m{font-size:10px !important;letter-spacing:0 !important;white-space:nowrap;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .n{font-size:11px !important;white-space:normal;text-align:center;}
+  @media (max-width:360px){html body #orderDetailBox#orderDetailBox.wf-road .pr-moments{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}
   html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment{display:flex !important;flex-direction:column !important;align-items:center !important;gap:4px !important;min-width:0 !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .oc-box{width:100% !important;max-width:150px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid .prd-why,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid .wf-why{display:none !important;}

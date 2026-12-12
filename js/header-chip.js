@@ -116,7 +116,7 @@
       // THE MAIN ACTION OF A MODULE IS A BUTTON IN THE THUMB ZONE (add customer / plant / product / provider)
       'html body .btn[onclick="openForm()"],html body .btn[onclick="openNewPlant()"],html body .btn[onclick="openNewProviderForm()"]{position:fixed !important;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:350;height:52px !important;min-height:52px !important;padding:0 20px !important;border-radius:26px !important;box-shadow:0 12px 30px -8px rgba(0,0,0,.7),0 0 0 1px rgba(90,170,255,.6);background:linear-gradient(135deg,#2f7fe6,#1c5fc4) !important;color:#fff !important;font-weight:700 !important;}' +
       'html.bt-kbd body .btn[onclick="openForm()"],html.bt-kbd body .btn[onclick="openNewPlant()"],html.bt-kbd body .btn[onclick="openNewProviderForm()"]{display:none !important;}' +
-      '.stats-row .stat-label{font-size:10px !important;line-height:1.2 !important;white-space:normal !important;overflow-wrap:anywhere !important;}' +
+      '.stats-row .stat-label{font-size:10px !important;line-height:1.2 !important;white-space:normal !important;word-break:break-word !important;}' +
       // a row of tabs is a tidy grid of equal buttons (two per line, the odd last one across), not a ragged wrap (Customers: 4 + 2)
       // THE SECTION TABS ARE ONE SEGMENTED LINE IN EVERY MODULE (owner 2026-12-11): up to three share the line equally, more slide sideways; never a grid with a lone tab
       'html body .tab-row{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important;scrollbar-width:none;-webkit-overflow-scrolling:touch;}' +
