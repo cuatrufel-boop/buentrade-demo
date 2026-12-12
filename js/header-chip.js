@@ -345,6 +345,60 @@
     window.addEventListener('pageshow', function(e){ if (e.persisted) location.reload(); });
   })();
 
+  // THE PHONE APP SHELL (owner 2026-12-11: "quiero una app profesional de trading · ultima tecnologia · no una copia de buentrade computadora"): on a phone the tall website header becomes a slim app bar (brand left; view-as, bell and avatar right) that hides while you scroll down and comes back when you scroll up; windows rise from the bottom like sheets and close with a swipe down; everything pressable answers the finger. Same functions as the computer: nothing removed, notifications and sign-out live in "More".
+  (function(){
+    if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches || /(?:^|[?&])embed=1/.test(location.search) || window.self !== window.top) return;
+    var st = document.createElement('style');
+    st.textContent =
+      'html body header{position:sticky !important;top:0;z-index:300;display:flex !important;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:8px 12px !important;background:rgba(8,28,58,.9) !important;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(255,255,255,.1) !important;transition:transform .26s cubic-bezier(.2,.8,.2,1);}' +
+      'html body header.bt-hide{transform:translateY(-110%);}' +
+      'html body header .top-row{position:static !important;display:flex !important;align-items:center;height:36px !important;min-height:0 !important;width:auto;flex:0 0 auto;margin:0 !important;padding:0 !important;}' +
+      'html body header .top-row > a{position:static !important;transform:none !important;left:auto !important;top:auto !important;display:flex !important;align-items:center;height:36px;width:auto !important;}' +
+      'html body header .brand-word{font-size:21px !important;line-height:1 !important;height:36px !important;display:flex !important;align-items:center !important;margin:0 !important;padding:0 !important;}' +
+      'html body header .brand-word > div{display:none !important;}' + // the "Operating System" line: the bar is for the work, not the label
+      'html body header #userChip{position:static !important;margin:0 !important;padding:0 !important;border:0 !important;background:none !important;box-shadow:none !important;width:auto !important;gap:8px !important;flex:0 1 auto;justify-content:flex-end;}' +
+      'html body header #userChip .hdr-notify,html body header #userChip .hdr-logout{display:none !important;}' + // both live in More
+      'a:active,button:active,[onclick]:active,.row:active,.oc:active{transition:transform .1s;}' +
+      '.oc[onclick]:active,.oc.thin:active,#offerRows .oc:active{transform:scale(.985);}' +
+      '@keyframes btRise{from{transform:translateY(100%);opacity:.6}to{transform:none;opacity:1}}' +
+      'html body [id$="Overlay"] > *:first-child{animation:btRise .3s cubic-bezier(.2,.9,.25,1);}' +
+      '@media (prefers-reduced-motion: reduce){html body [id$="Overlay"] > *:first-child{animation:none;}html body header{transition:none;}}';
+    document.head.appendChild(st);
+    // hide the bar going down, bring it back going up (and always at the top)
+    var last = window.pageYOffset || 0, ticking = false, hdr = null;
+    var onScroll = function(){
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function(){
+        hdr = hdr || document.querySelector('header'); var y = Math.max(0, window.pageYOffset || 0);
+        if (hdr) { if (y < 80 || y < last - 6) hdr.classList.remove('bt-hide'); else if (y > last + 6) hdr.classList.add('bt-hide'); }
+        last = y; ticking = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    // swipe a window down from its top edge to close it (the window's own close button does the closing)
+    var sy = null, sw = null;
+    document.addEventListener('touchstart', function(e){
+      sy = null; sw = null; var t = e.touches[0]; if (!t) return;
+      var el = e.target.closest && e.target.closest('[id$="Overlay"]'); if (!el) return;
+      var box = el.firstElementChild; if (!box || t.clientY - box.getBoundingClientRect().top > 90) return;
+      var sc = e.target; while (sc && sc !== el) { if (sc.scrollTop > 0) return; sc = sc.parentElement; }
+      sy = t.clientY; sw = el;
+    }, { passive: true });
+    document.addEventListener('touchend', function(e){
+      if (sy == null || !sw) return; var t = e.changedTouches[0];
+      if (t && t.clientY - sy > 90) { var x = sw.querySelector('[aria-label*="lose" i], .close, [class*="close" i], [onclick*="lose"]'); if (x) x.click(); }
+      sy = null; sw = null;
+    }, { passive: true });
+    // notifications and sign-out, moved out of the bar, are two rows at the end of "More"
+    var addRows = function(){
+      var grid = document.querySelector('#btMoreSheet .bt-more-grid'); if (!grid || grid.querySelector('.bt-more-extra')) return;
+      var mk = function(label, sel){ var b = document.createElement('button'); b.type = 'button'; b.className = 'bt-more-item bt-more-extra'; b.style.gridColumn = '1 / -1'; b.textContent = label; b.addEventListener('click', function(){ var o = document.querySelector(sel); if (o) o.click(); }); return b; };
+      if (document.querySelector('#userChip .hdr-notify')) grid.appendChild(mk('Enable notifications', '#userChip .hdr-notify'));
+      if (document.querySelector('#userChip .hdr-logout')) grid.appendChild(mk('Sign out', '#userChip .hdr-logout'));
+    };
+    setInterval(addRows, 1000);
+  })();
+
   // AN X ON EVERY WINDOW (phone; owner 2026-12-11: "no tengo x para salir de cada ventana"): any full-screen window that shows no close control of its own gets one, top right, 44 px; it uses the window's own close button when it has one, else Escape, else hides it.
   (function(){
     if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
