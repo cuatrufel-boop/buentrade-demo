@@ -429,6 +429,21 @@
       'html body .oc:not(.thin):not(.tdk-card):not(.loc) > .oc-meta .loc > *,html body .oc:not(.thin):not(.tdk-card):not(.loc) > .oc-meta .info > *{white-space:normal !important;text-overflow:clip !important;overflow:visible !important;overflow-wrap:anywhere;}' +
       // the label of a card box stays on one line ("SELL TODAY", "FROM DEC 24", "LAST PRICE")
       'html body .oc:not(.thin) .oc-box .k{letter-spacing:.02em !important;white-space:nowrap !important;gap:3px !important;}' +
+      // NOTHING CUT AT THE TOP OF A SCREEN (owner 2026-12-12, photo of Orders: "cards mal hechas… cortadas"): the summary boxes start their number at the same height, the ring of the chosen one is drawn inside (outside it was cut by the strip),
+      // the section tabs all fit on the screen (six or more make two lines) and the filter chips wrap to a new line instead of running off the edge
+      'html body .stats-row > .stat-card{align-items:flex-start !important;padding:10px 8px !important;min-height:80px !important;}' +
+      'html body .stats-row > .stat-card > div{width:100%;}' +
+      'html body .stats-row .stat-value{margin:0 0 4px !important;line-height:1.1 !important;}' +
+      'html body .stats-row .stat-label{min-height:2.4em;align-items:flex-start !important;}' +
+      'html body .stats-row .stat-label::before{margin-top:4px;}' +
+      'html body .stats-row > .stat-card[style*="outline"]{outline-offset:-2px !important;}' +
+      'html body .stats-row > .stat-card.active{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55) !important;}' +
+      'html body .stats-row > .stat-card:hover{transform:none !important;}' +
+      'html body .tab-row > .tab-btn{flex:1 1 0 !important;min-width:0 !important;padding:2px 3px !important;white-space:normal !important;line-height:1.15 !important;font-size:12px !important;text-align:center;}' +
+      'html body .tab-row:has(> .tab-btn:nth-child(6)){flex-wrap:wrap !important;height:auto !important;}html body .tab-row:has(> .tab-btn:nth-child(6)) > .tab-btn{flex:1 0 30% !important;}' +
+      'html body .bt-chips{flex-wrap:wrap !important;overflow:visible !important;}' +
+      'html body .bt-chips > .bt-chip{flex:1 1 auto !important;}' + // the chips fill their lines: no lonely short one with a hole beside it
+      'html body .tab-row > .tab-btn:has(.tab-count){display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;}' + // the number goes under its tab's name
       // a card with no buttons keeps the height of its neighbours with its content in the middle, not an empty strip below
       'html body #offerRows > .oc{align-content:center !important;}' +
       // DASHBOARD "TODAY" (owner 2026-12-12): the whole product name, and each section title on one line with its count at the end
