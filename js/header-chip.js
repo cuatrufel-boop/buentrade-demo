@@ -330,6 +330,18 @@
     if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   })();
 
+  // ALWAYS THE LATEST ON THE PHONE (owner 2026-12-11: "no veo cambios"): an iPhone keeps a page it left (home-screen app or a Safari tab) frozen in memory and shows it exactly as it was. When the page comes back after more than 30 seconds away, or from the back/forward memory, it reloads itself so the newest version is what you see.
+  (function(){
+    if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+    var left = 0;
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'hidden') { left = Date.now(); return; }
+      if (left && Date.now() - left > 30000 && !document.querySelector('input:focus, textarea:focus')) location.reload();
+      left = 0;
+    });
+    window.addEventListener('pageshow', function(e){ if (e.persisted) location.reload(); });
+  })();
+
   // AN X ON EVERY WINDOW (phone; owner 2026-12-11: "no tengo x para salir de cada ventana"): any full-screen window that shows no close control of its own gets one, top right, 44 px; it uses the window's own close button when it has one, else Escape, else hides it.
   (function(){
     if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
