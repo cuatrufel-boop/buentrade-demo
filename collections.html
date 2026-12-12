@@ -1521,6 +1521,19 @@ function prPhoneAcc(){
   html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-money,html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb{width:96px !important;height:60px !important;flex:none !important;padding:4px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;box-sizing:border-box !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-money .pay-amt,html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-amt{margin:0 !important;font:700 14px 'Space Grotesk',sans-serif !important;color:#fff;white-space:nowrap;}
 }
+
+  /* THE TOP CARD OF PAY & RECEIVE, ALIGNED (owner 2026-12-12: "errores no alineacion"): the facts on top, centered; the six days as three equal tiles per line with their names under them. */
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days{display:grid !important;grid-template-columns:1fr !important;gap:12px !important;padding:12px !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days-h{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days-h > div{grid-column:auto !important;grid-row:auto !important;text-align:center !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days > .pr-moments{grid-column:1 !important;grid-row:auto !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;width:100% !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment{display:flex !important;flex-direction:column !important;align-items:center !important;gap:4px !important;min-width:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .oc-box{width:100% !important;height:58px !important;padding:3px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .oc-box .d{font-size:18px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .oc-box .m{font-size:10px !important;letter-spacing:0 !important;white-space:nowrap;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .n{font-size:11px !important;white-space:normal;text-align:center;line-height:1.15;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy{min-height:0 !important;}
 </style>
 <script src="js/workflow-road.js"></script>
 <script>
