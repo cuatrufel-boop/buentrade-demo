@@ -411,6 +411,15 @@
     if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches || /(?:^|[?&])embed=1/.test(location.search) || window.self !== window.top) return;
     var st = document.createElement('style');
     st.textContent =
+      // A WINDOW NEVER SCROLLS SIDEWAYS (owner 2026-12-12, iPhone Pay & Receive: the window was pushed 100 px to the left with a sideways bar): the documents panel is one column whose rows wrap, and the order window cuts what would still stick out.
+      'html body .docs-panel-grid{grid-template-columns:minmax(0,1fr) !important;}' +
+      'html body .docs-panel-grid .doc-row,html body .load-detail .doc-row{flex-wrap:wrap !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box;}' +
+      'html body .doc-row-status,html body .doc-row-label{white-space:normal !important;overflow-wrap:anywhere !important;max-width:100% !important;}' +
+      'html body #orderDetailBox{overflow-x:hidden !important;}' +
+      // EVERY CARD OF A LIST HAS THE SAME HEIGHT (owner 2026-12-12: "texto por fuera, texto desordenado, cards de distintos tamanos"): the name and each line of facts are one line, cut with an ellipsis instead of spilling or wrapping, so the cards of a list are the same size.
+      'html body .oc-meta h3,html body .oc-meta .sub,html body .oc-meta .loc,html body .oc-meta .info,html body .oc-meta .nm,html body .oc-meta .on{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;min-width:0;}' +
+      'html body .oc-meta .loc{display:block !important;}' +
+      'html body .oc-meta .loc > *{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;display:block;max-width:100%;}' +
       // THE TOOLBAR OF EVERY LIST IS THE SAME (owner 2026-12-12: "texto fuera de imagenes, errores"): the search text sits in the middle of its field (it was cut at the bottom edge), the segmented control is a full-width line with buttons as tall as it, and the filters stack one per line with search and its toggle together.
       'html body input[placeholder*="Search" i],html body .of-search-input,html body .st-search-input{height:44px !important;min-height:44px !important;line-height:normal !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box !important;}' +
       'html body .cu-search-wrap,html body .pd-search-wrap,html body .pl-search-wrap,html body .pv-search-wrap,html body .of-search-wrap,html body .st-search-wrap{flex:0 0 auto !important;height:auto !important;min-height:0 !important;width:100% !important;max-width:none !important;box-sizing:border-box !important;}' +
