@@ -3805,6 +3805,17 @@ async function negoSaveDefinitive(overrideCreditCheck, confirmedDeliveryDate, ca
   html body #productsBody > div{border:0 !important;padding:0 !important;background:none !important;box-shadow:none !important;}
   html body .quickbar .qb-group-row{flex-wrap:wrap !important;}
   html body .quickbar .qb-item{flex:1 1 120px !important;min-width:0 !important;}
+  /* ONE SCREEN (owner 2026-12-12: "el peso en libras siempre es igual, solo quiero ver costo, venta, flete, docs y profit, limpio, facil y poder confirmar"): in the simple view only those; "More" shows everything else.
+     Every field stays in the page and in the math; a cost that is not zero is ALWAYS shown (nothing that moves the profit is ever out of sight). */
+  body.qt-simple.qt-one #productsCard .prod-grid > .mini:first-child,body.qt-simple #productsCard .prod-out,body.qt-simple #productsCard .card-head{display:none !important;}
+  body.qt-simple #directCostsCard .card-head,body.qt-simple #directCostsCard .section-label,body.qt-simple #directCostsCard .divider,body.qt-simple #freightMxUsdHint,body.qt-simple #directCostsCard .field:not(.qt-keep){display:none !important;}
+  body.qt-simple #profitCard .card-head,body.qt-simple #profitCard .totals-mini,body.qt-simple #profitCard .profit-details,body.qt-simple #profitCard .section-label{display:none !important;}
+  body.qt-simple #summarCard,body.qt-simple .quickbar{display:none !important;}
+  body.qt-simple #productsCard .section-label{display:none !important;}
+  body.qt-simple #profitCard .profit-col:not(#mxProfitBlock){display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));}
+  body.qt-simple #profitCard #borderHeroKpi{grid-column:1 / -1;}
+  body.qt-simple #profitCard .kpi{border:0 !important;padding:4px 0 !important;margin:0 !important;}
+  html body #qtMore{width:100%;height:44px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:none;color:#aab0bc;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;}
 }
 </style>
 <script>
@@ -3816,6 +3827,19 @@ async function negoSaveDefinitive(overrideCreditCheck, confirmedDeliveryDate, ca
     var act = document.createElement('div'); act.id = 'qtAct'; grid.appendChild(act);
     ['qbConfirmPriceBtn', 'negoCreateOrderBtn'].forEach(function(id){ var b = document.getElementById(id); if (b) act.appendChild(b); });
     if (bar && wrap) wrap.appendChild(bar); // the terms move under the cards, with everything they hold
+    // the simple view: what stays in sight is marked here; nothing is ever written into a field
+    var more = document.createElement('button'); more.type = 'button'; more.id = 'qtMore'; more.textContent = 'More \u25be'; act.appendChild(more);
+    document.body.classList.add('qt-simple');
+    more.addEventListener('click', function(){ var simple = document.body.classList.toggle('qt-simple'); more.textContent = simple ? 'More \u25be' : 'Less \u25b4'; });
+    var keep = function(id){ var f = document.getElementById(id); if (f) f.classList.add('qt-keep'); };
+    var mark = function(){
+      document.body.classList.toggle('qt-one', document.querySelectorAll('#productsBody .prod-grid').length === 1);
+      keep('freightField'); // it still hides itself when the system says it does not apply
+      var mx = document.getElementById('mxProfitBlock'); if (mx && mx.style.display !== 'none') keep('mexicanFreightField'); // Mexican freight only on a pesos / Mexico quote (or when it holds a number, below)
+      keep(typeof ttInspKind !== 'undefined' && ttInspKind === 'combos' ? 'inspectionCombosField' : 'inspectionCasesField'); // the docs of this product
+      [].forEach.call(document.querySelectorAll('#directCostsCard .field'), function(f){ var i = f.querySelector('input'); if (i && parseFloat(String(i.value).replace(/,/g, ''))) f.classList.add('qt-keep'); });
+    };
+    mark(); setInterval(mark, 600); document.addEventListener('input', mark);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrange); else arrange();
 })();
