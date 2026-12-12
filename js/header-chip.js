@@ -758,148 +758,119 @@ window.btFetch = async function(url, opts){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
-// THE LIQUID-GLASS DOCK (owner 2026-12-12: "dame algo espectacular aqui… alta tecnologia, dinamico divertido espectacular") — phone only, dresses the existing bottom bar: same five places, same links, same behaviour.
-// A floating glass capsule with a light running round its edge, a glass lens that stretches from the last module to this one, icons that draw and move, a spark burst on tap, and you can slide your finger along it and let go.
+// THE BLACK AND GOLD WAVE BAR (owner 2026-12-12, approved on mockups/barra-1-negra-v2.html: "Sí, ponla") — phone only, dresses the existing bottom bar: same five places, same links, same behaviour. Simple on purpose ("sencillo pero bonito"):
+// a flat dark bar with one fine gold line, a smooth dip under the module you are on and a gold ball that travels there; slide a finger along it to choose.
 (function(){
   if (typeof window === 'undefined' || typeof document === 'undefined' || !window.matchMedia || !matchMedia('(max-width: 760px)').matches || window.self !== window.top || /(?:^|[?&])embed=1/.test(location.search)) return;
-  var st = document.createElement('style'); st.id = 'bt-dock';
+  var st = document.createElement('style'); st.id = 'bt-wave';
+  var FONT = '-apple-system,"SF Pro Text",Inter,system-ui,sans-serif';
   st.textContent =
-    '@property --bt-a{syntax:"<angle>";inherits:false;initial-value:0deg;}' +
-    'html body.bt-has-tabbar{padding-bottom:calc(92px + env(safe-area-inset-bottom)) !important;}' +
-    'html body #btTabBar:not([hidden]){left:10px;right:10px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 10px));padding:6px;border-radius:32px;border:1px solid rgba(255,255,255,.14);' +
-      'background:linear-gradient(180deg,rgba(38,76,148,.62),rgba(7,19,46,.84));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);' +
-      'box-shadow:0 20px 44px -14px rgba(0,0,0,.85),0 0 28px -8px rgba(90,170,255,.55),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -10px 22px -16px rgba(90,170,255,.7);view-transition-name:bt-dock;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}' +
-    // the light that runs round the edge
-    'html body #btTabBar::before{content:"";position:absolute;inset:-1px;height:auto;top:-1px;left:-1px;right:-1px;bottom:-1px;border-radius:33px;padding:1.6px;pointer-events:none;' +
-      'background:conic-gradient(from var(--bt-a),rgba(90,170,255,.15),#5AE4FF 12%,#1E6ADB 24%,rgba(90,170,255,.12) 40%,rgba(90,170,255,.12) 58%,#FFD27A 70%,rgba(232,181,76,.15) 84%,rgba(90,170,255,.15));' +
-      '-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;}' +
-    'html body #btTabBar.bt-run::before{animation:btRim 2.4s cubic-bezier(.3,.6,.2,1) 2;}' +
-    '@keyframes btRim{from{--bt-a:0deg}to{--bt-a:360deg}}' +
-    'html body #btTabBar.bt-enter{animation:btDockIn .6s cubic-bezier(.2,1.35,.4,1);}' +
-    '@keyframes btDockIn{from{transform:translateY(120%) scale(.86);opacity:0}to{transform:none;opacity:1}}' +
-    // the glass lens under the module you are on
-    '.bt-lens{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:26px;pointer-events:none;z-index:0;opacity:0;' +
-      'background:linear-gradient(165deg,rgba(130,215,255,.46),rgba(30,106,219,.34) 55%,rgba(20,70,170,.5));border:1px solid rgba(175,225,255,.65);' +
-      'box-shadow:0 0 22px -4px rgba(90,200,255,.9),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 16px -8px rgba(120,220,255,.8);will-change:transform;transition:scale .18s,opacity .18s;}' +
-    '.bt-lens.on{opacity:1;}.bt-lens.drag{scale:1.14 1.1;}' +
-    '.bt-lens::after{content:"";position:absolute;left:14%;right:14%;top:2px;height:34%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));}' +
-    'html body #btTabBar .bt-tab{position:relative;z-index:1;border-radius:26px;background:none;color:rgba(214,228,255,.68);transition:color .2s;}' +
-    'html body #btTabBar .bt-tab svg{width:25px;height:25px;overflow:visible;transition:transform .3s cubic-bezier(.3,1.7,.5,1),filter .3s;}' +
-    'html body #btTabBar .bt-tab.bt-lit{color:#fff;text-shadow:0 0 12px rgba(150,220,255,.8);}' +
-    'html body #btTabBar .bt-tab.bt-lit svg{transform:translateY(-2px) scale(1.16);filter:drop-shadow(0 0 6px rgba(130,220,255,.95));}' +
-    'html body #btTabBar .bt-tab:active svg{transform:scale(.82);}' +
-    // each icon draws itself, then does its own trick
-    '.bt-tab.bt-go svg > *{stroke-dasharray:1;animation:btDraw .6s ease-out both;}' +
-    '@keyframes btDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}' +
-    '.bt-tab.bt-go[data-k="quotes"] svg{animation:btWiggle .7s ease-in-out;}' +
-    '@keyframes btWiggle{0%,100%{rotate:0deg}20%{rotate:-18deg}45%{rotate:14deg}70%{rotate:-7deg}}' +
-    '.bt-tab.bt-go[data-k="offers"] svg{animation:btFlip .7s cubic-bezier(.3,.7,.3,1);}' +
-    '@keyframes btFlip{from{transform:rotateY(0) translateY(-2px) scale(1.16)}60%{transform:rotateY(300deg) translateY(-7px) scale(1.3)}to{transform:rotateY(360deg) translateY(-2px) scale(1.16)}}' +
-    '.bt-tab.bt-go[data-k="orders"] svg{animation:btDrive .75s cubic-bezier(.3,1.3,.5,1);}' +
-    '@keyframes btDrive{0%{translate:-22px 0;opacity:0}55%{translate:5px 0;opacity:1}70%{translate:-2px 0;rotate:-6deg}100%{translate:0 0;rotate:0deg}}' +
-    '.bt-tab.bt-go[data-k="collections"] svg{animation:btCard .7s cubic-bezier(.3,1.4,.5,1);}' +
-    '@keyframes btCard{0%{rotate:0deg;translate:0 0}35%{rotate:-16deg;translate:-5px -5px}65%{rotate:10deg;translate:4px -3px}100%{rotate:0deg;translate:0 0}}' +
-    '.bt-tab.bt-go[data-k="more"] svg > *{animation:btHop .5s cubic-bezier(.3,1.8,.5,1) both;stroke-dasharray:none;}' +
-    '.bt-tab.bt-go[data-k="more"] svg > *:nth-child(2){animation-delay:.09s;}.bt-tab.bt-go[data-k="more"] svg > *:nth-child(3){animation-delay:.18s;}' +
-    '@keyframes btHop{0%,100%{transform:none}50%{transform:translateY(-7px)}}' +
-    // the burst where the finger lands
-    '.bt-spark{position:absolute;z-index:2;width:5px;height:5px;margin:-2.5px;border-radius:50%;pointer-events:none;background:#9fe8ff;box-shadow:0 0 8px 2px rgba(90,200,255,.9);}' +
-    '.bt-ring{position:absolute;z-index:0;width:56px;height:56px;margin:-28px;border-radius:50%;pointer-events:none;border:2px solid rgba(160,225,255,.9);}' +
-    // room for the dock: the "More" sheet and the add button sit above it, and the places in the sheet pop in one after another
-    'html body #btMoreSheet .bt-more-panel{padding-bottom:calc(98px + env(safe-area-inset-bottom));}' +
-    'html body .btn[onclick="openForm()"],html body .btn[onclick="openNewPlant()"],html body .btn[onclick="openNewProviderForm()"]{bottom:calc(98px + env(safe-area-inset-bottom));}' +
-    'html body #btMoreSheet:not([hidden]) .bt-more-grid > *{animation:btPop .42s cubic-bezier(.2,1.5,.4,1) both;}' +
-    'html body #btMoreSheet:not([hidden]) .bt-more-grid > *:nth-child(2){animation-delay:.05s;}html body #btMoreSheet:not([hidden]) .bt-more-grid > *:nth-child(3){animation-delay:.1s;}' +
-    'html body #btMoreSheet:not([hidden]) .bt-more-grid > *:nth-child(4){animation-delay:.15s;}html body #btMoreSheet:not([hidden]) .bt-more-grid > *:nth-child(n+5){animation-delay:.2s;}' +
-    '@keyframes btPop{from{transform:translateY(22px) scale(.86);opacity:0}to{transform:none;opacity:1}}' +
-    '@media (prefers-reduced-motion: reduce){html body #btTabBar,html body #btTabBar::before,.bt-tab svg,.bt-tab svg > *{animation:none !important;}}';
+    'html body.bt-has-tabbar{padding-bottom:calc(96px + env(safe-area-inset-bottom)) !important;}' +
+    'html body #btTabBar:not([hidden]){left:0;right:0;bottom:0;padding:0 0 env(safe-area-inset-bottom);background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;height:calc(74px + env(safe-area-inset-bottom));view-transition-name:bt-bar;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}' +
+    'html body #btTabBar::before{content:none;}' +
+    '.bt-wave{position:absolute;left:0;bottom:0;width:100%;height:calc(100px + env(safe-area-inset-bottom));overflow:visible;pointer-events:none;}' +
+    '.bt-ball{position:absolute;left:0;bottom:calc(45px + env(safe-area-inset-bottom));width:58px;height:58px;margin-left:-29px;border-radius:50%;display:grid;place-items:center;pointer-events:none;z-index:2;color:#15100a;background:linear-gradient(180deg,#f7d58c,#dca63f);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 4px rgba(110,72,0,.25),0 10px 20px -8px rgba(232,181,76,.55),0 4px 10px rgba(0,0,0,.35);}' +
+    '.bt-ball svg{width:27px;height:27px;stroke-width:2.1;}' +
+    'html body #btTabBar .bt-tab{position:relative;z-index:1;height:74px;justify-content:flex-end;gap:5px;padding:0 0 12px;border-radius:0;background:none;color:#aab0bc;font:600 max(10px,min(11.5px,3.05vw))/1.1 ' + FONT + ';letter-spacing:-.1px;}' +
+    'html body #btTabBar .bt-tab span{min-height:0;white-space:nowrap;overflow-wrap:normal;max-width:none;}' +
+    'html body #btTabBar .bt-tab svg{width:25px;height:25px;stroke-width:1.9;transition:opacity .18s,transform .3s;}' +
+    'html body #btTabBar .bt-tab.bt-lit{color:#f4cd7c;font-weight:700;}' +
+    'html body #btTabBar .bt-tab.bt-lit svg{opacity:0;transform:translateY(-16px);}' +
+    'html body #btTabBar .bt-tab:active{background:none;}' +
+    // "More": the same dark panel with its gold line; the four places in round buttons, the rest as plain lines
+    'html body #btMoreSheet .bt-more-panel{background:#111317;border-top:1px solid rgba(232,181,76,.55);border-radius:26px 26px 0 0;box-shadow:0 -18px 40px rgba(0,0,0,.45);padding:12px 12px calc(108px + env(safe-area-inset-bottom));}' +
+    'html body #btMoreSheet .bt-more-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;}' +
+    'html body #btMoreSheet .bt-more-item{flex-direction:column;justify-content:flex-start;gap:9px;min-height:0;padding:4px 0;border:0;border-radius:0;background:none;color:#fff;font:600 12.5px ' + FONT + ';letter-spacing:-.1px;}' +
+    'html body #btMoreSheet .bt-more-item svg{width:60px;height:60px;padding:17px;box-sizing:border-box;border-radius:50%;background:#1b1e24;border:1px solid rgba(232,181,76,.28);}' +
+    'html body #btMoreSheet .bt-more-item.on{color:#f4cd7c;}html body #btMoreSheet .bt-more-item.on svg{border-color:#e8b54c;}' +
+    'html body #btMoreSheet .bt-more-extra{flex-direction:row;justify-content:center;min-height:46px;margin:0;border-top:1px solid rgba(255,255,255,.09);color:#aab0bc;font-size:14px;cursor:pointer;}' +
+    'html body .btn[onclick="openForm()"],html body .btn[onclick="openNewPlant()"],html body .btn[onclick="openNewProviderForm()"]{bottom:calc(114px + env(safe-area-inset-bottom));}';
   document.head.appendChild(st);
 
+  // no shadow filter on the wave: on black it hardly shows, and it is work the phone repaints on every move
+  var NS = 'http://www.w3.org/2000/svg';
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var bar = null, lens = null, at = -1;
+  var bar = null, wave = null, fill = null, edge = null, ball = null, at = -1, x = 0, v = 0, goal = 0, moving = false;
   var tabs = function(){ return [].slice.call(bar.querySelectorAll('.bt-tab')); };
-  var keyOfTab = function(t){ return t.id === 'btMoreBtn' ? 'more' : String(t.getAttribute('href') || '').split('?')[0].replace(/^.*\//, '').replace(/\.html$/, ''); };
-  var spot = function(t){ return { x: t.offsetLeft, w: t.offsetWidth }; };
-  var put = function(s){ lens.style.width = s.w + 'px'; lens.style.transform = 'translateX(' + s.x + 'px)'; };
-  // from one place to another: the glass stretches while it travels and settles with a small bounce
-  var glide = function(from, to){
-    put(to);
-    if (calm || !lens.animate || from.x === to.x) return;
-    var far = Math.min(.55, Math.abs(to.x - from.x) / 520);
-    lens.animate([
-      { transform: 'translateX(' + from.x + 'px) scale(1,1)', width: from.w + 'px' },
-      { transform: 'translateX(' + (from.x + (to.x - from.x) * .55) + 'px) scale(' + (1 + far) + ',.8)', width: to.w + 'px', offset: .45 },
-      { transform: 'translateX(' + (to.x + (to.x - from.x) * .05) + 'px) scale(.94,1.05)', width: to.w + 'px', offset: .78 },
-      { transform: 'translateX(' + to.x + 'px) scale(1,1)', width: to.w + 'px' }
-    ], { duration: 620, easing: 'cubic-bezier(.3,.7,.25,1)' });
+  var middle = function(t){ return t.offsetLeft + t.offsetWidth / 2; };
+  // the outline of the bar: flat, with a soft dip under the ball (no dip on a screen that is not in the bar)
+  var draw = function(dip){
+    var W = bar.offsetWidth, H = wave.clientHeight || 100, y = 26, s = Math.min(16, Math.abs(v) * .8), a = 60 + s, d = 34 - s * .4;
+    var top = dip ? 'L' + (x - a) + ' ' + y + ' C' + (x - a + 22) + ' ' + y + ' ' + (x - 37) + ' ' + (y + 4) + ' ' + (x - 32) + ' ' + (y + 13) + ' C' + (x - 26) + ' ' + (y + d - 9) + ' ' + (x - 15) + ' ' + (y + d) + ' ' + x + ' ' + (y + d) +
+      ' C' + (x + 15) + ' ' + (y + d) + ' ' + (x + 26) + ' ' + (y + d - 9) + ' ' + (x + 32) + ' ' + (y + 13) + ' C' + (x + 37) + ' ' + (y + 4) + ' ' + (x + a - 22) + ' ' + y + ' ' + (x + a) + ' ' + y + ' L' + W + ' ' + y : 'L' + W + ' ' + y;
+    fill.setAttribute('d', 'M0 ' + y + ' ' + top + ' L' + W + ' ' + H + ' L0 ' + H + ' Z');
+    edge.setAttribute('d', 'M0 ' + y + ' ' + top);
+    wave.querySelector('linearGradient').setAttribute('x2', W); // in pixels: a flat line has no height for a box-based gradient and would vanish
+    ball.style.transform = 'translateX(' + x + 'px)';
   };
-  var light = function(t, play){
-    tabs().forEach(function(x){ x.classList.toggle('bt-lit', x === t); if (x !== t) x.classList.remove('bt-go'); });
-    if (t && play) { t.classList.remove('bt-go'); void t.offsetWidth; t.classList.add('bt-go'); setTimeout(function(){ t.classList.remove('bt-go'); }, 900); }
+  var step = function(){
+    v += (goal - x) * .1; v *= .7; x += v;
+    if (Math.abs(goal - x) < .2 && Math.abs(v) < .2) { x = goal; v = 0; moving = false; }
+    draw(true);
+    if (moving) requestAnimationFrame(step);
   };
-  var run = function(){ bar.classList.remove('bt-run'); void bar.offsetWidth; bar.classList.add('bt-run'); };
+  var slide = function(to){ goal = to; if (calm) { x = to; v = 0; draw(true); return; } if (!moving) { moving = true; requestAnimationFrame(step); } };
+  // the module under the ball: gold name, its icon inside the ball
+  var light = function(t){
+    var changed = false;
+    tabs().forEach(function(o){ var on = o === t; if (on && !o.classList.contains('bt-lit')) changed = true; o.classList.toggle('bt-lit', on); });
+    var icon = t && t.querySelector('svg');
+    if (icon) { ball.innerHTML = icon.outerHTML; if (changed && !calm && ball.firstChild.animate) ball.firstChild.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.3,1.6,.4,1)' }); }
+  };
   var dress = function(){
-    if (!bar || bar.hidden) return;
+    if (!bar || bar.hidden || !bar.offsetWidth) return;
     var all = tabs(); if (!all.length) return;
-    all.forEach(function(t){ t.setAttribute('data-k', keyOfTab(t)); [].forEach.call(t.querySelectorAll('svg > *'), function(p){ p.setAttribute('pathLength', '1'); }); });
-    var fresh = !lens || !bar.contains(lens);
-    if (fresh) { lens = document.createElement('i'); lens.className = 'bt-lens'; lens.setAttribute('aria-hidden', 'true'); bar.appendChild(lens); }
-    var i = -1; all.forEach(function(t, n){ if (t.classList.contains('on')) i = n; });
-    lens.classList.toggle('on', i >= 0);
-    if (i < 0) { light(null); return; }
-    var from = at;
-    if (from < 0) { try { var kept = sessionStorage.getItem('btDockAt'); if (kept === null) bar.classList.add('bt-enter'); else from = Number(kept); } catch (e) {} }
-    var moved = from !== i;
-    if (moved && all[from]) glide(spot(all[from]), spot(all[i])); else put(spot(all[i]));
-    light(all[i], moved);
-    if (moved) run();
-    at = i; try { sessionStorage.setItem('btDockAt', String(i)); } catch (e) {}
-  };
-  var burst = function(t){
-    if (calm || !bar.animate) return;
-    var cx = t.offsetLeft + t.offsetWidth / 2, cy = t.offsetTop + 20;
-    var ring = document.createElement('i'); ring.className = 'bt-ring'; ring.style.left = cx + 'px'; ring.style.top = cy + 'px'; bar.appendChild(ring);
-    ring.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 480, easing: 'ease-out' }).onfinish = function(){ ring.remove(); };
-    for (var n = 0; n < 9; n++) {
-      var p = document.createElement('i'), a = (Math.PI * 2 * n) / 9, d = 30 + (n % 3) * 9; p.className = 'bt-spark'; p.style.left = cx + 'px'; p.style.top = cy + 'px'; if (n % 3 === 0) p.style.background = '#FFD27A'; bar.appendChild(p);
-      p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d - 8) + 'px) scale(.2)', opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = (function(el){ return function(){ el.remove(); }; })(p);
+    if (!wave || !bar.contains(wave)) {
+      wave = document.createElementNS(NS, 'svg'); wave.setAttribute('class', 'bt-wave'); wave.setAttribute('aria-hidden', 'true');
+      wave.innerHTML = '<defs><linearGradient id="btGold" gradientUnits="userSpaceOnUse" x1="0" x2="390"><stop offset="0" stop-color="#e8b54c" stop-opacity=".12"/><stop offset=".5" stop-color="#f4cd7c" stop-opacity=".85"/><stop offset="1" stop-color="#e8b54c" stop-opacity=".12"/></linearGradient></defs><path fill="#111317"/><path fill="none" stroke="url(#btGold)" stroke-width="1.2"/>';
+      fill = wave.children[1]; edge = wave.children[2];
+      ball = document.createElement('i'); ball.className = 'bt-ball'; ball.setAttribute('aria-hidden', 'true');
+      bar.insertBefore(wave, bar.firstChild); bar.appendChild(ball);
     }
+    var i = -1; all.forEach(function(t, n){ if (t.classList.contains('on')) i = n; });
+    ball.style.display = i < 0 ? 'none' : '';
+    if (i < 0) { light(null); draw(false); return; }
+    var from = at;
+    if (from < 0) { try { var kept = sessionStorage.getItem('btBarAt'); if (kept !== null) from = Number(kept); } catch (e) {} }
+    x = from >= 0 && all[from] ? middle(all[from]) : middle(all[i]); v = 0; goal = x;
+    light(all[i]); draw(true); slide(middle(all[i]));
+    at = i; try { sessionStorage.setItem('btBarAt', String(i)); } catch (e) {}
   };
-  var under = function(x){ var all = tabs(), best = null, gap = 1e9; all.forEach(function(t){ var r = t.getBoundingClientRect(), g = Math.abs(x - (r.left + r.width / 2)); if (g < gap) { gap = g; best = t; } }); return best; };
+  var under = function(cx){ var best = null, gap = 1e9; tabs().forEach(function(t){ var r = t.getBoundingClientRect(), g = Math.abs(cx - (r.left + r.width / 2)); if (g < gap) { gap = g; best = t; } }); return best; };
+  var home = function(){ var t = tabs()[at]; if (t) { light(t); slide(middle(t)); } };
   var mount = function(){
     bar = document.getElementById('btTabBar'); if (!bar) return;
     new MutationObserver(function(list){
-      // the bar rebuilds its buttons (never because of the lens or the sparks this block adds)
+      // the bar rebuilds its buttons (never because of the wave or the ball this block adds)
       if (list.some(function(m){ return m.type === 'attributes' || [].some.call(m.addedNodes, function(n){ return n.classList && n.classList.contains('bt-tab'); }); })) dress();
     }).observe(bar, { childList: true, attributes: true, attributeFilter: ['hidden'] });
     var start = null, drag = false, over = null;
-    bar.addEventListener('touchstart', function(e){ var t = e.target.closest && e.target.closest('.bt-tab'); if (!t) return; start = e.touches[0].clientX; drag = false; over = t; burst(t); }, { passive: true });
+    bar.addEventListener('touchstart', function(e){ var t = e.target.closest && e.target.closest('.bt-tab'); if (!t) return; start = e.touches[0].clientX; drag = false; over = t; }, { passive: true });
     bar.addEventListener('touchmove', function(e){
-      if (start === null || !lens) return;
-      var x = e.touches[0].clientX; if (!drag && Math.abs(x - start) < 14) return;
-      drag = true; e.preventDefault(); lens.classList.add('on', 'drag');
-      var box = bar.getBoundingClientRect(), t = under(x), w = t.offsetWidth;
-      put({ x: Math.max(4, Math.min(box.width - w - 8, x - box.left - w / 2)), w: w });
-      if (t !== over) { over = t; light(t, true); if (navigator.vibrate) navigator.vibrate(8); }
+      if (start === null || !ball) return;
+      var cx = e.touches[0].clientX; if (!drag && Math.abs(cx - start) < 14) return;
+      drag = true; e.preventDefault(); ball.style.display = '';
+      var t = under(cx); slide(cx - bar.getBoundingClientRect().left);
+      if (t !== over) { over = t; light(t); if (navigator.vibrate) navigator.vibrate(8); }
     }, { passive: false });
     var drop = function(go){ return function(e){
       if (start === null) return; start = null;
-      if (!drag) return; drag = false; if (e.cancelable) e.preventDefault(); lens.classList.remove('drag');
-      if (go && over) { put(spot(over)); burst(over); over.click(); }
-      var here = tabs().filter(function(t){ return t.classList.contains('on'); })[0];
-      if (here && (!go || over === here || over.id === 'btMoreBtn')) { put(spot(here)); light(here, false); }
+      if (!drag) return; drag = false; if (e.cancelable) e.preventDefault();
+      if (go && over) { light(over); slide(middle(over)); over.click(); if (over.tagName === 'A' || over.id === 'btMoreBtn') return; }
+      home();
     }; };
     bar.addEventListener('touchend', drop(true), { passive: false });
     bar.addEventListener('touchcancel', drop(false), { passive: false });
     // a tap answers at once, before the next screen arrives
-    bar.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('a.bt-tab'); if (!t || !lens || t.classList.contains('on')) return; var here = tabs()[at]; if (here) glide(spot(here), spot(t)); light(t, true); run(); });
-    window.addEventListener('resize', function(){ if (lens && at >= 0 && tabs()[at]) put(spot(tabs()[at])); });
-    // opening "More" sends the glass to it; closing sends it home
+    bar.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('a.bt-tab'); if (!t || !ball || t.classList.contains('on')) return; ball.style.display = ''; light(t); slide(middle(t)); });
+    // opening "More" sends the ball to it; closing sends it home
     var sheet = document.getElementById('btMoreSheet');
     if (sheet) new MutationObserver(function(){
-      var all = tabs(), more = document.getElementById('btMoreBtn'), home = all[at]; if (!lens || !more || !home || home === more) return;
-      if (!sheet.hidden) { lens.classList.add('on'); glide(spot(home), spot(more)); light(more, true); } else { glide(spot(more), spot(home)); light(home, true); }
+      var more = document.getElementById('btMoreBtn'); if (!ball || !more) return;
+      if (!sheet.hidden) { ball.style.display = ''; light(more); slide(middle(more)); }
+      else if (at >= 0) home(); else { ball.style.display = 'none'; light(null); draw(false); }
     }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('resize', dress);
     dress(); setTimeout(dress, 700);
   };
   // the bar is built by the block above when the page is ready: dress it right after
