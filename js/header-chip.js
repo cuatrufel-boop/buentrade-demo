@@ -411,6 +411,17 @@
     if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches || /(?:^|[?&])embed=1/.test(location.search) || window.self !== window.top) return;
     var st = document.createElement('style');
     st.textContent =
+      // THE TOOLBAR OF EVERY LIST IS THE SAME (owner 2026-12-12: "texto fuera de imagenes, errores"): the search text sits in the middle of its field (it was cut at the bottom edge), the segmented control is a full-width line with buttons as tall as it, and the filters stack one per line with search and its toggle together.
+      'html body input[placeholder*="Search" i],html body .of-search-input,html body .st-search-input{height:44px !important;min-height:44px !important;line-height:normal !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box !important;}' +
+      'html body .cu-search-wrap,html body .pd-search-wrap,html body .pl-search-wrap,html body .pv-search-wrap,html body .of-search-wrap,html body .st-search-wrap{flex:0 0 auto !important;height:auto !important;min-height:0 !important;width:100% !important;max-width:none !important;box-sizing:border-box !important;}' +
+      'html body .cu-search-wrap > input,html body .pd-search-wrap > input,html body .pl-search-wrap > input,html body .pv-search-wrap > input,html body .of-search-wrap > input,html body .st-search-wrap > input,html body input[placeholder*="Search" i]{display:block !important;}' +
+      'html body .bt-toolbar > *{flex:0 0 auto !important;}' +
+      'html body .bt-toolbar,html body .bt-toolbar > *,html body .bt-chips{max-width:100% !important;min-width:0 !important;box-sizing:border-box;}' +
+      'html body .seg-control{width:100% !important;height:44px !important;box-sizing:border-box !important;}' +
+      'html body .seg-control .seg-btn{min-height:0 !important;height:100% !important;font-size:14px !important;}' +
+      'html body .bt-toolbar{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;}' +
+      'html body .bt-toolbar > .bt-range{width:100% !important;box-sizing:border-box !important;}' +
+      'html body #offerRows .oc.of .acts:empty,html body #offerRows .oc.of .oc-meta:empty{display:none !important;}' +
       // THE LIST CARDS OF CLIENTS, PLANTS, PRODUCTS AND LOGISTICS FOLLOW THE SAME THREE SLOTS AS OFFERS AND QUOTES (owner 2026-12-11): box · logo · box on the first line, then the name and the facts, then the buttons.
       '@media (max-width:900px){html body .oc:not(.thin){grid-template-columns:92px minmax(0,1fr) 92px !important;grid-template-areas:"pu lg del" "meta meta meta" "btns btns btns" !important;gap:10px !important;padding:12px !important;align-items:center !important;}' +
       'html body .oc:not(.thin) > .oc-tk.p{grid-area:pu !important;}html body .oc:not(.thin) > .oc-tk.d{grid-area:del !important;}' +
