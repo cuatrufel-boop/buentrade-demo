@@ -421,6 +421,9 @@
       // SAME HEIGHT PER LIST (owner 2026-12-12: "mismos tamanos"): the cards of a list reserve the height of the tallest one, so a short card is not smaller than its neighbours.
       'html body .customer-item > .oc{min-height:180px;}html body .plant-item > .oc{min-height:236px;}html body .product-item > .oc{min-height:214px;}html body #offerRows > .oc{min-height:200px;}' +
       'html body .oc-meta h3{display:block !important;}html body .oc-meta h3 .name-link,html body .oc-meta h3 .nm{display:inline !important;}' +
+      // THE NAME OF A PRODUCT OR A PLANT IS NEVER CUT (owner 2026-12-12: "Sí, arréglalos"): it takes two lines, and every card keeps that room so they stay the same size.
+      'html body .product-item > .oc .oc-meta h3,html body .plant-item > .oc .oc-meta h3{white-space:normal !important;text-overflow:clip !important;overflow:visible !important;line-height:1.25 !important;min-height:2.5em;overflow-wrap:anywhere;}' +
+      'html body .plant-item > .oc .oc-meta h3 .pkg-plant-sub{display:inline-block !important;}' +
       'html body .oc-meta .info > *,html body .oc-meta .loc span,html body .oc-meta .adu{display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;min-width:0;}' +
       'html body .tdk .oc-meta h3{white-space:normal !important;max-height:2.55em;overflow:hidden !important;line-height:1.25 !important;text-overflow:clip !important;}' +
       'html body .tdk .oc-meta .sub{white-space:normal !important;max-height:2.6em;overflow:hidden !important;text-overflow:clip !important;}' +
