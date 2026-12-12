@@ -2263,7 +2263,7 @@ auth.onAuthStateChanged(user => {
     gate.style.display = 'none'; try{ localStorage.setItem('btSignedIn','1'); }catch(e){}
     app.style.display = 'block';
     document.getElementById('userBadge').textContent = user.email;
-    if (!rqAuthLoaded) { rqAuthLoaded = true; loadQuotesPage(); }
+    if (!rqAuthLoaded) { rqAuthLoaded = true; (function go(){ if (typeof loadQuotesPage === 'function') loadQuotesPage(); else setTimeout(go, 50); })(); } // owner 2026-12-12 (iPhone: "Can't find variable: loadQuotesPage"): the loader is defined in a LATER script block; on a phone the sign-in can answer before that block has run, so the call waits for it
   } else {
     gate.style.display = 'flex'; try{ localStorage.removeItem('btSignedIn'); }catch(e){}
     app.style.display = 'none';
