@@ -97,10 +97,13 @@
   // PHONE BEST PRACTICES (owner 2026-12-11: "déjalo funcionando perfecto en el celular… mejores prácticas"): ADDED on top of the rules above, none of them touched.
   // Finger-size targets (Apple 44 pt / Google 48 dp: here 40+ px, or an invisible 44 px hit area where the look must not change), a floor of 10 px for the small
   // capital labels, no iPhone auto-resize of text, a soft tap flash, and the notch / home-bar safe areas (the page stays BELOW the status bar: black bar, no viewport-fit=cover — owner 2026-12-11 saw the brand and the Workflow close button cut under it). The measuring tool is scripts/phone-check.js (+ the tap/text audit in scripts/phone-audit.js).
-  css.textContent += 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:rgba(90,160,255,.22);}' +
+  css.textContent += '@view-transition{navigation:auto;}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s;}' + // moving between modules is a native fade, not a white flash (cross-document View Transitions)
+    'html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:rgba(90,160,255,.22);}' +
     'body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);}' +
     '@media (max-width: 760px){' +
-      'html,body{max-width:100%;overflow-x:clip;}' + // owner 2026-12-11 (iPhone, Find Product: the page was pushed sideways, "es / 36 / ked for it?"): the page never scrolls sideways on a phone; what is wider is cut at the screen edge, not pushed
+      'html,body{max-width:100%;overflow-x:clip;}' +
+      'a,button,input,select,textarea,label,[onclick],[role="button"]{touch-action:manipulation;}' + // no 300 ms wait and no double-tap zoom on a tap
+      '[id$="Overlay"],.email-modal-box,#btMoreSheet .bt-more-panel{overscroll-behavior:contain;}' + // scrolling inside a window never scrolls the page behind it // owner 2026-12-11 (iPhone, Find Product: the page was pushed sideways, "es / 36 / ked for it?"): the page never scrolls sideways on a phone; what is wider is cut at the screen edge, not pushed
       'html body header{padding-top:max(12px,env(safe-area-inset-top)) !important;}' +
       // a last stat card with no partner (3 or 5 cards in a 2-column grid) takes the whole line instead of leaving a hole
       // ALL THE SUMMARY BOXES THE SAME SIZE AND SMALL (owner 2026-12-11: "los cuadros mas chiquitos todos del mismo tamano"): three across (two across when there are two or four), none spans the row, none is taller than the others

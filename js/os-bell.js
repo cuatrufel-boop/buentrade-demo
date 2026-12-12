@@ -127,6 +127,7 @@
       var n = unreadN(state());
       if (lastCount !== null && n > lastCount) beep();
       lastCount = n; render();
+      try { if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge && navigator.clearAppBadge(); } } catch (e) {} // the app icon on the home screen carries the number of the bell (Badging API)
     }).catch(function(){});
   }
   function close(){ open = false; sel = -1; panel.classList.remove('open'); }
