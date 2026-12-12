@@ -896,7 +896,7 @@ window.btFetch = async function(url, opts){
 // SCROLL METER (owner 2026-12-12: on his iPhone "los scrolls… no responden" on "todas" and no simulator reproduces it): only when the address carries ?diag=1 (?diag=0 turns it off), a small box says what each finger drag did, so one screenshot shows the cause.
 // It only watches: it never stops or changes a touch or a scroll.
 (function(){
-  if (typeof window === 'undefined' || typeof document === 'undefined' || window.self !== window.top) return;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof location === 'undefined' || window.self !== window.top) return;
   try { if (/[?&]diag=1/.test(location.search)) sessionStorage.setItem('btDiag', '1'); if (/[?&]diag=0/.test(location.search)) sessionStorage.removeItem('btDiag'); if (sessionStorage.getItem('btDiag') !== '1') return; } catch (e) { if (!/[?&]diag=1/.test(location.search)) return; }
   var box = document.createElement('div');
   box.setAttribute('style', 'position:fixed;left:6px;right:6px;top:60px;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.86);color:#7CFF9B;font:11px/1.35 ui-monospace,Menlo,monospace;padding:7px 9px;border:1px solid #7CFF9B;border-radius:8px;white-space:pre-wrap;word-break:break-all;');
