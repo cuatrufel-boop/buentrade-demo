@@ -48,7 +48,7 @@
       if (link){
         text = text.replace(/\s*—\s*read\.?$/, '');
         const holder = document.createElement('span'); holder.className = 'wf-doc'; holder.title = text;
-        link.classList.add('btn', 'secondary'); link.setAttribute('aria-label', holder.title); link.innerHTML = PREVIEW_ICON;
+        link.classList.add('btn', 'secondary'); link.setAttribute('aria-label', holder.title); link.setAttribute('data-tip', holder.title); link.innerHTML = PREVIEW_ICON;
         holder.appendChild(link); act.prepend(holder);
       }
       // the wire's amount is the number that matters: shown alone when it was only written inside the sentence

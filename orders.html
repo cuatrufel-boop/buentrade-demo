@@ -3950,7 +3950,7 @@ function ordHideSummarSentence(card){
     const t = n.textContent.replace(/\s+/g, ' ').trim(); if (!/^Summar confirmed the numbers/.test(t)) return;
     n.classList.add('prd-why');
     const a = n.querySelector('a[href]'), act = card.querySelector('.wf-act');
-    if (a && act){ a.classList.add('btn', 'secondary', 'eye-tip'); a.setAttribute('aria-label', t.replace(/\s*—\s*read\.?$/, '')); a.innerHTML = PREVIEW_ICON; act.prepend(a); }
+    if (a && act){ a.classList.add('btn', 'secondary', 'eye-tip'); a.setAttribute('aria-label', t.replace(/\s*—\s*read\.?$/, '')); a.setAttribute('data-tip', t.replace(/\s*—\s*read\.?$/, '')); a.innerHTML = PREVIEW_ICON; act.prepend(a); }
     const date = card.querySelector('.prd-date'); if (date) date.title = [date.title, t].filter(Boolean).join('\n');
   });
 }
