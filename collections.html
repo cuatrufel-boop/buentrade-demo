@@ -1441,6 +1441,37 @@ auth.onAuthStateChanged(user => {
 <script src="js/email-modal.js"></script>
 <script src="js/bt-dialogs.js"></script>
 <script>window.WF_PHONE = true;</script>
+<script>
+// THE PHONE WORKFLOW IS A TIMELINE THAT OPENS (owner 2026-12-11: "donde esta lo profesional"): on a phone every step is one compact line — date, name, who — and the step that is next is open with its boxes and buttons; tap a line to open it. Nothing is removed: the same boxes and buttons are inside. While a step is closed, the first tap only opens it (so a tap never fires a card action by surprise); once it is open the tap does what it always did.
+const prAccOpen = new Set();
+function prPhoneAcc(){
+  if (!(window.matchMedia && window.matchMedia('(max-width:900px)').matches)) return;
+  const body = document.getElementById('orderDetailBody') || document.getElementById('orderDetailBox'); if (!body) return;
+  body.classList.add('bt-acc');
+  body.querySelectorAll('.oj-step').forEach(st => { const nm = ((st.querySelector('.nm-full') || {}).textContent || '').trim(); st.dataset.step = nm; st.classList.toggle('bt-open', st.classList.contains('wf-cur') || prAccOpen.has(nm)); });
+  if (body.__btAcc) return; body.__btAcc = true;
+  body.addEventListener('click', e => {
+    const st = e.target.closest('.oj-step'); if (!st || !body.classList.contains('bt-acc')) return;
+    if (e.target.closest('button, a[href], .btn, .oj-send, .eye-stack, .doc-row')) return;
+    const nm = st.dataset.step || '';
+    if (!st.classList.contains('bt-open')) { e.stopPropagation(); e.preventDefault(); prAccOpen.add(nm); st.classList.add('bt-open'); }
+    else if (e.target.closest('.prd-date, .oj-jh') && !st.classList.contains('wf-cur') && !st.getAttribute('onclick')) { prAccOpen.delete(nm); st.classList.remove('bt-open'); }
+  }, true);
+}
+</script>
+<style id="pr-phone-acc">
+@media (max-width:900px){
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy{grid-template-columns:78px minmax(0,1fr) !important;grid-template-areas:"date head" !important;padding:8px 34px 8px 10px !important;position:relative !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-side,html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-docs,html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .wf-mid,html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .wf-act{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date{width:78px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box{width:78px !important;height:54px !important;padding:2px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .d{font-size:17px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .k,html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .m{font-size:10px !important;letter-spacing:0 !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step .oj-jc.prd-tidy::after{content:"";position:absolute;right:14px;top:50%;width:9px;height:9px;border-right:2px solid rgba(255,255,255,.55);border-bottom:2px solid rgba(255,255,255,.55);transform:translateY(-70%) rotate(45deg);transition:transform .2s;pointer-events:none;}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step.bt-open .oj-jc.prd-tidy::after{transform:translateY(-30%) rotate(-135deg);}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy > *:not(.prd-date):not(.oj-jh):not(.wf-ic),html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .oj-jb{display:none !important;}
+}
+</style>
 <style id="pr-phone-road">
 /* PAY & RECEIVE ON THE PHONE IS THE SAME CARD AS ON THE COMPUTER (owner 2026-12-11: "no es responsive, cosas viejas"): date box, name and who, the same buttons, the box at the right end — in a compact phone layout. Looks only; no step, state or action changes. */
 @media (max-width:900px){
@@ -1469,7 +1500,7 @@ auth.onAuthStateChanged(user => {
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .dt,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .oj-chip{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who{display:flex !important;align-items:center !important;gap:6px !important;font-size:13px !important;color:var(--ink-soft,#9fb0cc) !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who svg{width:14px !important;height:14px !important;flex:0 0 14px !important;}
-  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box{min-width:0 !important;width:96px !important;height:70px !important;padding:4px !important;display:flex !important;flex-direction:column !important;justify-content:center !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box{min-width:0 !important;width:96px !important;height:auto !important;min-height:70px !important;padding:4px !important;display:flex !important;flex-direction:column !important;justify-content:center !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side .oc-box.prd-money,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side .oc-box{width:96px !important;min-width:96px !important;height:60px !important;padding:3px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.prd-two{grid-template-columns:96px minmax(0,1fr) !important;grid-template-areas:"date head" "side side" "docs docs" "mid mid" !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.prd-two .prd-side{width:100% !important;}
@@ -2064,6 +2095,7 @@ function renderDetail(){
   box.innerHTML = `<div class="pr-flowtop">${clockBand(L)}</div>` + prWorkflowHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
   prBaton(L.order_number);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(L.order_number); // looks only: the same rows on the road as the Workflow of Orders
+  if (typeof prPhoneAcc === 'function') prPhoneAcc();
   prDressRows(L, fl);
 }
 // EACH ROW IS THE PRODUCTS CARD, ON THE ROAD WITH THE WALKING FIGURE (owner 2026-12-05, approved mock-up D: "es la D pero con el muñeco"). LOOKS ONLY, computers only:
