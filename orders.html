@@ -5296,7 +5296,8 @@ const TT_QT_DESIGN_W = 1200;
 function ttFitQt(){
   const box = document.getElementById('ttQtBox'), fr = document.getElementById('ttIframe');
   if (!box || !fr || !box.clientWidth) return;
-  const w = box.clientWidth, h = box.clientHeight, scale = w >= TT_QT_DESIGN_W ? 1 : w / TT_QT_DESIGN_W;
+  const phone = !!(window.matchMedia && window.matchMedia('(max-width:760px)').matches); // on a phone the QT is shown at its real size (its own phone layout), not shrunk like a computer page (owner 2026-12-11: "qt no se ve la data")
+  const w = box.clientWidth, h = box.clientHeight, scale = (phone || w >= TT_QT_DESIGN_W) ? 1 : w / TT_QT_DESIGN_W;
   fr.style.width = (scale === 1 ? w : TT_QT_DESIGN_W) + 'px';
   fr.style.height = (h / scale) + 'px';
   fr.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
