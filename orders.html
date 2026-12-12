@@ -1222,6 +1222,28 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb,html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-money{width:96px !important;height:60px !important;flex:none !important;} /* every box at the right end is the same size (owner 2026-12-11) */
 }
 </style>
+<style id="ord-phone-clean">
+/* EVERY WORKFLOW CARD ON THE PHONE IS BUILT THE SAME (owner 2026-12-12: "mal hecho todo, no esta limpio, no esta homogeneo"): one date box size, open or closed; the name starts at the same place; closed cards are one height; in an open card the boxes share one full line and the buttons the next one. Looks only. */
+@media (max-width:900px){
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step .oj-jc.prd-tidy.prd-tidy{grid-template-columns:96px minmax(0,1fr) !important;grid-template-areas:"date head" "side side" "docs docs" "mid mid" !important;column-gap:12px !important;row-gap:10px !important;padding:10px 40px 10px 10px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy.prd-tidy{grid-template-areas:"date head" !important;min-height:92px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step .oj-jc.prd-tidy.prd-tidy .prd-date{width:96px !important;align-self:center !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step .oj-jc.prd-tidy.prd-tidy .prd-date .oc-box{width:96px !important;height:70px !important;padding:4px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step .oj-jc.prd-tidy.prd-tidy .prd-date .oc-box .d{font-size:22px !important;}
+  /* every date box, in the cards and in the top card, centers its three lines on the same heights */
+  html body #orderDetailBox#orderDetailBox #orderDetailBody .prd-date .oc-box,html body #orderDetailBox#orderDetailBox .pr-days .oc-box{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;text-align:center !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody .prd-date .oc-box .k,html body #orderDetailBox#orderDetailBox .pr-days .oc-box .k{min-height:12px !important;justify-content:center !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy::after{top:45px !important;}
+  /* the right padding only clears the arrow on the first line: the two lines under it use the whole card */
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-side{width:calc(100% + 30px) !important;flex-wrap:nowrap !important;justify-content:stretch !important;gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-side .oc-box{flex:1 1 0 !important;width:auto !important;min-width:0 !important;height:60px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs{width:calc(100% + 30px) !important;flex-wrap:wrap !important;gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs > *,html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs .doc-row{flex:1 1 0 !important;display:flex !important;min-width:0 !important;}
+  /* a folded pile of eyes takes the same share of the line as any other button */
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs .doc-row > .eye-stack{flex:1 1 0 !important;display:flex !important;min-width:0 !important;gap:8px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc.bt-acc .oj-step.bt-open .oj-jc.prd-tidy.prd-tidy .prd-docs .btn{flex:1 1 0 !important;width:auto !important;padding:0 !important;height:44px !important;min-height:44px !important;}
+}
+</style>
 <style id="oc-seg-cards">
 /* THE CARD ON EACH STRIPE (owner 2026-12-11, approved mock-up ORDERS-DIAS-A2): only an addition; the stripes, the traveller and the old text tip are not changed (the old tip is replaced only on stripes that have a card) */
 .oc:has(.oc-sg.hastip:hover){z-index:6;}
