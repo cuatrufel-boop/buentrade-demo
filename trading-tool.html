@@ -108,6 +108,17 @@
   }
   #qbBar.qb-centered{display:flex !important; justify-content:center;}
   @media (max-width:760px){ #qbBar.qb-centered{justify-content:flex-start !important;} #qbBar{display:flex !important;justify-content:flex-start !important;gap:14px !important;} #qbBar > div{justify-content:flex-start !important;flex:0 0 auto !important;} .quickbar .qb-item{width:128px !important;} /* iOS needs 16px in a field; at 92px the last digit of 0.0417 / 18.48 was cut */ } /* the bar scrolls sideways on a phone: centred, its first items were cut off on the left and could not be scrolled back to; the grid (1fr auto 1fr) squeezed the left group into a half-width cell that overflowed to the LEFT, past the edge, where nothing can scroll to it: on a phone the bar is a plain row that scrolls */
+  /* THE QT ON A PHONE FITS THE SCREEN (owner 2026-12-11: "los qts no son responsive"): the terms bar wraps instead of scrolling sideways (its Exchange Rate was cut off), and the profit boxes are all the same size. */
+  @media (max-width:760px){
+    html body #qbBar{flex-wrap:wrap !important;overflow-x:visible !important;gap:10px 12px !important;padding:10px 12px !important;}
+    html body #qbBar > div,html body #qbBar .qb-side-l,html body #qbBar .qb-side-r,html body #qbMxFxWrap{display:flex !important;flex-wrap:wrap !important;flex:1 1 100% !important;width:100% !important;max-width:100% !important;min-width:0 !important;gap:10px 12px !important;}
+    html body #qbBar .qb-group{flex:1 1 100% !important;width:100% !important;max-width:100% !important;min-width:0 !important;}
+    html body #qbBar .qb-group-row{display:flex !important;flex-wrap:nowrap !important;gap:10px !important;width:100% !important;}
+    html body .quickbar .qb-item{width:auto !important;flex:1 1 0 !important;min-width:0 !important;}
+    html body .totals-mini{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;}
+    html body .totals-mini .t{min-height:54px !important;box-sizing:border-box !important;}
+    html body .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  }
   .qb-group{display:flex; flex-direction:column; align-items:center; gap:6px; padding:2px 10px; flex-shrink:0;}
   .qb-group-label{
     font-size:8.5px; color:rgba(255,255,255,.6); font-family:'Inter',sans-serif;
