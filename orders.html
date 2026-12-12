@@ -1136,6 +1136,18 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #statusCards .oc.thin .oc-rl .oc-box{width:100% !important;height:58px !important;}
 }
 </style>
+<style id="ord-phone-acc">
+@media (max-width:900px){
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy{grid-template-columns:78px minmax(0,1fr) !important;grid-template-areas:"date head" !important;padding:8px 34px 8px 10px !important;position:relative !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-side,html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-docs,html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .wf-mid,html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .wf-act{display:none !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date{width:78px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box{width:78px !important;height:54px !important;padding:2px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .d{font-size:17px !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .k,html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .m{font-size:10px !important;letter-spacing:0 !important;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step .oj-jc.prd-tidy::after{content:"";position:absolute;right:14px;top:50%;width:9px;height:9px;border-right:2px solid rgba(255,255,255,.55);border-bottom:2px solid rgba(255,255,255,.55);transform:translateY(-70%) rotate(45deg);transition:transform .2s;pointer-events:none;}
+  html body #orderDetailBox#orderDetailBox #orderDetailBody.bt-acc .oj-step.bt-open .oj-jc.prd-tidy::after{transform:translateY(-30%) rotate(-135deg);}
+}
+</style>
 <style id="ord-phone-road">
 /* THE WORKFLOW ON THE PHONE IS THE SAME CARD AS ON THE COMPUTER (owner 2026-12-11: "no es responsive, cosas viejas"): date box, name and who, the same buttons, the box at the right end — in a compact phone layout. Looks only; no step, state or action changes. */
 @media (max-width:900px){
@@ -4046,6 +4058,22 @@ function ordAnswerBox(o, name){
   }
   return null;
 }
+// THE PHONE WORKFLOW IS A TIMELINE THAT OPENS (owner 2026-12-11: "donde esta lo profesional"): on a phone every step is one compact line — date, name, who — and the step that is next is open with its boxes and buttons; tap a line to open it. Nothing is removed: the same boxes and buttons are inside. While a step is closed, the first tap only opens it (so a tap never fires a card action by surprise); once it is open the tap does what it always did.
+const btAccOpen = new Set();
+function ordPhoneAcc(){
+  if (!(window.matchMedia && window.matchMedia('(max-width:900px)').matches)) return;
+  const body = document.getElementById('orderDetailBody'); if (!body) return;
+  body.classList.add('bt-acc');
+  body.querySelectorAll('.oj-step').forEach(st => { const nm = ((st.querySelector('.nm-full') || {}).textContent || '').trim(); st.dataset.step = nm; st.classList.toggle('bt-open', st.classList.contains('wf-cur') || btAccOpen.has(nm)); });
+  if (body.__btAcc) return; body.__btAcc = true;
+  body.addEventListener('click', e => {
+    const st = e.target.closest('.oj-step'); if (!st || !body.classList.contains('bt-acc')) return;
+    if (e.target.closest('button, a[href], .btn, .oj-send, .eye-stack, .doc-row')) return;
+    const nm = st.dataset.step || '';
+    if (!st.classList.contains('bt-open')) { e.stopPropagation(); e.preventDefault(); btAccOpen.add(nm); st.classList.add('bt-open'); }
+    else if (e.target.closest('.prd-date, .oj-jh') && !st.classList.contains('wf-cur') && !st.getAttribute('onclick')) { btAccOpen.delete(nm); st.classList.remove('bt-open'); }
+  }, true);
+}
 function ordDressRows(o){
   const box = document.getElementById('orderDetailBox'); if (!o || !box || !box.classList.contains('wf-road')) return;
   box.querySelectorAll('#orderDetailBody .oj-step').forEach(row => {
@@ -4072,6 +4100,7 @@ function ordDressRows(o){
   ordDressTop(o, box);
   if (typeof wfTidy === 'function') wfTidy(box);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(o.order_number); // the cards moved: the line and the traveller are placed on them again
+  ordPhoneAcc();
 }
 // NO LEFT PANEL, THE LOAD'S DAYS ON TOP, AS IN PAY & RECEIVE (owner 2026-12-05: "hazlo pero no inventes, eso no es igual"). The same elements are moved up (order number, next step and its button, QT, folder wait);
 // the dates are the ones the system already has: the days of the finished steps and the load's pick-up and delivery.
