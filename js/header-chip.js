@@ -877,3 +877,26 @@ window.btFetch = async function(url, opts){
   var wait = function(n){ if (document.getElementById('btTabBar')) mount(); else if (n < 40) setTimeout(function(){ wait(n + 1); }, 50); };
   wait(0);
 })();
+
+// SCROLL METER (owner 2026-12-12: on his iPhone "los scrolls… no responden" on "todas" and no simulator reproduces it): only when the address carries ?diag=1 (?diag=0 turns it off), a small box says what each finger drag did, so one screenshot shows the cause.
+// It only watches: it never stops or changes a touch or a scroll.
+(function(){
+  if (typeof window === 'undefined' || typeof document === 'undefined' || window.self !== window.top) return;
+  try { if (/[?&]diag=1/.test(location.search)) sessionStorage.setItem('btDiag', '1'); if (/[?&]diag=0/.test(location.search)) sessionStorage.removeItem('btDiag'); if (sessionStorage.getItem('btDiag') !== '1') return; } catch (e) { if (!/[?&]diag=1/.test(location.search)) return; }
+  var box = document.createElement('div');
+  box.setAttribute('style', 'position:fixed;left:6px;right:6px;top:60px;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.86);color:#7CFF9B;font:11px/1.35 ui-monospace,Menlo,monospace;padding:7px 9px;border:1px solid #7CFF9B;border-radius:8px;white-space:pre-wrap;word-break:break-all;');
+  var name = function(e){ return !e || !e.tagName ? '-' : e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''); };
+  var head = function(){ var os = (navigator.userAgent.match(/OS (\d+)[_.](\d+)/) || []); return (navigator.standalone ? 'APP' : 'SAFARI') + ' iOS ' + (os[1] ? os[1] + '.' + os[2] : '?') + ' · ' + innerWidth + 'x' + innerHeight + ' · pagina ' + document.documentElement.scrollHeight; };
+  // the box that would scroll under this finger: the first parent with more inside than it shows, or the page
+  var scroller = function(el){ for (var e = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) { var c = getComputedStyle(e); if (/(auto|scroll)/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 4) return e; } return document.scrollingElement || document.documentElement; };
+  var blockers = function(el){ var out = []; for (var e = el; e && e.nodeType === 1; e = e.parentElement) { var c = getComputedStyle(e), b = []; if (c.touchAction !== 'auto' && c.touchAction !== 'manipulation') b.push('touch-action ' + c.touchAction); if (c.overflowY === 'hidden' || c.overflowY === 'clip') b.push('overflow-y ' + c.overflowY); if (c.position === 'fixed') b.push('fijo'); if (b.length) out.push(name(e) + ' [' + b.join(', ') + ']'); } return out.slice(0, 4).join('\n  ') || 'nada'; };
+  var t = null;
+  var paint = function(text){ if (!box.isConnected && document.body) document.body.appendChild(box); box.textContent = head() + '\n' + text; };
+  document.addEventListener('touchstart', function(e){ var p = e.touches[0], s = scroller(e.target); t = { x: p.clientX, y: p.clientY, el: e.target, s: s, top: s.scrollTop, win: window.pageYOffset, moves: 0, stopped: false }; }, { capture: true, passive: true });
+  window.addEventListener('touchmove', function(e){ if (!t) return; t.moves++; if (e.defaultPrevented) t.stopped = true; t.dx = e.touches[0].clientX - t.x; t.dy = e.touches[0].clientY - t.y; }, { passive: true });
+  var done = function(kind){ return function(){ if (!t) return; var g = t; t = null; setTimeout(function(){ if (Math.abs(g.dy || 0) < 20) return; paint('dedo ' + Math.round(g.dy) + 'px (' + kind + ', ' + g.moves + ' pasos' + (g.stopped ? ', CANCELADO POR LA APP' : '') + ')\nscroll ' + name(g.s) + ' ' + Math.round(g.top) + ' -> ' + Math.round(g.s.scrollTop) + ' de ' + (g.s.scrollHeight - g.s.clientHeight) + ' · ventana ' + Math.round(g.win) + ' -> ' + Math.round(window.pageYOffset) + '\ntoco ' + name(g.el) + '\nbloqueos ' + blockers(g.el) + '\nbody ' + getComputedStyle(document.body).overflowY + ' · html ' + (document.documentElement.className || '-')); }, 700); }; };
+  window.addEventListener('touchend', done('fin'), { passive: true });
+  window.addEventListener('touchcancel', done('lo tomo el iPhone'), { passive: true });
+  var start = function(){ paint('MEDIDOR: desliza el dedo y toma foto'); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
