@@ -107,15 +107,22 @@
       'html body header{padding-top:max(12px,env(safe-area-inset-top)) !important;}' +
       // a last stat card with no partner (3 or 5 cards in a 2-column grid) takes the whole line instead of leaving a hole
       // ALL THE SUMMARY BOXES THE SAME SIZE AND SMALL (owner 2026-12-11: "los cuadros mas chiquitos todos del mismo tamano"): three across (two across when there are two or four), none spans the row, none is taller than the others
-      '.stats-row{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;}' +
-      '.stats-row:has(> .stat-card:nth-child(4):last-child),.stats-row:has(> .stat-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr)) !important;}' +
-      '.stats-row > .stat-card{min-height:64px;padding:8px 10px !important;align-items:center;}' +
-      '.stats-row:not(:has(> .stat-card:nth-child(4):last-child)):not(:has(> .stat-card:nth-child(2):last-child)) .stat-icon{display:none !important;}' +
-      '.stats-row .stat-label{font-size:10px !important;line-height:1.2 !important;white-space:normal !important;}' +
+      // THE SUMMARY PANEL IS THE SAME IN EVERY MODULE (owner 2026-12-11: "no tienen una estructura de mobil con panel"): one strip of tiles, three in view, the rest slide sideways with a snap; up to three tiles share the line equally.
+      '.stats-row{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:8px !important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:0 0 4px !important;scrollbar-width:none;}' +
+      '.stats-row::-webkit-scrollbar{display:none;}' +
+      '.stats-row > .stat-card{flex:0 0 calc((100% - 16px) / 3) !important;min-height:64px;padding:8px 8px !important;align-items:center;scroll-snap-align:start;}' +
+      '.stats-row:not(:has(> .stat-card:nth-child(4))) > .stat-card{flex:1 1 0 !important;}' +
+      '.stats-row .stat-icon{display:none !important;}' +
+      // THE MAIN ACTION OF A MODULE IS A BUTTON IN THE THUMB ZONE (add customer / plant / product / provider)
+      'html body .btn[onclick="openForm()"],html body .btn[onclick="openNewPlant()"],html body .btn[onclick="openNewProviderForm()"]{position:fixed !important;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:350;height:52px !important;min-height:52px !important;padding:0 20px !important;border-radius:26px !important;box-shadow:0 12px 30px -8px rgba(0,0,0,.7),0 0 0 1px rgba(90,170,255,.6);background:linear-gradient(135deg,#2f7fe6,#1c5fc4) !important;color:#fff !important;font-weight:700 !important;}' +
+      'html.bt-kbd body .btn[onclick="openForm()"],html.bt-kbd body .btn[onclick="openNewPlant()"],html.bt-kbd body .btn[onclick="openNewProviderForm()"]{display:none !important;}' +
+      '.stats-row .stat-label{font-size:10px !important;line-height:1.2 !important;white-space:normal !important;overflow-wrap:anywhere !important;}' +
       // a row of tabs is a tidy grid of equal buttons (two per line, the odd last one across), not a ragged wrap (Customers: 4 + 2)
-      'html body .tab-row{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:6px !important;}' +
-      'html body .tab-row > .tab-btn{flex:none !important;width:auto !important;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;}' +
-      'html body .tab-row > .tab-btn:last-child:nth-child(odd){grid-column:1 / -1;}' +
+      // THE SECTION TABS ARE ONE SEGMENTED LINE IN EVERY MODULE (owner 2026-12-11): up to three share the line equally, more slide sideways; never a grid with a lone tab
+      'html body .tab-row{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important;scrollbar-width:none;-webkit-overflow-scrolling:touch;}' +
+      'html body .tab-row::-webkit-scrollbar{display:none;}' +
+      'html body .tab-row > .tab-btn{flex:0 0 auto !important;width:auto !important;min-width:0;min-height:44px;padding:0 16px !important;white-space:nowrap !important;display:flex;align-items:center;justify-content:center;text-align:center;}' +
+      'html body .tab-row:not(:has(> .tab-btn:nth-child(4))) > .tab-btn{flex:1 1 0 !important;}' +
       // search boxes as wide as the cards under them (they were 160-280 px pills hanging off the left)
       '.cu-search-wrap,.pv-search-wrap,.pd-search-wrap,.pl-search-wrap{width:100% !important;max-width:100% !important;box-sizing:border-box;}' +
       // Dashboard / Sales Mix: customers, products and traders are three stacked lists on a phone, not three narrow columns that cut the names
