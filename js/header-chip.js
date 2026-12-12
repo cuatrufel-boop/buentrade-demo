@@ -431,14 +431,15 @@
       'html body .oc:not(.thin) .oc-box .k{letter-spacing:.02em !important;white-space:nowrap !important;gap:3px !important;}' +
       // NOTHING CUT AT THE TOP OF A SCREEN (owner 2026-12-12, photo of Orders: "cards mal hechas… cortadas"): the summary boxes start their number at the same height, the ring of the chosen one is drawn inside (outside it was cut by the strip),
       // the section tabs all fit on the screen (six or more make two lines) and the filter chips wrap to a new line instead of running off the edge
-      'html body .stats-row > .stat-card{align-items:flex-start !important;padding:10px 8px !important;min-height:80px !important;}' +
+      // THE SUMMARY BOXES, CLEAN (owner 2026-12-12: "lo unico que pedi fue esto… las cajas mal con mal diseno… que estas haciendo con esos bordes"): the three are the same — one thin border, a flat ground, no glow, no ring —
+      // number on top and its label under it, centered; the chosen one is told by a gold border and a light gold ground (the colours of the bottom bar)
+      'html body .stats-row > .stat-card{flex-direction:column !important;justify-content:center !important;align-items:center !important;text-align:center;padding:10px 6px !important;min-height:84px !important;gap:0 !important;background:rgba(255,255,255,.055) !important;border:1px solid rgba(255,255,255,.12) !important;border-radius:14px !important;box-shadow:none !important;outline:0 !important;transform:none !important;}' +
+      'html body .stats-row > .stat-card::before,html body .stats-row > .stat-card::after{display:none !important;}' +
       'html body .stats-row > .stat-card > div{width:100%;}' +
-      'html body .stats-row .stat-value{margin:0 0 4px !important;line-height:1.1 !important;}' +
-      'html body .stats-row .stat-label{min-height:2.4em;align-items:flex-start !important;}' +
-      'html body .stats-row .stat-label::before{margin-top:4px;}' +
-      'html body .stats-row > .stat-card[style*="outline"]{outline-offset:-2px !important;}' +
-      'html body .stats-row > .stat-card.active{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55) !important;}' +
-      'html body .stats-row > .stat-card:hover{transform:none !important;}' +
+      'html body .stats-row > .stat-card .stat-value{font-size:clamp(15px,4.2vw,20px) !important;letter-spacing:-.02em;line-height:1.15 !important;margin:0 0 4px !important;text-shadow:none !important;}' +
+      'html body .stats-row .stat-label{display:block !important;min-height:2.4em;text-align:center;color:#aab0bc !important;}' +
+      'html body .stats-row .stat-label::before{display:inline-block !important;vertical-align:middle;margin:0 5px 2px 0 !important;box-shadow:none !important;}' +
+      'html body .stats-row > .stat-card[style*="outline"],html body .stats-row > .stat-card.active{background:rgba(232,181,76,.12) !important;border-color:#e8b54c !important;}' +
       'html body .tab-row > .tab-btn{flex:1 1 0 !important;min-width:0 !important;padding:2px 3px !important;white-space:normal !important;line-height:1.15 !important;font-size:12px !important;text-align:center;}' +
       'html body .tab-row:has(> .tab-btn:nth-child(6)){flex-wrap:wrap !important;height:auto !important;}html body .tab-row:has(> .tab-btn:nth-child(6)) > .tab-btn{flex:1 0 30% !important;}' +
       'html body .bt-chips{flex-wrap:wrap !important;overflow:visible !important;}' +
@@ -914,4 +915,32 @@ window.btFetch = async function(url, opts){
   window.addEventListener('touchcancel', done('lo tomo el iPhone'), { passive: true });
   var start = function(){ paint('MEDIDOR: desliza el dedo y toma foto'); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+// BLACK AND GOLD ON THE PHONE (owner 2026-12-12, chose picture A "negro y dorado" on his real screens: "esta") — colours only, phone only: graphite ground, flat cards with a thin border, gold for what is chosen. Nothing moves, nothing is renamed.
+(function(){
+  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof location === 'undefined' || !window.matchMedia || !matchMedia('(max-width: 760px)').matches || window.self !== window.top || /(?:^|[?&])embed=1/.test(location.search)) return;
+  var LINE = 'rgba(255,255,255,.09)';
+  var st = document.createElement('style'); st.id = 'bt-black-gold';
+  st.textContent =
+    'html,html body{background:#0b0c0f !important;background-image:none !important;}' +
+    'html body::before,html body::after{display:none !important;}' +
+    'html body header{background:rgba(11,12,15,.95) !important;border-bottom:1px solid rgba(232,181,76,.35) !important;}' +
+    'html body .stats-row > .stat-card{background:#15171c !important;background-image:none !important;border-color:rgba(255,255,255,.1) !important;}' +
+    'html body .stats-row > .stat-card[style*="outline"],html body .stats-row > .stat-card.active{background:#1d1a12 !important;border-color:#e8b54c !important;}' +
+    'html body input[placeholder*="Search" i],html body .of-search-input{background:#15171c !important;border-color:' + LINE + ' !important;}' +
+    'html body .oc,html body .tdl,html body .tdg{background:#131519 !important;border-color:' + LINE + ' !important;box-shadow:none !important;}' +
+    'html body .oc .oc-box:not(.green):not(.amber){background:#1b1e24 !important;border-color:rgba(255,255,255,.1) !important;box-shadow:none !important;}' +
+    'html body .oc .oc-box::before{display:none !important;}' +
+    'html body .oc-box:not(.green):not(.amber) .k{color:#e8b54c !important;}' +
+    'html body .bt-pin{background:rgba(11,12,15,.95) !important;}' +
+    // inside the windows (Workflow, Pay & Receive, the others): the same ground and the same cards
+    'html body [id$="Overlay"],html body [id$="Overlay"] > *:first-child{background-color:#0b0c0f !important;background-image:none !important;}' +
+    'html body #orderDetailBox#orderDetailBox .oj-step .oj-jc.prd-tidy.prd-tidy,html body #orderDetailBox#orderDetailBox .pr-days.pr-days{background:#131519 !important;background-image:none !important;box-shadow:none !important;}' +
+    'html body #orderDetailBox#orderDetailBox .oj-step:not(.wf-cur) .oj-jc.prd-tidy.prd-tidy{border-color:' + LINE + ' !important;}' +
+    'html body #orderDetailBox#orderDetailBox .oj-step.wf-cur .oj-jc.prd-tidy.prd-tidy{border-color:#e8b54c !important;}' +
+    'html body .tdk .oc{background:#131519 !important;}' +
+    // the Trading Tool's top band and its box headings on the same ground
+    'html body #qbBar,html body .quickbar{background:#0b0c0f !important;}html body .card-head{background:#1a1d23 !important;}';
+  document.head.appendChild(st);
 })();
