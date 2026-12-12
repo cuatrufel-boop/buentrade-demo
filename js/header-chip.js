@@ -103,7 +103,12 @@
       'html,body{max-width:100%;overflow-x:clip;}' + // owner 2026-12-11 (iPhone, Find Product: the page was pushed sideways, "es / 36 / ked for it?"): the page never scrolls sideways on a phone; what is wider is cut at the screen edge, not pushed
       'html body header{padding-top:max(12px,env(safe-area-inset-top)) !important;}' +
       // a last stat card with no partner (3 or 5 cards in a 2-column grid) takes the whole line instead of leaving a hole
-      '.stats-row > .stat-card:last-child:nth-child(odd){grid-column:1 / -1;}' +
+      // ALL THE SUMMARY BOXES THE SAME SIZE AND SMALL (owner 2026-12-11: "los cuadros mas chiquitos todos del mismo tamano"): three across (two across when there are two or four), none spans the row, none is taller than the others
+      '.stats-row{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;}' +
+      '.stats-row:has(> .stat-card:nth-child(4):last-child),.stats-row:has(> .stat-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr)) !important;}' +
+      '.stats-row > .stat-card{min-height:64px;padding:8px 10px !important;align-items:center;}' +
+      '.stats-row:not(:has(> .stat-card:nth-child(4):last-child)):not(:has(> .stat-card:nth-child(2):last-child)) .stat-icon{display:none !important;}' +
+      '.stats-row .stat-label{font-size:10px !important;line-height:1.2 !important;white-space:normal !important;}' +
       // a row of tabs is a tidy grid of equal buttons (two per line, the odd last one across), not a ragged wrap (Customers: 4 + 2)
       'html body .tab-row{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:6px !important;}' +
       'html body .tab-row > .tab-btn{flex:none !important;width:auto !important;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;}' +
@@ -323,6 +328,46 @@
       document.addEventListener('focusout', function(){ setTimeout(function(){ var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.documentElement.classList.remove('bt-kbd'); }, 150); });
     };
     if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  })();
+
+  // AN X ON EVERY WINDOW (phone; owner 2026-12-11: "no tengo x para salir de cada ventana"): any full-screen window that shows no close control of its own gets one, top right, 44 px; it uses the window's own close button when it has one, else Escape, else hides it.
+  (function(){
+    if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+    var st = document.createElement('style');
+    st.textContent = '.bt-x{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(90,170,255,.75);background:rgba(10,37,71,.92);color:#fff;font:600 20px/1 Inter,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}';
+    document.head.appendChild(st);
+    var SKIP = /^(btTabBar|btMoreSheet|authGate)$/;
+    var isWin = function(el){
+      if (!el || el.nodeType !== 1 || SKIP.test(el.id) || el.classList.contains('bt-x')) return false;
+      var cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return false;
+      var r = el.getBoundingClientRect(); if (r.width < innerWidth * 0.8 || r.height < innerHeight * 0.6) return false;
+      if ((parseInt(cs.zIndex, 10) || 0) < 400) return false;
+      if (el.querySelector('.confirm-box, .auth-box, .toast')) return false;
+      return true;
+    };
+    var closeSel = '[aria-label*="lose" i], .close, [class*="close" i], [onclick*="lose"], [class*="back" i][onclick]';
+    var hasOwnX = function(el){ return [].some.call(el.querySelectorAll(closeSel), function(c){ var r = c.getBoundingClientRect(); return r.width >= 24 && r.height >= 24 && r.top < 140 && r.right > innerWidth - 150 && getComputedStyle(c).visibility !== 'hidden'; }); };
+    var scan = function(){
+      [].slice.call(document.body.children).forEach(function(el){
+        var x = el.__btx;
+        if (isWin(el) && !hasOwnX(el)) {
+          if (!x) {
+            x = document.createElement('button'); x.type = 'button'; x.className = 'bt-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '\u2715';
+            x.style.zIndex = String((parseInt(getComputedStyle(el).zIndex, 10) || 400) + 1);
+            x.addEventListener('click', function(e){
+              e.stopPropagation();
+              var own = el.querySelector(closeSel); if (own) { own.click(); return; }
+              document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+              setTimeout(function(){ if (isWin(el)) el.style.display = 'none'; }, 60);
+            });
+            document.body.appendChild(x); el.__btx = x;
+          }
+        } else if (x) { x.remove(); el.__btx = null; }
+      });
+    };
+    var t; var again = function(){ clearTimeout(t); t = setTimeout(scan, 150); };
+    var start = function(){ new MutationObserver(again).observe(document.body, { attributes: true, childList: true, attributeFilter: ['style', 'class'], subtree: false }); setInterval(scan, 1500); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   })();
 
   // "Enable notifications" (user 2026-10-05, OS added to the iPhone home screen): iPhone only lets a page ask for
