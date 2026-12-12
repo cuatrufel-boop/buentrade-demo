@@ -1444,18 +1444,21 @@ auth.onAuthStateChanged(user => {
 <script>
 // THE PHONE WORKFLOW IS A TIMELINE THAT OPENS (owner 2026-12-11: "donde esta lo profesional"): on a phone every step is one compact line — date, name, who — and the step that is next is open with its boxes and buttons; tap a line to open it. Nothing is removed: the same boxes and buttons are inside. While a step is closed, the first tap only opens it (so a tap never fires a card action by surprise); once it is open the tap does what it always did.
 const prAccOpen = new Set();
-function prPhoneAcc(){
+function prPhoneAcc(on){
   if (!(window.matchMedia && window.matchMedia('(max-width:900px)').matches)) return;
   const body = document.getElementById('orderDetailBody') || document.getElementById('orderDetailBox'); if (!body) return;
   body.classList.add('bt-acc');
+  if (on) body.dataset.btAccOn = on;
+  const redraw = () => { try { if (typeof wfRoadDraw === 'function' && body.dataset.btAccOn) wfRoadDraw(body.dataset.btAccOn); } catch (e) {} };
   body.querySelectorAll('.oj-step').forEach(st => { const nm = ((st.querySelector('.nm-full') || {}).textContent || '').trim(); st.dataset.step = nm; st.classList.toggle('bt-open', st.classList.contains('wf-cur') || prAccOpen.has(nm)); });
+  redraw();
   if (body.__btAcc) return; body.__btAcc = true;
   body.addEventListener('click', e => {
     const st = e.target.closest('.oj-step'); if (!st || !body.classList.contains('bt-acc')) return;
     if (e.target.closest('button, a[href], .btn, .oj-send, .eye-stack, .doc-row')) return;
     const nm = st.dataset.step || '';
-    if (!st.classList.contains('bt-open')) { e.stopPropagation(); e.preventDefault(); prAccOpen.add(nm); st.classList.add('bt-open'); }
-    else if (e.target.closest('.prd-date, .oj-jh') && !st.classList.contains('wf-cur') && !st.getAttribute('onclick')) { prAccOpen.delete(nm); st.classList.remove('bt-open'); }
+    if (!st.classList.contains('bt-open')) { e.stopPropagation(); e.preventDefault(); prAccOpen.add(nm); st.classList.add('bt-open');  redraw(); }
+    else if (e.target.closest('.prd-date, .oj-jh') && !st.classList.contains('wf-cur') && !st.getAttribute('onclick')) { prAccOpen.delete(nm); st.classList.remove('bt-open');  redraw(); }
   }, true);
 }
 </script>
@@ -1464,7 +1467,7 @@ function prPhoneAcc(){
   html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy{grid-template-columns:78px minmax(0,1fr) !important;grid-template-areas:"date head" !important;padding:8px 34px 8px 10px !important;position:relative !important;}
   html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-side,html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-docs,html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .wf-mid,html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .wf-act{display:none !important;}
   html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date{width:78px !important;}
-  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box{width:78px !important;height:54px !important;padding:2px !important;}
+  html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box{width:78px !important;height:54px !important;padding:2px 6px !important;}
   html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .d{font-size:17px !important;}
   html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .k,html body #orderDetailBox#orderDetailBox.bt-acc .oj-step:not(.bt-open) .oj-jc.prd-tidy .prd-date .oc-box .m{font-size:10px !important;letter-spacing:0 !important;}
   html body #orderDetailBox#orderDetailBox.bt-acc .oj-step .oj-jc.prd-tidy::after{content:"";position:absolute;right:14px;top:50%;width:9px;height:9px;border-right:2px solid rgba(255,255,255,.55);border-bottom:2px solid rgba(255,255,255,.55);transform:translateY(-70%) rotate(45deg);transition:transform .2s;pointer-events:none;}
@@ -1507,6 +1510,8 @@ function prPhoneAcc(){
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:8px !important;min-width:0 !important;align-self:center !important;width:96px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side:empty{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-spine{padding-left:46px !important;}
+  /* the road graphics (rail pill, base, trail, walker) are positioned only on the computer; on the phone they fell into the flow as blocks and made a thousand pixels of empty scroll under the last step (owner 2026-12-12: "pantallas que funcionen") */
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-spine > .wf-pill,html body #orderDetailBox#orderDetailBox.wf-road .oj-spine > .wf-base,html body #orderDetailBox#orderDetailBox.wf-road .oj-spine > .wf-trail,html body #orderDetailBox#orderDetailBox.wf-road .oj-spine > .wf-man,html body #orderDetailBox#orderDetailBox.wf-road .oj-spine > .wf-park{display:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .m,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box .m{font-size:10px !important;letter-spacing:0 !important;white-space:nowrap !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date{width:96px !important;min-width:0 !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .nm-full,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who{min-width:0 !important;max-width:100% !important;white-space:normal !important;overflow-wrap:anywhere !important;}
@@ -2108,7 +2113,7 @@ function renderDetail(){
   box.innerHTML = `<div class="pr-flowtop">${clockBand(L)}</div>` + prWorkflowHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
   prBaton(L.order_number);
   if (typeof wfRoadDraw === 'function') wfRoadDraw(L.order_number); // looks only: the same rows on the road as the Workflow of Orders
-  if (typeof prPhoneAcc === 'function') prPhoneAcc();
+  if (typeof prPhoneAcc === 'function') prPhoneAcc(L.order_number);
   prDressRows(L, fl);
 }
 // EACH ROW IS THE PRODUCTS CARD, ON THE ROAD WITH THE WALKING FIGURE (owner 2026-12-05, approved mock-up D: "es la D pero con el muñeco"). LOOKS ONLY, computers only:
