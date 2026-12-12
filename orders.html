@@ -682,6 +682,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .fd-bar:hover::after{opacity:1;}
   .cube-tip{position:relative;} .cube-tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px Inter,sans-serif;color:#fff;background:#0b1a36;border:1px solid rgba(90,170,255,.6);border-radius:8px;padding:4px 9px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;} .cube-tip:hover::after{opacity:1;}
   .eye-tip{position:relative;} .eye-tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:170px;white-space:pre-line;text-align:center;overflow-wrap:anywhere;font:600 11px Inter,sans-serif;color:#fff;background:#0b1a36;border:1px solid rgba(90,170,255,.6);border-radius:8px;padding:4px 9px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:9;} .eye-tip:hover::after{opacity:1;}
+  .eye-tip:not([data-tip])::after{display:none !important;} /* an eye with no text of its own never draws an empty bubble (owner 2026-12-11: "esa burbuja azul") */
   .eye-stack{display:inline-flex;gap:4px;align-items:center;} .eye-stack .eye-more{display:none;position:absolute;left:-1px;right:-1px;top:calc(100% + 1px);justify-content:center;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#222630;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;z-index:6;box-shadow:0 12px 18px -8px rgba(0,0,0,.5);} .eye-stack .eye-more::before{content:'';position:absolute;left:0;right:0;top:-17px;height:17px;} .eye-stack:hover .eye-more{display:flex;} .doc-row:has(.eye-stack:hover){border-bottom-left-radius:0;border-bottom-right-radius:0;} /* ONE BOX THAT GROWS (owner 2026-11-27: "los cuadros no son homogeneos… se corta y bordes mal hechos"): the other eyes open as the row's own extension — flush under it, the same width, border, padding and gap, the row's bottom corners squared while open so the two read as one box; an invisible bridge keeps it open on the way down */ /* the other eyes open as a panel UNDER the row, never inside it: opening them in the row moved the eye out from under the mouse and made them jump (owner 2026-11-27: "empiezan a moverse locamente cuando me paro encima"). The row is the panel's frame (position:relative). */
   .oj-hz.hz4 .oj-step.hz .oj-jh{flex-direction:column;align-items:center;text-align:center;} .oj-hz.hz4 .oj-step.hz .oj-jh .dt{margin:0;}
   .oj-hz.hz4 .oj-step.hz .oj-jb{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;} .oj-hz.hz4 .oj-step.hz .oj-jb .doc-row{align-self:stretch;}
@@ -1104,7 +1105,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 </style>
 <style id="ord-right-boxes">
 /* THE BOX AT THE RIGHT END OF EACH CARD (owner 2026-12-11, approved mock-up WORKFLOW-DERECHA-LISTO: "este esta bien pero no cambies diseno, todo centrado y alineado"): only an addition inside the empty last column; the dates, names, buttons and the road with its traveller are untouched. */
-@media (min-width:901px){
+@media (min-width:1px){ /* computers AND phone (owner 2026-12-11) */
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side{display:flex !important;justify-content:flex-end !important;align-items:center !important;gap:8px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.prd-two{grid-template-columns:96px minmax(150px,250px) minmax(0,1fr) 232px 200px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb,  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-money{width:96px !important;flex:none !important;height:60px !important;padding:3px !important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
@@ -1120,6 +1121,44 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent{position:relative !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent .ord-badge{position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:#1f9d5e;border:1.5px solid #0A2547;display:grid;place-items:center;font-style:normal;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent .ord-badge svg{width:8px !important;height:8px !important;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;}
+}
+</style>
+<script>window.WF_PHONE = true;</script>
+<style id="ord-phone-road">
+/* THE WORKFLOW ON THE PHONE IS THE SAME CARD AS ON THE COMPUTER (owner 2026-12-11: "no es responsive, cosas viejas"): date box, name and who, the same buttons, the box at the right end — in a compact phone layout. Looks only; no step, state or action changes. */
+@media (max-width:900px){
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days{display:grid !important;grid-template-columns:1fr !important;gap:10px !important;padding:12px !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days-h{display:block !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days .ord-days-r{flex-direction:row !important;flex-wrap:wrap !important;justify-content:flex-start !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy{position:relative !important;display:grid !important;grid-template-columns:72px minmax(0,1fr) auto !important;grid-template-areas:"date head side" "docs docs docs" "mid mid mid" !important;column-gap:10px !important;row-gap:8px !important;align-items:center !important;padding:10px !important;text-align:left !important;box-sizing:border-box !important;max-width:100% !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date{grid-area:date !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh{grid-area:head !important;align-self:center !important;min-width:0 !important;text-align:left !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .nm-full{justify-content:flex-start !important;text-align:left !important;font-size:15px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side{grid-area:side !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side .oc-box{min-width:78px !important;padding:6px 8px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs{grid-area:docs !important;position:static !important;transform:none !important;display:flex !important;justify-content:center !important;align-items:center !important;gap:8px !important;flex-wrap:wrap !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs:empty{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .doc-row{display:inline-flex !important;gap:8px !important;margin:0 !important;padding:0 !important;border:0 !important;background:none !important;width:auto !important;flex-wrap:nowrap !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .btn{width:auto !important;min-width:44px !important;height:40px !important;min-height:40px !important;padding:0 10px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-docs .btn svg{width:17px !important;height:17px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jb{display:contents !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid{grid-area:mid !important;display:flex !important;flex-wrap:wrap !important;justify-content:flex-start !important;gap:0 6px !important;margin:0 !important;min-width:0 !important;overflow-wrap:anywhere !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid:empty{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act{grid-column:1 / -1 !important;display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:8px !important;margin:0 !important;width:100% !important;max-width:none !important;min-width:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-act:empty{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-ic,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .cv{display:none !important;}  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh{display:flex !important;flex-direction:column !important;align-items:flex-start !important;gap:3px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .nm-full{display:block !important;min-height:0 !important;text-align:left !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .dt,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .oj-jh .oj-chip{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who{display:flex !important;align-items:center !important;gap:6px !important;font-size:13px !important;color:var(--ink-soft,#9fb0cc) !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-who svg{width:14px !important;height:14px !important;flex:0 0 14px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-date .oc-box{min-width:0 !important;width:72px !important;padding:6px 4px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side .oc-box.prd-money,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .prd-side .oc-box{width:auto !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.prd-two{grid-template-columns:72px minmax(0,1fr) auto !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;width:100% !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment{display:flex !important;flex-direction:column !important;align-items:center !important;gap:4px !important;min-width:0 !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-moments .pr-moment .oc-box{width:100% !important;max-width:150px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid .prd-why,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy .wf-mid .wf-why{display:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .ord-rb,html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-money{width:84px !important;height:56px !important;}
 }
 </style>
 <style id="oc-seg-cards">
@@ -3950,7 +3989,7 @@ function ordHideSummarSentence(card){
     const t = n.textContent.replace(/\s+/g, ' ').trim(); if (!/^Summar confirmed the numbers/.test(t)) return;
     n.classList.add('prd-why');
     const a = n.querySelector('a[href]'), act = card.querySelector('.wf-act');
-    if (a && act){ a.classList.add('btn', 'secondary', 'eye-tip'); a.setAttribute('aria-label', t.replace(/\s*—\s*read\.?$/, '')); a.setAttribute('data-tip', t.replace(/\s*—\s*read\.?$/, '')); a.innerHTML = PREVIEW_ICON; act.prepend(a); }
+    if (a && act){ a.classList.add('btn', 'secondary', 'eye-tip'); a.setAttribute('aria-label', t.replace(/\s*—\s*read\.?$/, '')); a.innerHTML = PREVIEW_ICON; act.prepend(a); }
     const date = card.querySelector('.prd-date'); if (date) date.title = [date.title, t].filter(Boolean).join('\n');
   });
 }

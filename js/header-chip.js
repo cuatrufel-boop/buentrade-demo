@@ -100,6 +100,7 @@
   css.textContent += 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:rgba(90,160,255,.22);}' +
     'body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);}' +
     '@media (max-width: 760px){' +
+      'html,body{max-width:100%;overflow-x:clip;}' + // owner 2026-12-11 (iPhone, Find Product: the page was pushed sideways, "es / 36 / ked for it?"): the page never scrolls sideways on a phone; what is wider is cut at the screen edge, not pushed
       'html body header{padding-top:max(12px,env(safe-area-inset-top)) !important;}' +
       // a last stat card with no partner (3 or 5 cards in a 2-column grid) takes the whole line instead of leaving a hole
       '.stats-row > .stat-card:last-child:nth-child(odd){grid-column:1 / -1;}' +
@@ -129,7 +130,7 @@
       '.oc-box .k,.oc-box .m,.oc-box .w,.oc-box .r,.oc-pill,.oc small,.oc em,#statusCards .oc.thin .oc-box .k,#statusCards .oc.thin .oc-box .m,#statusCards .oc.thin .oc-pill,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .k,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .m,#orderDetailBox.wf-road #orderDetailBody .prd .prd-date .oc-box .r{font-size:10px !important;}' +
       // form buttons (Save / Cancel / Delete) wrap instead of running past a 320 px screen; a long field name breaks inside its box
       '.kact{flex-wrap:wrap !important;gap:8px !important;}' +
-      '.profile-row .view-label{min-width:0;max-width:100%;overflow-wrap:anywhere;}' +
+      '.profile-row .view-label{min-width:0;max-width:100%;word-break:break-word;}' +
       '.oc-sg span,.pr3-bx.hero b u,.pr3-mb .p span u{font-size:10px !important;}' +
       'html body #userAvatar{width:26px !important;height:26px !important;font-size:11px !important;}' +
       // the narrowest phones (320 px): the account chip's finger-size buttons still fit on one line
@@ -279,8 +280,8 @@
         'body.bt-has-tabbar header .nav-row{display:none !important;}' +
         '#btTabBar:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:402;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(8,22,52,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -10px 30px -12px rgba(0,0,0,.7);}' +
         '#btTabBar::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(232,181,76,.6) 25%,rgba(232,181,76,.6) 75%,transparent);pointer-events:none;}' +
-        '.bt-tab{flex:1 1 0;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:600 11px/1.1 "Space Grotesk",Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}' +
-        '.bt-tab span{max-width:100%;text-align:center;overflow-wrap:anywhere;}' +
+        '.bt-tab{flex:1 1 0;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 2px 4px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:600 11px/1.1 "Space Grotesk",Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}' +
+        '.bt-tab span{max-width:100%;text-align:center;overflow-wrap:anywhere;min-height:2.2em;}' + // two lines of room: every icon sits on the same line, Pay & Receive wraps under it (owner 2026-12-11)
         '.bt-tab.on{color:#5AAAFF;background:rgba(90,170,255,.14);}' +
         '.bt-tab:active{background:rgba(255,255,255,.1);}' +
         'html.bt-kbd #btTabBar{display:none !important;}' +
@@ -297,6 +298,17 @@
       '}';
     var mount = function(){
       document.body.appendChild(bar); document.body.appendChild(sheet); build();
+      // TAP THE TAB YOU ARE ON (the iOS tab-bar habit; owner 2026-12-11: "no deja cerrar la pagina de donde uno esta"): it closes every window that is open on top, and brings the module back to its top
+      bar.addEventListener('click', function(e){
+        var cur = e.target.closest && e.target.closest('a.bt-tab.on'); if (!cur) return;
+        e.preventDefault(); closeSheet();
+        for (var n = 0; n < 4; n++) {
+          var win = [].slice.call(document.body.children).filter(function(el){ var cs = getComputedStyle(el), r = el.getBoundingClientRect(); return el.id !== 'btTabBar' && el.id !== 'btMoreSheet' && cs.position === 'fixed' && cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > innerWidth * 0.6 && r.height > innerHeight * 0.5 && (parseInt(cs.zIndex, 10) || 0) >= 400; }).pop();
+          if (!win) break;
+          var x = win.querySelector('[aria-label*="lose" i], .close, [class*="close" i], [onclick*="lose"]'); if (!x) break; x.click();
+        }
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+      });
       bar.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#btMoreBtn'); if (!b) return; if (!sheet.hidden) { closeSheet(); return; } sheet.hidden = false; b.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('bt-sheet-open'); });
       sheet.addEventListener('click', function(e){ if (e.target.classList.contains('bt-more-back') || (e.target.closest && e.target.closest('a'))) closeSheet(); });
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });

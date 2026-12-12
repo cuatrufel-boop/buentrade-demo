@@ -48,7 +48,7 @@
       if (link){
         text = text.replace(/\s*—\s*read\.?$/, '');
         const holder = document.createElement('span'); holder.className = 'wf-doc'; holder.title = text;
-        link.classList.add('btn', 'secondary'); link.setAttribute('aria-label', holder.title); link.setAttribute('data-tip', holder.title); link.innerHTML = PREVIEW_ICON;
+        link.classList.add('btn', 'secondary'); link.setAttribute('aria-label', holder.title); link.innerHTML = PREVIEW_ICON;
         holder.appendChild(link); act.prepend(holder);
       }
       // the wire's amount is the number that matters: shown alone when it was only written inside the sentence
@@ -122,7 +122,7 @@
     if (!box || !body) return;
     if (observer){ observer.disconnect(); observer = null; }
     box.classList.remove('wf-road');
-    if (!window.matchMedia || !window.matchMedia(WIDE).matches) return;
+    if (!window.matchMedia || !(window.matchMedia(WIDE).matches || window.WF_PHONE)) return; // window.WF_PHONE: a screen that has its own phone layout for the road (Orders)
     const plain = body.innerHTML; // the Workflow as renderJourney drew it: what is shown if anything below fails
     try {
       const spine = body.querySelector('.oj-spine'); if (!spine) return;
