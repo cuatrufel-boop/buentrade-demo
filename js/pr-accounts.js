@@ -41,6 +41,7 @@
       freight: c2(f.qtFreight - f.freight),
       other: c2(f.qtCharges - f.extras),
       fee: has(f.qtFee) ? c2(f.qtFee - f.fee) : null,
+      events: c2(f.eventMoney), // adjustments and credit notes that take money from the load
     };
     const plan = has(f.qtPlan) ? c2(f.qtPlan) : null;
     const step = (...parts) => (plan === null ? null : c2(plan + parts.reduce((n, x) => n + (x || 0), 0)));
@@ -79,7 +80,7 @@
     cards.carrier = bill(f.freightBill, f.qtFreight, f.freight, d.freight, p3, 'Carrier');
 
     cards.reminder = {
-      boxes: [box('TO COLLECT', c2(f.sale - (f.clientPaid || 0))), box('PAID', f.clientPaid, 'good'), gain(p3)],
+      boxes: [box('TO COLLECT', c2(f.sale - (f.clientPaid || 0))), txt('PROMISED', f.promised ? md(String(f.promised).slice(0, 10)) : null), box('PAID', f.clientPaid, 'good'), gain(p3)],
       notes: f.clientDone || !f.collectOn ? [] : [{ tag: 'COLLECT ' + md(f.collectOn), tone: 'due', text: 'Ask the customer for the payment date' }], sub: null,
     };
     cards.client = {
@@ -110,6 +111,7 @@
       ['Customs', f.qtCustoms, f.customs, f.customsBill.paid, d.customs],
       ...(Math.abs(d.other) >= 0.005 ? [['Other charges', f.qtCharges, f.extras, null, d.other]] : []),
       [summar ? 'Summar fees' : 'Interest', f.qtFee, f.fee, null, d.fee],
+      ...(Math.abs(d.events) >= 0.005 ? [['Credits and adjustments', 0, d.events, null, d.events]] : []),
       ['Profit', plan, f.profit, null, total],
     ];
     // THE BANK CHECK: what goes out and comes in for this load
@@ -128,9 +130,12 @@
     } else bank.push({ what: 'Customer', in: f.clientPaid ?? f.sale, status: f.clientDone ? 'Received' : 'Expected' });
     // what Summar held back and owes: it is ours, shown to be asked back
     if (summar && f.held > 0) bank.push({ what: 'Held by Summar', in: f.held, status: 'To ask back' });
+    // a credit note that takes money, or an adjustment after closing, moves the bank too
+    if (d.events) bank.push({ what: 'Credits and adjustments', [d.events > 0 ? 'in' : 'out']: Math.abs(d.events), status: 'Written on the load' });
     const totalIn = c2(bank.reduce((n, x) => n + (x.in || 0), 0)), totalOut = c2(bank.reduce((n, x) => n + (x.out || 0), 0));
     const net = c2(totalIn - totalOut);
-    return { cards, rows, bank, totalIn, totalOut, net, matches: Math.abs(net - c2(f.profit)) < 0.015, profit: c2(f.profit), plan, difference: total };
+    const checks = [['Customer', !!f.clientDone], ...(summar ? [['Summar', has(f.closingReceived)]] : []), ['Plant', has(f.plantPaid)], ['Carrier', !!f.freightBill.paidOn || !f.qtFreight], ['Customs', !!f.customsBill.paidOn || !f.qtCustoms], ['Bank', !!f.closed]];
+    return { cards, rows, bank, totalIn, totalOut, net, matches: Math.abs(net - c2(f.profit)) < 0.015, profit: c2(f.profit), plan, difference: total, checks };
   }
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -142,8 +147,9 @@
   function accountsHtml(a) {
     const num = (v) => (has(v) ? esc(money(v)) : '—');
     const dif = (v) => (has(v) && Math.abs(v) >= 0.005 ? `<td class="${v < 0 ? 'bad' : 'good'}">${esc(signed(v))}</td>` : `<td>${has(v) ? '$0.00' : '—'}</td>`);
+    const chips = `<div class="pra-checks">${(a.checks || []).map(([name, done]) => `<span class="${done ? 'done' : ''}">${done ? '✓' : '○'} ${esc(name)}</span>`).join('')}</div>`;
     return `<div class="pra-acc"><table><thead><tr><th>Load accounts</th><th>QT</th><th>Real</th><th>Paid / received</th><th>Difference</th></tr></thead><tbody>${a.rows.map((r) => `<tr class="${r[0] === 'Profit' ? 'tot' : ''}"><td>${esc(r[0])}</td><td>${num(r[1])}</td><td>${num(r[2])}</td><td>${num(r[3])}</td>${dif(r[4])}</tr>`).join('')}</tbody></table>`
-      + `<table><thead><tr><th>Bank check</th><th>In</th><th>Out</th><th>Status</th></tr></thead><tbody>${a.bank.map((x) => `<tr><td>${esc(x.what)}</td><td class="good">${x.in ? esc(money(x.in)) : ''}</td><td class="out">${x.out ? esc(money(x.out)) : ''}</td><td class="st">${esc(x.status)}</td></tr>`).join('')}<tr class="tot"><td>Total · in − out ${esc(money(a.net))}</td><td class="good">${esc(money(a.totalIn))}</td><td class="out">${esc(money(a.totalOut))}</td><td class="st">${a.matches ? 'Same as the accounts above' : 'Differs from the profit by ' + esc(money(c2(a.net - a.profit)))}</td></tr></tbody></table></div>`;
+      + `<table><thead><tr><th>Bank check</th><th>In</th><th>Out</th><th>Status</th></tr></thead><tbody>${a.bank.map((x) => `<tr><td>${esc(x.what)}</td><td class="good">${x.in ? esc(money(x.in)) : ''}</td><td class="out">${x.out ? esc(money(x.out)) : ''}</td><td class="st">${esc(x.status)}</td></tr>`).join('')}<tr class="tot"><td>Total · in − out ${esc(money(a.net))}</td><td class="good">${esc(money(a.totalIn))}</td><td class="out">${esc(money(a.totalOut))}</td><td class="st">${a.matches ? 'Same as the accounts above' : 'Differs from the profit by ' + esc(money(c2(a.net - a.profit)))}</td></tr></tbody></table>${chips}</div>`;
   }
 
   // puts them on the Workflow already drawn (looks only: nothing is rebuilt or removed; a failure leaves the Workflow as it was)

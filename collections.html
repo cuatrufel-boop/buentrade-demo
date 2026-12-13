@@ -46,6 +46,25 @@
   .pra-acc td{text-align:right;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.07);font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;color:#fff;}
   .pra-acc td:first-child,.pra-acc td.st{font-family:inherit;} .pra-acc td.st{color:var(--ink-soft);}
   .pra-acc td.good{color:#3FCB7E;} .pra-acc td.bad{color:#FF9C8A;} .pra-acc td.out{color:var(--amber);} .pra-acc tr.tot td{font-weight:700;border-top:1px solid var(--line);}
+  .pra-wrong{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .pra-wrong>span{font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-right:4px;}
+  .prwf .oj-jc .pra-btn{padding:4px 10px !important;font-size:11px !important;height:auto !important;}
+  .prwf .oj-jc .pra-btn:disabled{opacity:.35;cursor:default;}
+  .pra-checks{display:flex;gap:6px;flex-wrap:wrap;}
+  .pra-checks span{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.2);color:var(--ink-soft);}
+  .pra-checks span.done{border-color:rgba(63,203,126,.55);color:#3FCB7E;}
+  .prm{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px;}
+  .prm-h{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;}
+  .prm-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  .prm-col{border:1px solid rgba(255,255,255,.14);border-top:3px solid #5AAAFF;border-radius:10px;padding:10px 12px;font-size:12.5px;}
+  .prm-col.ok{border-top-color:#3FCB7E;} .prm-col.way{border-top-color:#E8B54C;} .prm-col.out{border-top-color:#FF9C8A;}
+  .prm-col h4{margin:0 0 8px;font-size:13px;} .prm-col div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;}
+  .prm-col span{color:var(--ink-soft);} .prm-col b,.prm-res b{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;color:#fff;}
+  .prm-col .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:5px;font-weight:700;}
+  .prm-res{display:flex;justify-content:flex-end;gap:12px;margin-top:10px;font-size:13px;} .prm-res span{color:var(--ink-soft);}
+  .prm-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  @media (max-width:900px){ .prm-cols{grid-template-columns:minmax(0,1fr);} }
+  .pra-mini{margin-left:auto;font-size:10.5px;padding:2px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer;}
   @media (max-width:900px){ .pra-row,.pra-top{justify-content:flex-start;} .pra-bx{min-width:96px;} .pra-acc{overflow-x:auto;} }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -1374,6 +1393,8 @@ auth.onAuthStateChanged(user => {
   </nav>
 </header>
 <script src="js/pr-accounts.js"></script>
+<script src="js/pr-actions.js"></script>
+<script src="js/pr-month.js"></script>
 <script src="js/header-chip.js"></script>
 <script src="js/profile-access.js"></script>
 <script src="js/view-as.js"></script>
@@ -1852,7 +1873,7 @@ function summarDays(L){
   // the contract counts from the day Summar BOUGHT the invoice (its balance), not from delivery; without it, delivery
   const bought = recordsFor(L, 'summar_remanente').map(r => String(r.bank_entry_date)).sort()[0];
   const deliv = day(bought) || day(L.delivered_at), planned = SUMMAR_CONTRACT.planDays;
-  const paid = recordsFor(L, 'client_paid_summar')[0];
+  const paid = recordsFor(L, 'client_paid_summar').find(r => r.settles !== false); // a part payment does not stop the days
   if (deliv && paid) return { days: Math.max(0, Math.round((day(paid.bank_entry_date) - deliv) / 86400000)), real: true, paidOn: day(paid.bank_entry_date) };
   if (deliv) return { days: Math.max(planned, Math.round((TODAY - deliv) / 86400000)), soFar: Math.max(0, Math.round((TODAY - deliv) / 86400000)), planned };
   return { days: planned, planned };
@@ -1915,7 +1936,7 @@ function steps(L){
     // once the balance came, what is left arrives when the customer pays, not at delivery
     add('rem', 'in', 'here', 'Factoring Closing Payment', 'Summar', RECEIPT_ICON, total, r.length && !r.some(x => x.settles) ? clientDue : delivery, r.some(x => x.settles), note, r);
     const cps = recordsFor(L, 'client_paid_summar'), sDue = delivery ? addDays(delivery, COLLECT_FROM_DAY) : null;
-    add('client', 'watch', 'here', 'Client pays Summar', L.client, RECEIPT_ICON, L.sale, sDue, cps.length > 0, 'Summar collects · after day 30 each day costs us ' + fmtMoney(summarPerDay(L)), cps);
+    add('client', 'watch', 'here', 'Client pays Summar', L.client, RECEIPT_ICON, L.sale, sDue, cps.some(r => r.settles !== false), 'Summar collects · after day 30 each day costs us ' + fmtMoney(summarPerDay(L)), cps);
   } else {
     const owed = L.sale != null ? L.sale - L.amount_paid : null;
     out.push({ id: L.order_number + '|client', key: 'client', L, dir: 'in', where: 'here', label: 'Client payment', who: L.client, icon: RECEIPT_ICON,
@@ -1960,7 +1981,10 @@ function profitOf(L){
   if (L.fin === 'summar') finance = real != null ? real : (summarFee(L) || 0);
   else if (L.paid_at && L.interest_amount != null) finance = Number(L.interest_amount);
   else { const inv = day(L.invoice_sent_at); finance = inv ? L.sale * (INTEREST_ANNUAL / 365) * Math.max(0, Math.round((TODAY - inv) / 86400000)) : 0; }
-  return { profit: L.sale - purchase - freight - customs - extras - finance, purchase, freight, customs, finance, extras };
+  const after = typeof eventMoneyOf === 'function' ? eventMoneyOf(L) : 0; // adjustments and credit notes that take money from the load
+  // a closed load keeps the profit it was closed with; only adjustments written afterwards move it
+  const closed = typeof closedOf === 'function' ? closedOf(L) : null;
+  return { profit: closed ? closed.profit : L.sale - purchase - freight - customs - extras - finance + after, purchase, freight, customs, finance, extras };
 }
 function stageBadge(L){ const s = stageLabel(L); return `<span class="payment-badge ${s.cls}" style="display:inline-flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" style="width:12px;height:12px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PIN_ICON.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg> ${s.t}</span>`; }
 const finBadge = L => `<span class="payment-badge ${L.fin === 'summar' ? 'due-soon' : 'active'}" style="margin-left:6px;">${L.fin === 'summar' ? 'Summar' : 'Direct'}</span>`;
@@ -2216,6 +2240,15 @@ function prDressRows(L, fl){
   });
   if (typeof wfTidy === 'function') wfTidy(box);
 }
+// what was written down on a load (claims, reasons, adjustments…) and its payments, as the buttons read them
+const eventsOf = L => (prData.events || []).filter(e => e.shipment_id === L.id);
+const eventMoneyOf = L => Math.round(eventsOf(L).reduce((n, e) => n + (e.kind === 'adjustment' ? Number(e.amount || 0) : e.kind === 'credit_note' && e.detail && e.detail.lowers_profit ? -Number(e.amount || 0) : 0), 0) * 100) / 100;
+const closedOf = L => { const c = eventsOf(L).find(e => e.kind === 'close' && !e.resolved_at && e.detail && e.detail.profit != null);
+  return c ? { at: c.created_at, profit: Math.round((Number(c.detail.profit) + eventsOf(L).filter(e => e.kind === 'adjustment' && String(e.created_at) > String(c.created_at)).reduce((n, e) => n + Number(e.amount || 0), 0)) * 100) / 100 } : null; };
+function prLoadBook(orderNumber){
+  const L = LOADS.find(x => x.order_number === orderNumber);
+  return L ? { records: (prData.records || []).filter(r => r.shipment_id === L.id), events: eventsOf(L), docs: (prData.provider_docs || []).filter(d => d.shipment_id === L.id) } : { records: [], events: [] };
+}
 // THE ACCOUNTS ON THE CARDS (owner approved the drawing 2026-12-12): every amount below is the page's own; js/pr-accounts.js only arranges them.
 // $20 is what each wire that leaves BuenTrade to Summar adds (owner 2026-12-12).
 const SUMMAR_WIRE_FEE = 20;
@@ -2248,11 +2281,14 @@ function prFacts(L){
     advance: advance ? Number(advance.amount) : null, held: recs('summar_remanente').reduce((n, r) => n + Number(r.held_amount || 0), 0),
     closingExpected: rem && !settled ? rem.amount : null, closingReceived: settled ? sumA(recs('summar_remanente').filter(r => r.settles)) : null,
     feeDaysReal: summar ? !!summarDays(L).real : false, planDays: SUMMAR_CONTRACT.planDays,
+    closed: !!closedOf(L), eventMoney: eventMoneyOf(L), promised: (eventsOf(L).filter(e => e.kind === 'promise').slice(-1)[0] || {}).event_date || null,
   };
 }
 function prAccountsDraw(L, fl){
   try { if (typeof prDrawAccounts === 'function') prDrawAccounts(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prFacts(L)); }
   catch (e) { console.error('accounts not drawn', e); } // looks only: the Workflow stays as it was
+  try { if (typeof prDrawActions === 'function') prDrawActions(document.getElementById('orderDetailBox'), L.order_number, prCubes(fl).map(s => s.key), prLoadBook(L.order_number)); }
+  catch (e) { console.error('buttons not drawn', e); }
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")
@@ -2952,6 +2988,8 @@ function draw(){
     </div>
     <div class="oc-list">${rows.map(prCard).join('') || `<div class="empty">${LOADS.length ? 'No loads match.' : 'No loads here yet — a load arrives from Orders once it is delivered and signed.'}</div>`}</div>`;
   ['fStatus', 'fCust', 'fProv'].forEach(id => btEnhanceSelect(document.getElementById(id)));
+  try { if (typeof prDrawMonth === 'function'){ document.getElementById('prView').insertAdjacentHTML('beforeend', '<div id="prMonth"></div>'); Object.assign(window, { prData, LOADS, profitOf, prFacts, closedOf, qtPlanMargin }); prDrawMonth(); } }
+  catch (e) { console.error('month not drawn', e); }
   btDpAttach('fFrom'); btDpAttach('fTo');
 }
 
