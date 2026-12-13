@@ -25,7 +25,10 @@
   const OPEX = ['Salaries', 'Rent & office', 'Software & phone', 'Bank fees', 'Professional fees', 'Travel', 'Insurance', 'Marketing', 'Other'];
   const BELOW = ['Depreciation & amortization', 'Interest expense', 'Income tax'];
   const TABS = [['pl', 'P&L'], ['exp', 'Expenses & budget'], ['cash', 'Cash flow'], ['bal', 'Balance sheet'], ['close', 'Month close']];
-  const S = { tab: 'pl', sel: '', g: 'month' };
+  // ONE filter for the whole screen (owner 2026-12-13: "uno solo para que no se enloquezca el sistema"): month, quarter or year, and one arrow to move.
+  // BuenTrade's history starts in October 2026, so Q4 2026 is its first quarter.
+  const START = '2026-10';
+  const S = { tab: 'pl', kind: 'month', sel: '' };
   let D = null; // what the server sent
 
   // ---------- what a period holds ----------
@@ -35,19 +38,20 @@
   const expenseLines = () => [...D.expenses.flatMap((e) => { const out = [e.date.slice(0, 7)];
     if (e.monthly) for (let m = out[0]; m < NOW();) { m = nextMonth(m); out.push(m); }
     return out.map((m) => ({ ...e, m })); }), ...(D.fees || []).map((e) => ({ ...e, m: e.date.slice(0, 7) }))];
-  function periods() {
-    const ms = [...delivered().map((l) => l.date.slice(0, 7)), ...expenseLines().map((e) => e.m), NOW()].sort();
-    const months = []; for (let m = ms[0]; m <= NOW(); m = nextMonth(m)) months.push(m);
-    const year = NOW().slice(0, 4), qs = [...new Set(months.map((m) => M.periodKey(m + '-01', 'quarter')))];
-    const out = months.slice(-4).map((m) => ({ key: m, n: mName(m), short: mShort(m), ms: [m], prev: [prevMonth(m)], pn: mName(prevMonth(m)).split(' ')[0] }));
-    qs.slice(-2).forEach((q) => { const inQ = months.filter((m) => M.periodKey(m + '-01', 'quarter') === q), first = inQ[0];
-      const pm = [prevMonth(first), prevMonth(prevMonth(first)), prevMonth(prevMonth(prevMonth(first)))];
-      out.push({ key: q, n: q.slice(5) + ' ' + q.slice(0, 4), short: q.slice(5), ms: inQ, prev: pm, pn: 'prior quarter' }); });
-    out.push({ key: 'year', n: year + ' to date', short: 'Year', ms: months.filter((m) => m.startsWith(year)), prev: [], pn: 'prior year' });
-    return out;
+  function periods(kind = S.kind) {
+    const lastWay = onWay().map((l) => (l.date || '').slice(0, 7)).sort().pop() || '', end = lastWay > NOW() ? lastWay : NOW();
+    const months = []; for (let m = START; m <= end; m = nextMonth(m)) months.push(m);
+    if (kind === 'month') return months.map((m) => ({ key: m, n: mName(m), ms: [m], prev: [prevMonth(m)], pn: mName(prevMonth(m)).split(' ')[0] }));
+    const keys = [...new Set(months.map((m) => M.periodKey(m + '-01', kind)))];
+    return keys.map((key) => {
+      const year = key.slice(0, 4), first = kind === 'year' ? 1 : (Number(key.slice(6)) - 1) * 3 + 1, count = kind === 'year' ? 12 : 3;
+      const ms = Array.from({ length: count }, (_, i) => year + '-' + String(first + i).padStart(2, '0')).filter((m) => m >= START);
+      const prev = []; for (let m = prevMonth(ms[0]), i = 0; i < count; i++, m = prevMonth(m)) prev.push(m);
+      return { key, n: kind === 'year' ? year : key.slice(5) + ' ' + year, ms, prev, pn: kind === 'year' ? 'prior year' : 'prior quarter' };
+    });
   }
-  const period = () => { const all = periods(); return all.find((p) => p.key === S.sel) || all.find((p) => p.key === lastWithLoads()) || all[0]; };
   const lastWithLoads = () => { const l = delivered().map((x) => x.date.slice(0, 7)).sort(); return l.length ? l[l.length - 1] : NOW(); };
+  const period = () => { const all = periods(); return all.find((p) => p.key === S.sel) || all.find((p) => p.key === M.periodKey(lastWithLoads() + '-01', S.kind)) || all[all.length - 1]; };
 
   function totals(loads, pick, ms, withExpenses) {
     const g = (key) => sum(loads, (l) => pick(l)[key]);
@@ -174,21 +178,20 @@
     return `<div class="half"><div class="card pad"><h2>Quote to EBITDA</h2><p>The drivers add up exactly</p>${waterfall(one)}</div><div class="card pad" style="--edge:#3FCB7E"><h2>Profit to cash</h2><p>Why the bank does not show the EBITDA yet</p>${waterfall(two)}</div></div>`;
   }
   function trend(d) {
-    const boxes = M.byPeriod(D, S.g), wayBy = new Map();
-    onWay().forEach((l) => { if (!l.date) return; const key = M.periodKey(l.date, S.g), v = wayBy.get(key) || { sale: 0, n: 0 }; v.sale = c2(v.sale + l.sale); v.n += 1; wayBy.set(key, v); });
-    const keys = [...new Set([...boxes.map((b) => b.key), ...wayBy.keys()])].sort().slice(-6);
+    const g = S.kind, boxes = M.byPeriod(D, g), wayBy = new Map();
+    onWay().forEach((l) => { if (!l.date) return; const key = M.periodKey(l.date, g), v = wayBy.get(key) || { sale: 0, n: 0 }; v.sale = c2(v.sale + l.sale); v.n += 1; wayBy.set(key, v); });
+    const every = periods().map((x) => x.key), at = every.indexOf(period().key), keys = every.slice(Math.max(0, Math.min(at - 2, every.length - 6)), Math.max(0, Math.min(at - 2, every.length - 6)) + 6);
     const V = keys.map((key) => { const b = boxes.find((x) => x.key === key), w = wayBy.get(key); return { key, a: b ? b.sale : 0, n: b ? b.n : 0, f: w ? w.sale : 0, wn: w ? w.n : 0, lbs: b ? b.lbs : 0, profit: b ? b.profit : 0, exp: b ? b.expenses : 0 }; });
     const W = 1180, H = 210, base = H - 22, top = 26, step = W / V.length, bw = Math.min(84, step - 14), max = Math.max(1, ...V.map((v) => v.a + v.f));
     const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%">` + V.map((v, i) => { const x = i * step + (step - bw) / 2, val = v.a || v.f, h = val ? Math.max(12, val / max * (base - top)) : 0;
       return (v.a ? glass(x, base - h, bw, h, 'gB') : v.f ? `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="10" fill="rgba(255,200,118,.09)" stroke="#FFC876" stroke-width="1.5" stroke-dasharray="5 4"/>` : `<rect x="${x}" y="${base - 7}" width="${bw}" height="7" rx="3.5" fill="rgba(255,255,255,.12)"/>`)
         + (val ? `<text x="${x + bw / 2}" y="${base - h - 8}" text-anchor="middle" fill="${v.a ? '#fff' : '#FFC876'}" font-size="11" font-weight="700">${k(val)} · ${v.a ? v.n : v.wn}</text>` : '')
         + `<text x="${x + bw / 2}" y="${H - 5}" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="9.5" letter-spacing="1">${M.periodLabel(v.key).replace(/ \d{4}$/, '').toUpperCase()}</text>`; }).join('') + '</svg>';
-    const table = `<div class="scroll"><table class="tbl"><thead><tr><th>Loads by ${S.g}</th>${V.map((v) => `<th>${M.periodLabel(v.key)}</th>`).join('')}</tr></thead><tbody>${[
+    const table = `<div class="scroll"><table class="tbl"><thead><tr><th>Loads by ${g}</th>${V.map((v) => `<th>${M.periodLabel(v.key)}</th>`).join('')}</tr></thead><tbody>${[
       ['Loads delivered', (v) => v.n || z], ['Loads on the way', (v) => (v.wn ? `<span class="w">${v.wn}</span>` : z)], ['Pounds delivered', (v) => (v.lbs ? Math.round(v.lbs).toLocaleString('en-US') : z)],
       ['Sales', (v) => usd(v.a)], ['Sales on the way', (v) => (v.f ? `<span class="w">${usd(v.f)}</span>` : z)], ['Load profit', (v) => usd(v.profit)], ['Profit per load', (v) => usd(v.n ? v.profit / v.n : 0)], ['Company expenses', (v) => usd(v.exp)],
     ].map(([n, f]) => `<tr><td>${n}</td>${V.map((v) => `<td>${f(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    const seg = `<span class="seg-control">${[['month', 'Month'], ['quarter', 'Quarter'], ['year', 'Year']].map(([v, n]) => `<button type="button" class="seg-btn ${S.g === v ? 'active' : ''}" data-g="${v}">${n}</button>`).join('')}</span>`;
-    return `<div class="card pad"><h2>Loads and sales ${seg}</h2><p>Blue delivered · dashed amber on the way (the quote’s plan, not money yet)</p>${chart}${table}</div>`;
+    return `<div class="card pad"><h2>Loads and sales by ${g}</h2><p>Blue delivered · dashed amber on the way (the quote’s plan, not money yet)</p>${chart}${table}</div>`;
   }
   function ratios(d) {
     const A = d.act, lbs = sum(d.done, (l) => l.lbs), per = d.done.length ? (A.gross - A.financing) / d.done.length : 0;
@@ -269,7 +272,11 @@
   function frame() {
     const p = period(); S.sel = p.key;
     $('pnlTabs').innerHTML = TABS.map(([v, n]) => `<button type="button" class="seg-btn ${S.tab === v ? 'active' : ''}" data-tab="${v}">${esc(n)}</button>`).join('');
-    $('pnlPeriods').innerHTML = periods().map((x) => `<button type="button" class="seg-btn ${p.key === x.key ? 'active' : ''}" data-period="${x.key}">${esc(x.short)}</button>`).join('');
+    const all = periods(), at = all.findIndex((x) => x.key === p.key);
+    const arrow = (to, mark, name) => `<button type="button" class="seg-btn" ${to ? `data-period="${to.key}"` : 'disabled'} aria-label="${name}">${mark}</button>`;
+    $('pnlPeriods').style.display = S.tab === 'pl' ? '' : 'none';
+    $('pnlPeriods').innerHTML = `<div class="seg-control">${[['month', 'Month'], ['quarter', 'Quarter'], ['year', 'Year']].map(([v, n]) => `<button type="button" class="seg-btn ${S.kind === v ? 'active' : ''}" data-kind="${v}">${n}</button>`).join('')}</div>
+      <div class="seg-control nav">${arrow(all[at - 1], '‹', 'Previous')}<span class="now">${esc(p.n)}</span>${arrow(all[at + 1], '›', 'Next')}</div>`;
     const miss = D.loads.filter((l) => l.state !== 'way' && l.profit === null);
     $('pnlWarn').innerHTML = miss.length ? `<div class="warn-note">Not counted, no cost on file: ${miss.map((l) => esc(l.order)).join(', ')}</div>` : '';
     $('pnlBody').innerHTML = ({ pl: plTab, exp: expTab, cash: cashTab, bal: balTab, close: closeTab })[S.tab]();
@@ -312,7 +319,7 @@
       let el;
       if ((el = hit('tab'))) { S.tab = el.dataset.tab; history.replaceState(null, '', '#' + S.tab); }
       else if ((el = hit('period'))) S.sel = el.dataset.period;
-      else if ((el = hit('g'))) S.g = el.dataset.g;
+      else if ((el = hit('kind'))) { S.kind = el.dataset.kind; S.sel = ''; }
       else if (e.target.closest('#pnlCsv')) { if (S.tab !== 'pl') { S.tab = 'pl'; frame(); } save(csv(), `BuenTrade_PnL_${D.today}.csv`); return; }
       else return;
       frame();
