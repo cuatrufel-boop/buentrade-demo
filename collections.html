@@ -57,10 +57,10 @@
   html body #prView .pr-bar::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 4px 4px 0;background:#5AAAFF;box-shadow:0 0 14px #5AAAFF;}
   html body #prView .pr-bar .pr-tabs{flex:0 0 auto;height:42px;box-sizing:border-box;margin:0;} html body #prView .pr-bar .pr-tabs .seg-btn{padding:0 12px !important;}
   .pr-bar .pr-sep{flex:0 0 1px;height:28px;background:rgba(255,255,255,.18);}
-  html body #prView .pr-bar .st-search-wrap{flex:1 1 0 !important;width:auto !important;min-width:96px;height:42px !important;margin:0;}
+  html body #prView .pr-bar .st-search-wrap{flex:1 1 0 !important;width:auto !important;min-width:96px;max-width:none !important;height:42px !important;margin:0;}
   html body #prView .pr-bar .bt-select-wrap{flex:0 1 150px !important;width:150px !important;min-width:96px;max-width:none !important;height:42px !important;margin:0;}
   html body #prView .pr-bar .bt-select-trigger{width:100% !important;height:42px !important;} html body #prView .pr-bar .bt-select-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  html body #prView .pr-bar .bt-range{flex:0 0 auto;height:42px;box-sizing:border-box;margin:0;} html body #prView .pr-bar .bt-range .pr-date{width:46px !important;} html body #prView .pr-bar .bt-select-wrap:has(#fProv){flex-basis:182px !important;width:182px !important;}
+  html body #prView .pr-bar .bt-select-wrap:has(#fProv){flex-basis:182px !important;width:182px !important;}
   html body #prView .pr-bar>.btn{flex:0 0 auto;height:42px;margin:0 0 0 auto;padding:0 22px !important;}
   @media(max-width:1040px){html body #prView .bt-toolbar.pr-bar{flex-wrap:wrap;} .pr-bar .pr-sep{display:none;} html body #prView .pr-bar .st-search-wrap{flex:1 1 180px !important;}}
   /* the window's lists are the same size and colour as its other boxes, and open fully (owner 2026-12-13) */
@@ -2722,21 +2722,19 @@ function closeConfirm(){ document.getElementById('confirmOverlay').style.display
 // podemos estar metiendo en todas partes... debo llevar un proceso para saber cuándo cierro la
 // carga"). Filters by customer / carrier or customs / delivery dates / status; the cards add up
 // only what is filtered (filter a carrier → what we owe it). Most urgent loads first.
-let F = { q: '', customer: '', provider: '', status: 'all', from: '', to: '' };
+let F = { q: '', customer: '', provider: '', status: 'all' };
 // a bill of ours (customs / carrier) past its due date — the load is late even if the customer isn't
 const overdueOut = L => steps(L).some(x => x.dir === 'out' && x.where === 'here' && !x.done && x.amount && x.due && x.due < TODAY);
 const isLate = L => { const c = clock(L); return (c && !c.done && c.lvl === 'red') || overdueOut(L); };
 function filteredLoads(){
   const q = F.q.trim().toLowerCase(), rank = { red: 0, amber: 1, ok: 2 };
   return LOADS.filter(L => {
-    const c = clock(L), closed = isClosed(L), dd = day(L.delivered_at);
+    const c = clock(L), closed = isClosed(L);
     if (F.status === 'open' && closed) return false;
     if (F.status === 'closed' && !closed) return false;
     if (F.status === 'late' && (closed || !isLate(L))) return false;
     if (F.customer && L.client !== F.customer) return false;
     if (F.provider && (L.freight && L.freight.carrier) !== F.provider && L.customs_agency !== F.provider) return false;
-    if (F.from && dd && dd < day(F.from)) return false;
-    if (F.to && dd && dd > day(F.to)) return false;
     return !q || [L.order_number, L.client, L.product, L.plant, L.freight && L.freight.carrier, L.customs_agency].some(v => v && String(v).toLowerCase().includes(q));
   }).sort((a, b) => { const ca = clock(a) || {}, cb = clock(b) || {}, ra = isLate(a) ? 0 : rank[ca.lvl] ?? 3, rb = isLate(b) ? 0 : rank[cb.lvl] ?? 3; return ra - rb || (cb.d || 0) - (ca.d || 0); });
 }
@@ -3096,8 +3094,7 @@ async function coPaid(key, date){
 function draw(){
   if (prTab === 'company'){ document.getElementById('prView').innerHTML = companyScreen(); btEnhanceSelect(document.getElementById('coStatus')); return; }
   const rows = filteredLoads();
-  // the toolbar floats OUTSIDE the table card (the Customers / Quotes recipe): search, the dropdowns and the dates in one row, no labels; dates use the shared dark picker
-  const dateIn = (key, id, ph) => `<input id="${id}" class="pr-date" type="date" placeholder="${ph}" value="${F[key]}" onchange="F.${key}=this.value;draw()">`;
+  // the toolbar floats OUTSIDE the table card (the Customers / Quotes recipe): search and the dropdowns in one row, no labels
   const statusSel = `<select id="fStatus" onchange="F.status=this.value;draw()">${[['all', 'All Loads'], ['open', 'Open'], ['late', 'Late'], ['closed', 'Closed']].map(([v, l]) => `<option value="${v}"${F.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   const search = `<span class="st-search-wrap" style="width:200px;height:38px;"><svg class="st-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="fq" class="st-search-input" placeholder="Search" value="${escapeHtml(F.q)}" oninput="F.q=this.value;draw();const i=document.getElementById('fq');i.focus();i.setSelectionRange(i.value.length,i.value.length);"></span>`;
   // ONE BAR, ONE ROW, under the money cards (owner 2026-12-13: "la idea es hacer la c pero con un solo renglon"): Loads / Company expenses, then the filters
@@ -3107,11 +3104,9 @@ function draw(){
       ${statusSel}
       ${filterSelect('fCust', 'customer', 'All Clients', LOADS.map(L => L.client))}
       ${filterSelect('fProv', 'provider', 'All Fletes & Borders', LOADS.flatMap(L => [L.freight && L.freight.carrier, L.customs_agency]))}
-      <span class="bt-range"><span class="bt-range-lbl">Delivered</span>${dateIn('from', 'fFrom', 'from')}<span class="bt-range-arrow">→</span>${dateIn('to', 'fTo', 'to')}</span>
     </div>
     <div class="oc-list">${rows.map(prCard).join('') || `<div class="empty">${LOADS.length ? 'No loads match.' : 'No loads here yet — a load arrives from Orders once it is delivered and signed.'}</div>`}</div>`;
   ['fStatus', 'fCust', 'fProv'].forEach(id => btEnhanceSelect(document.getElementById(id)));
-  btDpAttach('fFrom'); btDpAttach('fTo');
 }
 
 // Links from other pages (payments.html redirect, Collections links): ?customer=<id> filters the list to that customer.
