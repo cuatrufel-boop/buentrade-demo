@@ -57,9 +57,6 @@
       sub: null,
       notes: [],
     };
-    if (summar && has(f.soSale) && Math.abs(c2(f.soSale - f.sale)) >= 0.01)
-      cards.delivery.notes.push({ tag: 'CREDIT NOTE', tone: 'warn', text: `Summar bought ${money(f.soSale)} · the customer's invoice is ${money(f.sale)} · send the credit note ${money(c2(f.soSale - f.sale))} or the signed invoice` });
-
     if (summar) {
       cards.balance = {
         boxes: [box('STATEMENT', f.advance, 'good'), txt('IN BANK', null), gain(p1)],

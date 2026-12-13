@@ -8,7 +8,7 @@
 
   const LABEL = { claim: 'Claim', credit_note: 'Credit note', dispute: 'Dispute + proof', reason: 'Reason', charge: 'Add charge', promise: 'Promise', short_pay: 'Short pay reason', reverse: 'Reverse', close: 'Close the load', adjustment: 'Adjustment after closing', reopen: 'Reopen' };
   const CARDS = {
-    delivery: ['credit_note'], balance: ['dispute', 'reverse'], customs: ['reason', 'charge', 'dispute', 'reverse'], carrier: ['charge', 'dispute', 'reverse'],
+    delivery: [] /* the reception card is the size of an Orders card (owner 2026-12-13) */, balance: ['dispute', 'reverse'], customs: ['reason', 'charge', 'dispute', 'reverse'], carrier: ['charge', 'dispute', 'reverse'],
     reminder: ['claim', 'promise'], client: ['short_pay', 'credit_note', 'claim', 'reverse'], rem: ['dispute', 'reverse'], margin: ['close', 'reverse'],
   };
 
@@ -57,7 +57,7 @@
     const notes = notesFor(card, c).map((n) => `<div class="pra-note ${n.tone}"><b>${esc(n.tag)}</b><span>${esc(n.text)}</span>${n.solve ? `<button class="pra-mini" onclick="event.stopPropagation();prAct('resolve','${esc(order)}','${card}','${esc(n.id)}')">Solved</button>` : ''}</div>`).join('');
     const buttons = buttonsFor(card, c);
     if (!buttons.length && !notes) return '';
-    return `<div class="pra pra-actions" onclick="event.stopPropagation()">${notes}<div class="pra-wrong"><span>If something is wrong</span>${buttons.map((b) => `<button class="btn secondary pra-btn"${b.off ? ` disabled title="${esc(b.off)}"` : ''} onclick="event.stopPropagation();prAct('${b.action}','${esc(order)}','${card}')">${esc(b.label)}</button>`).join('')}</div></div>`;
+    return `<div class="pra pra-actions" onclick="event.stopPropagation()">${notes}${buttons.length ? `<div class="pra-wrong"><span>If something is wrong</span>${buttons.map((b) => `<button class="btn secondary pra-btn"${b.off ? ` disabled title="${esc(b.off)}"` : ''} onclick="event.stopPropagation();prAct('${b.action}','${esc(order)}','${card}')">${esc(b.label)}</button>`).join('')}</div>` : ''}</div>`;
   }
 
   // ---------- the form ----------
