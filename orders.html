@@ -4545,6 +4545,14 @@ function summarWireAmount(o, salePrice){
   return Math.max(0, Math.round((cost - 0.80 * sale) * 100) / 100);
 }
 
+// WHAT BUENTRADE ACTUALLY SENDS SUMMAR (owner 2026-12-13: "al QT no… que vayan en la cuenta a pagar en el email de aprobación del breakdown"): what the advance leaves uncovered plus the $20 of the wire. The QT and the profit are not touched;
+// a load already wired keeps the amount it showed, and a load with no wire has no fee.
+const SUMMAR_WIRE_FEE = 20;
+function summarSendAmount(o, salePrice){
+  const w = summarWireAmount(o, salePrice);
+  return w > 0 && !(o && (o.summar_payment_sent_at || o.plant_paid_at)) ? Math.round((w + SUMMAR_WIRE_FEE) * 100) / 100 : w;
+}
+
 // Pay Summar (owner 2026-11-23: the same blinking box, no separate payment window): every old button that said "Pay via Summar" now starts the same one click — the bank opens, the app asks "Did you wire it?", yes → the screenshot → the e-mail to Summar.
 let summarPaymentOrderNumber = null, summarPayReceipt = null, summarPayReceiptOrder = null;
 function showSummarPaymentBreakdown(orderNumber){
@@ -4760,10 +4768,12 @@ async function sendFactoringDocs(){
   const subject = `${orderId} | Factoring Documents & Financial Breakdown – ${o.customer_name || ''}`;
   // owner 2026-11-23 ("por qué no sale aquí el desglose de porcentajes, de quién paga qué y cuánto" · "hazlo, lo intento mandar y le damos visto bueno"): the e-mail gives the numbers of the factoring between his two paragraphs. The terms are settled (Summar advances 80% of the SALE, pays the plant 100% of the COST,
   // BuenTrade wires only what that advance leaves uncovered); the lines are a PROPOSAL he reviews in the preview and can edit. Without the sale or the cost nothing is written or sent.
-  const sale = Number(soBuilt.so && soBuilt.so.total_sale) || 0, cost = Number(o.financing && o.financing.total_cost) || 0, wire = summarWireAmount(o, sale);
+  const sale = Number(soBuilt.so && soBuilt.so.total_sale) || 0, cost = Number(o.financing && o.financing.total_cost) || 0, wire = summarSendAmount(o, sale), wireFee = wire > summarWireAmount(o, sale) ? SUMMAR_WIRE_FEE : 0;
   if (!(sale > 0) || !(cost > 0) || wire == null){ await btAlert(`${orderNumber}: the plant cost or the sale price is missing, so the financial breakdown for Summar can't be written.`); return; }
   const usd = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), advance = Math.round(sale * 0.80 * 100) / 100;
-  const breakdown = `Financial breakdown:\n- Sale: ${usd(sale)}\n- Cost: ${usd(cost)}\n- Factoring advance (80% of the sale): ${usd(advance)}\n- Summar pays the plant: ${usd(cost)}\n- BuenTrade pays Summar: ${usd(wire)}\n\n`;
+  let breakdown = `Financial breakdown:\n- Sale: ${usd(sale)}\n- Cost: ${usd(cost)}\n- Factoring advance (80% of the sale): ${usd(advance)}\n- Summar pays the plant: ${usd(cost)}\n- BuenTrade pays Summar: ${usd(wire)}\n\n`;
+  // the wire's $20 is inside what BuenTrade pays, so it is said on its own line (owner 2026-12-13)
+  if (wireFee) breakdown = breakdown.replace('\n- BuenTrade pays Summar:', `\n- Wire fee: ${usd(wireFee)}\n- BuenTrade pays Summar:`);
   // the closing line asks for the check of the numbers BEFORE the wire (owner 2026-11-23: "no solo ok, para que no digan que sí a un monto más arriba y perdamos dinero"); nothing is written for a load with no wire (the advance covers the cost): no approved wording for that case
   const wireLine = wire > 0 ? `We will wire ${usd(wire)} once you confirm these numbers are correct.\n\n` : '';
   const body = `Dear Summar Team,\n\nPlease find attached the Purchase Order, Sales Order, and Sales Confirmation (including the financial breakdown) for Order ${orderId}.\n\n${breakdown}Let us know once everything is reviewed on your end.\n\n${wireLine}Best regards,`;
