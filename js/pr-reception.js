@@ -1,4 +1,4 @@
-// DELIVERY DAY = WHAT THE RECEPTION OF THE LOAD SHOWS (owner 2026-12-13: "delivery day debe mostrarnos datos de lo que arroja la recepción de la carga"): boxes, pallets, net weight, the difference
+// DELIVERY DAY = WHAT THE RECEPTION OF THE LOAD SHOWS (owner 2026-12-13: "delivery day debe mostrarnos datos de lo que arroja la recepción de la carga"): boxes, net weight, the difference
 // with the QT and the lumper; the stamped BOL (eye "Bol") and the claim e-mail to the plant (envelope "Claim", with the sent check). Nothing is invented: a figure or a paper with no source shows "—"
 // or stays "[ ]" for the trader to write. The documents and readings are Orders' own (shipments-search); nothing new is stored.
 (function (root) {
@@ -19,7 +19,6 @@
     const perLb = num(o.sale_per_lb), qtSale = num(L.qt_sale);
     return {
       boxes: num(o.real_boxes), boxesLabel: o.real_boxes_kind === 'combos' ? 'COMBOS' : 'BOXES',
-      pallets: null, // no document reading gives pallets yet
       netLb: num(L.real_weight), qtLb: qtSale && perLb ? Math.round((qtSale / perLb) * 100) / 100 : null,
       lumper: lumper > 0 ? Math.round(lumper * 100) / 100 : null,
       bol: bolDoc ? { url: bolDoc.storage_url, name: bolDoc.filename, stamped: !!stamped.customs_stamp } : null,

@@ -52,7 +52,7 @@
     const count = (k, v, dec) => ({ k, v: has(v) ? Number(v).toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) : '—', tone: has(v) ? '' : 'z' });
     const r = f.reception || {}, lb = has(r.netLb) && has(r.qtLb) ? c2(r.netLb - r.qtLb) : null;
     cards.delivery = {
-      boxes: [count(r.boxesLabel || 'BOXES', r.boxes), count('PALLETS', r.pallets), count('NET LB', r.netLb, 2),
+      boxes: [count(r.boxesLabel || 'BOXES', r.boxes), count('NET LB', r.netLb, 2),
         { ...diff(d.sale), s: lb !== null && Math.abs(lb) >= 0.005 ? (lb > 0 ? '+' : '−') + Math.abs(lb).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' lb' : '' }, box('LUMPER', r.lumper)],
       sub: null,
       notes: [],
