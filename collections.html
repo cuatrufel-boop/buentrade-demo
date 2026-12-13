@@ -54,7 +54,11 @@
   .pra-checks span.done{border-color:rgba(63,203,126,.55);color:#3FCB7E;}
   /* the window's lists look like its other boxes */
   html body #praOverlay .email-modal-field select{width:100%;height:42px;padding:0 10px;border:1.5px solid rgba(90,170,255,.4);border-radius:8px;background:rgba(255,255,255,.05);color:#fff;font:500 14px Inter,sans-serif;color-scheme:dark;}
-  #prView .oc.thin.pr-co{cursor:default;} #prView .oc.thin.pr-co>.oc-bar{background:var(--amber);box-shadow:0 0 14px var(--amber);} .pr-co .pr-co-list{flex:1;min-width:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;} .pr-co .pr-co-list .payment-badge{max-width:100%;overflow:hidden;text-overflow:ellipsis;} html body #prView .pr-co .pr-co-add{flex:0 0 auto;min-height:44px;padding:0 20px !important;}
+  .pr-tabs{display:inline-flex;gap:2px;padding:3px;margin-bottom:14px;background:rgba(255,255,255,.05);border:1.5px solid rgba(90,170,255,.4);border-radius:9px;} .pr-tabs .seg-btn{padding:7px 16px;cursor:pointer;}
+  #prView .card.pr-co{padding:18px 22px;} .pr-co .co-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;} .pr-co .co-head h2{margin:0;font:700 18px 'Space Grotesk',sans-serif;}
+  .pr-co .co-boxes{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;} .pr-co .co-box{min-width:170px;padding:10px 16px;border-radius:14px;border:1.5px solid rgba(90,170,255,.5);background:linear-gradient(165deg,rgba(90,170,255,.2),rgba(90,170,255,.04) 75%);text-align:center;}
+  .pr-co .co-box small{display:block;font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--blue-bright);} .pr-co .co-box b{font:600 24px 'Space Grotesk',sans-serif;}
+  .pr-co .co-list th,.pr-co .co-list td{text-align:right;} .pr-co .co-list th:first-child,.pr-co .co-list td:first-child{text-align:left;}
   .prm{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px;}
   .prm-h{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;}
   .prm-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
@@ -3001,7 +3005,11 @@ function prBaton(orderNumber){
   const run = path.animate([{ strokeDashoffset: 70 }, { strokeDashoffset: -len }], { duration: dur, easing: 'ease-in-out' });
   const end = () => { toEl.classList.remove('oj-baton-wait'); svg.remove(); }; run.onfinish = end; setTimeout(() => { if (svg.isConnected) end(); }, dur + 400);
 }
+// LOADS AND COMPANY EXPENSES ARE NEVER MIXED (owner 2026-12-13): two places, one switch; the month P&L lives in the P&L tab
+let prTab = 'loads';
+const prTabs = () => `<div class="seg-control pr-tabs">${[['loads', 'Loads'], ['company', 'Company expenses']].map(([v, n]) => `<button type="button" class="seg-btn ${prTab === v ? 'active' : ''}" onclick="prTab='${v}';draw()">${n}</button>`).join('')}</div>`;
 function draw(){
+  if (prTab === 'company'){ document.getElementById('prView').innerHTML = prTabs() + companyView(prData.events || [], ymd(TODAY)); return; }
   const rows = filteredLoads();
   // the toolbar floats OUTSIDE the table card (the Customers / Quotes recipe): search, the dropdowns and the dates in one row, no labels; dates use the shared dark picker
   const dateIn = (key, id, ph) => `<input id="${id}" class="pr-date" type="date" placeholder="${ph}" value="${F[key]}" onchange="F.${key}=this.value;draw()">`;
@@ -3016,9 +3024,7 @@ function draw(){
     </div>
     <div class="oc-list">${rows.map(prCard).join('') || `<div class="empty">${LOADS.length ? 'No loads match.' : 'No loads here yet — a load arrives from Orders once it is delivered and signed.'}</div>`}</div>`;
   ['fStatus', 'fCust', 'fProv'].forEach(id => btEnhanceSelect(document.getElementById(id)));
-  // the month P&L lives in the P&L tab (owner 2026-12-13); here only the company's card, first in the list
-  try { if (typeof companyCard === 'function') document.querySelector('#prView .oc-list').insertAdjacentHTML('afterbegin', companyCard(prData.events || [], ymd(TODAY))); }
-  catch (e) { console.error('company card not drawn', e); }
+  document.getElementById('prView').insertAdjacentHTML('afterbegin', prTabs());
   btDpAttach('fFrom'); btDpAttach('fTo');
 }
 

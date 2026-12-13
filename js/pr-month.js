@@ -46,21 +46,19 @@
     return `<table class="prm-months"><thead><tr><th>By delivery month</th><th>Final</th><th>Estimated</th><th>Adjustments</th><th>Expenses</th><th>Result</th></tr></thead><tbody>${months.map((m) => `<tr><td>${esc(name(m.ym))}${m.estimated ? '<em>estimated</em>' : ''}</td><td>${cell(m.final)}</td><td>${cell(m.estimated)}</td><td>${cell(m.adjustments)}</td><td>${m.expenses ? '−' + usd(m.expenses) : '—'}</td><td><b>${usd(m.result)}</b></td></tr>`).join('')}</tbody></table>`;
   }
 
-  // THE COMPANY'S OWN CARD on Pay & Receive (owner 2026-12-13: "quita pnl de pay and receive y mejora la posicion y diseno de add expense"): first in the
-  // list, drawn like a load card — what belongs to no load: this month, what repeats every month, and the button to write one
-  function companyCard(events, today) {
-    const ym = today.slice(0, 7), lines = expenseLines(events, today).filter((e) => String(e.date).slice(0, 7) === ym);
+  // THE COMPANY'S EXPENSES have their own place on Pay & Receive (owner 2026-12-13: "no se pueden mezclar cargas con otra cosa"): a tab apart from the
+  // loads, with what was spent this month, what repeats, the list and the button to write one
+  function companyView(events, today) {
+    const ym = today.slice(0, 7), all = expenseLines(events, today).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     const repeats = events.filter((e) => e.kind === 'general_expense' && !e.resolved_at && e.detail && e.detail.monthly);
-    const whole = (v) => '$' + Math.round(v).toLocaleString('en-US'), total = (a) => a.reduce((t, e) => t + Number(e.amount || 0), 0);
-    const month = new Date(ym + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
-    return `<div class="oc thin pr3 pr-co"><i class="oc-bar"></i>
-      <div class="oc-meta"><div class="oc-no">BUENTRADE</div><h3><span class="nm">Company expenses</span></h3><div class="sub">Salary, software, phone, insurance…</div></div>
-      <div class="oc-route"><div class="pr3-row">
-        <div class="pr3-bx hero lv"><small>THIS MONTH · ${month}</small><b>${lines.length ? whole(total(lines)) : '—'}</b></div>
-        <div class="pr3-bx grn"><small>EVERY MONTH</small><b>${repeats.length ? whole(total(repeats)) : '—'}</b><em>${repeats.length} fixed</em></div>
-        <div class="pr-co-list">${lines.map((e) => `<span class="payment-badge active">${esc(String(e.note).replace(/\s*\(.*\)\s*$/, ''))} · ${whole(e.amount)}</span>`).join('') || '<span class="muted">Nothing this month yet</span>'}</div>
-        <button type="button" class="btn pr-co-add" onclick="event.stopPropagation();prAct('general_expense','','margin')">+ Add expense</button>
-      </div></div></div>`;
+    const total = (a) => a.reduce((t, e) => t + Number(e.amount || 0), 0);
+    const month = (d) => new Date(String(d).slice(0, 7) + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const box = (name, v) => `<div class="co-box"><small>${name}</small><b>${usd(v)}</b></div>`;
+    const lineOf = (e) => (events.find((x) => x.kind === 'general_expense' && x.note === e.note && x.detail && x.detail.category) || { detail: {} }).detail.category || 'Other';
+    const monthly = (e) => repeats.some((x) => x.note === e.note);
+    return `<div class="card pr-co"><div class="co-head"><h2>Company expenses</h2><button type="button" class="btn" onclick="prAct('general_expense','','margin')">+ Add expense</button></div>
+      <div class="co-boxes">${box('This month', total(all.filter((e) => String(e.date).slice(0, 7) === ym)))}${box('Every month', total(repeats))}</div>
+      <table class="co-list"><thead><tr><th>What</th><th>Line of the P&amp;L</th><th>Month</th><th>How often</th><th>Amount</th></tr></thead><tbody>${all.map((e) => `<tr><td>${esc(e.note)}</td><td><span class="payment-badge active">${esc(lineOf(e))}</span></td><td>${month(e.date)}</td><td><span class="payment-badge ${monthly(e) ? 'due-soon' : 'ok'}">${monthly(e) ? 'Every month' : 'Once'}</span></td><td>${usd(e.amount)}</td></tr>`).join('') || '<tr><td colspan="5">Nothing written yet</td></tr>'}</tbody></table></div>`;
   }
 
   // one spreadsheet (Excel opens it): every line of every load's accounts, then the general expenses
@@ -117,7 +115,7 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  const api = { byMonth, prMonth, monthHtml, accountantCsv, prDrawMonth, prAccountantFile, expenseLines, companyCard };
+  const api = { byMonth, prMonth, monthHtml, accountantCsv, prDrawMonth, prAccountantFile, expenseLines, companyView };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);
