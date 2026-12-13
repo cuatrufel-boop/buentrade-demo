@@ -231,42 +231,67 @@
   }
 
   // ---------- the other tabs ----------
+  // NO OPEN BOXES ON THE SCREEN (owner 2026-12-13: "mal hecho falta diseno homogeneo campos abiertos"): every tab is the same clean table; what he
+  // can write shows its value and an "Edit" button that opens the system's own window (the look of the expense form)
+  const badge = (t, cls) => `<span class="payment-badge ${cls || 'active'}">${t}</span>`;
+  const editBtn = (key, has) => `<button type="button" class="btn secondary small" data-edit="${key}">${has ? 'Edit' : 'Write'}</button>`;
+  const BUDGET = [['sales', 'Sales', 'money'], ['loads', 'Loads', 'count'], ['gross', 'Gross profit', 'money'], ['opex', 'Operating expenses', 'money']];
+  const LABEL = { 'opening:bank': 'Opening bank balance', 'opening:capital': 'Money the owners put in', 'opening:assets': 'Equipment and other assets', 'opening:loans': 'Loans' };
   function expTab() {
     const R = expenseLines().slice().sort((a, b) => b.m.localeCompare(a.m));
-    const months = []; let m = NOW(); for (let i = 0; i < 1; i++) months.push(prevMonth(m)); months.push(m); for (let i = 0; i < 2; i++) { m = nextMonth(m); months.push(m); }
-    const budget = [['sales', 'Sales'], ['loads', 'Loads'], ['gross', 'Gross profit'], ['opex', 'Operating expenses']].map(([key, n]) => `<tr><td>${n}</td>${months.map((mm) => `<td><input class="cell" type="text" ${key === 'loads' ? 'inputmode="numeric"' : 'data-money'} data-bm="${mm}" data-bk="${key}" value="${(D.settings['budget:' + mm] || {})[key] ?? ''}" placeholder="—" aria-label="${n} ${mName(mm)}"></td>`).join('')}</tr>`).join('');
-    return `<div class="card pad"><h2>Company expenses <button class="btn secondary small" onclick="prAct('general_expense','','margin')">Add general expense</button></h2><p>Each one lands on its own line of the P&amp;L. The same form is in Pay &amp; Receive</p><div class="scroll"><table class="tbl"><thead><tr><th>What</th><th>Line of the P&amp;L</th><th>Month</th><th>How often</th><th>Amount</th></tr></thead><tbody>${R.map((e) => `<tr><td>${esc(e.note)}</td><td>${esc(e.category)}</td><td>${mName(e.m)}</td><td>${e.auto ? 'With each wire' : e.monthly ? 'Every month' : 'Once'}</td><td>${usd(e.amount)}</td></tr>`).join('') || `<tr><td colspan="5">No expense written yet</td></tr>`}</tbody></table></div></div>
-      <div class="card pad" style="--edge:#FFC876"><h2>Monthly budget</h2><p>Your own target. The P&amp;L compares the real month against it</p><div class="scroll"><table class="tbl"><thead><tr><th></th>${months.map((mm) => `<th>${mName(mm)}</th>`).join('')}</tr></thead><tbody>${budget}</tbody></table></div></div>`;
+    const months = []; let m = NOW(); months.push(prevMonth(m), m); for (let i = 0; i < 2; i++) { m = nextMonth(m); months.push(m); }
+    const value = (mm, key, kind) => { const v = (D.settings['budget:' + mm] || {})[key]; return v === undefined || v === null ? z : kind === 'money' ? usd(v) : String(v); };
+    return `<div class="card pad"><h2>Company expenses <button type="button" class="btn secondary small" onclick="prAct('general_expense','','margin')">Add expense</button></h2><p>Each one lands on its own line of the P&amp;L</p><div class="scroll"><table class="tbl clean"><thead><tr><th>What</th><th>Line of the P&amp;L</th><th>Month</th><th>How often</th><th>Amount</th></tr></thead><tbody>${R.map((e) => `<tr><td>${esc(e.note)}</td><td>${badge(esc(e.category))}</td><td>${mName(e.m)}</td><td>${badge(e.auto ? 'With each wire' : e.monthly ? 'Every month' : 'Once', e.monthly ? 'due-soon' : 'ok')}</td><td>${usd(e.amount)}</td></tr>`).join('') || `<tr><td colspan="5">No expense written yet</td></tr>`}</tbody></table></div></div>
+      <div class="card pad"><h2>Monthly budget</h2><p>Your own target. The P&amp;L compares the real month against it</p><div class="scroll"><table class="tbl clean"><thead><tr><th></th>${months.map((mm) => `<th>${mName(mm)}</th>`).join('')}</tr></thead><tbody>${BUDGET.map(([key, n, kind]) => `<tr><td>${n}</td>${months.map((mm) => `<td>${value(mm, key, kind)}</td>`).join('')}</tr>`).join('')}<tr class="act"><td></td>${months.map((mm) => `<td>${editBtn('budget:' + mm, !!D.settings['budget:' + mm])}</td>`).join('')}</tr></tbody></table></div></div>`;
   }
-  const input = (key, label) => `<input class="cell" type="text" data-money data-open="${key}" value="${setting(key) ?? ''}" placeholder="write it" aria-label="${label}">`;
+  const input = (key) => { const v = setting(key); return `<span class="val">${v === null ? z : usd(v)}</span> ${editBtn(key, v !== null)}`; };
+  // one window for everything he writes, with the system's money field
+  function edit(key) {
+    const budget = key.startsWith('budget:');
+    const title = budget ? 'Budget · ' + mName(key.slice(7)) : key.startsWith('close:statement:') ? 'Balance on the bank statement' : LABEL[key];
+    const now = budget ? D.settings[key] || {} : { v: setting(key) };
+    const fields = budget ? BUDGET : [['v', 'Amount (USD)', 'money']];
+    let ov = $('pnlEdit');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'pnlEdit'; ov.className = 'email-modal-overlay'; document.body.appendChild(ov); }
+    ov.innerHTML = `<div class="email-modal-box" style="max-width:460px;"><h3>${esc(title)}</h3><div class="email-modal-from">BuenTrade</div>${fields.map(([f, n, kind]) => `<div class="email-modal-field"><label>${esc(budget && kind === 'money' ? n + ' (USD)' : n)}</label><input id="pnlF_${f}" class="mono" type="text" ${kind === 'money' ? 'data-money' : 'inputmode="numeric"'} value="${now[f] === undefined || now[f] === null ? '' : now[f]}"></div>`).join('')}<div class="email-modal-actions"><button type="button" class="btn secondary" id="pnlCancel">Cancel</button><button type="button" class="wa-btn" id="pnlSave">Save</button></div></div>`;
+    ov.style.display = 'flex';
+    $('pnlCancel').onclick = () => { ov.style.display = 'none'; };
+    $('pnlSave').onclick = () => {
+      const read = (f) => { const raw = String($('pnlF_' + f).value).replace(/[$,\s]/g, ''); return raw === '' || !Number.isFinite(Number(raw)) ? null : Number(raw); };
+      let value = budget ? {} : read('v');
+      if (budget) fields.forEach(([f]) => { const v = read(f); if (v !== null) value[f] = v; });
+      ov.style.display = 'none';
+      put(key, value);
+    };
+  }
   const line = (n, v, cls, small) => `<tr class="${cls || ''}"><td>${n}${small ? `<small>${small}</small>` : ''}</td><td>${v}</td></tr>`;
   const head = (n) => `<tr class="h"><td>${n}</td><td></td></tr>`;
   const bankNow = () => (setting('opening:bank') === null ? null : c2(setting('opening:bank') + money().moved));
   function cashTab() {
     const cash = money(), end = bankNow();
     const inflows = cash.done.filter((c) => c.amount > 0), wires = cash.done.filter((c) => /^Wire to Summar/.test(c.label)), loadOut = cash.done.filter((c) => c.amount < 0 && c.order && !/^Wire to Summar/.test(c.label)), company = cash.done.filter((c) => c.amount < 0 && !c.order);
-    return `<div class="card pad"><h2>Cash flow</h2><p>Direct method, since the first load · only money that moved</p><table class="sheet">${line('Opening bank balance', input('opening:bank', 'Opening bank balance'), '', 'your bank before the first load')}
+    return `<div class="card pad"><h2>Cash flow</h2><p>Direct method, since the first load · only money that moved</p><table class="sheet">${line('Opening bank balance', input('opening:bank'), '', 'your bank before the first load')}
       ${head('Operating activities')}${line('Received from Summar and customers', usd(sum(inflows, (c) => c.amount)))}${line('Wired to Summar for the plants', signed(sum(wires, (c) => c.amount)), '', 'includes the $20 of each wire')}${line('Carriers, customs and plants', signed(sum(loadOut, (c) => c.amount)))}${line('Company expenses paid', signed(sum(company, (c) => c.amount)))}${line('Net cash from operations', signed(cash.moved) === z ? usd(0) : signed(cash.moved), 't')}
       ${line('Bank balance today', end === null ? '<span class="tag">write the opening balance</span>' : usd(end), 'g')}
-      ${head('Already committed')}${line('Still to come in', '+' + usd(cash.toReceive))}${line('Loads still to pay', '−' + usd(cash.toPayLoads))}${line('Company expenses still to pay', '−' + usd(cash.salary), '', 'repeating expenses not yet recorded as paid')}${line('Balance after all of it', end === null ? z : usd(c2(end + cash.toReceive - cash.toPayLoads - cash.salary)), 't')}</table></div>`;
+      ${head('Already committed')}${line('Still to come in', signed(cash.toReceive))}${line('Loads still to pay', signed(-cash.toPayLoads))}${line('Company expenses still to pay', signed(-cash.salary), '', 'repeating expenses not yet recorded as paid')}${line('Balance after all of it', end === null ? z : usd(c2(end + cash.toReceive - cash.toPayLoads - cash.salary)), 't')}</table></div>`;
   }
   function balTab() {
     const cash = money(), bank = bankNow(), other = setting('opening:assets') || 0, loans = setting('opening:loans') || 0, capital = setting('opening:capital'), net = allTime().net;
     const owed = c2(cash.toPayLoads + cash.salary), ahead = c2(net + owed - cash.moved - cash.toReceive); // paid for loads not delivered yet
     const assets = c2((bank || 0) + cash.toReceive + other + ahead), liab = c2(owed + loans), equity = c2((capital || 0) + net), gap = c2(assets - liab - equity), known = bank !== null && capital !== null;
-    return `<div class="card pad"><h2>Balance sheet</h2><p>As of ${dName(D.today)}/${D.today.slice(0, 4)}</p><div class="half"><table class="sheet">${head('Assets')}${line('Cash in the bank', bank === null ? '<span class="tag">write the opening balance in Cash flow</span>' : usd(bank))}${line('Receivable from Summar and customers', usd(cash.toReceive))}${Math.abs(ahead) > .5 ? line('Paid ahead on loads not delivered', usd(ahead)) : ''}${line('Equipment and other assets', input('opening:assets', 'Other assets'))}${line('Total assets', usd(assets), 't')}</table>
-      <table class="sheet">${head('Liabilities')}${line('Carriers and customs to pay', usd(cash.toPayLoads))}${line('Company expenses to pay', usd(cash.salary))}${line('Loans', input('opening:loans', 'Loans'))}${line('Total liabilities', usd(liab), 't')}
-      ${head('Equity')}${line('Money the owners put in', input('opening:capital', 'Owners’ money'))}${line('Retained earnings (from the P&amp;L)', usd(net))}${line('Total equity', usd(equity), 't')}${line('Liabilities + equity', usd(c2(liab + equity)), 't')}</table></div>
+    return `<div class="card pad"><h2>Balance sheet</h2><p>As of ${dName(D.today)}/${D.today.slice(0, 4)}</p><div class="half"><table class="sheet">${head('Assets')}${line('Cash in the bank', bank === null ? '<span class="tag">write the opening balance in Cash flow</span>' : usd(bank))}${line('Receivable from Summar and customers', usd(cash.toReceive))}${Math.abs(ahead) > .5 ? line('Paid ahead on loads not delivered', usd(ahead)) : ''}${line('Equipment and other assets', input('opening:assets'))}${line('Total assets', usd(assets), 't')}</table>
+      <table class="sheet">${head('Liabilities')}${line('Carriers and customs to pay', usd(cash.toPayLoads))}${line('Company expenses to pay', usd(cash.salary))}${line('Loans', input('opening:loans'))}${line('Total liabilities', usd(liab), 't')}
+      ${head('Equity')}${line('Money the owners put in', input('opening:capital'))}${line('Retained earnings (from the P&amp;L)', usd(net))}${line('Total equity', usd(equity), 't')}${line('Liabilities + equity', usd(c2(liab + equity)), 't')}</table></div>
       <p style="margin:14px 0 0;font-size:13px;color:${known && Math.abs(gap) < 1 ? '#3FCB7E' : '#FFC876'}">${!known ? 'Write the opening bank balance and the owners’ money to check that it balances.' : Math.abs(gap) < 1 ? '✓ The balance sheet balances.' : 'Does not balance by ' + usd(gap) + ': something is not written yet.'}</p></div>`;
   }
   function closeTab() {
     const month = lastWithLoads(), loads = delivered().filter((l) => l.date.startsWith(month)), open = loads.filter((l) => l.state !== 'final');
     const bank = bankNow(), stmt = setting('close:statement:' + month), match = bank !== null && stmt !== null && Math.abs(bank - stmt) < .5;
-    const tick = (key, label) => `<input type="checkbox" data-tick="${key}" ${setting(key) ? 'checked' : ''} aria-label="${label}">`;
+    const tick = (key, label) => `<button type="button" class="btn secondary small" data-tick="${key}" aria-label="${label}">${setting(key) ? 'Undo' : 'Mark done'}</button>`;
     const items = [
       [!open.length, `Every load of ${mName(month)} is closed`, open.length ? open.map((l) => esc(l.order)).join(', ') + ' not closed yet (Pay & Receive)' : 'all closed', ''],
       [!!setting('close:expenses:' + month), 'Every expense of the month is written', 'salary, rent, software, bank…', tick('close:expenses:' + month, 'All expenses written')],
-      [match, 'The bank statement matches', bank === null ? 'write the opening balance in Cash flow first' : 'the system says ' + usd(bank), input('close:statement:' + month, 'Balance on the bank statement')],
+      [match, 'The bank statement matches', bank === null ? 'write the opening balance in Cash flow first' : 'the system says ' + usd(bank), input('close:statement:' + month)],
       [!!setting('close:accountant:' + month), 'Your accountant confirmed the treatment', 'factoring, taxes, depreciation', tick('close:accountant:' + month, 'Accountant confirmed')],
     ];
     const all = items.every((i) => i[0]);
@@ -325,15 +350,11 @@
       if ((el = hit('tab'))) { S.tab = el.dataset.tab; history.replaceState(null, '', '#' + S.tab); }
       else if ((el = hit('period'))) S.sel = el.dataset.period;
       else if ((el = hit('kind'))) { S.kind = el.dataset.kind; S.sel = ''; }
+      else if ((el = hit('edit'))) { edit(el.dataset.edit); return; }
+      else if ((el = hit('tick'))) { put(el.dataset.tick, !setting(el.dataset.tick)); return; }
       else if (e.target.closest('#pnlCsv')) { if (S.tab !== 'pl') { S.tab = 'pl'; frame(); } save(csv(), `BuenTrade_PnL_${D.today}.csv`); return; }
       else return;
       frame();
-    });
-    $('pnlMain').addEventListener('change', (e) => {
-      const d = e.target.dataset, raw = String(e.target.value).replace(/[$,\s]/g, ''), v = raw === '' || !Number.isFinite(Number(raw)) ? null : Number(raw);
-      if (d.bm) { const now = { ...(D.settings['budget:' + d.bm] || {}) }; if (v === null) delete now[d.bk]; else now[d.bk] = v; put('budget:' + d.bm, now); }
-      else if (d.open) put(d.open, v);
-      else if (d.tick) put(d.tick, e.target.checked);
     });
   }
 
