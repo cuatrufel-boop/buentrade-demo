@@ -7,7 +7,8 @@
     'quotes.html': ['trader'], 'offers.html': ['trader'], 'orders.html': ['trader'], 'customers.html': ['trader'], 'products.html': ['trader'],
     'plants.html': ['buyer'], 'market-flash.html': ['buyer'],
     'providers.html': ['logistics'], 'carrier-rates.html': ['logistics'],
-    'collections.html': ['payments']
+    'collections.html': ['payments'],
+    'pnl.html': [] // company results: only an admin, until the owner assigns it
   };
   function canOpen(file, roles) {
     var need = ACCESS[String(file || '').toLowerCase()];
