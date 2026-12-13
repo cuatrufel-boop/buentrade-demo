@@ -73,7 +73,7 @@
     reopen: { title: 'Reopen the load', fields: [['note', 'Why']] },
     reverse: { title: 'Reverse a payment', fields: [['record', 'Which payment', 'record'], ['note', 'Why it was wrong']], hint: 'It is kept and marked as reversed.' },
     resolve: { title: 'Solved', fields: [['note', 'How it was solved']] },
-    general_expense: { title: 'General expense (not of one load)', fields: [['note', 'What it is'], ['amount', 'Amount (USD)', 'money'], ['date', 'Date paid', 'date']] },
+    general_expense: { title: 'General expense (not of one load)', fields: [['note', 'What it is'], ['category', 'Line of the P&L', 'pick', ['Salaries', 'Rent & office', 'Software & phone', 'Bank fees', 'Professional fees', 'Travel', 'Insurance', 'Marketing', 'Other', 'Depreciation & amortization', 'Interest expense', 'Income tax'].map((c) => [c, c])], ['amount', 'Amount (USD)', 'money'], ['date', 'Date paid', 'date'], ['monthly', 'How often', 'pick', [['', 'Once'], ['1', 'Every month from that date']]]] },
   };
   const KIND = { customs: 'Customs', freight: 'Carrier', summar_remanente: 'Summar to us', client_paid_summar: 'Customer to Summar' };
   let ctx = null;
@@ -124,7 +124,7 @@
       else await root.callApi('shipments-apply-payment', {
         kind: 'pr_event', event: action, event_id: eventId || null, idempotency_key: key, actor, order_number: order || null, step: card || null,
         note: note || null, amount, event_date: val('date') || null,
-        detail: action === 'credit_note' ? { lowers_profit: val('lowers') === 'yes' } : action === 'close' ? { bank_seen: true } : null,
+        detail: action === 'credit_note' ? { lowers_profit: val('lowers') === 'yes' } : action === 'close' ? { bank_seen: true } : action === 'general_expense' ? { category: val('category'), monthly: !!val('monthly') } : null,
       });
       prActClose(); await root.loadCollections(); root.showToast(FORMS[action].title, order || 'Saved');
     } catch (e) { btn.disabled = false; err(e.message || 'Not saved.'); }

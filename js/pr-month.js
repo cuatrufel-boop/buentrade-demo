@@ -74,7 +74,21 @@
     }
     return out;
   }
-  const expensesNow = () => (root.prData.events || []).filter((e) => e.kind === 'general_expense').map((e) => ({ note: e.note, amount: Number(e.amount), date: e.event_date ? String(e.event_date).slice(0, 10) : '' }));
+  // an expense that repeats every month (his salary) counts in each month from its own to today
+  function expenseLines(events, today) {
+    return events.filter((e) => e.kind === 'general_expense' && !e.resolved_at).flatMap((e) => {
+      const date = e.event_date ? String(e.event_date).slice(0, 10) : '', one = { note: e.note, amount: Number(e.amount), date };
+      if (!(e.detail && e.detail.monthly) || !date) return [one];
+      const out = [one];
+      for (let m = date.slice(0, 7); m < today.slice(0, 7); ) {
+        const y = Number(m.slice(0, 4)), k = Number(m.slice(5));
+        m = k === 12 ? (y + 1) + '-01' : y + '-' + String(k + 1).padStart(2, '0');
+        out.push({ ...one, date: m + '-01' });
+      }
+      return out;
+    });
+  }
+  const expensesNow = () => expenseLines(root.prData.events || [], new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }));
 
   function prDrawMonth() {
     const host = document.getElementById('prMonth');
@@ -86,7 +100,7 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  const api = { byMonth, prMonth, monthHtml, accountantCsv, prDrawMonth, prAccountantFile };
+  const api = { byMonth, prMonth, monthHtml, accountantCsv, prDrawMonth, prAccountantFile, expenseLines };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);
