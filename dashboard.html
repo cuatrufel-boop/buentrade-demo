@@ -1298,7 +1298,7 @@ function renderCeo(c){
   const gap = y.loads - y.expected_by_now;
   const yearSub = gap >= 0 ? `Ahead of pace by ${gap.toFixed(1)} loads` : `Behind pace by ${(-gap).toFixed(1)} loads (${y.expected_by_now.toFixed(1)} expected by today)`;
   const kpi = (label, value, sub, color, pct) => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value" style="${color ? 'color:' + color + ';' : ''}">${value}</div>${pct != null ? bar(pct, color || G) : ''}<div style="font-size:12px;color:rgba(255,255,255,.75);margin-top:8px;">${sub}</div></div>`;
-  const pctM = m.sales ? (m.margin / m.sales * 100) : 0, pctY = y.sales ? (y.margin / y.sales * 100) : 0;
+  const pctM = (m.margin_sales ?? m.sales) ? (m.margin / (m.margin_sales ?? m.sales) * 100) : 0, pctY = (y.margin_sales ?? y.sales) ? (y.margin / (y.margin_sales ?? y.sales) * 100) : 0;
   document.getElementById('ceoGoals').innerHTML =
     kpi(`Loads · ${MONTHS[Number(c.ym.slice(5)) - 1]} ${c.year}`, `${m.loads} <span style="font-size:15px;color:rgba(255,255,255,.7);">of ${c.goal}</span>`, monthSub, m.loads >= c.goal ? G : A, m.loads / c.goal * 100) +
     kpi(`Loads · ${c.year}`, `${y.loads} <span style="font-size:15px;color:rgba(255,255,255,.7);">of ${y.goal}</span>`, yearSub, gap >= 0 ? G : R, y.loads / y.goal * 100) +

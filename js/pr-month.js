@@ -5,20 +5,45 @@
   const c2 = (n) => Math.round(Number(n || 0) * 100) / 100;
   const usd = (n) => (Number(n) < 0 ? '−$' : '$') + Math.abs(Number(n)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  // loads = [{ order, state: 'closed'|'delivered'|'way', profit }] ; expenses = [{ note, amount, date }]
+  // THE MONTH A PROFIT BELONGS TO (owner 2026-12-12, "ok hazlo así", as companies do it): the month the load was delivered — "estimated" until the load
+  // is closed, then final. What is written after closing counts in the month it was written; a general expense in the month it was paid. A load on the
+  // way is in no month.
+  function byMonth(loads, expenses) {
+    const months = {};
+    const at = (ym) => (months[ym] ??= { ym, final: 0, estimated: 0, adjustments: 0, expenses: 0, loads: [] });
+    loads.forEach((l) => {
+      if (l.state === 'way' || l.profit === null || l.profit === undefined || !l.delivered) return;
+      const later = (l.adjustments || []).reduce((n, a) => n + Number(a.amount || 0), 0), m = at(l.delivered.slice(0, 7));
+      m.loads.push(l.order);
+      if (l.state === 'closed') m.final = c2(m.final + l.profit - later); else m.estimated = c2(m.estimated + l.profit - later);
+      (l.adjustments || []).forEach((a) => { const x = at(String(a.date).slice(0, 7)); x.adjustments = c2(x.adjustments + Number(a.amount || 0)); });
+    });
+    expenses.forEach((e) => { if (e.date) { const x = at(e.date.slice(0, 7)); x.expenses = c2(x.expenses + Number(e.amount || 0)); } });
+    return Object.values(months).sort((a, b) => a.ym.localeCompare(b.ym)).map((m) => ({ ...m, result: c2(m.final + m.estimated + m.adjustments - m.expenses) }));
+  }
+
+  // loads = [{ order, state: 'closed'|'delivered'|'way', profit, delivered, adjustments }] ; expenses = [{ note, amount, date }]
   function prMonth(loads, expenses) {
     const col = (state) => { const list = loads.filter((l) => l.state === state && l.profit !== null && l.profit !== undefined); return { list, total: c2(list.reduce((n, l) => n + l.profit, 0)) }; };
     const closed = col('closed'), delivered = col('delivered'), way = col('way');
     const spent = c2(expenses.reduce((n, e) => n + Number(e.amount || 0), 0));
-    return { closed, delivered, way, expenses: { list: expenses, total: spent }, result: c2(closed.total + delivered.total - spent) };
+    return { closed, delivered, way, expenses: { list: expenses, total: spent }, result: c2(closed.total + delivered.total - spent), months: byMonth(loads, expenses) };
   }
 
   function monthHtml(m) {
     const col = (title, cls, c, empty, tag) => `<div class="prm-col ${cls}"><h4>${title}</h4>${c.list.length ? c.list.map((l) => `<div><span>${esc(l.order)}${tag}</span><b>${usd(l.profit)}</b></div>`).join('') : `<div><span>${empty}</span><b>—</b></div>`}<div class="tot"><span>Total</span><b>${usd(c.total)}</b></div></div>`;
     return `<div class="prm"><div class="prm-h">Month P&amp;L · all loads</div><div class="prm-cols">${col('Closed · real', 'ok', m.closed, 'No load yet', '')}${col('Delivered · to close', 'open', m.delivered, 'None', '')}${col('On the way · not profit', 'way', m.way, 'None', ' (QT)')}
       <div class="prm-col out"><h4>General expenses</h4>${m.expenses.list.length ? m.expenses.list.map((e) => `<div><span>${esc(e.note)}</span><b>${usd(e.amount)}</b></div>`).join('') : '<div><span>None written</span><b>—</b></div>'}<div class="tot"><span>Total</span><b>${usd(m.expenses.total)}</b></div></div></div>
+      ${monthsHtml(m.months)}
       <div class="prm-res"><span>Closed + delivered − expenses</span><b>${usd(m.result)}</b></div>
       <div class="prm-btns"><button class="btn secondary" onclick="prAct('general_expense','','margin')">Add general expense</button><button class="btn secondary" onclick="prAccountantFile()">Download for accountant</button></div></div>`;
+  }
+
+  function monthsHtml(months) {
+    if (!months.length) return '';
+    const name = (ym) => new Date(ym + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const cell = (v) => (v ? usd(v) : '—');
+    return `<table class="prm-months"><thead><tr><th>By delivery month</th><th>Final</th><th>Estimated</th><th>Adjustments</th><th>Expenses</th><th>Result</th></tr></thead><tbody>${months.map((m) => `<tr><td>${esc(name(m.ym))}${m.estimated ? '<em>estimated</em>' : ''}</td><td>${cell(m.final)}</td><td>${cell(m.estimated)}</td><td>${cell(m.adjustments)}</td><td>${m.expenses ? '−' + usd(m.expenses) : '—'}</td><td><b>${usd(m.result)}</b></td></tr>`).join('')}</tbody></table>`;
   }
 
   // one spreadsheet (Excel opens it): every line of every load's accounts, then the general expenses
@@ -35,13 +60,16 @@
     const out = [];
     for (const r of root.prData.loads || []) {
       const L = root.LOADS.find((x) => x.id === r.id);
+      const delivered = r.delivered_at ? new Date(r.delivered_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null;
+      const closedAt = ((root.prData.events || []).find((e) => e.shipment_id === r.id && e.kind === 'close' && !e.resolved_at) || {}).created_at;
+      const adjustments = closedAt ? (root.prData.events || []).filter((e) => e.shipment_id === r.id && e.kind === 'adjustment' && String(e.created_at) > String(closedAt)).map((e) => ({ amount: Number(e.amount), date: new Date(e.created_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) })) : [];
       if (L) {
         const p = root.profitOf(L), f = root.prFacts(L);
-        out.push({ order: L.order_number, client: L.client, state: root.closedOf(L) ? 'closed' : 'delivered', profit: p ? c2(p.profit) : null, rows: f ? root.prAccounts(f).rows : [] });
+        out.push({ order: L.order_number, client: L.client, state: root.closedOf(L) ? 'closed' : 'delivered', delivered, adjustments, profit: p ? c2(p.profit) : null, rows: f ? root.prAccounts(f).rows : [] });
       } else {
         const n = (v) => (v == null || v === '' ? null : Number(v));
         const plan = root.qtPlanMargin({ order_number: r.order_number, fin: r.financing_method === 'summar' ? 'summar' : 'direct', qt_sale: n(r.qt_sale), offer_cost: n(r.offer_cost), us_freight_amount: n(r.us_freight_amount), inspection: n(r.inspection_amount) || 0, qt_pay_days: n(r.qt_pay_days), payment_days: n(r.summar_payment_days) });
-        out.push({ order: r.order_number, client: (r.customer_name || '').trim(), state: r.delivered_at ? 'delivered' : 'way', profit: plan, rows: [] });
+        out.push({ order: r.order_number, client: (r.customer_name || '').trim(), state: r.delivered_at ? 'delivered' : 'way', delivered, adjustments, profit: plan, rows: [] });
       }
     }
     return out;
@@ -58,7 +86,7 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  const api = { prMonth, monthHtml, accountantCsv, prDrawMonth, prAccountantFile };
+  const api = { byMonth, prMonth, monthHtml, accountantCsv, prDrawMonth, prAccountantFile };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);
