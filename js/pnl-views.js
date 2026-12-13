@@ -121,12 +121,29 @@
       return `<g class="hit" data-period="${b.key}" data-tip="${M.periodLabel(b.key, true)}\n${tipName}: ${fmt(v)}"><rect x="${i * step}" y="0" width="${step}" height="${H}" fill="transparent"/>${v ? `<rect x="${x}" y="${Math.min(y(v), y(0))}" width="${bw}" height="${Math.max(2, Math.abs(y(v) - y(0)))}" rx="4" fill="${v < 0 ? '#e66767' : color}" opacity="${S.period === 'all' || S.period === b.key ? 1 : 0.35}"/>` : ''}${boxes.length <= 14 ? `<text x="${x + bw / 2}" y="${Math.min(y(v), y(0)) - 5}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${v ? fmt(v) : '—'}</text><text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle" fill="rgba(214,230,255,.55)" font-size="10">${M.periodLabel(b.key).replace(/ \d{4}$/, '')}</text>` : ''}</g>`; }).join('') + `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(214,230,255,.3)"/></svg>`;
   }
 
+  // closed, delivered, on the way and general expenses, month by month (owner 2026-12-13: "pero no estan en el nuevo modulo"): the very block of
+  // Pay & Receive (js/pr-month.js), so both screens can never say different things
+  function monthBlock() {
+    const loads = DATA.loads.map((l) => ({ order: l.order, client: l.client, state: l.state === 'way' ? 'way' : l.state === 'final' ? 'closed' : 'delivered', profit: l.profit, delivered: l.state === 'way' ? null : l.date, adjustments: l.later || [] }));
+    return root.prMonth ? root.monthHtml(root.prMonth(loads, DATA.expenses)) : '';
+  }
+  function accountantFile() {
+    const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""').replace(/^([=+\-@])(?!\d)/, "'$1")}"`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + M.accountantRows(DATA).map((r) => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `BuenTrade_accounts_${DATA.today}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function toast(title, detail, bad) {
+    const el = document.createElement('div'); el.className = 'toast' + (bad ? ' error' : '');
+    el.innerHTML = `<span class="toast-text"><b>${esc(title)}</b>${detail ? esc(detail) : ''}</span>`;
+    $('toastStack').appendChild(el); setTimeout(() => el.remove(), bad ? 7000 : 5000);
+  }
+
   // ---------- views ----------
   const card = (title, body, extra, cls) => `<div class="card ${cls || ''}"><h2>${title}${extra ? extra : ''}</h2>${body}</div>`;
   const note = (t) => `<span class="k">${t}</span>`;
 
   function overview() {
-    $('pnlBody').innerHTML = tiles()
+    $('pnlBody').innerHTML = tiles() + monthBlock()
       + `<div class="g2">${card('EBITDA bridge', bridge(), note('from gross margin'))}${card('Attention', attention(), note('today'))}</div>`
       + card('Cash curve · money of the loads', curve(), lowPill())
       + `<div class="g2">${card('Income statement', `<div class="scroll">${compare()}</div>`, T.estimated ? '<span class="pill est">Estimated</span>' : '')}<div>${card('Margin ladder', ladder())}${card('Load profit by ' + S.g, columns(P, (b) => b.profit, '#3987e5', k, 'Load profit'))}</div></div>`;
@@ -159,7 +176,7 @@
     const cell = (b, key, sg) => (S.pct ? pct(Math.abs(b[key]), b.sale) : money(b[key] * sg));
     $('pnlBody').innerHTML = card('Income statement by ' + S.g, `<div class="scroll"><table><thead><tr><th>Line</th>${cols.map((b) => `<th>${M.periodLabel(b.key)}${b.estimated ? ' *' : ''}</th>`).join('')}${many ? '<th>Total</th>' : ''}</tr></thead><tbody>${shown([all, ...cols]).map(([name, key, sg, cls]) => `<tr class="${cls || ''}"><td>${name}</td>${cols.map((b) => `<td>${cell(b, key, sg)}</td>`).join('')}${many ? `<td>${cell(all, key, sg)}</td>` : ''}</tr>`).join('')}</tbody></table></div><div class="k foot">* estimated: a load of the period is not closed yet</div>`,
       `<span class="tools"><button class="btn secondary small" data-pct="1">${S.pct ? 'Show dollars' : 'Show % of sales'}</button><button class="btn secondary small" data-csv="1">Download</button></span>`)
-      + card('General expenses', all.expenseList.length ? `<table><thead><tr><th>What</th><th>Paid</th><th>Amount</th></tr></thead><tbody>${all.expenseList.map((e) => `<tr><td>${esc(e.note)}</td><td>${dName(e.date)}</td><td>${usd(e.amount)}</td></tr>`).join('')}</tbody></table>` : empty('No general expense in this period'), '<a class="btn secondary small" href="collections.html">Add in Pay &amp; Receive</a>');
+      + card('General expenses', all.expenseList.length ? `<table><thead><tr><th>What</th><th>Paid</th><th>Amount</th></tr></thead><tbody>${all.expenseList.map((e) => `<tr><td>${esc(e.note)}</td><td>${dName(e.date)}</td><td>${usd(e.amount)}</td></tr>`).join('')}</tbody></table>` : empty('No general expense in this period'), '<button class="btn secondary small" onclick="prAct(\'general_expense\',\'\',\'margin\')">Add general expense</button>');
   }
   function download() {
     const { cols, all } = statementCols();
@@ -290,4 +307,6 @@
   }
 
   root.pnlLoad = load;
+  // what the block's two buttons need here: "Add general expense" is Pay & Receive's own form (js/pr-actions.js), then this screen reads again
+  Object.assign(root, { prAccountantFile: accountantFile, loadCollections: load, showToast: toast });
 })(window);

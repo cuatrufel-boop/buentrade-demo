@@ -80,7 +80,22 @@
   }
   const lowestAhead = (line) => line.filter((e) => !e.done).reduce((a, b) => (!a || b.balance < a.balance ? b : a), null);
 
-  const api = { c2, sum, periodKey, periodLabel, nextKey, byPeriod, total, onTheWay, noCost, ranking, cashLine, lowestAhead };
+  // the file for the accountant: every load line by line, QT beside real (a cost saved is a positive difference), then the general expenses
+  function accountantRows(data) {
+    const rows = [['Load', 'State', 'Customer', 'Line', 'QT', 'Real', 'Difference']];
+    const L = [['Sale', 'sale', 1], ['Product', 'cost', -1], ['Freight', 'freight', -1], ['Customs', 'customs', -1], ['Other charges', 'other', -1], ['Factoring', 'financing', -1], ['Profit', 'profit', 1]];
+    data.loads.forEach((l) => {
+      if (l.state === 'way') { rows.push([l.order, 'On the way', l.client, 'Profit planned by the QT (not money yet)', l.profit, '', '']); return; }
+      L.forEach(([name, key, sign]) => {
+        const real = l[key], plan = l.qt ? l.qt[key] : null;
+        rows.push([l.order, l.state === 'final' ? 'Final' : 'Estimated', l.client, name, plan ?? '', real ?? '', plan == null || real == null ? '' : c2((real - plan) * sign)]);
+      });
+    });
+    data.expenses.forEach((e) => rows.push(['General expense', e.date, '', e.note, '', e.amount, '']));
+    return rows;
+  }
+
+  const api = { accountantRows, c2, sum, periodKey, periodLabel, nextKey, byPeriod, total, onTheWay, noCost, ranking, cashLine, lowestAhead };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.pnlMath = api;
 })(typeof window !== 'undefined' ? window : globalThis);
