@@ -73,7 +73,7 @@
     const fc = totals([...done, ...way], actualOf, p.ms, true);
     const bs = budgetOf(p.ms, 'sales'), bg = budgetOf(p.ms, 'gross'), bo = budgetOf(p.ms, 'opex');
     const net = bg !== null && bo !== null ? c2(bg - bo) : null;
-    return { p, done, way, act, plan, prev, fc, budget: { sale: bs, gross: bg, opex: bo, ebitda: net, net }, hasPrev: prevL.length > 0 || prev.ga > 0, quoted: done.some((l) => l.qt) };
+    return { p, done, way, act, plan, prev, fc, budget: { sale: bs, gross: bg, opex: bo, ebitda: net, net, loads: budgetOf(p.ms, 'loads') }, hasPrev: prevL.length > 0 || prev.ga > 0, quoted: done.some((l) => l.qt) };
   }
 
   // the money of the loads and the company, as it stands today
@@ -108,7 +108,7 @@
     const box = (cls, name, v, m, tags) => `<div class="box ${cls}"><div class="k">${name}</div><div class="v">${v}</div><div class="m">${m}</div><div class="cmp">${tags}</div></div>`;
     const q = d.quoted, hp = d.hasPrev;
     return `<div class="kpis">`
-      + box('', 'Revenue', usd(d.act.sale), `${d.act.n} load${d.act.n === 1 ? '' : 's'}`, vs(d.act.sale, q ? d.plan.sale : null, 'vs QT') + vs(d.act.sale, hp ? d.prev.sale : null, 'vs ' + d.p.pn))
+      + box('', 'Revenue', usd(d.act.sale), d.budget.loads ? `${d.act.n} of ${d.budget.loads} loads budgeted` : `${d.act.n} load${d.act.n === 1 ? '' : 's'}`, vs(d.act.sale, q ? d.plan.sale : null, 'vs QT') + vs(d.act.sale, d.budget.sale, 'vs budget'))
       + box('', 'Gross profit', usd(d.act.gross), `${pc(d.act.gross, d.act.sale)} margin`, vs(d.act.gross, q ? d.plan.gross : null, 'vs QT') + vs(d.act.gross, hp ? d.prev.gross : null, 'vs ' + d.p.pn))
       + box('g', 'EBITDA', usd(d.act.ebitda), `${pc(d.act.ebitda, d.act.sale)} margin`, vs(d.act.ebitda, q ? d.plan.ebitda : null, 'vs QT') + vs(d.act.ebitda, d.budget.ebitda, 'vs budget'))
       + box('a', 'Cash of the business', usd(cash.moved), 'in minus out, today', `<span class="tag up">+${usd(cash.toReceive)} to come</span><span class="tag dn">−${usd(cash.toPayLoads + cash.salary)} to pay</span>`)
@@ -127,7 +127,7 @@
     const sec = (name) => `<tr class="sec"><td>${name}</td><td></td><td></td><td></td><td></td><td></td><td></td>${hp ? '<td></td>' : ''}<td></td><td class="fc"></td></tr>`;
     const has = (key) => Math.abs(A[key]) > .004 || Math.abs(Q[key]) > .004 || Math.abs(F[key]) > .004;
     return `<div class="card scroll"><table class="st" id="st"><thead><tr><th>Income statement</th><th class="act"><em>${esc(d.p.n)}</em><span>Actual</span></th><th class="plan"><em>the quote</em><span>QT</span></th><th><em>actual − QT</em>Variance</th><th><em>red hurts</em>Effect</th><th class="plan"><em>your target</em>Budget</th><th><em>actual − budget</em>Variance</th>${hp ? `<th class="plan"><em>previous</em>${esc(d.p.pn)}</th>` : ''}<th class="pct-col"><em>of revenue</em>%</th><th class="fc"><em>actual + on the way</em>Forecast</th></tr></thead><tbody>`
-      + sec('Revenue') + row('Product sales', 'sale', { money: true }) + row('Total revenue', 'sale', { cls: 'sum', money: true, budget: true })
+      + sec('Revenue') + `<tr><td>Loads delivered</td><td>${A.n}</td><td class="plan">${z}</td><td></td><td></td><td class="plan">${B.loads ?? z}</td><td class="${B.loads === null || B.loads === undefined ? '' : tone(A.n - B.loads)}">${B.loads === null || B.loads === undefined ? z : (A.n - B.loads > 0 ? '+' : A.n - B.loads < 0 ? '−' : '') + Math.abs(A.n - B.loads)}</td>${hp ? `<td class="plan">${R.n || z}</td>` : ''}<td></td><td class="fc">${F.n || z}</td></tr>` + row('Product sales', 'sale', { money: true }) + row('Total revenue', 'sale', { cls: 'sum', money: true, budget: true })
       + sec('Cost of goods sold') + row('Product from the plants', 'cost', { cost: true }) + row('Freight', 'freight', { cost: true }) + row('Customs', 'customs', { cost: true }) + (has('other') ? row('Other charges of the loads', 'other', { cost: true }) : '') + row('Total cost of goods sold', 'cogs', { cost: true, cls: 'sum' })
       + row('Gross profit', 'gross', { cls: 'key', money: true, budget: true }) + pr('Gross margin', 'gross')
       + sec('Operating expenses') + row('Factoring fees (Summar)', 'financing', { cost: true }) + OPEX.map((c) => row(esc(c), c, { cost: true, noplan: true })).join('') + row('Total operating expenses', 'opex', { cost: true, cls: 'sum', budget: true })
