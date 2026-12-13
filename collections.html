@@ -52,6 +52,9 @@
   .pra-checks{display:flex;gap:6px;flex-wrap:wrap;}
   .pra-checks span{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.2);color:var(--ink-soft);}
   .pra-checks span.done{border-color:rgba(63,203,126,.55);color:#3FCB7E;}
+  /* the window's lists look like its other boxes */
+  html body #praOverlay .email-modal-field select{width:100%;height:42px;padding:0 10px;border:1.5px solid rgba(90,170,255,.4);border-radius:8px;background:rgba(255,255,255,.05);color:#fff;font:500 14px Inter,sans-serif;color-scheme:dark;}
+  #prView .oc.thin.pr-co{cursor:default;} #prView .oc.thin.pr-co>.oc-bar{background:var(--amber);box-shadow:0 0 14px var(--amber);} .pr-co .pr-co-list{flex:1;min-width:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;} .pr-co .pr-co-list .payment-badge{max-width:100%;overflow:hidden;text-overflow:ellipsis;} html body #prView .pr-co .pr-co-add{flex:0 0 auto;min-height:44px;padding:0 20px !important;}
   .prm{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px;}
   .prm-h{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;}
   .prm-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
@@ -3013,8 +3016,9 @@ function draw(){
     </div>
     <div class="oc-list">${rows.map(prCard).join('') || `<div class="empty">${LOADS.length ? 'No loads match.' : 'No loads here yet — a load arrives from Orders once it is delivered and signed.'}</div>`}</div>`;
   ['fStatus', 'fCust', 'fProv'].forEach(id => btEnhanceSelect(document.getElementById(id)));
-  try { if (typeof prDrawMonth === 'function'){ document.getElementById('prView').insertAdjacentHTML('beforeend', '<div id="prMonth"></div>'); Object.assign(window, { prData, LOADS, profitOf, prFacts, closedOf, qtPlanMargin }); prDrawMonth(); } }
-  catch (e) { console.error('month not drawn', e); }
+  // the month P&L lives in the P&L tab (owner 2026-12-13); here only the company's card, first in the list
+  try { if (typeof companyCard === 'function') document.querySelector('#prView .oc-list').insertAdjacentHTML('afterbegin', companyCard(prData.events || [], ymd(TODAY))); }
+  catch (e) { console.error('company card not drawn', e); }
   btDpAttach('fFrom'); btDpAttach('fTo');
 }
 

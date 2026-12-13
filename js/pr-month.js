@@ -36,7 +36,7 @@
       <div class="prm-col out"><h4>General expenses</h4>${m.expenses.list.length ? m.expenses.list.map((e) => `<div><span>${esc(e.note)}</span><b>${usd(e.amount)}</b></div>`).join('') : '<div><span>None written</span><b>—</b></div>'}<div class="tot"><span>Total</span><b>${usd(m.expenses.total)}</b></div></div></div>
       ${monthsHtml(m.months)}
       <div class="prm-res"><span>Closed + delivered − expenses</span><b>${usd(m.result)}</b></div>
-      <div class="prm-btns"><button class="btn secondary" onclick="prAct('general_expense','','margin')">Add general expense</button><button class="btn secondary" onclick="prAccountantFile()">Download for accountant</button></div></div>`;
+      </div>`;
   }
 
   function monthsHtml(months) {
@@ -44,6 +44,23 @@
     const name = (ym) => new Date(ym + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     const cell = (v) => (v ? usd(v) : '—');
     return `<table class="prm-months"><thead><tr><th>By delivery month</th><th>Final</th><th>Estimated</th><th>Adjustments</th><th>Expenses</th><th>Result</th></tr></thead><tbody>${months.map((m) => `<tr><td>${esc(name(m.ym))}${m.estimated ? '<em>estimated</em>' : ''}</td><td>${cell(m.final)}</td><td>${cell(m.estimated)}</td><td>${cell(m.adjustments)}</td><td>${m.expenses ? '−' + usd(m.expenses) : '—'}</td><td><b>${usd(m.result)}</b></td></tr>`).join('')}</tbody></table>`;
+  }
+
+  // THE COMPANY'S OWN CARD on Pay & Receive (owner 2026-12-13: "quita pnl de pay and receive y mejora la posicion y diseno de add expense"): first in the
+  // list, drawn like a load card — what belongs to no load: this month, what repeats every month, and the button to write one
+  function companyCard(events, today) {
+    const ym = today.slice(0, 7), lines = expenseLines(events, today).filter((e) => String(e.date).slice(0, 7) === ym);
+    const repeats = events.filter((e) => e.kind === 'general_expense' && !e.resolved_at && e.detail && e.detail.monthly);
+    const whole = (v) => '$' + Math.round(v).toLocaleString('en-US'), total = (a) => a.reduce((t, e) => t + Number(e.amount || 0), 0);
+    const month = new Date(ym + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+    return `<div class="oc thin pr3 pr-co"><i class="oc-bar"></i>
+      <div class="oc-meta"><div class="oc-no">BUENTRADE</div><h3><span class="nm">Company expenses</span></h3><div class="sub">Salary, software, phone, insurance…</div></div>
+      <div class="oc-route"><div class="pr3-row">
+        <div class="pr3-bx hero lv"><small>THIS MONTH · ${month}</small><b>${lines.length ? whole(total(lines)) : '—'}</b></div>
+        <div class="pr3-bx grn"><small>EVERY MONTH</small><b>${repeats.length ? whole(total(repeats)) : '—'}</b><em>${repeats.length} fixed</em></div>
+        <div class="pr-co-list">${lines.map((e) => `<span class="payment-badge active">${esc(String(e.note).replace(/\s*\(.*\)\s*$/, ''))} · ${whole(e.amount)}</span>`).join('') || '<span class="muted">Nothing this month yet</span>'}</div>
+        <button type="button" class="btn pr-co-add" onclick="event.stopPropagation();prAct('general_expense','','margin')">+ Add expense</button>
+      </div></div></div>`;
   }
 
   // one spreadsheet (Excel opens it): every line of every load's accounts, then the general expenses
@@ -100,7 +117,7 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  const api = { byMonth, prMonth, monthHtml, accountantCsv, prDrawMonth, prAccountantFile, expenseLines };
+  const api = { byMonth, prMonth, monthHtml, accountantCsv, prDrawMonth, prAccountantFile, expenseLines, companyCard };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);
