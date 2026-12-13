@@ -87,15 +87,20 @@
   const setting = (key) => (D.settings[key] === undefined || D.settings[key] === null ? null : D.settings[key]);
 
   // ---------- P&L ----------
+  // the summary of the period (owner 2026-12-13: "esto no esta alineado y no se de que es"): four answers side by side, each with its own name
   function headline(d) {
     const v = c2((d.act.gross - d.act.financing) - (d.plan.gross - d.plan.financing));
     const spent = c2(d.act.ga + sum(BELOW, (c) => d.act[c]));
     const open = d.done.filter((l) => l.state !== 'final');
-    const title = d.done.length
-      ? `${d.p.n}: EBITDA ${usd(d.act.ebitda)}.${d.quoted ? ` The load${d.done.length > 1 ? 's' : ''} earned <span style="color:${v < 0 ? '#FF9C8A' : '#3FCB7E'}">${Math.abs(v) < .5 ? 'as quoted' : signed(v) + ' against the quote'}</span>` : ''}${spent ? `, and ${usd(spent)} of company expenses came out` : ''}.`
-      : `No load delivered in ${d.p.n}.${spent ? ` Expenses ${usd(spent)}: EBITDA <span style="color:#FF9C8A">${usd(d.act.ebitda)}</span>.` : ''}`;
-    const sub = d.done.length ? `${open.length ? 'Estimated: ' + open.map((l) => esc(l.order)).join(', ') + ' not closed yet · ' : ''}${d.done.length} delivered · ${d.way.length} on the way` : `${d.way.length} on the way${d.way.length ? ' · forecast EBITDA ' + usd(d.fc.ebitda) : ''}`;
-    return `<div class="card head"><div><h2>${title}</h2><p>${sub}</p></div><span class="pill">${d.done.length && !open.length ? 'Closed' : 'Books open'}</span></div>`;
+    const item = (name, value, note, cls) => `<div><span>${name}</span><b class="${cls || ''}">${value}</b><small>${note}</small></div>`;
+    const quote = d.done.length && d.quoted
+      ? item('Against your quote', Math.abs(v) < .5 ? 'As quoted' : signed(v), Math.abs(v) < .5 ? 'the loads earned what you quoted' : `the load${d.done.length > 1 ? 's' : ''} earned ${v < 0 ? 'less' : 'more'} than quoted`, tone(v))
+      : item('Against your quote', '—', 'no load delivered in this period');
+    const status = !d.done.length ? item('Status', '—', `${d.way.length} load${d.way.length === 1 ? '' : 's'} on the way`)
+      : open.length ? item('Status', 'Open', open.map((l) => esc(l.order)).join(', ') + ' not closed yet', 'warn') : item('Status', 'Closed', 'the figures are final', 'up');
+    return `<div class="card head"><h2>Summary · ${esc(d.p.n)}</h2><div class="sumrow">
+      ${item('You earned (EBITDA)', usd(d.act.ebitda), 'after loads and company expenses', d.act.ebitda < 0 ? 'dn' : 'up')}${quote}
+      ${item('Company expenses', usd(spent), 'salary, bank and others, of no load')}${status}</div></div>`;
   }
   function kpis(d) {
     const cash = money();
