@@ -52,7 +52,17 @@
   .pra-checks{display:flex;gap:6px;flex-wrap:wrap;}
   .pra-checks span{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.2);color:var(--ink-soft);}
   .pra-checks span.done{border-color:rgba(63,203,126,.55);color:#3FCB7E;}
-  .pr-tabs{display:inline-flex;gap:2px;padding:3px;margin-bottom:14px;background:rgba(255,255,255,.05);border:1.5px solid rgba(90,170,255,.4);border-radius:9px;} .pr-tabs .seg-btn{padding:7px 16px;cursor:pointer;}
+  .pr-tabs{display:inline-flex;gap:2px;padding:3px;background:rgba(255,255,255,.05);border:1.5px solid rgba(90,170,255,.4);border-radius:9px;} .pr-tabs .seg-btn{padding:7px 16px;cursor:pointer;white-space:nowrap;}
+  html body #prView .bt-toolbar.pr-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:14px 0;padding:11px 12px 11px 16px;position:relative;border-radius:16px;border:1.5px solid rgba(255,255,255,.16);background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
+  html body #prView .pr-bar::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 4px 4px 0;background:#5AAAFF;box-shadow:0 0 14px #5AAAFF;}
+  html body #prView .pr-bar .pr-tabs{flex:0 0 auto;height:42px;box-sizing:border-box;margin:0;} html body #prView .pr-bar .pr-tabs .seg-btn{padding:0 12px !important;}
+  .pr-bar .pr-sep{flex:0 0 1px;height:28px;background:rgba(255,255,255,.18);}
+  html body #prView .pr-bar .st-search-wrap{flex:1 1 0 !important;width:auto !important;min-width:96px;height:42px !important;margin:0;}
+  html body #prView .pr-bar .bt-select-wrap{flex:0 1 150px !important;width:150px !important;min-width:96px;max-width:none !important;height:42px !important;margin:0;}
+  html body #prView .pr-bar .bt-select-trigger{width:100% !important;height:42px !important;} html body #prView .pr-bar .bt-select-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  html body #prView .pr-bar .bt-range{flex:0 0 auto;height:42px;box-sizing:border-box;margin:0;} html body #prView .pr-bar .bt-range .pr-date{width:46px !important;} html body #prView .pr-bar .bt-select-wrap:has(#fProv){flex-basis:182px !important;width:182px !important;}
+  html body #prView .pr-bar>.btn{flex:0 0 auto;height:42px;margin:0 0 0 auto;padding:0 22px !important;}
+  @media(max-width:1040px){html body #prView .bt-toolbar.pr-bar{flex-wrap:wrap;} .pr-bar .pr-sep{display:none;} html body #prView .pr-bar .st-search-wrap{flex:1 1 180px !important;}}
   /* the window's lists are the same size and colour as its other boxes, and open fully (owner 2026-12-13) */
   html body #praOverlay .email-modal-field .bt-select-trigger{width:100%;height:43px;padding:0 14px !important;border:1.5px solid rgba(90,170,255,.38) !important;border-radius:14px !important;background:rgba(90,170,255,.06) !important;font:500 14.5px Inter,sans-serif !important;}
   @media(min-height:700px){ html body #praOverlay .email-modal-box{overflow:visible;} }
@@ -3074,7 +3084,7 @@ function companyScreen(){
   const stats = `<div class="stats-row pr-cards" style="grid-template-columns:repeat(4,minmax(0,1fr));">${C.map(c => `<div class="stat-card ${c.cls}"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg></div><div style="min-width:0;"><div class="stat-value">${c.v}</div><div class="stat-label">${c.l}</div><div class="muted mono" style="font-size:11.5px;margin-top:3px;">${c.sub}</div></div></div>`).join('')}</div>`;
   const search = `<span class="st-search-wrap" style="width:208px;flex:0 0 208px;height:38px;"><svg class="st-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="coq" class="st-search-input" placeholder="Search" value="${escapeHtml(CO.q)}" oninput="CO.q=this.value;document.getElementById('coList').innerHTML=coList()"></span>`;
   const statusSel = `<select id="coStatus" style="width:168px;flex:0 0 168px;" onchange="CO.status=this.value;draw()">${[['all', 'All Expenses'], ['open', 'To pay'], ['paid', 'Paid']].map(([v, l]) => `<option value="${v}"${CO.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
-  return stats + `<div class="bt-toolbar">${search}${statusSel}<button type="button" class="btn" style="margin-left:auto;" onclick="prAct('general_expense','','margin')">+ Add expense</button></div>
+  return stats + `<div class="bt-toolbar pr-bar">${prTabs()}<i class="pr-sep"></i>${search}${statusSel}<button type="button" class="btn" onclick="prAct('general_expense','','margin')">+ Add expense</button></div>
     <div class="oc-list" id="coList">${coList()}</div>`;
 }
 async function coPaid(key, date){
@@ -3084,13 +3094,15 @@ async function coPaid(key, date){
   } catch (e) { showToast('Not saved', e.message, true); }
 }
 function draw(){
-  if (prTab === 'company'){ document.getElementById('prView').innerHTML = prTabs() + companyScreen(); btEnhanceSelect(document.getElementById('coStatus')); return; }
+  if (prTab === 'company'){ document.getElementById('prView').innerHTML = companyScreen(); btEnhanceSelect(document.getElementById('coStatus')); return; }
   const rows = filteredLoads();
   // the toolbar floats OUTSIDE the table card (the Customers / Quotes recipe): search, the dropdowns and the dates in one row, no labels; dates use the shared dark picker
   const dateIn = (key, id, ph) => `<input id="${id}" class="pr-date" type="date" placeholder="${ph}" value="${F[key]}" onchange="F.${key}=this.value;draw()">`;
   const statusSel = `<select id="fStatus" onchange="F.status=this.value;draw()">${[['all', 'All Loads'], ['open', 'Open'], ['late', 'Late'], ['closed', 'Closed']].map(([v, l]) => `<option value="${v}"${F.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   const search = `<span class="st-search-wrap" style="width:200px;height:38px;"><svg class="st-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="fq" class="st-search-input" placeholder="Search" value="${escapeHtml(F.q)}" oninput="F.q=this.value;draw();const i=document.getElementById('fq');i.focus();i.setSelectionRange(i.value.length,i.value.length);"></span>`;
-  document.getElementById('prView').innerHTML = cards(rows) + `<div class="bt-toolbar">
+  // ONE BAR, ONE ROW, under the money cards (owner 2026-12-13: "la idea es hacer la c pero con un solo renglon"): Loads / Company expenses, then the filters
+  document.getElementById('prView').innerHTML = cards(rows) + `<div class="bt-toolbar pr-bar">
+      ${prTabs()}<i class="pr-sep"></i>
       ${search}
       ${statusSel}
       ${filterSelect('fCust', 'customer', 'All Clients', LOADS.map(L => L.client))}
@@ -3099,7 +3111,6 @@ function draw(){
     </div>
     <div class="oc-list">${rows.map(prCard).join('') || `<div class="empty">${LOADS.length ? 'No loads match.' : 'No loads here yet — a load arrives from Orders once it is delivered and signed.'}</div>`}</div>`;
   ['fStatus', 'fCust', 'fProv'].forEach(id => btEnhanceSelect(document.getElementById(id)));
-  document.getElementById('prView').insertAdjacentHTML('afterbegin', prTabs());
   btDpAttach('fFrom'); btDpAttach('fTo');
 }
 
