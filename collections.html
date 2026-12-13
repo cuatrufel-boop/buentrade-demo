@@ -32,6 +32,12 @@
   .oc-box.pra-bx.green .d{color:var(--green-bright);} .oc-box.pra-bx.z .d{color:rgba(255,255,255,.4);}
   .oc-box.pra-bx.bad{border-color:rgba(255,156,138,.55);background:linear-gradient(165deg,rgba(255,156,138,.18),rgba(255,156,138,.04) 70%);} .oc-box.pra-bx.bad .k,.oc-box.pra-bx.bad .d{color:#FF9C8A;}
   .pra{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
+  .oc-box.pra-bx .s{font:500 9px 'IBM Plex Mono',monospace;color:#FF9C8A;white-space:nowrap;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named{width:48px !important;min-width:48px !important;height:42px !important;min-height:42px !important;padding:0 !important;display:inline-flex !important;flex-direction:column !important;justify-content:center !important;align-items:center !important;gap:4px !important;font:600 11px Inter,sans-serif !important;letter-spacing:0 !important;text-transform:none !important;line-height:1 !important;position:relative !important;text-decoration:none !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named svg{width:15px !important;height:15px !important;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named small{font:inherit;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named .ord-badge{position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:#1f9d5e;border:1.5px solid #0A2547;display:grid;place-items:center;font-style:normal;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named .ord-badge svg{width:8px !important;height:8px !important;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;}
   .pra-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
   .pra-sub>span{font-size:12px;font-weight:600;color:var(--ink-soft);}
   .pra-note{display:flex;gap:10px;align-items:baseline;padding:4px 10px;border-left:3px solid #5AAAFF;background:rgba(90,170,255,.09);border-radius:4px;font-size:12px;color:#fff;}
@@ -1432,6 +1438,7 @@ auth.onAuthStateChanged(user => {
   </nav>
 </header>
 <script src="js/pr-accounts.js"></script>
+<script src="js/pr-reception.js"></script>
 <script src="js/pr-actions.js"></script>
 <script src="js/pr-month.js"></script>
 <script src="js/header-chip.js"></script>
@@ -1759,6 +1766,7 @@ async function loadCollections(){
   // Orders flow is repeated here. From here on it has its own flow (see flow()).
   LOADS = LOADS.filter(L => (L.delivered_at || L.status === 'delivered') && L.invoice_signed_at && L.folder_backup_ok !== false); // enters Pay & Receive only when every document of the order is proven in its Mac folder (owner 2026-11-28); a server that does not say it yet (undefined) changes nothing
   draw(); renderDetail();
+  prLoadOps();
 }
 
 // ---------- the money steps of one load ----------
@@ -2251,6 +2259,7 @@ function renderDetail(){
 // the date box on the left, the name and who under it, the same buttons and sentences, the amount in its box on the right. Nothing is rebuilt: the same elements are placed.
 const PRD_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 function prRowWho(L, s){
+  if (s.key === 'delivery') return L.customs_agency || L.client || '—'; // who received the load
   if (s.key === 'margin') return 'BuenTrade';
   if (s.key === 'balance' || s.key === 'rem') return 'Summar';
   if (s.key === 'carrier' || s.key === 'freight_bill' || s.key === 'carrier_pay') return (L.freight && L.freight.carrier) || 'Carrier not assigned';
@@ -2271,7 +2280,7 @@ function prDressRows(L, fl){
     const isNext = (s.act || s) === fl.current, d = s.date ? ymdOf(s.date) : null;
     const rel = !s.date ? '' : s.done ? (start ? 'Day ' + Math.max(0, Math.round((s.date - start) / 86400000)) : '') : prRelDay(s.date);
     card.classList.add('prd'); row.classList.toggle('prd-next', isNext);
-    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(s.done ? 'DONE' : isNext ? 'NEXT' : 'WAITING', '', d, s.done ? 'green' : isNext ? 'amber pulse' : '', rel, '')}</div>`);
+    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(s.key === 'delivery' && s.done ? 'RECEIVED' : s.done ? 'DONE' : isNext ? 'NEXT' : 'WAITING', '', d, s.done ? 'green' : isNext ? 'amber pulse' : '', rel, '')}</div>`);
     head.insertAdjacentHTML('beforeend', `<div class="prd-who">${PRD_PERSON}<span>${escapeHtml(prRowWho(L, s))}</span></div>`);
     const amt = card.querySelector('.pay-amt'), side = document.createElement('div'); side.className = 'prd-side';
     if (amt){ const k = prRowKind(s); side.innerHTML = `<div class="oc-box prd-money ${k.cls}"><div class="k">${k.k}</div></div>`; side.firstChild.appendChild(amt); }
@@ -2291,6 +2300,33 @@ function prLoadBook(orderNumber){
 // THE ACCOUNTS ON THE CARDS (owner approved the drawing 2026-12-12): every amount below is the page's own; js/pr-accounts.js only arranges them.
 // $20 is what each wire that leaves BuenTrade to Summar adds (owner 2026-12-12).
 const SUMMAR_WIRE_FEE = 20;
+// DELIVERY DAY, THE RECEPTION (owner 2026-12-13): the documents and readings of the load come from Orders' own search; while they have not arrived (or if it fails) the card shows "—"
+let prOps = [];
+function prReceptionOf(L){
+  if (typeof prReceptionFacts !== 'function') return null;
+  const f = prReceptionFacts(prOps.find(o => o.order_number === L.order_number), L, surchargesFor(L, 'freight').concat(chargesFor(L, 'freight')));
+  return { ...f, order: L.order_number, sent: eventsOf(L).some(e => e.kind === 'claim' && e.step === 'delivery') };
+}
+async function prLoadOps(){
+  try { prOps = (await callApi('shipments-search', { limit: 500 })).results || []; renderDetail(); } catch (e) { console.error('reception documents not loaded', e); }
+}
+// THE CLAIM E-MAIL TO THE PLANT: the same window as every other e-mail; it goes only when he presses Send, then the claim is written on the load (that is the check on the button)
+async function prClaimSend(orderNumber){
+  const L = LOADS.find(x => x.order_number === orderNumber); if (!L) return;
+  const f = prReceptionOf(L);
+  const mail = prClaimEmail({ ...f, order: L.order_number, product: L.product, shipped: L.picked_up_at ? ymdOf(day(L.picked_up_at)) : null, received: L.delivered_at ? ymdOf(day(L.delivered_at)) : null, price: L.purchase_price != null ? Number(L.purchase_price) : null });
+  try {
+    const attachments = [];
+    for (const d of [f.bol, f.plantInvoice].filter(Boolean)){
+      const blob = await (await fetch(d.url)).blob();
+      const content = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+      attachments.push({ filename: d.name, content, contentType: blob.type || 'application/pdf' });
+    }
+    await bcSendEmailApi({ fromAlias: 'logistics', to: f.to ? [f.to] : [], cc: f.cc, subject: mail.subject, text: mail.text, attachments, allowAttach: true, waInfo: null, fromDisplay: 'Logistics BuenTrade <logistics@buentradegroup.com>', title: `Claim — ${orderNumber}` });
+    await callApi('shipments-apply-payment', { kind: 'pr_event', event: 'claim', idempotency_key: `pr-claim-mail-${orderNumber}-${Date.now()}`, actor: currentActor(), order_number: orderNumber, step: 'delivery', note: 'Claim e-mail sent to the plant', amount: null });
+    await loadCollections(); showToast('Claim sent', `${orderNumber} — ${L.plant}`);
+  } catch (e) { if (!e.cancelled) showToast('Claim not sent', e.message, true); }
+}
 function prFacts(L){
   const p = profitOf(L), plan = qtPlanMargin(L); if (!p || plan == null) return null;
   const st = steps(L), get = k => st.find(x => x.key === k), recs = k => recordsFor(L, k), sumA = a => a.length ? Math.round(a.reduce((n, r) => n + Number(r.amount), 0) * 100) / 100 : null;
@@ -2308,7 +2344,7 @@ function prFacts(L){
   const qtFee = summar && L.qt_sale != null ? Math.round(L.qt_sale * (SUMMAR_RATES.transitFeePct + SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_RATES.extraDayFeePct)) / 100 : (summar ? null : 0);
   const charges = (prData.charges || []).filter(r => r.order_number === L.order_number).reduce((n, r) => n + Number(r.amount || 0), 0);
   return {
-    order: L.order_number, fin: L.fin, plant: L.plant, sale: L.sale, qtSale: L.qt_sale, soSale: L.so_sale, qtCost: L.offer_cost != null ? Number(L.offer_cost) : null, purchase: p.purchase,
+    order: L.order_number, reception: prReceptionOf(L), fin: L.fin, plant: L.plant, sale: L.sale, qtSale: L.qt_sale, soSale: L.so_sale, qtCost: L.offer_cost != null ? Number(L.offer_cost) : null, purchase: p.purchase,
     plantBilled: L.real_weight != null && L.purchase_price != null ? Math.round(Number(L.real_weight) * Number(L.purchase_price) * 100) / 100 : null,
     plantPaid: L.plant_paid_at ? L.cost : null,
     qtFreight: Number(L.us_freight_amount || 0), freight: p.freight, qtCustoms: Number(L.inspection || 0), customs: p.customs, qtCharges: charges, extras: p.extras || 0,
@@ -2328,6 +2364,8 @@ function prAccountsDraw(L, fl){
   catch (e) { console.error('accounts not drawn', e); } // looks only: the Workflow stays as it was
   try { if (typeof prDrawActions === 'function') prDrawActions(document.getElementById('orderDetailBox'), L.order_number, prCubes(fl).map(s => s.key), prLoadBook(L.order_number)); }
   catch (e) { console.error('buttons not drawn', e); }
+  try { if (typeof prDrawReception === 'function') prDrawReception(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prReceptionOf(L)); }
+  catch (e) { console.error('reception not drawn', e); }
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")

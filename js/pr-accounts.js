@@ -46,15 +46,17 @@
     const plan = has(f.qtPlan) ? c2(f.qtPlan) : null;
     const step = (...parts) => (plan === null ? null : c2(plan + parts.reduce((n, x) => n + (x || 0), 0)));
     const p1 = step(d.sale, d.purchase), p2 = step(d.sale, d.purchase, d.customs, d.other), p3 = step(d.sale, d.purchase, d.customs, d.other, d.freight);
-    const overBill = has(f.plantBilled) && has(f.plantPaid) ? c2(f.plantPaid - f.plantBilled) : null;
     const cards = {};
 
+    // DELIVERY DAY = THE RECEPTION (owner 2026-12-13): what arrived, not the money. The money lines stay in the load accounts below.
+    const count = (k, v, dec) => ({ k, v: has(v) ? Number(v).toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) : '—', tone: has(v) ? '' : 'z' });
+    const r = f.reception || {}, lb = has(r.netLb) && has(r.qtLb) ? c2(r.netLb - r.qtLb) : null;
     cards.delivery = {
-      boxes: [box('QT SALE', f.qtSale), box('INVOICE', f.sale), box('PAID TO US', f.clientPaid, 'good'), diff(d.sale), gain(p1)],
-      sub: { name: 'Purchase · ' + (f.plant || 'Plant'), boxes: [box('QT COST', f.qtCost), box('INVOICE', f.plantBilled), box('PAID', f.plantPaid, 'good'), diff(d.purchase), ...(overBill && overBill > 0.005 ? [box('OVER BILL', overBill, 'bad')] : [])] },
+      boxes: [count(r.boxesLabel || 'BOXES', r.boxes), count('PALLETS', r.pallets), count('NET LB', r.netLb, 2),
+        { ...diff(d.sale), s: lb !== null && Math.abs(lb) >= 0.005 ? (lb > 0 ? '+' : '−') + Math.abs(lb).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' lb' : '' }, box('LUMPER', r.lumper)],
+      sub: null,
       notes: [],
     };
-    if (overBill && overBill > 0.005) cards.delivery.notes.push({ tag: 'PLANT', tone: 'warn', text: `Paid ${money(overBill)} over its invoice` });
     if (summar && has(f.soSale) && Math.abs(c2(f.soSale - f.sale)) >= 0.01)
       cards.delivery.notes.push({ tag: 'CREDIT NOTE', tone: 'warn', text: `Summar bought ${money(f.soSale)} · the customer's invoice is ${money(f.sale)} · send the credit note ${money(c2(f.soSale - f.sale))} or the signed invoice` });
 
@@ -140,7 +142,7 @@
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const OC = { good: 'green', profit: 'green', bad: 'bad', z: 'z' }; // the Orders box, in its colours
-  const boxesHtml = (list) => list.map((b) => `<div class="pra-bx oc-box ${OC[b.tone] || ''}"><div class="k">${esc(b.k)}</div><div class="d">${esc(b.v)}</div></div>`).join('');
+  const boxesHtml = (list) => list.map((b) => `<div class="pra-bx oc-box ${OC[b.tone] || ''}"><div class="k">${esc(b.k)}</div><div class="d">${esc(b.v)}</div>${b.s ? `<div class="s">${esc(b.s)}</div>` : ''}</div>`).join('');
   function cardHtml(card) {
     if (!card) return '';
     return `<div class="pra"><div class="pra-row">${boxesHtml(card.boxes)}</div>${card.sub ? `<div class="pra-sub"><span>${esc(card.sub.name)}</span><div class="pra-row">${boxesHtml(card.sub.boxes)}</div></div>` : ''}${card.notes.map((n) => `<div class="pra-note ${n.tone}"><b>${esc(n.tag)}</b><span>${esc(n.text)}</span></div>`).join('')}</div>`;

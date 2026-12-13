@@ -8,7 +8,7 @@
 
   const LABEL = { claim: 'Claim', credit_note: 'Credit note', dispute: 'Dispute + proof', reason: 'Reason', charge: 'Add charge', promise: 'Promise', short_pay: 'Short pay reason', reverse: 'Reverse', close: 'Close the load', adjustment: 'Adjustment after closing', reopen: 'Reopen' };
   const CARDS = {
-    delivery: ['claim', 'credit_note'], balance: ['dispute', 'reverse'], customs: ['reason', 'charge', 'dispute', 'reverse'], carrier: ['charge', 'dispute', 'reverse'],
+    delivery: ['credit_note'], balance: ['dispute', 'reverse'], customs: ['reason', 'charge', 'dispute', 'reverse'], carrier: ['charge', 'dispute', 'reverse'],
     reminder: ['claim', 'promise'], client: ['short_pay', 'credit_note', 'claim', 'reverse'], rem: ['dispute', 'reverse'], margin: ['close', 'reverse'],
   };
 
