@@ -17,6 +17,8 @@
     '.bt-icon-btn.spin svg{animation:btIconSpin .8s linear infinite;}' +
     '@keyframes btIconSpin{to{transform:rotate(360deg);}}' +
     '.nav-row{padding-left:76px;padding-right:76px;box-sizing:border-box;}' +
+    // Computer (owner 2026-12-13: "alinea y organiza esto" — with the P&L tab the last link ran under the account chip): brand left and chip right on ONE line, the modules alone and centred on the line below
+    '@media (min-width:761px){html body header #userChip{top:42px !important;bottom:auto !important;transform:translateY(-50%);}html body header .nav-row{padding-left:0;padding-right:0;}}' +
     // Phones (user 2026-10-05: "no están responsive en el celular"): the nav stacked one link per line and filled half
     // the screen, and iPhone zoomed the whole page in (and stayed zoomed) every time a box under 16px got focus.
     // Brand left and account chip right on one line, the 8 links in two compact lines, every input at 16px.
