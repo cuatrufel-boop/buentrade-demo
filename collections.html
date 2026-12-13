@@ -21,6 +21,33 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<style id="pr-accounts">
+  .prwf .oj-jc.has-pra .prd-side,.prwf .oj-jc.has-pra .pay-amt{display:none !important;}
+  /* the documents keep their own line, above the boxes (they sat on top of them) */
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra .prd-docs{position:static !important;left:auto !important;top:auto !important;transform:none !important;grid-column:2 / -1 !important;grid-row:auto !important;justify-self:end !important;margin:0 !important;}
+  .prwf .oj-jc .pra,.prwf .oj-jc .pra-acc{grid-column:1 / -1;flex:0 0 100%;width:100%;text-align:left;}
+  .pra-row,.pra-top{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;}
+  .pra-bx{min-width:112px;padding:5px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);text-align:right;}
+  .pra-bx small{display:block;font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--ink-soft);}
+  .pra-bx b{font:700 13px 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;color:#fff;}
+  .pra-bx.good b,.pra-bx.profit b{color:#3FCB7E;} .pra-bx.profit{border-color:rgba(63,203,126,.45);}
+  .pra-bx.bad b{color:#FF9C8A;} .pra-bx.bad{border-color:rgba(255,156,138,.45);} .pra-bx.z b{color:rgba(255,255,255,.45);}
+  .pra{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
+  .pra-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .pra-sub>span{font-size:12px;font-weight:600;color:var(--ink-soft);}
+  .pra-note{display:flex;gap:10px;align-items:baseline;padding:4px 10px;border-left:3px solid #5AAAFF;background:rgba(90,170,255,.09);border-radius:4px;font-size:12px;color:#fff;}
+  .pra-note b{font:700 9.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;white-space:nowrap;color:#9DCBFF;}
+  .pra-note.warn{border-color:#E8B54C;background:rgba(232,181,76,.1);} .pra-note.warn b{color:#F2CB78;}
+  .pra-note.ok{border-color:#3FCB7E;background:rgba(63,203,126,.1);} .pra-note.ok b{color:#3FCB7E;}
+  .pra-acc{margin-top:10px;display:flex;flex-direction:column;gap:12px;}
+  .pra-acc table{width:100%;border-collapse:collapse;font-size:12px;}
+  .pra-acc th{text-align:right;font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);padding:4px 8px;border-bottom:1px solid var(--line);}
+  .pra-acc th:first-child,.pra-acc td:first-child{text-align:left;}
+  .pra-acc td{text-align:right;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.07);font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;color:#fff;}
+  .pra-acc td:first-child,.pra-acc td.st{font-family:inherit;} .pra-acc td.st{color:var(--ink-soft);}
+  .pra-acc td.good{color:#3FCB7E;} .pra-acc td.bad{color:#FF9C8A;} .pra-acc td.out{color:var(--amber);} .pra-acc tr.tot td{font-weight:700;border-top:1px solid var(--line);}
+  @media (max-width:900px){ .pra-row,.pra-top{justify-content:flex-start;} .pra-bx{min-width:96px;} .pra-acc{overflow-x:auto;} }
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -1346,6 +1373,7 @@ auth.onAuthStateChanged(user => {
     <a href="products.html" class="nav-pill">Products</a>
   </nav>
 </header>
+<script src="js/pr-accounts.js"></script>
 <script src="js/header-chip.js"></script>
 <script src="js/profile-access.js"></script>
 <script src="js/view-as.js"></script>
@@ -1710,18 +1738,18 @@ function flow(L){
   const customs = get('customs'), freight = get('freight'), rem = get('rem'), client = get('client');
   const cc = flowDone(L, 'customs_confirmed'), fc = flowDone(L, 'freight_confirmed'), rs = flowDone(L, 'customer_reminder_sent');
   const collectOn = deliv ? addDays(deliv, COLLECT_FROM_DAY) : null;
-  // THE ORDER AND THE NAMES he agreed on 2026-12-05: Delivery Day → Factoring Advance → Pay Carrier → Pay Customs → Collection Day → Client Full Payment Confirmation → Factoring Closing Payment → BuenTrade Final Profit
+  // THE ORDER AND THE NAMES (2026-12-05; customs BEFORE the carrier since the drawing he approved 2026-12-12): Delivery Day → Factoring Advance → Pay Customs → Pay Carrier → Collection Day → Client Full Payment Confirmation → Factoring Closing Payment → BuenTrade Final Profit
   const f = [{ key: 'delivery', label: 'Delivery Day', icon: TRUCK_ICON, x: null, done: true, date: deliv }];
   // owner 2026-11-28, the flow of 1002 in time: Summar's BALANCE comes first (the Avance e-mail, e.g. 24-nov), the customer pays Summar by its due date, and Summar's LAST payment arrives after that; the profit closes the load
   const recsByDay = rem && rem.recs ? rem.recs.slice().sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date))) : [];
   if (rem) f.push({ key: 'balance', label: 'Factoring Advance', icon: RECEIPT_ICON, x: rem, done: recsByDay.length > 0, date: recsByDay.length ? day(recsByDay[0].bank_entry_date) : null, amt: recsByDay.length ? Number(recsByDay[0].amount) : null });
-  if (freight){
-    f.push({ key: 'freight_bill', label: 'Freight Bill', icon: TRUCK_ICON, x: freight, done: !!fc || freight.done, date: fc ? day(fc.done_at) : null });
-    f.push({ key: 'carrier_pay', label: 'Pay Carrier', icon: MONEY_ICON, x: freight, done: freight.done, date: freight.done ? recDate(freight) : freight.due, from: freight.due });
-  }
   if (customs){
     f.push({ key: 'customs_bill', label: 'Customs Bill', icon: CUSTOMS_ICON, x: customs, done: !!cc || customs.done, date: cc ? day(cc.done_at) : null });
     f.push({ key: 'customs_pay', label: 'Pay Customs', icon: MONEY_ICON, x: customs, done: customs.done, date: customs.done ? recDate(customs) : customs.due, from: customs.due });
+  }
+  if (freight){
+    f.push({ key: 'freight_bill', label: 'Freight Bill', icon: TRUCK_ICON, x: freight, done: !!fc || freight.done, date: fc ? day(fc.done_at) : null });
+    f.push({ key: 'carrier_pay', label: 'Pay Carrier', icon: MONEY_ICON, x: freight, done: freight.done, date: freight.done ? recDate(freight) : freight.due, from: freight.due });
   }
   f.push({ key: 'reminder', label: 'Collection Day', icon: EMAIL_ICON_PR, x: client, done: !!rs || client.done, date: rs ? day(rs.done_at) : collectOn, from: collectOn });
   f.push({ key: 'client', label: L.fin === 'summar' ? 'Client Full Payment Confirmation' : 'Customer Paid', icon: MONEY_ICON, x: client, done: client.done, date: client.done ? recDate(client) : (day(L.payment_due_date) || client.due) }); // the day the customer's 30 days END (12/23), not the day the reminders start
@@ -1848,6 +1876,8 @@ function steps(L){
   const delivery = day(L.delivered_at) || day(L.delivery_date);
   const beforePickup = day(L.pickup_date) || (day(L.delivery_date) ? addDays(day(L.delivery_date), -2) : null);
   const clientDue = day(L.payment_due_date) || (delivery ? addDays(delivery, L.client_days || 30) : null);
+  // the day the provider's own invoice says it is due rules over our terms (owner approved 2026-12-12)
+  const billDue = k => { const i = typeof invoiceFor === 'function' ? invoiceFor(L, k) : null; return i && i.due_date ? day(String(i.due_date).slice(0, 10)) : null; };
   const add = (key, dir, where, label, who, icon, amount, due, done, note, recs) => {
     const paid = (recs || []).reduce((n, r) => n + Number(r.amount), 0);
     out.push({ id: L.order_number + '|' + key, key, L, dir, where, label, who, icon, due, done: !!done, note, recs: recs || [], recorded: paid,
@@ -1865,11 +1895,11 @@ function steps(L){
   const fs = surchargesFor(L, 'freight'), cs = surchargesFor(L, 'customs'), sum$ = a => a.reduce((n, x) => n + Number(x.amount), 0);
   const fc = chargesFor(L, 'freight'), cc = chargesFor(L, 'customs');
   if ((L.freight && L.freight.rate) || fc.length || fs.length){ const r = recordsFor(L, 'freight'), base = (L.freight ? L.freight.rate : 0) + sum$(fc);
-    add('freight', 'out', 'here', 'Freight', (L.freight && L.freight.carrier) || 'Carrier not assigned', TRUCK_ICON, base + sum$(fs), delivery ? addDays(delivery, carrierDays(L)) : null, r.some(x => x.settles), termsText(L.carrier_days, FREIGHT_DAYS) + (fs.length ? ` · base ${fmtMoney(base)} + surcharges ${fmtMoney(sum$(fs))}` : ''), r);
+    add('freight', 'out', 'here', 'Freight', (L.freight && L.freight.carrier) || 'Carrier not assigned', TRUCK_ICON, base + sum$(fs), billDue('freight') || (delivery ? addDays(delivery, carrierDays(L)) : null), r.some(x => x.settles), termsText(L.carrier_days, FREIGHT_DAYS) + (fs.length ? ` · base ${fmtMoney(base)} + surcharges ${fmtMoney(sum$(fs))}` : ''), r);
     Object.assign(out[out.length - 1], { base, surcharges: fs }); }
   const customs = L.inspection + sum$(cc);
   if (customs > 0 || cs.length){ const r = recordsFor(L, 'customs');
-    add('customs', 'out', 'here', 'Customs', L.customs_agency || 'Customs broker', CUSTOMS_ICON, customs + sum$(cs), delivery && customsInvoiced(L) ? addDays(delivery, customsDays(L)) : null, r.some(x => x.settles), termsText(L.customs_agency_days, 0) + (cs.length ? ` · base ${fmtMoney(customs)} + surcharges ${fmtMoney(sum$(cs))}` : ''), r);
+    add('customs', 'out', 'here', 'Customs', L.customs_agency || 'Customs broker', CUSTOMS_ICON, customs + sum$(cs), billDue('customs') || (delivery && customsInvoiced(L) ? addDays(delivery, customsDays(L)) : null), r.some(x => x.settles), termsText(L.customs_agency_days, 0) + (cs.length ? ` · base ${fmtMoney(customs)} + surcharges ${fmtMoney(sum$(cs))}` : ''), r);
     Object.assign(out[out.length - 1], { base: customs, surcharges: cs }); }
   if (L.fin === 'summar'){
     const plannedDays = SUMMAR_CONTRACT.planDays;
@@ -2152,6 +2182,7 @@ function renderDetail(){
   if (typeof wfRoadDraw === 'function') wfRoadDraw(L.order_number); // looks only: the same rows on the road as the Workflow of Orders
   if (typeof prPhoneAcc === 'function') prPhoneAcc(L.order_number);
   prDressRows(L, fl);
+  prAccountsDraw(L, fl);
 }
 // EACH ROW IS THE PRODUCTS CARD, ON THE ROAD WITH THE WALKING FIGURE (owner 2026-12-05, approved mock-up D: "es la D pero con el muñeco"). LOOKS ONLY, computers only:
 // the date box on the left, the name and who under it, the same buttons and sentences, the amount in its box on the right. Nothing is rebuilt: the same elements are placed.
@@ -2184,6 +2215,44 @@ function prDressRows(L, fl){
     card.appendChild(side);
   });
   if (typeof wfTidy === 'function') wfTidy(box);
+}
+// THE ACCOUNTS ON THE CARDS (owner approved the drawing 2026-12-12): every amount below is the page's own; js/pr-accounts.js only arranges them.
+// $20 is what each wire that leaves BuenTrade to Summar adds (owner 2026-12-12).
+const SUMMAR_WIRE_FEE = 20;
+function prFacts(L){
+  const p = profitOf(L), plan = qtPlanMargin(L); if (!p || plan == null) return null;
+  const st = steps(L), get = k => st.find(x => x.key === k), recs = k => recordsFor(L, k), sumA = a => a.length ? Math.round(a.reduce((n, r) => n + Number(r.amount), 0) * 100) / 100 : null;
+  const iso = d => d ? ymdOf(d) : null, fl = flow(L), at = k => fl.f.find(z => z.key === k);
+  const bill = (kind, x, payee) => { const inv = invoiceFor(L, kind), mine = inv && invLoads(inv).length === 1 ? Number(inv.invoice_total) : null, paid = x && x.done && x.recs.length ? x.recorded : null;
+    return { invoice: mine, invoiceNumber: inv ? inv.invoice_number : null, mailFrom: inv ? inv.mail_from : null, payee, paid,
+      paidOn: paid != null ? String(x.recs.map(r => r.bank_entry_date).sort().slice(-1)[0]) : null,
+      due: inv && inv.due_date ? String(inv.due_date).slice(0, 10) : (x ? iso(x.due) : null), dueFromInvoice: !!(inv && inv.due_date) }; };
+  const summar = L.fin === 'summar', gap = get('gap'), client = get('client'), rem = get('rem');
+  const clientRecs = summar ? recs('client_paid_summar') : [];
+  const clientPaid = summar ? sumA(clientRecs) : (L.amount_paid || null);
+  const advance = recs('summar_remanente').filter(r => !r.settles).sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date)))[0];
+  const settled = recs('summar_remanente').some(r => r.settles);
+  const days = L.qt_pay_days ?? L.payment_days ?? 30;
+  const qtFee = summar && L.qt_sale != null ? Math.round(L.qt_sale * (SUMMAR_RATES.transitFeePct + SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_RATES.extraDayFeePct)) / 100 : (summar ? null : 0);
+  const charges = (prData.charges || []).filter(r => r.order_number === L.order_number).reduce((n, r) => n + Number(r.amount || 0), 0);
+  return {
+    fin: L.fin, plant: L.plant, sale: L.sale, qtSale: L.qt_sale, soSale: L.so_sale, qtCost: L.offer_cost != null ? Number(L.offer_cost) : null, purchase: p.purchase,
+    plantBilled: L.real_weight != null && L.purchase_price != null ? Math.round(Number(L.real_weight) * Number(L.purchase_price) * 100) / 100 : null,
+    plantPaid: L.plant_paid_at ? L.cost : null,
+    qtFreight: Number(L.us_freight_amount || 0), freight: p.freight, qtCustoms: Number(L.inspection || 0), customs: p.customs, qtCharges: charges, extras: p.extras || 0,
+    qtFee, fee: p.finance, qtPlan: plan, profit: Math.round(p.profit * 100) / 100,
+    freightBill: bill('freight', get('freight'), L.freight && L.freight.carrier), customsBill: bill('customs', get('customs'), L.customs_agency),
+    clientPaid, clientDone: !!(client && client.done), clientDue: iso(at('client') && at('client').date), collectOn: iso(at('reminder') && at('reminder').from),
+    hasProof: (prData.provider_docs || []).some(d => d.shipment_id === L.id && d.kind === 'customer_payment_proof'), perDay: summar ? summarPerDay(L) : null,
+    wirePlan: gap ? (gap.amount || 0) : 0, wireFee: summar && gap && gap.amount > 0 ? SUMMAR_WIRE_FEE : 0, wireSentOn: L.summar_payment_sent_at ? iso(day(L.summar_payment_sent_at)) : null,
+    advance: advance ? Number(advance.amount) : null, held: recs('summar_remanente').reduce((n, r) => n + Number(r.held_amount || 0), 0),
+    closingExpected: rem && !settled ? rem.amount : null, closingReceived: settled ? sumA(recs('summar_remanente').filter(r => r.settles)) : null,
+    feeDaysReal: summar ? !!summarDays(L).real : false, planDays: SUMMAR_CONTRACT.planDays,
+  };
+}
+function prAccountsDraw(L, fl){
+  try { if (typeof prDrawAccounts === 'function') prDrawAccounts(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prFacts(L)); }
+  catch (e) { console.error('accounts not drawn', e); } // looks only: the Workflow stays as it was
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")
@@ -2649,7 +2718,7 @@ function ocRibbonHtml(m){
   const trk = `<div class="oc-rt ${m.allDone ? 'ok' : 'walk'}">${m.allDone ? OC_ICO.check : OC_WALKER}</div>`;
   // THE SAME STAGE IS ALWAYS IN THE SAME PLACE (owner 2026-12-09, as on Orders): a direct-pay load has no Factoring Advance and no Closing Payment, so its line had fewer stages and everything sat further left.
   // Every stage has its own slot; a missing one leaves its slot empty. A load whose stages are not the known ones keeps the plain line.
-  const SLOTS = ['delivery', 'balance', 'carrier', 'customs', 'reminder', 'client', 'rem', 'margin'];
+  const SLOTS = ['delivery', 'balance', 'customs', 'carrier', 'reminder', 'client', 'rem', 'margin'];
   const slots = m.segs.every(g => SLOTS.indexOf(g.key) >= 0) ? m.segs.map(g => `grid-column:${SLOTS.indexOf(g.key) + 1}`) : null;
   // a stage this load does not have (Factoring Advance / Closing Payment on a direct-pay load) is drawn as a dashed "N/A" mark in its slot, as on Orders
   const NAMES = { delivery: 'Delivery Day', balance: 'Factoring Advance', carrier: 'Pay Carrier', customs: 'Pay Customs', reminder: 'Collection Day', client: 'Customer Paid', rem: 'Factoring Closing Payment', margin: 'BuenTrade Final Profit' };
