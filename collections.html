@@ -56,7 +56,6 @@
   /* the window's lists are the same size and colour as its other boxes, and open fully (owner 2026-12-13) */
   html body #praOverlay .email-modal-field .bt-select-trigger{width:100%;height:43px;padding:0 14px !important;border:1.5px solid rgba(90,170,255,.38) !important;border-radius:14px !important;background:rgba(90,170,255,.06) !important;font:500 14.5px Inter,sans-serif !important;}
   @media(min-height:700px){ html body #praOverlay .email-modal-box{overflow:visible;} }
-  #prView .oc.thin.pr-co{cursor:default;} .pr3-mb .co-go{cursor:pointer;} .pr3-mb .co-go:hover span,.pr3-mb .co-go:hover b{color:#fff;}
   .prm{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px;}
   .prm-h{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;}
   .prm-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
@@ -3026,13 +3025,11 @@ function companyPayments(){
 const coMon = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short' }).toUpperCase() + ' ' + Number(d.slice(8, 10));
 const coWhole = v => '$' + Math.round(Number(v || 0)).toLocaleString('en-US');
 function coCard(p){
-  // the same card as a load, same sizes and same colours (owner 2026-12-13: "debe quedar igual que las otras"): the date box counts the days, the right box has its three lines, the third is the action
+  // THE LOAD CARD, TRACED (owner 2026-12-13: "no realmente" next to a load card): the same road of eight pieces, the same three lines on the right, no button on the card. As with a load, you touch the card to act.
   const done = !!p.paidOn, f = prDueFacts(day(p.due), day(p.month + '-01'), TODAY), lvl = prDueLevel(done, f.left, null), late = !done && f.left < 0, n = Math.abs(f.left);
-  const ribbon = ocRibbonHtml({ cur: done ? 2 : 1, allDone: done, segs: [['Written', 'd'], ['Pay', done ? 'd' : 'a'], ['Paid', done ? 'd' : 'w']].map(([name, state]) => ({ name, key: name, state, tip: name })) });
+  const ribbon = ocRibbonHtml({ cur: done ? 7 : 2, allDone: done, segs: [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const name = done || i > 2 ? 'Paid' : i < 2 ? 'Written' : 'Pay', state = done || i < 2 ? 'd' : i === 2 ? 'a' : 'w'; return { name, key: 'co' + i, state, tip: name }; }) });
   const month = new Date(p.month + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const go = (paid, icon, text) => `<div class="p co-go" role="button" tabindex="0" onclick="event.stopPropagation();coPaid('${p.key}',${paid})" onkeydown="if(event.key==='Enter')this.click()"><i>${icon}</i><span>${text}</span><b>›</b></div>`;
-  const third = !p.key ? `<div class="p"><i>✓</i><span>Paid on</span><b>${escapeHtml(coMon(p.paidOn))}</b></div>` : done ? go(false, '↺', 'Undo') : go(true, '✓', 'Record paid');
-  return `<div class="oc thin pr3 pr-co ${lvl} ${late ? 'late' : ''}">
+  return `<div class="oc thin pr3 pr-co ${lvl} ${late ? 'late' : ''}"${p.key ? ` onclick="coOpen('${p.key}')" style="cursor:pointer;"` : ''}>
     <i class="oc-bar"></i>
     <div class="oc-meta"><div class="oc-no">${escapeHtml(month)}</div><h3><span class="nm">${escapeHtml(p.name)}</span></h3><div class="sub">${escapeHtml(p.line)} · ${p.monthly ? 'every month' : 'once'}</div></div>
     <div class="oc-route"><div class="pr3-row">
@@ -3040,13 +3037,26 @@ function coCard(p){
       <div class="pr3-bx grn"><small>AMOUNT</small><b>${coWhole(p.amount)}</b><em>${escapeHtml(p.line)}</em></div>
       ${ribbon}
       <div class="pr3-mb">
-        <div class="o"><i>↑</i><span>${done ? 'Paid' : 'To pay'}</span><b>${coWhole(p.amount)}</b></div>
-        <div class="n"><i>↻</i><span>${p.monthly ? 'Every month' : 'One time'}</span><b class="${p.monthly ? '' : 'z'}">${p.monthly ? coWhole(p.amount) : '—'}</b></div>
-        ${third}
+        <div class="o"><i>↑</i><span>To pay</span><b class="${done ? 'z' : ''}">${done ? '—' : coWhole(p.amount)}</b></div>
+        <div class="n"><i>↓</i><span>Paid</span><b class="${done ? '' : 'z'}">${done ? coWhole(p.amount) : '—'}</b></div>
+        <div class="p"><i>★</i><span>Every month</span><b class="${p.monthly ? '' : 'z'}">${p.monthly ? coWhole(p.amount) : '—'}</b></div>
       </div>
     </div></div>
   </div>`;
 }
+// THE WINDOW OF A COMPANY PAYMENT: the bank date and Record Paid, as a load's payment is recorded; a paid one can be taken back
+function coOpen(key){
+  const p = companyPayments().find(x => x.key === key); if (!p) return;
+  let ov = document.getElementById('coOverlay');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'coOverlay'; ov.className = 'email-modal-overlay'; document.body.appendChild(ov); }
+  const month = new Date(p.month + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  ov.innerHTML = `<div class="email-modal-box" style="max-width:460px;"><h3>${p.paidOn ? 'Paid' : 'Record Paid'} — ${escapeHtml(p.name)}</h3><div class="email-modal-from">${escapeHtml(month)} · ${fmtMoney(p.amount)}${p.paidOn ? ' · paid ' + escapeHtml(coMon(p.paidOn)) : ''}</div>
+    ${p.paidOn ? '' : '<div class="email-modal-field"><label>Bank date</label><input id="coDate" type="date"></div>'}
+    <div class="email-modal-actions"><button class="btn secondary" onclick="coClose()">Cancel</button>${p.paidOn ? `<button class="btn" onclick="coPaid('${p.key}',null)">Undo</button>` : `<button class="wa-btn" onclick="coPaid('${p.key}',document.getElementById('coDate').value)">Record Paid</button>`}</div></div>`;
+  ov.style.display = 'flex';
+  if (!p.paidOn){ btDpAttach('coDate'); document.getElementById('coDate').value = ymd(TODAY); }
+}
+function coClose(){ const ov = document.getElementById('coOverlay'); if (ov) ov.style.display = 'none'; }
 function coList(){
   const q = CO.q.trim().toLowerCase();
   const list = companyPayments().filter(p => (CO.status === 'all' || (CO.status === 'paid') === !!p.paidOn) && (!q || (p.name + ' ' + p.line).toLowerCase().includes(q)));
@@ -3067,10 +3077,10 @@ function companyScreen(){
   return stats + `<div class="bt-toolbar">${search}${statusSel}<button type="button" class="btn" style="margin-left:auto;" onclick="prAct('general_expense','','margin')">+ Add expense</button></div>
     <div class="oc-list" id="coList">${coList()}</div>`;
 }
-async function coPaid(key, paid){
+async function coPaid(key, date){
   try {
-    await callApi('shipments-apply-payment', { kind: 'pnl_setting', key, value: paid ? ymd(TODAY) : null, actor: currentActor(), idempotency_key: `${key}-${Date.now()}` });
-    await loadCollections(); showToast(paid ? 'Recorded paid' : 'Back to pay', '');
+    await callApi('shipments-apply-payment', { kind: 'pnl_setting', key, value: date || null, actor: currentActor(), idempotency_key: `${key}-${Date.now()}` });
+    coClose(); await loadCollections(); showToast(date ? 'Recorded paid' : 'Back to pay', '');
   } catch (e) { showToast('Not saved', e.message, true); }
 }
 function draw(){
