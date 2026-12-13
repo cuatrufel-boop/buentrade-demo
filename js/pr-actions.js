@@ -97,6 +97,9 @@
     if (!ov) { ov = document.createElement('div'); ov.id = 'praOverlay'; ov.className = 'email-modal-overlay'; document.body.appendChild(ov); }
     ov.innerHTML = `<div class="email-modal-box" style="max-width:460px;"><h3>${esc(form.title)}</h3><div class="email-modal-from">${esc(order || 'BuenTrade')}</div>${form.fields.map((f) => fieldHtml(f, c)).join('')}${form.hint ? `<div class="muted" style="font-size:12px;">${esc(form.hint)}</div>` : ''}<div id="praMsg" style="font-size:12.5px;margin-top:6px;"></div><div class="email-modal-actions"><button class="btn secondary" onclick="prActClose()">Cancel</button><button class="wa-btn" id="praSave" onclick="prActSave()">Save</button></div></div>`;
     ov.style.display = 'flex';
+    // the same lists and the same calendar as every other window (owner 2026-12-13: "todo igual"), never the computer's own
+    if (root.btEnhanceSelect) ov.querySelectorAll('select').forEach((s) => root.btEnhanceSelect(s));
+    if (root.btDpAttach) ov.querySelectorAll('input[type="date"]').forEach((i) => root.btDpAttach(i.id));
   }
   function prActClose() { const ov = document.getElementById('praOverlay'); if (ov) ov.style.display = 'none'; }
 

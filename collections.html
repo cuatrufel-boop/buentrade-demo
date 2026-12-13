@@ -52,10 +52,11 @@
   .pra-checks{display:flex;gap:6px;flex-wrap:wrap;}
   .pra-checks span{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.2);color:var(--ink-soft);}
   .pra-checks span.done{border-color:rgba(63,203,126,.55);color:#3FCB7E;}
-  /* the window's lists look like its other boxes */
-  html body #praOverlay .email-modal-field select{width:100%;height:42px;padding:0 10px;border:1.5px solid rgba(90,170,255,.4);border-radius:8px;background:rgba(255,255,255,.05);color:#fff;font:500 14px Inter,sans-serif;color-scheme:dark;}
   .pr-tabs{display:inline-flex;gap:2px;padding:3px;margin-bottom:14px;background:rgba(255,255,255,.05);border:1.5px solid rgba(90,170,255,.4);border-radius:9px;} .pr-tabs .seg-btn{padding:7px 16px;cursor:pointer;}
-  #prView .oc.thin.pr-co{cursor:default;} #prView .oc.thin.pr-co>.oc-bar{background:var(--amber);box-shadow:0 0 14px var(--amber);} #prView .oc.thin.pr-co.late>.oc-bar{background:#FF9C8A;box-shadow:0 0 14px #FF9C8A;} #prView .oc.thin.pr-co.co-done>.oc-bar{background:var(--green-bright);box-shadow:0 0 14px var(--green-bright);} html body #prView .pr-co .pr3-mb .btn{align-self:stretch;width:100%;margin-top:4px;min-height:34px;justify-content:center;}
+  /* the window's lists are the same size and colour as its other boxes, and open fully (owner 2026-12-13) */
+  html body #praOverlay .email-modal-field .bt-select-trigger{width:100%;height:43px;padding:0 14px !important;border:1.5px solid rgba(90,170,255,.38) !important;border-radius:14px !important;background:rgba(90,170,255,.06) !important;font:500 14.5px Inter,sans-serif !important;}
+  @media(min-height:700px){ html body #praOverlay .email-modal-box{overflow:visible;} }
+  #prView .oc.thin.pr-co{cursor:default;} .pr3-mb .co-go{cursor:pointer;} .pr3-mb .co-go:hover span,.pr3-mb .co-go:hover b{color:#fff;}
   .prm{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px;}
   .prm-h{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;}
   .prm-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
@@ -3025,22 +3026,23 @@ function companyPayments(){
 const coMon = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short' }).toUpperCase() + ' ' + Number(d.slice(8, 10));
 const coWhole = v => '$' + Math.round(Number(v || 0)).toLocaleString('en-US');
 function coCard(p){
-  const done = !!p.paidOn, late = !done && p.due < ymd(TODAY);
+  // the same card as a load, same sizes and same colours (owner 2026-12-13: "debe quedar igual que las otras"): the date box counts the days, the right box has its three lines, the third is the action
+  const done = !!p.paidOn, f = prDueFacts(day(p.due), day(p.month + '-01'), TODAY), lvl = prDueLevel(done, f.left, null), late = !done && f.left < 0, n = Math.abs(f.left);
   const ribbon = ocRibbonHtml({ cur: done ? 2 : 1, allDone: done, segs: [['Written', 'd'], ['Pay', done ? 'd' : 'a'], ['Paid', done ? 'd' : 'w']].map(([name, state]) => ({ name, key: name, state, tip: name })) });
   const month = new Date(p.month + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const button = !p.key ? '' : done ? `<button type="button" class="btn secondary small" onclick="event.stopPropagation();coPaid('${p.key}',false)">Undo</button>`
-    : `<button type="button" class="btn small" onclick="event.stopPropagation();coPaid('${p.key}',true)">Record paid</button>`;
-  return `<div class="oc thin pr3 pr-co ${late ? 'late' : ''} ${done ? 'co-done' : ''}">
+  const go = (paid, icon, text) => `<div class="p co-go" role="button" tabindex="0" onclick="event.stopPropagation();coPaid('${p.key}',${paid})" onkeydown="if(event.key==='Enter')this.click()"><i>${icon}</i><span>${text}</span><b>›</b></div>`;
+  const third = !p.key ? `<div class="p"><i>✓</i><span>Paid on</span><b>${escapeHtml(coMon(p.paidOn))}</b></div>` : done ? go(false, '↺', 'Undo') : go(true, '✓', 'Record paid');
+  return `<div class="oc thin pr3 pr-co ${lvl} ${late ? 'late' : ''}">
     <i class="oc-bar"></i>
     <div class="oc-meta"><div class="oc-no">${escapeHtml(month)}</div><h3><span class="nm">${escapeHtml(p.name)}</span></h3><div class="sub">${escapeHtml(p.line)} · ${p.monthly ? 'every month' : 'once'}</div></div>
     <div class="oc-route"><div class="pr3-row">
-      <div class="pr3-bx hero lv"><small>${done ? 'PAID' : late ? 'LATE' : 'PAY BY'}</small><b>${escapeHtml(coMon(done ? p.paidOn : p.due))}</b></div>
+      <div class="pr3-bx hero lv"><small>${done ? 'PAID ' : late ? 'LATE ' : 'PAY '}${escapeHtml(coMon(done ? p.paidOn : p.due))}</small><b>${done ? '✓' : n + '<u>' + (n === 1 ? 'DAY' : 'DAYS') + '</u>'}</b><span class="bar"><i style="width:${done ? 100 : f.pct}%"></i></span></div>
       <div class="pr3-bx grn"><small>AMOUNT</small><b>${coWhole(p.amount)}</b><em>${escapeHtml(p.line)}</em></div>
       ${ribbon}
       <div class="pr3-mb">
         <div class="o"><i>↑</i><span>${done ? 'Paid' : 'To pay'}</span><b>${coWhole(p.amount)}</b></div>
         <div class="n"><i>↻</i><span>${p.monthly ? 'Every month' : 'One time'}</span><b class="${p.monthly ? '' : 'z'}">${p.monthly ? coWhole(p.amount) : '—'}</b></div>
-        ${button}
+        ${third}
       </div>
     </div></div>
   </div>`;
@@ -3060,8 +3062,8 @@ function companyScreen(){
     { cls: 'danger', v: fmtWhole(add(all.filter(p => p.monthly && p.month === now))), l: 'Every month', sub: 'fixed', icon: IC.warn },
   ];
   const stats = `<div class="stats-row pr-cards" style="grid-template-columns:repeat(4,minmax(0,1fr));">${C.map(c => `<div class="stat-card ${c.cls}"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg></div><div style="min-width:0;"><div class="stat-value">${c.v}</div><div class="stat-label">${c.l}</div><div class="muted mono" style="font-size:11.5px;margin-top:3px;">${c.sub}</div></div></div>`).join('')}</div>`;
-  const search = `<span class="st-search-wrap" style="width:200px;height:38px;"><svg class="st-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="coq" class="st-search-input" placeholder="Search" value="${escapeHtml(CO.q)}" oninput="CO.q=this.value;document.getElementById('coList').innerHTML=coList()"></span>`;
-  const statusSel = `<select id="coStatus" onchange="CO.status=this.value;draw()">${[['all', 'All Expenses'], ['open', 'To pay'], ['paid', 'Paid']].map(([v, l]) => `<option value="${v}"${CO.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const search = `<span class="st-search-wrap" style="width:208px;flex:0 0 208px;height:38px;"><svg class="st-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="coq" class="st-search-input" placeholder="Search" value="${escapeHtml(CO.q)}" oninput="CO.q=this.value;document.getElementById('coList').innerHTML=coList()"></span>`;
+  const statusSel = `<select id="coStatus" style="width:168px;flex:0 0 168px;" onchange="CO.status=this.value;draw()">${[['all', 'All Expenses'], ['open', 'To pay'], ['paid', 'Paid']].map(([v, l]) => `<option value="${v}"${CO.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   return stats + `<div class="bt-toolbar">${search}${statusSel}<button type="button" class="btn" style="margin-left:auto;" onclick="prAct('general_expense','','margin')">+ Add expense</button></div>
     <div class="oc-list" id="coList">${coList()}</div>`;
 }
