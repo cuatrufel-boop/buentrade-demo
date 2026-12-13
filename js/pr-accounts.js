@@ -139,7 +139,8 @@
   }
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const boxesHtml = (list) => list.map((b) => `<div class="pra-bx ${b.tone}"><small>${esc(b.k)}</small><b>${esc(b.v)}</b></div>`).join('');
+  const OC = { good: 'green', profit: 'green', bad: 'bad', z: 'z' }; // the Orders box, in its colours
+  const boxesHtml = (list) => list.map((b) => `<div class="pra-bx oc-box ${OC[b.tone] || ''}"><div class="k">${esc(b.k)}</div><div class="d">${esc(b.v)}</div></div>`).join('');
   function cardHtml(card) {
     if (!card) return '';
     return `<div class="pra"><div class="pra-row">${boxesHtml(card.boxes)}</div>${card.sub ? `<div class="pra-sub"><span>${esc(card.sub.name)}</span><div class="pra-row">${boxesHtml(card.sub.boxes)}</div></div>` : ''}${card.notes.map((n) => `<div class="pra-note ${n.tone}"><b>${esc(n.tag)}</b><span>${esc(n.text)}</span></div>`).join('')}</div>`;
@@ -164,14 +165,28 @@
       card.insertAdjacentHTML('beforeend', cardHtml(a.cards[keys[i]]) + (keys[i] === 'margin' ? accountsHtml(a) : ''));
       if (a.cards[keys[i]]) card.classList.add('has-pra');
     });
-    const head = host.querySelector('.pr-days .pr-days-h');
-    if (head && !head.querySelector('.pra-top')) {
-      const tone = a.difference === null || Math.abs(a.difference) < 0.005 ? 'z' : a.difference < 0 ? 'bad' : 'good';
-      head.insertAdjacentHTML('beforeend', `<div class="pra-top">${boxesHtml([box('QT PROFIT', a.plan), box('REAL PROFIT', a.profit, 'profit'), { k: 'DIFFERENCE', v: a.difference === null ? '—' : signed(a.difference), tone }])}</div>`);
+    const head = host.querySelector('.pr-days');
+    if (head && !head.classList.contains('pra-head')) {
+      head.classList.add('pra-head');
+      head.innerHTML = headHtml(facts, a);
     }
   }
 
-  const api = { prAccounts, prDrawAccounts, cardHtml, accountsHtml };
+  // THE TOP CARD AS DRAWN (owner 2026-12-12, his drawing): the order, the next dates one by one, and the profit
+  function headHtml(f, a) {
+    const tile = (iso, name, done, next) => {
+      if (!iso) return '';
+      const d = new Date(String(iso).slice(0, 10) + 'T12:00:00Z'), of = (o) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+      return `<div class="pra-day"><div class="oc-box ${done ? 'green' : next ? 'amber' : ''}"><div class="d">${d.getUTCDate()}</div><div class="m">${esc(of({ month: 'short' }))} · ${esc(of({ weekday: 'short' }))}</div></div><span>${esc(name)}</span></div>`;
+    };
+    const days = [[f.customsBill.paidOn || f.customsBill.due, 'Pay Customs', !!f.customsBill.paidOn], [f.freightBill.paidOn || f.freightBill.due, 'Pay Carrier', !!f.freightBill.paidOn], [f.collectOn, 'Collect', !!f.clientDone], [f.clientDue, 'Client Pays', !!f.clientDone]];
+    const first = days.filter((x) => x[0] && !x[2]).map((x) => String(x[0]).slice(0, 10)).sort()[0];
+    const tone = a.difference === null || Math.abs(a.difference) < 0.005 ? 'z' : a.difference < 0 ? 'bad' : 'good';
+    return `<div class="pra-order"><small>ORDER</small><b>${esc(f.order)}</b></div><div class="pra-days">${days.map(([d, n, done]) => tile(d, n, done, !done && String(d).slice(0, 10) === first)).join('')}</div>`
+      + `<div class="pra-top">${boxesHtml([box('QT PROFIT', a.plan), box('REAL PROFIT', a.profit, 'profit'), { k: 'DIFFERENCE', v: a.difference === null ? '—' : signed(a.difference), tone }])}</div>`;
+  }
+
+  const api = { prAccounts, prDrawAccounts, cardHtml, accountsHtml, headHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);

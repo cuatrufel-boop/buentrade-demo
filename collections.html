@@ -27,11 +27,10 @@
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra .prd-docs{position:static !important;left:auto !important;top:auto !important;transform:none !important;grid-column:2 / -1 !important;grid-row:auto !important;justify-self:end !important;margin:0 !important;}
   .prwf .oj-jc .pra,.prwf .oj-jc .pra-acc{grid-column:1 / -1;flex:0 0 100%;width:100%;text-align:left;}
   .pra-row,.pra-top{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;}
-  .pra-bx{min-width:112px;padding:5px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);text-align:right;}
-  .pra-bx small{display:block;font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--ink-soft);}
-  .pra-bx b{font:700 13px 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;color:#fff;}
-  .pra-bx.good b,.pra-bx.profit b{color:#3FCB7E;} .pra-bx.profit{border-color:rgba(63,203,126,.45);}
-  .pra-bx.bad b{color:#FF9C8A;} .pra-bx.bad{border-color:rgba(255,156,138,.45);} .pra-bx.z b{color:rgba(255,255,255,.45);}
+  .oc-box.pra-bx{width:98px;flex:0 0 auto;min-height:54px;padding:6px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;}
+  .oc-box.pra-bx .k{font-size:8px;letter-spacing:.12em;white-space:nowrap;} .oc-box.pra-bx .d{font-size:15px;line-height:1.15;margin:0;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .oc-box.pra-bx.green .d{color:var(--green-bright);} .oc-box.pra-bx.z .d{color:rgba(255,255,255,.4);}
+  .oc-box.pra-bx.bad{border-color:rgba(255,156,138,.55);background:linear-gradient(165deg,rgba(255,156,138,.18),rgba(255,156,138,.04) 70%);} .oc-box.pra-bx.bad .k,.oc-box.pra-bx.bad .d{color:#FF9C8A;}
   .pra{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
   .pra-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
   .pra-sub>span{font-size:12px;font-weight:600;color:var(--ink-soft);}
@@ -69,6 +68,27 @@
   .prm-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
   @media (max-width:900px){ .prm-cols{grid-template-columns:minmax(0,1fr);} }
   .pra-mini{margin-left:auto;font-size:10.5px;padding:2px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer;}
+  /* THE CARD AS DRAWN: date · name · buttons · boxes on one row; the lines and the rest under it */
+  @media (min-width:1100px){
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra{display:grid !important;grid-template-areas:none !important;grid-template-columns:96px minmax(150px,1fr) minmax(0,190px) auto !important;grid-template-rows:auto !important;column-gap:12px !important;row-gap:6px !important;align-items:center !important;}
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .prd-date{grid-area:auto !important;grid-column:1 !important;grid-row:1 / span 2 !important;align-self:start !important;}
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .oj-jh{grid-area:auto !important;grid-column:2 !important;grid-row:1 !important;align-self:end !important;}
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra .wf-act{grid-area:auto !important;grid-column:2 !important;grid-row:2 !important;justify-content:flex-start !important;align-self:start !important;margin:0 !important;}
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .prd-docs{grid-area:auto !important;grid-column:3 !important;grid-row:1 / span 2 !important;justify-self:center !important;justify-content:center !important;flex-wrap:wrap !important;}
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .pra{display:contents !important;}
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .pra > .pra-row{grid-column:4 !important;grid-row:1 / span 2 !important;flex-wrap:nowrap !important;justify-self:end !important;}
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .pra > .pra-sub,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .pra > .pra-note,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .pra-actions,html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .pra-acc{grid-column:1 / -1 !important;width:100% !important;}
+    html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .pra-actions{display:block !important;} html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.has-pra > .pra-actions > .pra-note{margin-bottom:6px;}
+  }
+  /* the top card exactly as the Orders Workflow: the order on the left, the dates in the middle, the profit on the right */
+  html body #orderDetailBox#orderDetailBox.wf-road .pr-days.pra-head{display:grid !important;grid-template-columns:auto 1fr auto !important;align-items:center !important;column-gap:14px !important;row-gap:8px !important;}
+  .pra-head .pra-days{justify-self:center;}
+  @media (max-width:900px){ html body #orderDetailBox#orderDetailBox.wf-road .pr-days.pra-head{grid-template-columns:minmax(0,1fr) !important;justify-items:center;} }
+  .pra-order{flex:0 0 auto;text-align:left;} .pra-order small{display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-soft);} .pra-order b{font:700 19px 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;}
+  .pra-days{display:flex;gap:10px;} .pra-day{text-align:center;} .pra-day .oc-box{width:86px;padding:5px 4px;} .pra-day .oc-box .d{font-size:22px;margin:0;} .pra-day span{display:block;margin-top:4px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap;}
+  .pra-head .pra-top{flex:0 0 auto;gap:8px;flex-wrap:nowrap;} .pra-head .pra-top .oc-box.pra-bx{width:100px;}
+  .prwf .oj-jc .pra-note{padding:2px 10px;} .prwf .oj-jc .pra{margin-top:2px;gap:4px;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.has-pra .pra-actions .pra-btn{height:26px !important;min-height:26px !important;line-height:1 !important;}
   @media (max-width:900px){ .pra-row,.pra-top{justify-content:flex-start;} .pra-bx{min-width:96px;} .pra-acc{overflow-x:auto;} }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -2273,7 +2293,7 @@ function prFacts(L){
   const qtFee = summar && L.qt_sale != null ? Math.round(L.qt_sale * (SUMMAR_RATES.transitFeePct + SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_RATES.extraDayFeePct)) / 100 : (summar ? null : 0);
   const charges = (prData.charges || []).filter(r => r.order_number === L.order_number).reduce((n, r) => n + Number(r.amount || 0), 0);
   return {
-    fin: L.fin, plant: L.plant, sale: L.sale, qtSale: L.qt_sale, soSale: L.so_sale, qtCost: L.offer_cost != null ? Number(L.offer_cost) : null, purchase: p.purchase,
+    order: L.order_number, fin: L.fin, plant: L.plant, sale: L.sale, qtSale: L.qt_sale, soSale: L.so_sale, qtCost: L.offer_cost != null ? Number(L.offer_cost) : null, purchase: p.purchase,
     plantBilled: L.real_weight != null && L.purchase_price != null ? Math.round(Number(L.real_weight) * Number(L.purchase_price) * 100) / 100 : null,
     plantPaid: L.plant_paid_at ? L.cost : null,
     qtFreight: Number(L.us_freight_amount || 0), freight: p.freight, qtCustoms: Number(L.inspection || 0), customs: p.customs, qtCharges: charges, extras: p.extras || 0,
