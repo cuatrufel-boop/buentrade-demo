@@ -8736,20 +8736,26 @@ function rqIsComboForPlant(p){
 // the price is the one on file in the profile of the agency where THIS customer crosses (Providers →
 // Customs & Fees: "USDA inspection — Cases / Combos"). Only that agency's own row counts — never another
 // agency's. Without one on file (or no customer yet) the old EB default stays, so nothing turns into $0.
-// THE CUSHION (owner 2026-12-13: "todas las cotizaciones de todas las aduanas por default en 500 … mejor que sobre y no que falte"): every customs agency, Cases or Combos, is quoted at $500 by default.
-// The agency's real price stays on its profile; the trader can still type another number in the QT. Seaboard and "with docs" stay $0: there the plant includes it.
-const QT_INSPECTION_DEFAULT = 500;
+// Owner 2026-12-09: every customs agency charges its own inspection (EB $350 cases / $200 combos, RG $480):
+// the price is the one on file in the profile of the agency where THIS customer crosses (Providers →
+// Customs & Fees: "USDA inspection — Cases / Combos"). Only that agency's own row counts — never another
+// agency's. Without one on file (or no customer yet) the old EB default stays, so nothing turns into $0.
 function rqInspectionForPlant(p){
   if (rqIsSeaboard(p)) return 0;
   if (p.rqDocsOn === true) return 0;
-  return QT_INSPECTION_DEFAULT;
+  const isCombo = rqIsComboForPlant(p);
+  const agencyId = rqCustomsAgencyForPlant(p);
+  const own = agencyId && rqAllProviderRates.find(x => x.provider_id === agencyId && x.service_type === (isCombo ? 'inspection_combos' : 'inspection_cases') && Number(x.rate) > 0);
+  if (own) return Number(own.rate);
+  return isCombo ? 200 : 350;
 }
 // Which box of the QT the inspection belongs in: a Combo product pays the agency's COMBOS price and it sits in "Inspection — Combos";
 // anything else pays the CASES price, in "Inspection — Cases" (owner 2026-12-09: "el costo real de combos o cajas").
 function rqInspectionKindForPlant(p){ return rqIsComboForPlant(p) ? 'combos' : 'cases'; }
 // The choices of the "Crossing through" bar: every customs agency with the inspection price it has on file (null = none yet).
 function rqAgencyChoices(){
-  return rqCustomsAgencies.map(a => ({ id: a.id, name: a.name, city: a.city || '', cases: QT_INSPECTION_DEFAULT, combos: QT_INSPECTION_DEFAULT })); // the cushion, for every agency
+  const price = (id, type) => { const r = rqAllProviderRates.find(x => x.provider_id === id && x.service_type === type && Number(x.rate) > 0); return r ? Number(r.rate) : null; };
+  return rqCustomsAgencies.map(a => ({ id: a.id, name: a.name, city: a.city || '', cases: price(a.id, 'inspection_cases'), combos: price(a.id, 'inspection_combos') }));
 }
 // Called by the embedded QT when an agency is picked in its "Crossing through" bar (or when a saved version comes back with its agency).
 function rqToolAgencyChanged(agencyId){
