@@ -7079,7 +7079,8 @@ function rqSearchIndex(){
 }
 // -> { qts (the typed words), strict (found, best first), fuzzy (close matches: a typo away, at most 6) }
 function rqSearchProducts(term){
-  const qts = rqSearchWords(term), legacyTerm = rqNormalizeSearchText(term), strict = [], fuzzy = [];
+  const typed = rqSearchWords(term), joined = typed.filter(w => w !== 'y' && w !== 'and' && w !== 'de'), qts = joined.length ? joined : typed; // "pierna y muslo de pollo" = "Pierna & Muslo Pollo" (owner 2026-12-14): the joining words are never words to look for
+  const legacyTerm = rqNormalizeSearchText(term), strict = [], fuzzy = [];
   if (!qts.length) return { qts, strict, fuzzy };
   for (const row of rqSearchIndex()){
     const legacy = !!legacyTerm && row.legacy.some(f => f.includes(legacyTerm)); // the search as it always was
