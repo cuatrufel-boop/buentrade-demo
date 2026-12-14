@@ -73,7 +73,10 @@
       if (!b.paidOn && otherPayee(b.mailFrom, b.payee)) notes.push({ tag: 'CHECK PAYEE', tone: 'warn', text: `The invoice came from ${b.mailFrom}, the load says ${b.payee} · confirm name and bank before paying` });
       return { boxes: [box('QT', qt), box('INVOICE', b.invoice), box('PAID', b.paid, 'good'), diff(has(b.invoice) || has(b.paid) ? deltaValue : null), gain(profit)], notes, sub: null };
     };
-    cards.customs = bill(f.customsBill, f.qtCustoms, f.customs, d.customs, p2, 'Customs');
+    // PAY CUSTOMS (owner 2026-12-13): quoted, invoiced, the difference, paid. The due date is on the date box; a payee nobody knows stays marked on the INVOICE box
+    const cb = bill(f.customsBill, f.qtCustoms, f.customs, d.customs, p2, 'Customs'), payee = cb.notes.find((n) => n.tag === 'CHECK PAYEE');
+    if (payee) Object.assign(cb.boxes[1], { s: 'Check payee', title: payee.text });
+    cards.customs = { boxes: [cb.boxes[0], cb.boxes[1], cb.boxes[3], cb.boxes[2]], sub: null, notes: [] };
     cards.carrier = bill(f.freightBill, f.qtFreight, f.freight, d.freight, p3, 'Carrier');
 
     cards.reminder = {
@@ -137,7 +140,7 @@
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const OC = { good: 'green', profit: 'green', bad: 'bad', z: 'z' }; // the Orders box, in its colours
-  const boxesHtml = (list) => list.map((b) => `<div class="pra-bx oc-box ${OC[b.tone] || ''}"><div class="k">${esc(b.k)}</div><div class="d">${esc(b.v)}</div>${b.s ? `<div class="s">${esc(b.s)}</div>` : ''}</div>`).join('');
+  const boxesHtml = (list) => list.map((b) => `<div class="pra-bx oc-box ${OC[b.tone] || ''}"${b.title ? ` title="${esc(b.title)}"` : ''}><div class="k">${esc(b.k)}</div><div class="d">${esc(b.v)}</div>${b.s ? `<div class="s">${esc(b.s)}</div>` : ''}</div>`).join('');
   function cardHtml(card) {
     if (!card) return '';
     return `<div class="pra"><div class="pra-row">${boxesHtml(card.boxes)}</div>${card.sub ? `<div class="pra-sub"><span>${esc(card.sub.name)}</span><div class="pra-row">${boxesHtml(card.sub.boxes)}</div></div>` : ''}${card.notes.map((n) => `<div class="pra-note ${n.tone}"><b>${esc(n.tag)}</b><span>${esc(n.text)}</span></div>`).join('')}</div>`;
