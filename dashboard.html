@@ -536,6 +536,7 @@ const TODAY_CLEAN = !/[?&]today=old(&|$)/.test(location.search); // ?today=old s
 const TODAY_OFFERS = !/[?&]today=old(&|$)/.test(location.search);
 // OFF by the owner's word (2026-10-27): Urgent is exactly what he defined (a customer asked / a plant we asked answered with a price). The answers are kept; Today does not read them, and does not wait for them.
 const TODAY_ANSWERS = false;
+let dashIncoming = []; // Incoming Pricing (dashboard-summary view "incoming")
 let dashLive = [], dashUnplaced = [], dashPending = [], dashPendingRows = [], todayOtherOpen = false; // dashPendingRows: every open Pending line (the strip counts the plants waiting; Urgent only lists the ones that answer what we asked)
 // PENDING IS URGENT (owner 2026-11-05: "te dije que tiene que notificar pending como urgente, sino no me entero de que hay pending" — Indiana's Ham End $0.92 waited in Pending and nobody was told): one line per plant with PRICE lines
 // waiting for a match (an auction, an unread file or a declined line carries no price to decide on), most lines first, opening that plant's Pending Matches. Pure: the open Pending rows and the plants in, the lines out.
@@ -574,6 +575,7 @@ async function loadTodayLive(){
   const pendingP = Promise.all([callApi('plant-pending-matches-search', {}), callApi('plants-search', {})]).then(r => { dashPendingRows = (r[0] && r[0].results) || []; return r; }).then(async ([pm, pl]) => { await liveP; dashPending = todayPendingGroups(pm.results, pl.results, todayAskedSet(dashLive)); }).catch(() => { /* the list stays as it was */ }); // asked at the same time as the rest: it never makes Today wait longer
   try { dashLive = ((await callApi('sent-offers-search', { offer_sheet: { action: 'list' } })).sheets || []).filter(s => !s.auto); } catch (e) { /* without it the urgent card just stays empty */ } finally { liveReady(); }
   if (typeof tdkLoadSent === 'function' && typeof todayNewForQuotes === 'function') await tdkLoadSent();
+  if (typeof dashIncoming !== 'undefined') { try { dashIncoming = (await callApi('dashboard-summary', { view: 'incoming', actor: currentActor() })).incoming || dashIncoming; } catch (e) { /* the last list stays */ } }
   if (TODAY_ANSWERS){ try { dashUnplaced = (await callApi('sent-offers-search', { offer_sheet: { action: 'answers' } })).unplaced || []; } catch (e) { dashUnplaced = []; } }
   await pendingP; }
 // THE OFFER-TODAY LIST, CLEAN (owner 2026-11-14: "por qué lo llenaste de texto que no te he pedido, hazlo limpio"): a block per product that has a plant price on file — its name and every brand with its price and pickup city (an older price dimmed) — and under it,
@@ -890,16 +892,36 @@ function todayPendingHtml(list, people){
     const first = p.lines.findIndex(l => l.isNew), nw = p.lines[first];
     const rib = `<div class="oc-rib" style="--n:${p.lines.length}">${p.lines.map((l, j) => `<div class="oc-sg ${l.isNew ? 'a' : 'd'}" data-tip="${esc(l.plant + (l.isNew ? ' · not sent yet' : ' · sent'))}"><span>${esc(String(l.plant).split(' ')[0])} · ${l.sale != null ? money(l.sale) : 'QT'}</span>${j === first ? `<div class="oc-rt">${l.sale != null ? I.mail : '<span class="qtt">QT</span>'}</div>` : ''}</div>`).join('')}</div>`;
     return `<div class="oc tdk-card pd" onclick="${go}"><div class="oc-tk p"><div class="oc-box amber pulse"><div class="k">${I.up} NEW PRICE</div><div class="d">${nw.cost != null ? money(nw.cost) : '—'}</div><div class="m">${esc(String(nw.plant).split(' ')[0])}</div></div></div>`
-      + `<div class="oc-meta"><h3><a class="name-link" href="${esc(p.href)}">${esc(p.product)}</a></h3><div class="sub"><span class="oc-pill stg act"><i></i>PENDING TO SEND</span></div><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div></div>`
+      + `<div class="oc-meta"><h3><a class="name-link" href="${esc(p.href)}">${esc(p.product)}</a></h3><div class="sub"><span class="oc-pill stg act"><i></i>NEW PRICE</span></div><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div></div>`
       + `<div class="oc-route">${rib}</div><div class="oc-tk d"><div class="oc-box green"><div class="k">${I.down} SEND TO</div><div class="d">${p.n}</div><div class="m">customer${p.n === 1 ? '' : 's'}</div></div></div>`
       + `<div class="acts"><div class="sb"><button type="button" class="wa" title="WhatsApp in Quotes" onclick="event.stopPropagation();${go}">${I.wa}</button><button type="button" class="ml" title="Email in Quotes" onclick="event.stopPropagation();${go}">${I.mail}</button></div></div></div>`; }).join('');
+}
+// INCOMING PRICING (owner 2026-12-14): what came in that is not being quoted and somebody does not have yet — the Dashboard card, today open, each earlier day folded
+function todayIncomingHtml(list, people, open){
+  const esc = escapeHtml, I = TDK_ICO, money = n => '$' + Number(n).toFixed(2);
+  const dayOf = at => new Date(at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const clock = at => new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const logo = c => `<span class="mini" title="${esc(c.n)}">${c.l ? `<img src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
+  const card = x => { const go = `location.href='quotes.html?products=${esc(x.product_id)}'`, who = x.lack.map(id => (people || {})[id]).filter(Boolean);
+    return `<div class="oc tdk-card thin" onclick="${go}"><div class="oc-tk p"><div class="oc-box amber"><div class="k">${I.up} PLANT</div><div class="d">${money(x.price)}</div><div class="m">${clock(x.at)}</div></div></div>`
+      + `<div class="oc-meta"><h3><a class="name-link" href="quotes.html?products=${esc(x.product_id)}">${esc(x.product)}</a></h3><div class="sub"><span class="oc-pill wait">${x.delivered ? 'DELIVERED' : 'FOB'}</span> ${esc(x.plant)}</div></div>`
+      + `<div class="who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div><button type="button" class="btn secondary small go" onclick="event.stopPropagation();${go}">Go to Quotes →</button>`
+      + `<div class="oc-tk d"><div class="oc-box green"><div class="k">${I.down} SEND TO</div><div class="d">${x.lack.length}</div><div class="m">customer${x.lack.length === 1 ? '' : 's'}</div></div></div><span class="tdk-find">${esc(x.plant)}</span></div>`; };
+  const days = [...new Set(list.map(x => dayOf(x.at)))];
+  return days.map(d => { const rows = list.filter(x => dayOf(x.at) === d), n = `${rows.length} price${rows.length === 1 ? '' : 's'}`;
+    if (d === today) return `<div class="td-inday"><b>TODAY</b> ${n}</div>` + rows.map(card).join('');
+    const name = new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    return `<details class="td-older"${(open || {})[d] ? ' open' : ''} ontoggle="if (window.tdkOpen) window.tdkOpen['${d}'] = this.open"><summary class="td-inday"><b>${name.toUpperCase()}</b> ${n}</summary>${rows.map(card).join('')}</details>`; }).join('');
 }
 function todayCardsHtml(all){
   const W = typeof window !== 'undefined' ? window : {};
   const fresh = typeof dashLive !== 'undefined' ? todayNewForQuotes(dashLive, W.tdkSent || {}, W.tdkPlantNames || {}) : [];
+  const incoming = typeof dashIncoming !== 'undefined' ? dashIncoming : [];
+  if (W.tdkOpen === undefined && typeof window !== 'undefined') window.tdkOpen = {};
   const d = todayCardsData(all), bar = (t, n) => `<div class="cl-bar"><span class="t">${t}</span><span class="who">${n}</span></div>`;
   const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  return `<div class="tdk">${fresh.length ? bar('Pending to send', count(fresh.length, 'product')) + todayPendingHtml(fresh, W.tdkPeople) : ''}${bar('Customers who asked', count(d.asked.length, 'request'))}${d.asked.map(r => todayCardHtml(r, false)).join('')}${bar('Price went down', count(d.drops.length, 'product'))}${d.drops.map(r => todayCardHtml(r, true)).join('')}</div>`;
+  return `<div class="tdk">${fresh.length ? bar('Live Pricing', count(fresh.length, 'product')) + todayPendingHtml(fresh, W.tdkPeople) : ''}${incoming.length ? bar('Incoming Pricing', count(incoming.length, 'price')) + todayIncomingHtml(incoming, W.tdkPeople, W.tdkOpen) : ''}${bar('Customers who asked', count(d.asked.length, 'request'))}${d.asked.map(r => todayCardHtml(r, false)).join('')}${bar('Price went down', count(d.drops.length, 'product'))}${d.drops.map(r => todayCardHtml(r, true)).join('')}</div>`;
 }
 function dashTodayFilter(){
   const inp = document.getElementById('todaySearch'), wrap = document.getElementById('todayWrap'), cnt = document.getElementById('todaySearchCount'); if (!inp || !wrap) return;
