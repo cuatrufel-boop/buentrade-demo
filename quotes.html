@@ -1947,6 +1947,41 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .rq-modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);flex-shrink:0;}
   .rq-modal-header h3{margin:0;font-size:16px;font-family:'Space Grotesk',sans-serif;}
   .rq-modal-list{overflow-y:auto;padding:18px 22px;flex:1;}
+  /* ask plants window (owner 2026-12-14, approved drawing) */
+  .rq-askp .rq-modal-box{max-width:min(1120px,96vw);height:min(720px,92vh);max-height:92vh;border:1.5px solid transparent;border-radius:22px;background:linear-gradient(160deg,rgba(26,40,72,.98),rgba(11,19,38,.99)) padding-box,linear-gradient(90deg,#FFC876,#5AAAFF 55%,#3FCB7E) border-box;}
+  .rq-askp .rq-modal-header{border-bottom:0;padding:18px 24px 6px;}
+  .rq-askp .rq-modal-header h3{font-size:22px;}
+  html body .rq-askp .rq-modal-box #rq_email_modal_sendall{padding:11px 20px !important;border-radius:999px !important;border:1.5px solid #3FCB7E !important;background:linear-gradient(180deg,rgba(63,203,126,.34),rgba(63,203,126,.14)) !important;box-shadow:0 0 22px rgba(63,203,126,.35),inset 0 1px 0 rgba(255,255,255,.25) !important;font:700 14px 'Space Grotesk',sans-serif !important;color:#fff !important;}
+  .rq-askp .rq-modal-list{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0 24px 22px;}
+  .askp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;}
+  .askp-prod{font:500 12.5px 'IBM Plex Mono',monospace;color:#FFC876;}
+  .askp-cnt{font:600 12px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.55);} .askp-cnt b{color:#3FCB7E;font-size:14px;}
+  .askp-bar{height:4px;flex-shrink:0;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden;} .askp-bar i{display:block;height:100%;background:linear-gradient(90deg,#5AAAFF,#3FCB7E);transition:width .35s;}
+  .askp-bd{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr);gap:18px;padding-top:18px;}
+  .askp-list{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:6px;}
+  .askp-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;flex:none;padding:9px 10px;border-radius:14px;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));}
+  .askp-row:hover{border-color:rgba(90,170,255,.55);}
+  .askp-row.on{border-color:#5AAAFF;background:linear-gradient(180deg,rgba(90,170,255,.22),rgba(90,170,255,.08));box-shadow:0 0 18px rgba(90,170,255,.25);}
+  .askp-lg{height:42px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;color:#0A2547;font:700 18px 'Space Grotesk',sans-serif;} .askp-lg img{max-width:90%;max-height:40px;object-fit:contain;}
+  .askp-tx{min-width:0;}
+  .askp-nm{font:600 14px 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .askp-sb{font-size:11.5px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .askp-go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 9px;border-radius:999px;cursor:pointer;color:#fff;text-decoration:none;border:1.5px solid #5AAAFF;background:rgba(10,37,71,.9);box-shadow:0 0 0 4px rgba(90,170,255,.14);font:600 13px 'Space Grotesk',sans-serif;}
+  .askp-go svg{width:17px;height:17px;}
+  .askp-go.wa{border-color:#3FCB7E;box-shadow:0 0 0 4px rgba(63,203,126,.14);}
+  .askp-go.done{border-color:#3FCB7E;color:#3FCB7E;cursor:default;box-shadow:0 0 0 4px rgba(63,203,126,.16);}
+  .askp-go.warn{border-color:#FFC876;color:#FFC876;box-shadow:0 0 0 4px rgba(255,200,118,.14);}
+  .askp-det{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));padding:18px 20px;}
+  .askp-det.sent{border-color:rgba(63,203,126,.55);}
+  .askp-dh{display:flex;align-items:center;gap:14px;} .askp-dh .askp-lg{width:92px;height:58px;flex-shrink:0;} .askp-dh .askp-lg img{max-height:52px;} .askp-dh .askp-nm{font-size:19px;}
+  .askp-pill{display:inline-flex;font:600 11px 'IBM Plex Mono',monospace;padding:4px 11px;margin:6px 6px 0 0;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.65);}
+  .askp-pill.ok{border-color:rgba(63,203,126,.6);color:#3FCB7E;background:rgba(63,203,126,.1);} .askp-pill.warn{border-color:rgba(255,200,118,.5);color:#FFC876;background:rgba(255,200,118,.1);}
+  .askp-det label{display:block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px;}
+  .askp-det input,.askp-det textarea{width:100%;font:400 14px 'Inter',sans-serif;color:#fff;background:rgba(255,255,255,.05);border:1.5px solid rgba(90,170,255,.3);border-radius:10px;padding:10px 12px;outline:none;}
+  .askp-det input:focus,.askp-det textarea:focus{border-color:#5AAAFF;} .askp-det input:disabled,.askp-det textarea:disabled{opacity:.6;}
+  .askp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .askp-msg{flex:1;min-height:170px;display:flex;flex-direction:column;} .askp-msg textarea{flex:1;resize:none;line-height:1.55;}
+  .askp-ft{display:flex;justify-content:flex-end;gap:14px;padding:4px;} .askp-ft .askp-go{height:44px;min-width:56px;border-radius:12px;}
   .rq-email-card{border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
   .rq-email-card.sent{opacity:.55;}
   .rq-email-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
@@ -5877,7 +5912,16 @@ async function rqSheetAsk(plantIds, remind){
     if (plant.email) emailItems.push({ id: plant.id, label: `${plant.name} — ${know}`, to: plant.email, cc: rqPlantCc(plant), subject, body, fromAlias: 'purchasing', onSent: doneOnce });
     if (phone) waItems.push({ id: plant.id, label: `${plant.name} — ${know}`, phone, body: body + RQ_EMAIL_SIGNATURE, onOpened: doneOnce }); // also when it has an email: both channels
   });
-  rqOpenChannels(`${remind ? 'Update' : 'Ask for prices'} — ${emailItems.length} plant${emailItems.length === 1 ? '' : 's'}`, emailItems, `Ask for prices — WhatsApp (${waItems.length})`, waItems, 'Ask for Price');
+  const askTitle = `${remind ? 'Update' : 'Ask for prices'} — ${emailItems.length} plant${emailItems.length === 1 ? '' : 's'}`;
+  // several plants on a computer: the ask plants window (owner 2026-12-14); one plant or a phone: the review cards as always
+  if (typeof rqOpenAskPlants === 'function' && typeof window !== 'undefined' && window.innerWidth >= 1100 && byPlant.size > 1 && emailItems.length){
+    rqOpenAskPlants(askTitle, emailItems, waItems, [...byPlant.values()].map(({ plant, rows: prodRows }) => {
+      const known = (typeof rqAllPlants !== 'undefined' && rqAllPlants || []).find(x => x.id === plant.id) || plant, last = rqPlantLastList(plant.id);
+      return { id: plant.id, name: String(plant.name || '').trim(), contact: plant.contact_name || '', logo: known.logo_url || known.logo_url_dark || '', what: last ? `last prices ${rqDayLong(last.day)}` : 'no prices on file', product: prodRows.map(r => rqProductName(r.pid)).join(' + ') };
+    }));
+    return;
+  }
+  rqOpenChannels(askTitle, emailItems, `Ask for prices — WhatsApp (${waItems.length})`, waItems, 'Ask for Price');
 }
 
 // Doesn't produce = the existing permanent "Off-Spec" decline (never asked again). A possible plant has no row yet, so
@@ -10801,12 +10845,73 @@ let rqEmailModalSendLabel = null;
 // right after, instead of both trying to show as full-screen overlays at the same time. Never
 // persists across opens on its own; each rqOpenEmailModal call sets (or clears) it explicitly.
 let rqEmailModalOnClose = null;
+// ===== ASK PLANTS WINDOW (owner 2026-12-14: "ventana mediocre, diseño mediocre" → approved drawing mockups/ASK-PLANTS-2026-12-14.html: "Sí, constrúyela") =====
+// Asking SEVERAL plants for a price on a computer: the plants on the left, the message of the chosen one on the right, "All" on top. It is the SAME window, the same items and the same
+// handlers as the review cards (rqEmailModalSendOne / SendAll / RetryRecord / OpenFallback); the green button opens the usual WhatsApp window for that one plant. Nothing is sent by drawing it.
+let rqAskPlantsView = null, rqAskPlantsNext = null;
+function rqAskPlantsApply(){
+  rqAskPlantsView = rqAskPlantsNext; rqAskPlantsNext = null;
+  document.getElementById('rq_email_modal_overlay').classList.toggle('rq-askp', !!rqAskPlantsView);
+}
+function rqOpenAskPlants(title, emailItems, waItems, plants){
+  const list = plants.map(p => ({ ...p, e: emailItems.findIndex(x => x.id === p.id), wa: waItems.find(x => x.id === p.id) || null, edited: false })).filter(p => p.e >= 0 || p.wa);
+  rqAskPlantsNext = { at: 0, list };
+  rqEmailModalOnClose = null;
+  rqOpenEmailModal(title, emailItems, true, 'Ask for Price');
+}
+const RQ_ASKP_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+// the one action of a plant, the same three states as a review card: send · retry the record · open in Gmail after a failed send
+function rqAskPlantsAction(i, withId){
+  const it = rqEmailModalItems[i], id = withId ? ` id="rq_email_action_${i}"` : '';
+  if (it.sent) return it.recordError
+    ? `<button type="button" class="askp-go warn" title="Retry Offer record" onclick="rqEmailModalRetryRecord(${i})" ${it.recordRetrying ? 'disabled' : ''}>${withId ? '↻' : it.recordRetrying ? 'Saving record…' : 'Retry Offer record'}</button>`
+    : `<span class="askp-go done" title="Sent">${RQ_ASKP_TICK}</span>`;
+  if (it.gmailFallbackUrl) return `<a${id} class="askp-go warn" title="Open in Gmail" href="${escapeHtml(it.gmailFallbackUrl)}" target="bt_gmail" rel="noopener" onclick="rqEmailModalOpenFallback(${i})">${withId ? '⚠' : '⚠ Open in Gmail →'}</a>`;
+  return `<button type="button"${id} class="askp-go" title="Ask for Price" aria-label="Ask for Price" onclick="rqEmailModalSendOne(${i})">${RQ_EMAIL_ICON.replace(/width:13px;height:13px;/, '')}</button>`;
+}
+function rqRenderAskPlants(){
+  const v = rqAskPlantsView, box = document.getElementById('rq_email_modal_list');
+  const mark = document.getElementById('rq_em_logo'); if (mark && !mark.innerHTML) mark.innerHTML = RQ_EMAIL_ICON;
+  const scrolled = box.querySelector('.askp-list'), y = scrolled ? scrolled.scrollTop : 0;
+  const n = rqEmailModalItems.length, done = rqEmailModalItems.filter(x => x.sent).length;
+  const logo = p => `<div class="askp-lg">${p.logo ? `<img src="${escapeHtml(p.logo)}" alt="">` : escapeHtml(String(p.name).charAt(0))}</div>`;
+  const rows = v.list.map((p, k) => {
+    const it = p.e >= 0 ? rqEmailModalItems[p.e] : null;
+    return `<div class="askp-row${k === v.at ? ' on' : ''}" onclick="rqAskPlantsPick(${k})">${logo(p)}<div class="askp-tx"><div class="askp-nm">${escapeHtml(p.name)}</div><div class="askp-sb">${escapeHtml([p.contact, it ? it.to : p.wa.phone].filter(Boolean).join(' · '))}</div></div>`
+      + `<span onclick="event.stopPropagation()">${it ? rqAskPlantsAction(p.e, true) : `<button type="button" class="askp-go wa" title="WhatsApp" onclick="rqAskPlantsWa(${k})">${RQ_WA_ICON_LG}</button>`}</span></div>`;
+  }).join('');
+  const p = v.list[v.at], i = p.e, it = i >= 0 ? rqEmailModalItems[i] : null, off = it && it.sent ? 'disabled' : '';
+  const state = !it || !it.sent ? '' : it.recordError ? `<span class="askp-pill warn" title="${escapeHtml(it.recordError)}">⚠ Sent, offer record failed</span>`
+    : it.autoSendFailed ? '<span class="askp-pill warn">⚠ Opened in Gmail (auto-send failed)</span>' : '<span class="askp-pill ok">✓ Sent</span>';
+  const fields = it
+    ? `<div class="askp-two"><div><label>To</label><input type="text" ${off} value="${escapeHtml(it.to)}" oninput="rqEmailModalItems[${i}].to=this.value" autocomplete="off" name="bt-to-${i}"></div>`
+      + `<div><label title="Add yourself to confirm it actually sends">CC (optional)</label><input type="text" ${off} value="${escapeHtml(it.cc || '')}" placeholder="name@example.com, name2@example.com" title="Add yourself to confirm it actually sends" oninput="rqEmailModalItems[${i}].cc=this.value" autocomplete="off" name="bt-cc-${i}"></div></div>`
+      + `<div><label>Subject</label><input type="text" ${off} value="${escapeHtml(it.subject)}" oninput="rqEmailModalItems[${i}].subject=this.value" autocomplete="off" name="bt-subj-${i}"></div>`
+      + `<div class="askp-msg"><label>Message</label><textarea ${off} oninput="rqEmailModalItems[${i}].body=this.value;rqAskPlantsView.list[${v.at}].edited=true" autocomplete="off">${escapeHtml(it.body)}</textarea></div>`
+    : `<div class="askp-msg"><label>Message</label><textarea oninput="rqAskPlantsView.list[${v.at}].wa.body=this.value" autocomplete="off">${escapeHtml(p.wa.body)}</textarea></div>`;
+  box.innerHTML = `<div class="askp-top"><span class="askp-prod">${escapeHtml([...new Set(v.list.map(x => x.product))].join(' · '))}</span><span class="askp-cnt"><b>${done}</b> / ${n} sent</span></div><div class="askp-bar"><i style="width:${n ? done / n * 100 : 0}%"></i></div>`
+    + `<div class="askp-bd"><div class="askp-list">${rows}</div><div class="askp-det${it && it.sent ? ' sent' : ''}"><div class="askp-dh">${logo(p)}<div><div class="askp-nm">${escapeHtml(p.name)}</div><span class="askp-pill">${escapeHtml(p.what)}</span>${state}</div></div>`
+    + fields + `<div class="askp-ft">${p.wa ? `<button type="button" class="askp-go wa" title="WhatsApp" aria-label="WhatsApp" onclick="rqAskPlantsWa(${v.at})">${RQ_WA_ICON_LG}</button>` : ''}${it ? rqAskPlantsAction(i, false) : ''}</div></div></div>`;
+  box.querySelector('.askp-list').scrollTop = y;
+  const all = document.getElementById('rq_email_modal_sendall');
+  all.style.display = done === n ? 'none' : 'inline-flex'; all.style.alignItems = 'center'; all.style.gap = '8px';
+  all.innerHTML = `${RQ_EMAIL_ICON} Ask for Price — All (${n - done})`;
+}
+function rqAskPlantsPick(k){ if (rqAskPlantsView) { rqAskPlantsView.at = k; rqRenderEmailModal(); } }
+function rqAskPlantsWa(k){
+  const p = rqAskPlantsView && rqAskPlantsView.list[k];
+  if (!p || !p.wa) return;
+  if (p.e >= 0 && p.edited) { p.wa.body = rqEmailModalItems[p.e].body + RQ_EMAIL_SIGNATURE; p.edited = false; } // what he rewrote here goes by WhatsApp too
+  rqOpenWaModal('Ask for prices — WhatsApp (1)', [p.wa], false);
+  document.getElementById('rq_wa_modal_overlay').classList.remove('rq-split-right');
+}
 function rqOpenEmailModal(title, items, isOffer, sendLabel){
   rqEmailModalItems = items.map(it => ({ ...it, sent: false }));
   rqEmailModalIsOffer = !!isOffer;
   rqEmailModalSendLabel = sendLabel || null;
   rqSetModalNote('rq_email_modal_list', null); // a customer send sets its own "Not included" line right after opening
   document.getElementById('rq_email_modal_title').textContent = title;
+  if (typeof rqAskPlantsApply === 'function') rqAskPlantsApply();
   rqRenderEmailModal();
   document.getElementById('rq_email_modal_overlay').style.display = 'flex';
   const fitEm = () => document.querySelectorAll('#rq_email_modal_list textarea').forEach(t => rqWaFit(t)); fitEm(); setTimeout(fitEm, 80);
@@ -10846,6 +10951,7 @@ function rqEmailModalGmailUrl(it){
   return rqGmailComposeUrl(it.to, it.subject, it.body, ccJoined);
 }
 function rqRenderEmailModal(){
+  if (typeof rqAskPlantsView !== 'undefined' && rqAskPlantsView) { rqRenderAskPlants(); return; }
   const list = document.getElementById('rq_email_modal_list');
   // Same reasoning as the WhatsApp modal: sending a customer offer logs a live, followable row in
   // sent_offers, so that button says so — plant asks (stale-price refresh) don't create anything
