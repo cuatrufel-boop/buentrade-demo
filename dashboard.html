@@ -890,10 +890,10 @@ function todayPendingHtml(list, people){
   const logo = c => `<span class="pd-av" title="${esc(c.n)}">${c.l ? `<img crossorigin="anonymous" src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
   return list.map(p => { const who = p.clients.map(id => (people || {})[id]).filter(Boolean), go = `location.href='${esc(p.href)}'`;
     const first = p.lines.findIndex(l => l.isNew), nw = p.lines[first];
-    const rib = `<div class="oc-rib" style="--n:${p.lines.length}">${p.lines.map((l, j) => `<div class="oc-sg ${l.isNew ? 'a' : 'd'}" data-tip="${esc(l.plant + (l.isNew ? ' · not sent yet' : ' · sent'))}"><span>${esc(String(l.plant).split(' ')[0])} · ${l.sale != null ? money(l.sale) : 'QT'}</span>${j === first ? `<div class="oc-rt">${l.sale != null ? I.mail : '<span class="qtt">QT</span>'}</div>` : ''}</div>`).join('')}</div>`;
+    const rib = `<div class="oc-rib" style="--n:${p.lines.length}">${p.lines.map((l, j) => `<div class="oc-sg ${l.isNew ? 'a' : 'd'}" data-tip="${esc(l.plant + (l.isNew ? ' · not sent yet' : ' · sent'))}"><span>${l.sale != null ? money(l.sale) : 'QT'}</span>${j === first ? `<div class="oc-rt">${l.sale != null ? I.mail : '<span class="qtt">QT</span>'}</div>` : ''}</div>`).join('')}</div>`;
     return `<div class="oc tdk-card pd" onclick="${go}"><div class="oc-tk p"><div class="oc-box amber pulse"><div class="k">${I.up} NEW PRICE</div><div class="d">${nw.cost != null ? money(nw.cost) : '—'}</div><div class="m">${esc(String(nw.plant).split(' ')[0])}</div></div></div>`
-      + `<div class="oc-meta"><h3><a class="name-link" href="${esc(p.href)}">${esc(p.product)}</a></h3><div class="sub"><span class="oc-pill stg act"><i></i>NEW PRICE</span></div><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div></div>`
-      + `<div class="oc-route">${rib}</div><div class="oc-tk d"><div class="oc-box green"><div class="k">${I.down} SEND TO</div><div class="d">${p.n}</div><div class="m">customer${p.n === 1 ? '' : 's'}</div></div></div>`
+      + `<div class="oc-meta"><h3><a class="name-link" href="${esc(p.href)}">${esc(p.product)}</a></h3><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div></div>`
+      + `<div class="oc-route">${rib}</div><div class="oc-tk d"><div class="oc-box green"><div class="k">${I.down} SEND TO</div><div class="d">${p.n}</div></div></div>`
       + `<div class="acts"><div class="sb"><button type="button" class="wa" title="WhatsApp in Quotes" onclick="event.stopPropagation();${go}">${I.wa}</button><button type="button" class="ml" title="Email in Quotes" onclick="event.stopPropagation();${go}">${I.mail}</button></div></div></div>`; }).join('');
 }
 // INCOMING PRICING (owner 2026-12-14): what came in that is not being quoted and somebody does not have yet — the Dashboard card, today open, each earlier day folded
@@ -904,10 +904,10 @@ function todayIncomingHtml(list, people, open){
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const logo = c => `<span class="mini" title="${esc(c.n)}">${c.l ? `<img src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
   const card = x => { const go = `location.href='quotes.html?products=${esc(x.product_id)}'`, who = x.lack.map(id => (people || {})[id]).filter(Boolean);
-    return `<div class="oc tdk-card thin" onclick="${go}"><div class="oc-tk p"><div class="oc-box amber"><div class="k">${I.up} PLANT</div><div class="d">${money(x.price)}</div><div class="m">${clock(x.at)}</div></div></div>`
-      + `<div class="oc-meta"><h3><a class="name-link" href="quotes.html?products=${esc(x.product_id)}">${esc(x.product)}</a></h3><div class="sub"><span class="oc-pill wait">${x.delivered ? 'DELIVERED' : 'FOB'}</span> ${esc(x.plant)}</div></div>`
-      + `<div class="who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div><button type="button" class="btn secondary small go" onclick="event.stopPropagation();${go}">Go to Quotes →</button>`
-      + `<div class="oc-tk d"><div class="oc-box green"><div class="k">${I.down} SEND TO</div><div class="d">${x.lack.length}</div><div class="m">customer${x.lack.length === 1 ? '' : 's'}</div></div></div><span class="tdk-find">${esc(x.plant)}</span></div>`; };
+    return `<div class="oc tdk-card inc" onclick="${go}"><div class="oc-tk p"><div class="oc-box amber"><div class="k">${I.up} PLANT</div><div class="d">${money(x.price)}</div><div class="m">${clock(x.at)}</div></div></div>`
+      + `<div class="oc-meta"><h3><a class="name-link" href="quotes.html?products=${esc(x.product_id)}">${esc(x.product)}</a></h3><div class="sub">${esc(x.plant)} · ${x.delivered ? 'Delivered' : 'FOB'}</div></div>`
+      + `<div class="who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div>`
+      + `<div class="oc-tk d"><div class="oc-box green"><div class="k">${I.down} SEND TO</div><div class="d">${x.lack.length}</div></div></div><span class="tdk-find">${esc(x.plant)}</span></div>`; };
   const days = [...new Set(list.map(x => dayOf(x.at)))];
   return days.map(d => { const rows = list.filter(x => dayOf(x.at) === d), n = `${rows.length} price${rows.length === 1 ? '' : 's'}`;
     if (d === today) return `<div class="td-inday"><b>TODAY</b> ${n}</div>` + rows.map(card).join('');
