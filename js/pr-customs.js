@@ -1,5 +1,5 @@
 // PAY CUSTOMS = THE MONEY THAT GOES OUT TO THE AGENCY (owner 2026-12-13: "debe recibir respuesta de factura que manda aduana y cruzar con el precio cotizado y la diferencia para pagar el precio real o preguntar por la diferencia"):
-// QT · INVOICE (filled by the agency's e-mail) · DIFFERENCE (tap "Ask") · PAID (tap "Pay": one step — confirm, then the usual payment window with that amount). Two buttons: "Bill" = their invoice,
+// QT · INVOICE (filled by the agency's e-mail) · DIFFERENCE (tap "Ask") · PAID (tap "Pay": opens the bank). "Proof" takes the bank screenshot, replies to their e-mail and, once sent, records the payment. Two buttons: "Bill" = their invoice,
 // "Proof" = the reply to their e-mail with the bank screenshot, once paid. The same size as the other cards.
 (function (root) {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,7 +33,7 @@ BuenTrade`;
   // c = { order, bill, paid, canProof, proofSent, askable, asked }
   function prCustomsButtons(c) {
     const bill = c.bill ? `<a class="btn secondary pr-named" href="${esc(c.bill.storage_url)}" target="_blank" rel="noopener" aria-label="The agency's invoice" onclick="event.stopPropagation()">${EYE}<small>Bill</small></a>` : '';
-    const proof = `<button class="btn secondary pr-named${c.proofSent ? ' ord-sent' : ''}" style="${GREEN}${c.canProof ? '' : 'opacity:.4;'}"${c.canProof ? '' : ' disabled'} title="${c.canProof ? 'Reply to their e-mail with the bank screenshot' : 'Pay first: then the proof goes out'}" onclick="event.stopPropagation();proofReply('${esc(c.order)}','customs')">${MAIL}<small>Proof</small>${c.proofSent ? `<i class="ord-badge">${CHECK}</i>` : ''}</button>`;
+    const proof = `<button class="btn secondary pr-named${c.proofSent ? ' ord-sent' : ''}" style="${GREEN}${c.canProof ? '' : 'opacity:.4;'}"${c.canProof ? '' : ' disabled'} title="${c.canProof ? 'Attach the bank screenshot and reply to their e-mail' : 'Their invoice did not come by e-mail'}" onclick="event.stopPropagation();prCustomsProof('${esc(c.order)}')">${MAIL}<small>Proof</small>${c.proofSent ? `<i class="ord-badge">${CHECK}</i>` : ''}</button>`;
     return `<div class="doc-row pr-doc pr-customs"><span class="pr-doc-b">${bill}${proof}</span></div>`;
   }
 
@@ -47,7 +47,6 @@ BuenTrade`;
     const row = rows[keys.indexOf('customs')];
     ['onclick', 'role', 'tabindex'].forEach((n) => row.removeAttribute(n));
     row.style.cursor = 'default';
-    const act = card.querySelector('.wf-act button, .pr-act button'); // the current step's own button: it keeps doing exactly what it did
     card.querySelectorAll('.wf-act, .pr-act, .oj-note').forEach((e) => { e.style.setProperty('display', 'none', 'important'); });
     card.querySelectorAll('.pra-note').forEach((n) => { if (n.textContent.indexOf(ASKED) >= 0) n.remove(); });
     let docs = card.querySelector('.prd-docs');
@@ -60,10 +59,13 @@ BuenTrade`;
       diff.classList.add('pr-tap');
       diff.setAttribute('onclick', `event.stopPropagation();prCustomsAsk('${esc(c.order)}')`);
     }
-    if (paid && !c.paid && (act || c.onePay)) {
+    if (paid && !c.paid) { // as in Orders: "Pay" only takes him to the bank
       paid.insertAdjacentHTML('beforeend', '<div class="s">Pay</div>');
       paid.classList.add('pr-tap');
-      paid.addEventListener('click', (e) => { e.stopPropagation(); if (c.onePay) root.prCustomsPay(c.order); else act.click(); }); // one step for their invoice of this load (owner 2026-12-13); else the step's own button
+      paid.addEventListener('click', (e) => { e.stopPropagation(); root.prCustomsPay(); });
+    } else if (paid && c.proofFile) { // once paid, the box opens the bank screenshot kept on the load
+      paid.classList.add('pr-tap');
+      paid.addEventListener('click', (e) => { e.stopPropagation(); window.open(c.proofFile.storage_url, '_blank'); });
     }
   }
 

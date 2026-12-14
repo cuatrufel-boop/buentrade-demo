@@ -2329,7 +2329,8 @@ function prCustomsOf(L){
   if (typeof prBillDoc !== 'function') return null;
   const inv = invoiceFor(L, 'customs'), st = steps(L).find(z => z.key === 'customs'), paid = !!(st && st.done);
   return { order: L.order_number, bill: prBillDoc((prData.provider_docs || []).filter(d => d.shipment_id === L.id)) || (inv && inv.file_url ? { storage_url: inv.file_url } : null),
-    onePay: !!inv && invLoads(inv).length <= 1, paid, canProof: paid && !!(inv && inv.mail_from), proofSent: !!flowDone(L, 'customs_proof_sent'),
+    paid, canProof: !!(inv && inv.mail_from), proofSent: !!flowDone(L, 'customs_proof_sent'),
+    proofFile: (prData.provider_docs || []).filter(d => d.shipment_id === L.id && d.kind === 'bank_statement' && String(d.file_name).startsWith('Bank_Customs_')).pop() || null,
     askable: !!(inv && inv.mail_from) && !paid && Number(inv.invoice_total) - Number(L.inspection || 0) >= 0.01,
     asked: eventsOf(L).some(e => e.kind === 'reason' && e.step === 'customs' && String(e.note).indexOf(PR_ASKED_NOTE) === 0) };
 }
@@ -2343,24 +2344,50 @@ async function prCustomsAsk(orderNumber){
     await loadCollections(); showToast('Question sent', `${orderNumber} — ${inv.payee_name}`);
   } catch (e) { if (!e.cancelled) showToast('Not sent', e.message, true); }
 }
-// "Pay" ON PAY CUSTOMS IN ONE STEP (owner 2026-12-13: "hazlo" — one tap, confirm what he pays, it stays paid for the P&L). His "Yes" is the approval: what the agency billed above the quote goes on this load,
-// their invoice is approved with the same rules as always, and the usual payment window opens with that amount. Nothing is recorded as paid until he presses Record Paid.
-async function prCustomsPay(orderNumber){
-  const L = LOADS.find(x => x.order_number === orderNumber), inv = L && invoiceFor(L, 'customs');
-  if (!inv || invLoads(inv).length > 1) return stepClick(orderNumber, 'customs_pay');
-  if (inv.status === 'approved') return payInvoiceOpen(inv.id);
+// PAY CUSTOMS PAYS THE WAY ORDERS PAYS (owner 2026-12-13: "un botón que me lleva al banco y después pregunta si pagué o sube el pago"): "Pay" only opens the bank; "Proof" takes the bank screenshot and opens the
+// reply to the agency's own e-mail with it; when he presses Send the payment is recorded with the billed amount (so the P&L takes it) and the screenshot is kept. Nothing is written before Send.
+function prCustomsPay(){ window.open(BANK_LOGIN_URL, '_blank'); }
+function prPickFile(){
+  return new Promise(resolve => {
+    const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*,.pdf,application/pdf';
+    input.addEventListener('change', () => resolve(input.files[0] || null));
+    input.click();
+  });
+}
+async function prCustomsProof(orderNumber){
+  const L = LOADS.find(x => x.order_number === orderNumber), inv = L && invoiceFor(L, 'customs'), st = L && steps(L).find(z => z.key === 'customs');
+  if (!inv || !inv.mail_from) return showToast('Proof', 'This invoice did not come by e-mail.', true);
+  if (st && st.done) return proofReply(orderNumber, 'customs'); // already recorded as paid: only the proof goes
+  if (invLoads(inv).length > 1) return stepClick(orderNumber, 'customs_pay');
   const total = Number(inv.invoice_total), before = invoiceState(inv), diff = Math.round((total - before.ours) * 100) / 100;
-  if (diff < -0.005) return btAlert(`${inv.payee_name} billed ${fmtMoney(total)}, less than the ${fmtMoney(before.ours)} on this load. It cannot be paid in one step: review their invoice first.`);
-  const yes = await btConfirm(`Pay ${inv.payee_name} ${fmtMoney(total)} for ${orderNumber}?` + (diff > 0.005 ? `\nQuoted ${fmtMoney(before.ours)} · billed ${fmtMoney(total)} · the ${fmtMoney(diff)} difference goes on this load.` : ''), 'Yes, pay', 'Not yet');
-  if (!yes) return;
+  if (inv.status !== 'approved' && diff < -0.005) return btAlert(`${inv.payee_name} billed ${fmtMoney(total)}, less than the ${fmtMoney(before.ours)} on this load: review their invoice first.`);
+  const file = await prPickFile(); if (!file) return;
+  const file_base64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+  const ext = (file.name.match(/\.[A-Za-z0-9]+$/) || [''])[0] || (file.type === 'application/pdf' ? '.pdf' : '.png'), name = `Bank_Customs_${orderNumber}${ext}`;
+  const who = (String(inv.mail_subject || '').match(/\bfrom\s+([A-Za-z0-9&]+)/i) || [])[1] || String(inv.payee_name || '').split(/\s+/)[0];
+  const subject = /^\s*re\s*:/i.test(inv.mail_subject || '') ? inv.mail_subject : 'Re: ' + (inv.mail_subject || `Invoice ${inv.invoice_number}`) + ` · PO ${orderNumber}`;
+  const text = `Dear ${who} Team,
+
+The payment of ${fmtMoney(total)} for invoice ${inv.invoice_number} (PO ${orderNumber}) has been sent.
+The bank screenshot is attached.
+
+Thank you,
+BuenTrade`;
   try {
-    if (diff > 0.005) await callApi('shipments-apply-payment', { kind: 'surcharge', idempotency_key: `pay-customs-${inv.id}-diff`, actor: currentActor(), order_number: orderNumber, payable_kind: 'customs', cost_type: 'Other', amount: diff, notes: `Billed by the agency above the quote (invoice ${inv.invoice_number})` });
-    await loadCollections();
-    const fresh = invoiceFor(LOADS.find(x => x.order_number === orderNumber), 'customs'), st = invoiceState(fresh);
-    await callApi('shipments-apply-payment', { kind: 'invoice_approve', idempotency_key: `approve-${fresh.id}`, actor: currentActor(), invoice_id: fresh.id, loads: st.items.map(x => ({ shipment_id: x.L.id, amount: Math.round(x.amount * 100) / 100 })) });
-    for (const x of st.items) if (!flowDone(x.L, 'customs_confirmed')) await callApi('shipments-apply-payment', { kind: 'flow_step', step: 'customs_confirmed', idempotency_key: `invapprove-${fresh.id}-${x.L.id}`, actor: currentActor(), order_number: x.L.order_number, detail: { invoice: fresh.invoice_number } });
-    await loadCollections(); payInvoiceOpen(fresh.id);
-  } catch (e) { showToast('Not ready to pay', e.data && e.data.message ? e.data.message : e.message, true); }
+    await bcSendEmailApi({ fromAlias: 'logistics', to: [inv.mail_from], cc: [], subject, text, attachments: [{ filename: name, content: file_base64, contentType: file.type }], allowAttach: true, waInfo: null, fromDisplay: 'Logistics BuenTrade <logistics@buentradegroup.com>', title: `Send the proof — ${orderNumber}` });
+  } catch (e) { if (!e.cancelled) showToast('Proof not sent', e.message, true); return; } // nothing is recorded unless the e-mail went out
+  try {
+    const actor = currentActor();
+    if (inv.status !== 'approved'){
+      if (diff > 0.005) await callApi('shipments-apply-payment', { kind: 'surcharge', idempotency_key: `pay-customs-${inv.id}-diff`, actor, order_number: orderNumber, payable_kind: 'customs', cost_type: 'Other', amount: diff, notes: `Billed by the agency above the quote (invoice ${inv.invoice_number})` });
+      await callApi('shipments-apply-payment', { kind: 'invoice_approve', idempotency_key: `approve-${inv.id}`, actor, invoice_id: inv.id, loads: [{ shipment_id: L.id, amount: total }] });
+      if (!flowDone(L, 'customs_confirmed')) await callApi('shipments-apply-payment', { kind: 'flow_step', step: 'customs_confirmed', idempotency_key: `invapprove-${inv.id}-${L.id}`, actor, order_number: orderNumber, detail: { invoice: inv.invoice_number } });
+    }
+    await callApi('shipments-apply-payment', { kind: 'customs', idempotency_key: `paid-customs-${inv.id}`, actor, party_name: inv.payee_name, invoice_id: inv.id, bank_entry_date: prData.today, collection_account: 'Buentrade', allocations: [{ shipment_id: L.id, amount: total, settles: true }] });
+    await callApi('shipments-mark-doc-sent', { actor, order_number: orderNumber, doc_type: 'received_file', kind: 'bank_statement', file_name: name, file_base64, content_type: file.type || null, from_party: 'trader', from_name: actor });
+    await callApi('shipments-apply-payment', { kind: 'flow_step', step: 'customs_proof_sent', idempotency_key: `proof-${orderNumber}-customs`, actor, order_number: orderNumber, detail: { to: inv.mail_from, invoice: inv.invoice_number } });
+    await loadCollections(); showToast('Paid and proof sent', `${orderNumber} — ${fmtMoney(total)}`);
+  } catch (e) { await loadCollections(); showToast('The e-mail went out, but the payment was not saved', e.data && e.data.message ? e.data.message : e.message, true); }
 }
 // DELIVERY DAY, THE RECEPTION (owner 2026-12-13): the documents and readings of the load come from Orders' own search; while they have not arrived (or if it fails) the card shows "—"
 let prOps = [];
