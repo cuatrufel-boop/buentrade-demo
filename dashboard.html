@@ -805,7 +805,7 @@ function todayCardsData(all){
 }
 function todayCardHtml(r, isDrop){
   const esc = escapeHtml, money = n => '$' + Number(n).toFixed(3).replace(/(\.\d\d)0$/, '$1');
-  const dayOf = d => { const m = /^(\d\d)\/(\d\d)$/.exec(d || ''); if (!m) return d || ''; const now = new Date(); let t = new Date(now.getFullYear(), m[1] - 1, +m[2]); if (t - now > 2 * 86400000) t = new Date(now.getFullYear() - 1, m[1] - 1, +m[2]); return t.toLocaleDateString('en-US', { month: 'short' }) + ' · ' + t.toLocaleDateString('en-US', { weekday: 'short' }); };
+  const dayOf = d => { const m = /^(\d\d)\/(\d\d)$/.exec(d || ''); if (!m) return d || ''; const now = new Date(); let t = new Date(now.getFullYear(), m[1] - 1, +m[2]); if (t - now > 2 * 86400000) t = new Date(now.getFullYear() - 1, m[1] - 1, +m[2]); const w = typeof btDayWord === 'function' ? btDayWord(t.toLocaleDateString('en-CA')) : null; if (w) return w; return t.toLocaleDateString('en-US', { month: 'short' }) + ' · ' + t.toLocaleDateString('en-US', { weekday: 'short' }); };
   const short = o => String(o.plant || '').trim().split(' ')[0];
   const opts = r.options, ask = !opts.length, hit = isDrop ? r.hit : opts[0];
   const confirmed = o => o.state === 'ready' || o.state === 'sent';
@@ -1360,5 +1360,6 @@ function escapeHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 </script>
+<script src="js/bt-calendar.js"></script>
 </body>
 </html>
