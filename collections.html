@@ -1031,6 +1031,25 @@
   #orderDetailBox.wf-road .prd-tidy .wf-act [data-short]{font-size:0 !important;}
   #orderDetailBox.wf-road .prd-tidy .wf-act [data-short]::after{content:attr(data-short);font:700 12.5px Inter,sans-serif;}
 }
+/* THE CLEAN CARD (owner 2026-12-13, js/pr-clean.js): logos only, one money box, the difference in red, no sentences */
+@media (min-width:901px){
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .pr-named small,html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .pra-row,html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .pra-sub,html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .pra-note:not(:has(button)),html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jb .oj-note,html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .pr-in,html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .prd-date .r,html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .pra-head .pra-top{display:none !important;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jc{overflow:visible !important;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step:hover{z-index:40;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .prd-docs .btn.pr-named.pr-named{width:40px !important;min-width:40px !important;max-width:40px !important;height:34px !important;min-height:34px !important;flex:0 0 40px !important;position:relative;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .btn.pr-ex.pr-ex.pr-ex{display:none !important;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jc.pr-open .btn.pr-ex.pr-ex.pr-ex{display:inline-flex !important;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .btn[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px Inter,sans-serif;background:#06122a;color:#fff;border:1px solid rgba(90,170,255,.45);border-radius:8px;padding:5px 8px;z-index:60;pointer-events:none;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .prd-side{display:flex !important;gap:8px;justify-content:flex-end;align-items:center;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .prd-side .oc-box.pra-bx.prd-money{width:110px;min-height:54px;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .prd-side .oc-box.pra-bx.prd-money.amber .k{color:var(--amber);}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jc.pr-acc-open .pra-acc,html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jc.pr-acc-open .pra-acc *{visibility:visible;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jc:not(.pr-acc-open) .pra-acc{display:none !important;}
+}
+@media (min-width:901px){
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jc.prd .prd-docs.prd-docs.prd-docs{position:absolute !important;left:50% !important;top:50% !important;transform:translate(-50%,-50%) !important;width:max-content !important;margin:0 !important;grid-area:auto !important;justify-self:auto !important;}
+html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jc.prd.pr-open .prd-docs.prd-docs.prd-docs,html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-step .oj-jc.prd.pr-acc-open .prd-docs.prd-docs.prd-docs{position:static !important;transform:none !important;grid-column:1 / -1 !important;justify-self:center !important;}
+}
 </style>
 
 <style id="pr-thin-css">
@@ -1446,6 +1465,7 @@ auth.onAuthStateChanged(user => {
 <script src="js/pr-advance.js"></script>
 <script src="js/pr-customs.js"></script>
 <script src="js/pr-buttons.js"></script>
+<script src="js/pr-clean.js"></script>
 <script src="js/pr-actions.js"></script>
 <script src="js/pr-month.js"></script>
 <script src="js/header-chip.js"></script>
@@ -2468,6 +2488,8 @@ function prAccountsDraw(L, fl){
   catch (e) { console.error('customs not drawn', e); }
   try { if (typeof prDrawButtons === 'function') prDrawButtons(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prButtonsOf(L)); } // the same logo buttons on every card (owner 2026-12-13)
   catch (e) { console.error('logo buttons not drawn', e); }
+  try { if (typeof prDrawClean === 'function') prDrawClean(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prButtonsOf(L)); } // the clean card he approved (2026-12-13)
+  catch (e) { console.error('clean card not drawn', e); }
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")
