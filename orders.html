@@ -4569,6 +4569,11 @@ function showSummarPaymentBreakdown(orderNumber){
 // (the same one the direct payment goes to), copying BuenTrade; the plant answers with proforma, release number and, on FOB loads, the pick-up
 // appointment, and the mail reader takes it from there. The amount is still summarWireAmount — what BuenTrade owes Summar, nothing else changes.
 // Exact wording approved by the owner 2026-11-19.
+// OWNER 2026-12-14 ("donde están Fernando y Cynthia debemos copiar a toni.farrell@seaboardfoods.com… ojo no quiero repetirlo"): when the e-mail to Summar names Seaboard's people, Toni Farrell is named with them. Seaboard only.
+function summarCopyNames(emails){
+  const extra = emails.some(e => /@seaboardfoods\.com/i.test(e)) ? ['toni.farrell@seaboardfoods.com'] : [];
+  return [...emails, ...extra.filter(x => !emails.some(e => e.toLowerCase().includes(x)))];
+}
 function summarPaymentEmailContent(orderNumber, plantName, product, wireAmount, plantPaymentsEmails, pickupAppointment, plantWebsite){
   // OWNER 2026-12-10 (Wire cube, approved "si"): to Angela (avargas@) copying achavez@, a professional subject, the plant's website next to its name and the 48-hour rule: the plant is paid 48 hours before the pick-up, never earlier (no interest).
   // The order number stays in the subject: the mail readers find the order by it (the plant's and Summar's replies come back on this thread).
@@ -4630,7 +4635,7 @@ async function sendPaymentToSummar(orderNumber){
   // would be false — the wording for this case is waiting on the user's approval, so nothing is sent.
   if (wireAmount === 0){ await btAlert(`${orderNumber}: Summar's 80% advance already covers the plant cost — there is nothing to wire. The message to Summar for this case isn't approved yet, so nothing was sent.`); return; }
   // Same recipient rule as the direct payment: the plant's payments person, or the sales contact when no payments person is on file.
-  const { to: plantPaymentsEmails } = resolvePaymentRecipients(o);
+  const { to: onFile } = resolvePaymentRecipients(o), plantPaymentsEmails = summarCopyNames(onFile);
   if (!plantPaymentsEmails.length){ await btAlert(`This plant has no email on file at all (neither Payments Contact nor general contact) — add one in Plants before sending the payment to Summar for ${orderNumber}.`); return; }
   const file = summarPayReceipt; // the screenshot chosen after "Did you wire it?" (summarPayReceipt)
   if (!file){ await btAlert('Upload the wire screenshot first.'); return; } // no bank confirmation — nothing sent
