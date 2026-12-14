@@ -559,7 +559,7 @@ function todayAskedSet(live){
 }
 // what already went out of each product that is waiting to be sent again (read only)
 async function tdkLoadSent(){
-  const pids = [...new Set(todayNewForQuotes(dashLive, {}, {}).map(p => p.pid))], out = {};
+  const pids = [...new Set((dashLive || []).filter(s => s.product_id && (s.arrivals || []).some(a => a.price != null)).map(s => s.product_id))], out = {};
   await Promise.all(pids.map(pid => callApi('sent-offers-search', { product_id: pid, limit: 300 }).then(r => { out[pid] = r.results || []; }).catch(() => {})));
   window.tdkSent = out;
 }
@@ -872,7 +872,8 @@ function todayCardHtml(r, isDrop){
 function todayNewForQuotes(live, sentByPid, plantName){
   return (live || []).filter(s => s.product_id && s.product_name).map(s => {
     const clients = [...new Set([...(s.customer_ids || []), ...(s.requested || []).map(x => x.customer_id)])];
-    const lacks = a => clients.filter(c => !(a.sent_customer_ids || []).includes(c));
+    // what was SENT is sent, also after its offer expires on Monday (owner 2026-12-14: "todo lo que se manda a clientes va a offers, lo pendiente queda en espera")
+    const lacks = a => clients.filter(c => !(a.sent_customer_ids || []).includes(c) && !((sentByPid || {})[s.product_id] || []).some(o => o.customer_id === c && o.plant_id === a.plant_id && o.sent_at && new Date(o.sent_at) >= new Date(a.arrived_at)));
     const fresh = (s.arrivals || []).filter(a => a.price != null && lacks(a).length);
     if (!fresh.length) return null;
     const offers = ((sentByPid || {})[s.product_id] || []).filter(o => o.plant_id && o.sale_per_lb != null).slice().sort((x, y) => String(y.sent_at).localeCompare(String(x.sent_at)));
