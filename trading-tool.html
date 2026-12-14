@@ -1382,6 +1382,22 @@ let ttFreightPlantId = null;
 // The QT's last version (see ttGetState / ttApplyState further down) — declared up here because calc() already runs while the page loads.
 let ttStateReady = false;
 let ttStateRestoring = false;
+// THE CUSHION (owner 2026-12-13): a new quote carries $120 lumper with any carrier's freight and $500 inspection. A number the trader typed, or a confirmed version, stays as it is.
+const QT_LUMPER_DEFAULT = 120, QT_INSPECTION_DEFAULT = 500;
+let ttLumperFixed = false, ttInspectionFixed = false;
+document.addEventListener('input', (e) => { const id = e.target && e.target.id; if (id === 'lumperFee') ttLumperFixed = true; if (id === 'inspectionCases' || id === 'inspectionCombos') ttInspectionFixed = true; }, true);
+function ttApplyDefaultCosts(){
+  if (__qp.get('offerId') || __qp.get('readonly') === '1') return; // an offer already sent, or an order, keeps its own numbers
+  const el = (id) => document.getElementById(id), lumper = el('lumperFee');
+  if (lumper && !ttLumperFixed){
+    lumper.value = (parseFloat(el('freight').value) || 0) > 0 ? String(QT_LUMPER_DEFAULT) : '';
+    if (lumper.value){ rqShow('lumperFeeField', true); rqShow('customsBrokerageSection', true); }
+  }
+  // the QT opened on its own (no Quotes numbers): the inspection starts at the default too
+  const cases = el('inspectionCases'), combos = el('inspectionCombos');
+  const seaboard = typeof ttIsSeaboardQt === 'function' && ttIsSeaboardQt(); // the plant includes it: always $0
+  if (cases && combos && !seaboard && !ttInspectionFixed && !__qp.has('inspection') && !cases.value && !combos.value) cases.value = String(QT_INSPECTION_DEFAULT);
+}
 let ttStateSavedJson = null;
 let ttStateSaveTimer = null;
 let ttStateSaving = null;
@@ -1738,6 +1754,7 @@ const EXTRA_COST_FIELD_IDS = [
   'storageLongTerm','storageExtraLong','freshToFrozen'
 ];
 function getInputs(){
+  ttApplyDefaultCosts(); // the cushion goes in before the numbers are read (never on a Seaboard inspection)
   return {
     freight: parseFloat(document.getElementById('freight').value)||0,
     // Split into two real fields (Cases vs Combos each have their own true rate — $350/$200 —
@@ -2549,6 +2566,9 @@ function ttApplyState(st){
       }));
     }
     const inp = st.inputs || {};
+    // a confirmed version keeps the lumper and the inspection it was saved with
+    if (Object.prototype.hasOwnProperty.call(inp, 'lumperFee')) ttLumperFixed = true;
+    if (Object.prototype.hasOwnProperty.call(inp, 'inspectionCases')) ttInspectionFixed = true;
     TT_STATE_INPUT_IDS.forEach(id => { if (Object.prototype.hasOwnProperty.call(inp, id)){ const el = document.getElementById(id); if (el) el.value = inp[id]; } });
     if (st.fx_manual && st.fx_rate != null){ fxRateManuallySet = true; const fx = document.getElementById('fxRate'); if (fx) fx.value = st.fx_rate; }
     // every cost this version carries is on screen — nothing in it stays hidden
