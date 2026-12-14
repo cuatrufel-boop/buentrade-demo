@@ -34,7 +34,7 @@
   .pra{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
   .oc-box.pra-bx .s{font:500 9px 'IBM Plex Mono',monospace;color:#FF9C8A;white-space:nowrap;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd .prd-docs .pr-doc-b .btn.pr-named.pr-named{width:52px !important;min-width:52px !important;max-width:52px !important;flex:0 0 52px !important;box-sizing:border-box !important;margin:0 !important;} /* every named button the same width, so the cards line up */
-  .oc-box.pra-bx.z .s{color:var(--blue-bright);} .oc-box.pra-bx.pr-tap{cursor:pointer;}
+  .oc-box.pra-bx.z .s{color:var(--blue-bright);} .oc-box.pra-bx.pr-tap{cursor:pointer;} .oc-box.pra-bx.pr-void{visibility:hidden;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named{width:48px !important;min-width:48px !important;height:42px !important;min-height:42px !important;padding:0 !important;display:inline-flex !important;flex-direction:column !important;justify-content:center !important;align-items:center !important;gap:4px !important;font:600 11px Inter,sans-serif !important;letter-spacing:0 !important;text-transform:none !important;line-height:1 !important;position:relative !important;text-decoration:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named svg{width:15px !important;height:15px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named small{font:inherit;}
@@ -2304,13 +2304,25 @@ function prLoadBook(orderNumber){
 // THE ACCOUNTS ON THE CARDS (owner approved the drawing 2026-12-12): every amount below is the page's own; js/pr-accounts.js only arranges them.
 // $20 is what each wire that leaves BuenTrade to Summar adds (owner 2026-12-12).
 const SUMMAR_WIRE_FEE = 20;
-// FACTORING ADVANCE, WHAT COMES IN (owner 2026-12-13): the expected sum from the agreement, Summar's files, and the bank's proof
+// FACTORING ADVANCE, WHAT COMES IN (owner 2026-12-13): the expected sum from the agreement, Summar's files, and the question when they do not match
 const prAdvanceExpectedOf = L => typeof prAdvanceExpected === 'function' ? prAdvanceExpected(finBase(L), L.cost, { reservePct: SUMMAR_CONTRACT.reservePct, poFeePct: SUMMAR_RATES.transitFeePct, wireFee: SUMMAR_WIRE_FEE }) : null;
 function prAdvanceOf(L){
   const adv = recordsFor(L, 'summar_remanente').filter(r => !r.settles).sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date)))[0], expected = prAdvanceExpectedOf(L);
   return { order: L.order_number, docs: (prData.summar_docs || []).filter(d => d.shipment_id === L.id),
     difference: adv && expected != null ? Math.round((Number(adv.amount) - expected) * 100) / 100 : null,
-    bank: (prData.provider_docs || []).filter(d => d.shipment_id === L.id && d.kind === 'bank_statement' && String(d.file_name).startsWith('Bank_Advance_')).pop() || null };
+    expected, received: adv ? Number(adv.amount) : null,
+    asked: eventsOf(L).some(e => e.kind === 'reason' && e.step === 'balance' && String(e.note).indexOf(PR_ADVANCE_ASKED) === 0) };
+}
+// "Ask": the question to Summar about money missing from the advance, in the same window as every other e-mail; it goes only when he presses Send
+async function prAdvanceAsk(orderNumber){
+  const L = LOADS.find(x => x.order_number === orderNumber); if (!L) return;
+  const a = prAdvanceOf(L), report = prAdvanceDocs(a.docs).report;
+  const mail = prAdvanceAskEmail({ order: orderNumber, report: report && report.file_name, expected: a.expected, received: a.received });
+  try {
+    await bcSendEmailApi({ fromAlias: 'purchasing', to: ['avargas@summar.com'], cc: [BC_SUMMAR_EMAIL], subject: mail.subject, text: mail.text, attachments: [], allowAttach: true, waInfo: null, fromDisplay: 'Purchasing BuenTrade <purchasing@buentradegroup.com>', title: `Ask Summar — ${orderNumber}` });
+    await callApi('shipments-apply-payment', { kind: 'pr_event', event: 'reason', idempotency_key: `pr-ask-summar-${orderNumber}-${Date.now()}`, actor: currentActor(), order_number: orderNumber, step: 'balance', note: PR_ADVANCE_ASKED, amount: null });
+    await loadCollections(); showToast('Question sent', `${orderNumber} — Summar`);
+  } catch (e) { if (!e.cancelled) showToast('Not sent', e.message, true); }
 }
 // PAY CUSTOMS (owner 2026-12-13): their invoice, the payment and its proof; "Ask" replies to the agency about a difference
 function prCustomsOf(L){

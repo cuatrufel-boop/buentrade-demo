@@ -57,10 +57,10 @@
       sub: null,
       notes: [],
     };
-    // FACTORING ADVANCE = the money that comes in (owner 2026-12-13): expected, received, the difference, the bank. Our own wire and the profit live elsewhere.
+    // FACTORING ADVANCE = the money that comes in (owner 2026-12-13: "solo es ver que coincida"): expected, received, the difference (green when it matches, red when money is missing). The fourth place stays empty so the columns line up with the other cards.
     if (summar) {
       const gap = has(f.advance) && has(f.advanceExpected) ? c2(f.advance - f.advanceExpected) : null;
-      cards.balance = { boxes: [box('EXPECTED', f.advanceExpected), box('RECEIVED', f.advance, 'good'), diff(gap), txt('IN BANK', null)], sub: null, notes: [] };
+      cards.balance = { boxes: [box('EXPECTED', f.advanceExpected), box('RECEIVED', f.advance, 'good'), gap === null ? diff(null) : { ...diff(gap), tone: gap < -0.005 ? 'bad' : 'good' }, { k: '', v: '', tone: 'void' }], sub: null, notes: [] };
     }
 
     const bill = (b, qt, real, deltaValue, profit, name) => {
@@ -139,7 +139,7 @@
   }
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const OC = { good: 'green', profit: 'green', bad: 'bad', z: 'z' }; // the Orders box, in its colours
+  const OC = { good: 'green', profit: 'green', bad: 'bad', z: 'z', void: 'pr-void' }; // the Orders box, in its colours
   const boxesHtml = (list) => list.map((b) => `<div class="pra-bx oc-box ${OC[b.tone] || ''}"${b.title ? ` title="${esc(b.title)}"` : ''}><div class="k">${esc(b.k)}</div><div class="d">${esc(b.v)}</div>${b.s ? `<div class="s">${esc(b.s)}</div>` : ''}</div>`).join('');
   function cardHtml(card) {
     if (!card) return '';

@@ -1,5 +1,5 @@
 // FACTORING ADVANCE = THE MONEY THAT COMES IN (owner 2026-12-13: "pay and receive es lo que entra y lo que sale, aquí entra el avance; debemos ver cálculo que coincida, respuesta del correo"):
-// EXPECTED (what the agreement says should arrive) · RECEIVED (Summar's advance, filled by its e-mail) · DIFFERENCE (red with "Dispute" when they do not match) · IN BANK (tapped with the bank's screenshot).
+// EXPECTED (what the agreement says should arrive) · RECEIVED (Summar's advance, filled by its e-mail) · DIFFERENCE (green when it matches; red with "Ask" when money is missing). Nothing else.
 // Two eyes: "Email" = Summar's own e-mail, "Report" = its advance statement. The same size as the other cards.
 (function (root) {
   const c2 = (n) => Math.round(Number(n || 0) * 100) / 100;
@@ -59,51 +59,44 @@
     return both ? `<div class="doc-row pr-doc pr-advance"><span class="pr-doc-b">${both}</span></div>` : '';
   }
 
-  // a = { order, docs, difference (number or null), bank (the proof file or null) }
+  const usd = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const ASKED = 'Asked Summar about the difference';
+  // THE QUESTION TO SUMMAR (his approved draft, 2026-12-13)
+  function prAdvanceAskEmail(q) {
+    const number = (String(q.report || '').match(/advance[^0-9]*(\d{5,})/i) || [])[1] || '';
+    return { subject: `Advance ${number || 'of the load'} · PO ${q.order}`, text: `Dear Summar Team,
+
+On advance ${number || '[ ]'} we expected ${usd(q.expected)}
+and received ${usd(q.received)}.
+Could you please explain the ${usd(q.expected - q.received)} difference?
+
+Thank you,
+BuenTrade` };
+  }
+
+  // a = { order, docs, difference (number or null), asked }
   function prDrawAdvance(host, keys, a) {
     if (!host || !a) return;
     const rows = [...host.querySelectorAll('.prwf .oj-step')];
     const card = rows.length === keys.length && rows[keys.indexOf('balance')] && rows[keys.indexOf('balance')].querySelector('.oj-jc');
     if (!card || card.dataset.advance) return;
     card.dataset.advance = '1';
+    card.querySelectorAll('.pra-note').forEach((n) => { if (n.textContent.indexOf(ASKED) >= 0) n.remove(); });
     const html = prAdvanceButtons(a.docs);
     if (html) {
       let docs = card.querySelector('.prd-docs');
       if (!docs) { docs = document.createElement('div'); docs.className = 'prd-docs'; card.appendChild(docs); }
       docs.innerHTML = html;
     }
-    const boxes = [...card.querySelectorAll('.pra-row .pra-bx')], box = (k) => boxes.find((b) => b.querySelector('.k') && b.querySelector('.k').textContent === k);
-    const order = esc(a.order), diff = box('DIFFERENCE'), bank = box('IN BANK');
-    if (diff && a.difference !== null && Math.abs(a.difference) >= 0.01) {
-      diff.insertAdjacentHTML('beforeend', '<div class="s">Dispute</div>');
+    const diff = [...card.querySelectorAll('.pra-row .pra-bx')].find((b) => b.querySelector('.k') && b.querySelector('.k').textContent === 'DIFFERENCE');
+    if (diff && a.difference !== null && a.difference <= -0.01) {
+      diff.insertAdjacentHTML('beforeend', `<div class="s">${a.asked ? 'Asked ✓' : 'Ask'}</div>`);
       diff.classList.add('pr-tap');
-      diff.setAttribute('onclick', `event.stopPropagation();prAct('dispute','${order}','balance')`);
-    }
-    if (bank) {
-      if (a.bank) {
-        bank.classList.remove('z'); bank.classList.add('green', 'pr-tap');
-        bank.querySelector('.d').textContent = '✓';
-        bank.setAttribute('onclick', `event.stopPropagation();window.open('${esc(a.bank.storage_url)}','_blank')`);
-      } else {
-        bank.classList.add('pr-tap');
-        bank.insertAdjacentHTML('beforeend', `<div class="s">Confirm</div><input type="file" accept="image/*,.pdf,application/pdf" style="display:none;" onclick="event.stopPropagation()" onchange="prAdvanceBank('${order}',this)">`);
-        bank.setAttribute('onclick', 'event.stopPropagation();this.querySelector(\'input\').click()');
-      }
+      diff.setAttribute('onclick', `event.stopPropagation();prAdvanceAsk('${esc(a.order)}')`);
     }
   }
 
-  // IN BANK is only green with the bank's own proof: the screenshot he attaches is kept on the load
-  async function prAdvanceBank(order, input) {
-    const f = input.files && input.files[0]; input.value = ''; if (!f) return;
-    try {
-      const file_base64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
-      const actor = root.currentActor();
-      await root.callApi('shipments-mark-doc-sent', { actor, order_number: order, doc_type: 'received_file', kind: 'bank_statement', file_name: `Bank_Advance_${order}_${f.name}`, file_base64, content_type: f.type || null, from_party: 'trader', from_name: actor });
-      await root.loadCollections(); root.showToast('In bank', order);
-    } catch (e) { root.showToast('Not saved', e.message, true); }
-  }
-
-  const api = { prCleanEmail, prReadEmail, prAdvanceExpected, prAdvanceDocs, prAdvanceButtons, prDrawAdvance, prAdvanceBank };
+  const api = { prCleanEmail, prReadEmail, prAdvanceExpected, prAdvanceDocs, prAdvanceButtons, prDrawAdvance, prAdvanceAskEmail, PR_ADVANCE_ASKED: ASKED };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);
