@@ -884,35 +884,35 @@ function todayNewForQuotes(live, sentByPid, plantName){
     return { pid: s.product_id, href: 'quotes.html?products=' + s.product_id, product: s.product_name, lines, clients, n: new Set(fresh.flatMap(lacks)).size, at: fresh.map(a => String(a.arrived_at)).sort().pop() };
   }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
 }
-// THE CARD IS THE ORDERS CARD (owner 2026-12-14: "con diseño buentrade/cards"): the new price on the left, the road of brands highest → lowest (sent in green, the new ones blinking, the marker on the first one to send), who to send to on the right.
+// LIVE PRICING AS HE APPROVED IT (owner 2026-12-14: "no hiciste lo que aprobé" — mockups/PENDING-TO-SEND-2026-12-14.html, in the thin card): name and who on the left, each brand with its plant and price highest → lowest
+// (✓ SENT, or NOT SENT blinking), "Send together" and the two icons on the right.
 function todayPendingHtml(list, people){
   const esc = escapeHtml, I = TDK_ICO, money = n => '$' + Number(n).toFixed(2);
   const logo = c => `<span class="pd-av" title="${esc(c.n)}">${c.l ? `<img crossorigin="anonymous" src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
   return list.map(p => { const who = p.clients.map(id => (people || {})[id]).filter(Boolean), go = `location.href='${esc(p.href)}'`;
-    const first = p.lines.findIndex(l => l.isNew), nw = p.lines[first];
-    const rib = `<div class="oc-rib" style="--n:${p.lines.length}">${p.lines.map((l, j) => `<div class="oc-sg ${l.isNew ? 'a' : 'd'}" data-tip="${esc(l.plant + (l.isNew ? ' · not sent yet' : ' · sent'))}"><span>${l.sale != null ? money(l.sale) : 'QT'}</span>${j === first ? `<div class="oc-rt">${l.sale != null ? I.mail : '<span class="qtt">QT</span>'}</div>` : ''}</div>`).join('')}</div>`;
-    return `<div class="oc tdk-card pd" onclick="${go}"><div class="oc-tk p"><div class="oc-box amber pulse"><div class="k">${I.up} NEW PRICE</div><div class="d">${nw.cost != null ? money(nw.cost) : '—'}</div><div class="m">${esc(String(nw.plant).split(' ')[0])}</div></div></div>`
-      + `<div class="oc-meta"><h3><a class="name-link" href="${esc(p.href)}">${esc(p.product)}</a></h3><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div></div>`
-      + `<div class="oc-route">${rib}</div><div class="oc-tk d"><div class="oc-box green"><div class="k">${I.down} SEND TO</div><div class="d">${p.n}</div></div></div>`
-      + `<div class="acts"><div class="sb"><button type="button" class="wa" title="WhatsApp in Quotes" onclick="event.stopPropagation();${go}">${I.wa}</button><button type="button" class="ml" title="Email in Quotes" onclick="event.stopPropagation();${go}">${I.mail}</button></div></div></div>`; }).join('');
+    const chips = p.lines.map(l => `<div class="pd-chip${l.isNew ? ' new' : ''}" title="${esc(l.plant)}"><div class="pd-pl">${esc(l.plant)}</div><div class="pd-pr">${l.sale != null ? money(l.sale) : 'QT'}</div><div class="pd-st">${l.isNew ? '<i></i>NOT SENT' : '✓ SENT'}</div></div>`).join('<span class="pd-gt">›</span>');
+    return `<div class="pd-card tdk-card" onclick="${go}"><div class="pd-l"><h3><a class="name-link" href="${esc(p.href)}">${esc(p.product)}</a></h3><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div></div>`
+      + `<div class="pd-ladder">${chips}</div><div class="pd-r"><button type="button" class="pd-send" onclick="event.stopPropagation();${go}">Send together <b>${p.n}</b></button>`
+      + `<button type="button" class="pd-ic wa" title="WhatsApp in Quotes" onclick="event.stopPropagation();${go}">${I.wa}</button><button type="button" class="pd-ic ml" title="Email in Quotes" onclick="event.stopPropagation();${go}">${I.mail}</button></div></div>`; }).join('');
 }
-// INCOMING PRICING (owner 2026-12-14): what came in that is not being quoted and somebody does not have yet — the Dashboard card, today open, each earlier day folded
+// INCOMING PRICING AS HE APPROVED IT (mockups/DASH-NEW-PRICES-2026-12-14.html, in the thin card): time (NEW and green for the last two hours), price, product with plant and FOB / Delivered, who lacks it, "Send N";
+// today complete, each earlier day shows three and "+ N more".
 function todayIncomingHtml(list, people, open){
-  const esc = escapeHtml, I = TDK_ICO, money = n => '$' + Number(n).toFixed(2);
+  const esc = escapeHtml, money = n => '$' + Number(n).toFixed(2);
   const dayOf = at => new Date(at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const clock = at => new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-  const logo = c => `<span class="mini" title="${esc(c.n)}">${c.l ? `<img src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
-  const card = x => { const go = `location.href='quotes.html?products=${esc(x.product_id)}'`, who = x.lack.map(id => (people || {})[id]).filter(Boolean);
-    return `<div class="oc tdk-card inc" onclick="${go}"><div class="oc-tk p"><div class="oc-box amber"><div class="k">${I.up} PLANT</div><div class="d">${money(x.price)}</div><div class="m">${clock(x.at)}</div></div></div>`
-      + `<div class="oc-meta"><h3><a class="name-link" href="quotes.html?products=${esc(x.product_id)}">${esc(x.product)}</a></h3><div class="sub">${esc(x.plant)} · ${x.delivered ? 'Delivered' : 'FOB'}</div></div>`
-      + `<div class="who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div>`
-      + `<div class="oc-tk d"><div class="oc-box green"><div class="k">${I.down} SEND TO</div><div class="d">${x.lack.length}</div></div></div><span class="tdk-find">${esc(x.plant)}</span></div>`; };
+  const logo = c => `<span class="pd-av" title="${esc(c.n)}">${c.l ? `<img crossorigin="anonymous" src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
+  const row = x => { const go = `location.href='quotes.html?products=${esc(x.product_id)}'`, who = x.lack.map(id => (people || {})[id]).filter(Boolean), isNew = Date.now() - new Date(x.at).getTime() < 2 * 3600000;
+    return `<div class="fd-row tdk-card${isNew ? ' fresh' : ''}" onclick="${go}"><div class="fd-when">${isNew ? '<span class="fd-new">NEW</span><br>' : ''}${clock(x.at)}</div><div class="fd-price">${money(x.price)}<small>/lb</small></div>`
+      + `<div class="fd-tx"><div class="fd-name"><a class="name-link" href="quotes.html?products=${esc(x.product_id)}">${esc(x.product)}</a></div><div class="fd-sub">${esc(x.plant)}<span class="fd-tag">${x.delivered ? 'DELIVERED' : 'FOB'}</span></div></div>`
+      + `<div class="fd-who">${who.slice(0, 4).map(logo).join('')}${x.lack.length > 4 ? `<span class="fd-more">+${x.lack.length - 4}</span>` : ''}</div>`
+      + `<button type="button" class="fd-go" onclick="event.stopPropagation();${go}">Send <b>${x.lack.length}</b> →</button></div>`; };
   const days = [...new Set(list.map(x => dayOf(x.at)))];
-  return days.map(d => { const rows = list.filter(x => dayOf(x.at) === d), n = `${rows.length} price${rows.length === 1 ? '' : 's'}`;
-    if (d === today) return `<div class="td-inday"><b>TODAY</b> ${n}</div>` + rows.map(card).join('');
-    const name = new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-    return `<details class="td-older"${(open || {})[d] ? ' open' : ''} ontoggle="if (window.tdkOpen) window.tdkOpen['${d}'] = this.open"><summary class="td-inday"><b>${name.toUpperCase()}</b> ${n}</summary>${rows.map(card).join('')}</details>`; }).join('');
+  return days.map(d => { const rows = list.filter(x => dayOf(x.at) === d), max = d === today ? rows.length : 3;
+    const name = d === today ? 'TODAY' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
+    return `<div class="td-inday"><b>${name}</b> ${rows.length} price${rows.length === 1 ? '' : 's'}</div>` + rows.slice(0, max).map(row).join('')
+      + (rows.length > max ? `<details class="td-more"${(open || {})[d] ? ' open' : ''} ontoggle="if (window.tdkOpen) window.tdkOpen['${d}'] = this.open"><summary>+ ${rows.length - max} more</summary>${rows.slice(max).map(row).join('')}</details>` : ''); }).join('');
 }
 function todayCardsHtml(all){
   const W = typeof window !== 'undefined' ? window : {};
