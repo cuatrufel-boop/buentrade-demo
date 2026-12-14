@@ -759,9 +759,11 @@ const TODAY_CARDS = !/[?&]today=old(&|$)/.test(location.search);
 async function tdkLoadLogos(){
   if (window.tdkLogos) return;
   window.tdkLogos = { p: {}, c: {} };
+  window.tdkPlantNames = {};
   const key = n => String(n || '').trim().toLowerCase();
   try {
     const [pl, cu] = await Promise.all([callApi('plants-search', {}), callApi('customers-search', { actor: currentActor() })]);
+    (pl.results || []).forEach(x => { window.tdkPlantNames[x.id] = String(x.name || '').trim(); });
     (pl.results || []).forEach(x => { if (x.logo_url || x.logo_url_dark) window.tdkLogos.p[key(x.name)] = x.logo_url || x.logo_url_dark; });
     (cu.results || []).forEach(x => { if (x.logo_url) window.tdkLogos.c[key(x.trade_name)] = x.logo_url; });
     if (dashToday) renderToday();
@@ -823,8 +825,8 @@ function todayCardHtml(r, isDrop){
   const send = (icon, label) => `<button type="button" class="${first ? 'on' : ''}" title="${first ? label + ' in Quotes' : 'Confirm a price in its QT first'}"${first ? ` onclick="${go}"` : ''}>${icon}</button>`;
   const n = isDrop ? r.customers.length : 0;
   const rightMore = ask ? '' : (isDrop ? `<div class="oc-city"><div class="t">${TDK_ICO.shield}<b>${n} customer${n === 1 ? '' : 's'}</b></div></div>` : '') + `<div class="sb">${send(TDK_ICO.wa, 'WhatsApp')}${send(TDK_ICO.mail, 'Email')}</div>`;
-  const pill = isDrop ? `<span class="oc-pill ok">▼ ${r.pct}% PRICE DOWN</span>` : ask ? '<span class="oc-pill stg act"><i></i>ASKED · WAITING FOR A PRICE</span>' : `<span class="oc-pill ok">${TDK_ICO.check} ASKED · PRICE IS HERE</span>`;
-  const sub = isDrop ? esc(r.label) + '<br>' + r.customers.map(c => esc(c.name) + (c.under ? ` (−${c.under}% vs your last offer)` : '')).join(' · ') : ask ? 'No plant has a fresh price yet' : 'Today’s price is in';
+  const pill = r.isNew ? '<span class="oc-pill ok">NEW PRICE IN</span>' : isDrop ? `<span class="oc-pill ok">▼ ${r.pct}% PRICE DOWN</span>` : ask ? '<span class="oc-pill stg act"><i></i>ASKED · WAITING FOR A PRICE</span>' : `<span class="oc-pill ok">${TDK_ICO.check} ASKED · PRICE IS HERE</span>`;
+  const sub = r.isNew ? 'Send the update to your customers' : isDrop ? esc(r.label) + '<br>' + r.customers.map(c => esc(c.name) + (c.under ? ` (−${c.under}% vs your last offer)` : '')).join(' · ') : ask ? 'No plant has a fresh price yet' : 'Today’s price is in';
   const mark = `<div class="oc-rt ${all ? 'ok' : ''}"><span class="qtt">QT</span>${all ? `<span class="tick">${TDK_ICO.check}</span>` : ''}</div>`;
   const rib = `<div class="oc-rib" style="--n:${segs.length}">${segs.map((s, j) => `<div class="oc-sg ${s.state}" data-tip="${esc(s.tip)}" onclick="${go}"><span>${esc(s.name)}</span>${j === at ? mark : ''}</div>`).join('')}</div>`;
   const next = ask ? 'NEXT · ASK THE PLANTS' : all ? 'READY · SEND IT FROM QUOTES' : 'NEXT · OPEN THE QT OF ' + esc(short(opts[cur]).toUpperCase());
@@ -836,12 +838,12 @@ function todayCardHtml(r, isDrop){
   const plantName = ask ? '' : String(hit.plant || '').trim();
   const plantTile = plantName ? img(logos.p[low(plantName)], plantName, 'lgx') : '<span class="lgx none">—</span>';
   const priceBox = ask ? left : left.slice(0, left.indexOf('<div class="oc-city"'));
-  const who = isDrop ? `<div class="who">${r.customers.slice(0, 4).map(c => img(logos.c[low(c.name)], c.name, 'mini')).join('')}${r.customers.length > 4 ? `<b>+${r.customers.length - 4}</b>` : ''}</div>`
+  const who = r.isNew ? `<div class="who"><em>${r.n} customer${r.n === 1 ? '' : 's'} to update</em></div>` : isDrop ? `<div class="who">${r.customers.slice(0, 4).map(c => img(logos.c[low(c.name)], c.name, 'mini')).join('')}${r.customers.length > 4 ? `<b>+${r.customers.length - 4}</b>` : ''}</div>`
     : `<div class="who">${img(logos.c[low(r.title)], r.title, 'mini')}<em>${esc(r.title)} asked for it</em></div>`;
   const done = !ask && first && first.sale != null;
   const endBox = done ? `<div class="oc-box green"><div class="k">${TDK_ICO.down} SALE</div><div class="d">${money(first.sale)}</div><div class="m">Confirmed</div></div>`
-    : `<div class="oc-box${isDrop ? ' green' : ''}"><div class="k">CUSTOMERS</div><div class="d">${isDrop ? r.customers.length : 1}</div><div class="m">${isDrop ? 'to offer' : 'asked it'}</div></div>`;
-  const tag = isDrop ? `<span class="oc-pill ok">▼ ${r.pct}%</span>` : ask ? '<span class="oc-pill wait">NO PRICE YET</span>' : '<span class="oc-pill ok">PRICE IS IN</span>';
+    : `<div class="oc-box${isDrop ? ' green' : ''}"><div class="k">CUSTOMERS</div><div class="d">${isDrop ? r.customers.length : r.isNew ? r.n : 1}</div><div class="m">${isDrop ? 'to offer' : r.isNew ? 'to update' : 'asked it'}</div></div>`;
+  const tag = r.isNew ? '<span class="oc-pill ok">NEW PRICE</span>' : isDrop ? `<span class="oc-pill ok">▼ ${r.pct}%</span>` : ask ? '<span class="oc-pill wait">NO PRICE YET</span>' : '<span class="oc-pill ok">PRICE IS IN</span>';
   const why = isDrop ? String(r.label).replace(/^.*?−[\d.]+%\s*·?\s*/, '') : '';
   const plain = t => String(t || '').replace(/<br>/g, ' · ').replace(/<[^>]*>/g, '').trim();
   // what is not printed any more is on hover, and the search of the list still finds it
@@ -849,10 +851,25 @@ function todayCardHtml(r, isDrop){
   const find = [plantName, r.title].concat(isDrop ? r.customers.map(c => c.name) : []).filter(Boolean).join(' ');
   return `<div class="oc tdk-card thin${all ? ' allok' : ''}" onclick="${go}"><div class="oc-tk p">${priceBox}</div><div class="oc-meta" title="${said}"><h3><a class="name-link" href="${esc(r.href)}">${esc(r.product)}</a></h3><div class="sub">${tag}${why ? ' ' + esc(why) : ''}</div></div>${who}<button type="button" class="btn secondary small go" onclick="event.stopPropagation();${go}">Go to Quotes →</button><div class="oc-tk d">${endBox}</div><span class="tdk-find">${esc(find)}</span></div>`;
 }
+// A NEW PRICE OF A PRODUCT HE IS QUOTING (owner 2026-12-14: "si yo ya busqué en find el lomo, mandé unos, pero pedí otras marcas, no tendría que ir a buscarlo más: debe notificarme lo nuevo que llega para ir mandando
+// actualización de ese lomo al cliente"): every open quote (Live quotes) with a price that came in and that at least one of its customers does not have yet, newest first. View only.
+function todayNewForQuotes(live, plantName){
+  const day = d => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(String(d || '')); return m ? m[1] + '/' + m[2] : ''; };
+  return (live || []).filter(s => s.product_id && s.product_name).map(s => {
+    const clients = [...new Set([...(s.customer_ids || []), ...(s.requested || []).map(x => x.customer_id)])];
+    const lacks = a => clients.filter(c => !(a.sent_customer_ids || []).includes(c));
+    const fresh = (s.arrivals || []).filter(a => a.price != null && lacks(a).length);
+    if (!fresh.length) return null;
+    return { isNew: true, href: 'quotes.html?products=' + s.product_id, product: s.product_name, title: '', n: new Set(fresh.flatMap(lacks)).size,
+      at: fresh.map(a => String(a.arrived_at)).sort().pop(),
+      options: fresh.slice().sort((a, b) => Number(a.price) - Number(b.price)).map(a => ({ plant: plantName[a.plant_id] || 'Plant', price: Number(a.price), date: day(a.price_date), freight: '', state: 'confirm' })) };
+  }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
+}
 function todayCardsHtml(all){
+  const fresh = typeof dashLive !== 'undefined' ? todayNewForQuotes(dashLive, (typeof window !== 'undefined' && window.tdkPlantNames) || {}) : [];
   const d = todayCardsData(all), bar = (t, n) => `<div class="cl-bar"><span class="t">${t}</span><span class="who">${n}</span></div>`;
   const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  return `<div class="tdk">${bar('Customers who asked', count(d.asked.length, 'request'))}${d.asked.map(r => todayCardHtml(r, false)).join('')}${bar('Price went down', count(d.drops.length, 'product'))}${d.drops.map(r => todayCardHtml(r, true)).join('')}</div>`;
+  return `<div class="tdk">${fresh.length ? bar('New price to send', count(fresh.length, 'product')) + fresh.map(r => todayCardHtml(r, false)).join('') : ''}${bar('Customers who asked', count(d.asked.length, 'request'))}${d.asked.map(r => todayCardHtml(r, false)).join('')}${bar('Price went down', count(d.drops.length, 'product'))}${d.drops.map(r => todayCardHtml(r, true)).join('')}</div>`;
 }
 function dashTodayFilter(){
   const inp = document.getElementById('todaySearch'), wrap = document.getElementById('todayWrap'), cnt = document.getElementById('todaySearchCount'); if (!inp || !wrap) return;
