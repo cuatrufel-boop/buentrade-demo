@@ -52,6 +52,8 @@
 (function(){
   const seen = new Set();
   function toast(msg){
+    // the fade between two screens that the browser skips is not a failed action (owner 2026-12-14: "Something failed: Transition was aborted… ViewTransition opt-in disabled")
+    if (/ViewTransition|Transition was (aborted|skipped)/i.test(msg || '')) return;
     if (!msg || seen.has(msg)) return; seen.add(msg); setTimeout(() => seen.delete(msg), 8000);
     const el = document.createElement('div');
     el.setAttribute('role', 'alert');
