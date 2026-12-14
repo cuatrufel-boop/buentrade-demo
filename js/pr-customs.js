@@ -15,18 +15,39 @@
     return (docs || []).filter((d) => d.kind === 'customs_invoice' && d.storage_url && /\.pdf$/i.test(d.file_name) && !/_links\.pdf$/i.test(d.file_name)).pop() || null;
   }
 
-  // THE QUESTION (his approved draft): a reply to the agency's own e-mail
+  // THE AGREED PRICE is the agency's own, kept on its profile (Providers → Customs & Fees), never our quote (owner 2026-12-13: RG charges $480; asking about the $350 we once quoted would claim for nothing)
+  function prAgreedPrice(rates, agencyId, boxesKind) {
+    const type = boxesKind === 'combos' ? 'inspection_combos' : 'inspection_cases';
+    const own = (rates || []).find((r) => r.provider_id === agencyId && r.service_type === type && Number(r.rate) > 0);
+    return own ? Number(own.rate) : null;
+  }
+  const longDay = (iso) => (iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '[ ]');
+
+  // THE QUESTION, his approved letter (2026-12-13)
   function prAskEmail(q) {
     const who = (String(q.mailSubject || '').match(/\bfrom\s+([A-Za-z0-9&]+)/i) || [])[1] || String(q.payee || '').trim().split(/\s+/)[0] || '';
-    const subject = /^\s*re\s*:/i.test(q.mailSubject || '') ? q.mailSubject : 'Re: ' + (q.mailSubject || `Invoice ${q.number}`) + ` · PO ${q.order}`;
+    const qty = [q.boxes != null ? `${Number(q.boxes).toLocaleString('en-US')} ${q.boxesKind === 'combos' ? 'combos' : 'boxes'}` : '', q.netLb != null ? `${Number(q.netLb).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lb` : ''].filter(Boolean).join(' · ');
+    const agreed = q.agreed != null ? usd(q.agreed) : '$[ ]', diff = q.agreed != null ? usd(q.total - q.agreed) : '$[ ]';
+    const subject = `Invoice ${q.number} · PO ${q.order} · Price Difference`;
     const text = `Dear ${who ? who + ' ' : ''}Team,
 
-We received invoice ${q.number} for ${usd(q.total)}.
-Our quoted price was ${usd(q.quoted)}.
-Could you please explain the ${usd(q.total - q.quoted)} difference?
+We received invoice ${q.number}, due ${longDay(q.due)}, for the USDA inspection of the load below.
 
-Thank you,
-BuenTrade`;
+Purchase Order:    ${q.order}
+Product:           ${q.product || '[ ]'}
+Quantity:          ${qty || '[ ]'}
+Received by you:   ${longDay(q.received)}
+
+Agreed price:      ${agreed}
+Amount billed:     ${usd(q.total)}
+Difference:        ${diff}
+
+We kindly ask you to review this invoice and send us a corrected one, or the detail that supports the difference, before the due date.
+
+Thank you for your prompt attention.
+
+Sincerely,
+BuenTrade LLC`;
     return { subject, text };
   }
 
@@ -69,7 +90,7 @@ BuenTrade`;
     }
   }
 
-  const api = { prBillDoc, prAskEmail, prCustomsButtons, prDrawCustoms, PR_ASKED_NOTE: ASKED };
+  const api = { prBillDoc, prAgreedPrice, prAskEmail, prCustomsButtons, prDrawCustoms, PR_ASKED_NOTE: ASKED };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);

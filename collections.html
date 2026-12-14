@@ -2331,13 +2331,16 @@ function prCustomsOf(L){
   return { order: L.order_number, bill: prBillDoc((prData.provider_docs || []).filter(d => d.shipment_id === L.id)) || (inv && inv.file_url ? { storage_url: inv.file_url } : null),
     paid, canProof: !!(inv && inv.mail_from), proofSent: !!flowDone(L, 'customs_proof_sent'),
     proofFile: (prData.provider_docs || []).filter(d => d.shipment_id === L.id && d.kind === 'bank_statement' && String(d.file_name).startsWith('Bank_Customs_')).pop() || null,
-    askable: !!(inv && inv.mail_from) && !paid && Number(inv.invoice_total) - Number(L.inspection || 0) >= 0.01,
+    askable: !!(inv && inv.mail_from) && !paid && Number(inv.invoice_total) - (prAgreedOf(L) ?? Number(L.inspection || 0)) >= 0.01, // more than the agency's agreed price (our quote only when it has none on file)
     asked: eventsOf(L).some(e => e.kind === 'reason' && e.step === 'customs' && String(e.note).indexOf(PR_ASKED_NOTE) === 0) };
 }
+function prAgreedOf(L){ const op = prOps.find(o => o.order_number === L.order_number); return typeof prAgreedPrice === 'function' ? prAgreedPrice(prRates, L.customs_agency_id, op && op.real_boxes_kind) : null; }
 async function prCustomsAsk(orderNumber){
   const L = LOADS.find(x => x.order_number === orderNumber), inv = L && invoiceFor(L, 'customs');
   if (!inv || !inv.mail_from) return showToast('Ask', 'This invoice did not come by e-mail.', true);
-  const mail = prAskEmail({ order: orderNumber, number: inv.invoice_number, total: Number(inv.invoice_total), quoted: Number(L.inspection || 0), mailSubject: inv.mail_subject, payee: inv.payee_name });
+  const op = prOps.find(o => o.order_number === orderNumber) || {};
+  const mail = prAskEmail({ order: orderNumber, number: inv.invoice_number, total: Number(inv.invoice_total), agreed: prAgreedOf(L), due: inv.due_date, mailSubject: inv.mail_subject, payee: inv.payee_name,
+    product: L.product, boxes: op.real_boxes, boxesKind: op.real_boxes_kind, netLb: L.real_weight, received: L.delivered_at ? ymdOf(day(L.delivered_at)) : null });
   try {
     await bcSendEmailApi({ fromAlias: 'logistics', to: [inv.mail_from], cc: [], subject: mail.subject, text: mail.text, attachments: [], allowAttach: true, waInfo: null, fromDisplay: 'Logistics BuenTrade <logistics@buentradegroup.com>', title: `Ask — ${orderNumber}` });
     await callApi('shipments-apply-payment', { kind: 'pr_event', event: 'reason', idempotency_key: `pr-ask-${orderNumber}-${Date.now()}`, actor: currentActor(), order_number: orderNumber, step: 'customs', note: PR_ASKED_NOTE, amount: null });
@@ -2390,7 +2393,7 @@ BuenTrade`;
   } catch (e) { await loadCollections(); showToast('The e-mail went out, but the payment was not saved', e.data && e.data.message ? e.data.message : e.message, true); }
 }
 // DELIVERY DAY, THE RECEPTION (owner 2026-12-13): the documents and readings of the load come from Orders' own search; while they have not arrived (or if it fails) the card shows "—"
-let prOps = [];
+let prOps = [], prRates = [];
 function prReceptionOf(L){
   if (typeof prReceptionFacts !== 'function') return null;
   const f = prReceptionFacts(prOps.find(o => o.order_number === L.order_number), L, surchargesFor(L, 'freight').concat(chargesFor(L, 'freight')));
@@ -2398,6 +2401,7 @@ function prReceptionOf(L){
 }
 async function prLoadOps(){
   try { prOps = (await callApi('shipments-search', { limit: 500 })).results || []; renderDetail(); } catch (e) { console.error('reception documents not loaded', e); }
+  try { prRates = (await callApi('provider-rates-search', {})).results || []; renderDetail(); } catch (e) { console.error('agency prices not loaded', e); }
 }
 // THE CLAIM E-MAIL TO THE PLANT: the same window as every other e-mail; it goes only when he presses Send, then the claim is written on the load (that is the check on the button)
 async function prClaimSend(orderNumber){
