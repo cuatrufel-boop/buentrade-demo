@@ -57,12 +57,10 @@
       sub: null,
       notes: [],
     };
+    // FACTORING ADVANCE = the money that comes in (owner 2026-12-13): expected, received, the difference, the bank. Our own wire and the profit live elsewhere.
     if (summar) {
-      cards.balance = {
-        boxes: [box('STATEMENT', f.advance, 'good'), txt('IN BANK', null), gain(p1)],
-        sub: has(f.wirePlan) && f.wirePlan > 0 ? { name: 'Your wire to Summar', boxes: [box('PLAN', f.wirePlan), box('WIRE FEE', f.wireFee), box('YOU SEND', c2(f.wirePlan + (f.wireFee || 0))), txt('SENT', f.wireSentOn ? md(f.wireSentOn) : f.plantPaid ? 'Yes' : null, 'good')] } : null,
-        notes: has(f.advance) ? [{ tag: 'CONFIRM', tone: 'warn', text: `Summar says it sent ${money(f.advance)} · see it on your bank statement` }] : [],
-      };
+      const gap = has(f.advance) && has(f.advanceExpected) ? c2(f.advance - f.advanceExpected) : null;
+      cards.balance = { boxes: [box('EXPECTED', f.advanceExpected), box('RECEIVED', f.advance, 'good'), diff(gap), txt('IN BANK', null)], sub: null, notes: [] };
     }
 
     const bill = (b, qt, real, deltaValue, profit, name) => {

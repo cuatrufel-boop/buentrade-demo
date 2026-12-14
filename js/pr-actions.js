@@ -8,7 +8,7 @@
 
   const LABEL = { claim: 'Claim', credit_note: 'Credit note', dispute: 'Dispute + proof', reason: 'Reason', charge: 'Add charge', promise: 'Promise', short_pay: 'Short pay reason', reverse: 'Reverse', close: 'Close the load', adjustment: 'Adjustment after closing', reopen: 'Reopen' };
   const CARDS = {
-    delivery: [] /* the reception card is the size of an Orders card (owner 2026-12-13) */, balance: ['dispute', 'reverse'], customs: ['reason', 'charge', 'dispute', 'reverse'], carrier: ['charge', 'dispute', 'reverse'],
+    delivery: [] /* the reception card is the size of an Orders card (owner 2026-12-13) */, balance: [] /* the advance card: Dispute is on its DIFFERENCE box (owner 2026-12-13); Reverse stays on the Final Profit card */, customs: ['reason', 'charge', 'dispute', 'reverse'], carrier: ['charge', 'dispute', 'reverse'],
     reminder: ['claim', 'promise'], client: ['short_pay', 'credit_note', 'claim', 'reverse'], rem: ['dispute', 'reverse'], margin: ['close', 'reverse'],
   };
 

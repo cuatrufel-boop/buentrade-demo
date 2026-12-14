@@ -33,6 +33,8 @@
   .oc-box.pra-bx.bad{border-color:rgba(255,156,138,.55);background:linear-gradient(165deg,rgba(255,156,138,.18),rgba(255,156,138,.04) 70%);} .oc-box.pra-bx.bad .k,.oc-box.pra-bx.bad .d{color:#FF9C8A;}
   .pra{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
   .oc-box.pra-bx .s{font:500 9px 'IBM Plex Mono',monospace;color:#FF9C8A;white-space:nowrap;}
+  html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd .prd-docs .pr-doc-b .btn.pr-named.pr-named{width:52px !important;min-width:52px !important;max-width:52px !important;flex:0 0 52px !important;box-sizing:border-box !important;margin:0 !important;} /* every named button the same width, so the cards line up */
+  .oc-box.pra-bx.z .s{color:var(--blue-bright);} .oc-box.pra-bx.pr-tap{cursor:pointer;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named{width:48px !important;min-width:48px !important;height:42px !important;min-height:42px !important;padding:0 !important;display:inline-flex !important;flex-direction:column !important;justify-content:center !important;align-items:center !important;gap:4px !important;font:600 11px Inter,sans-serif !important;letter-spacing:0 !important;text-transform:none !important;line-height:1 !important;position:relative !important;text-decoration:none !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named svg{width:15px !important;height:15px !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .prd-docs .btn.pr-named small{font:inherit;}
@@ -1439,6 +1441,7 @@ auth.onAuthStateChanged(user => {
 </header>
 <script src="js/pr-accounts.js"></script>
 <script src="js/pr-reception.js"></script>
+<script src="js/pr-advance.js"></script>
 <script src="js/pr-actions.js"></script>
 <script src="js/pr-month.js"></script>
 <script src="js/header-chip.js"></script>
@@ -2280,7 +2283,7 @@ function prDressRows(L, fl){
     const isNext = (s.act || s) === fl.current, d = s.date ? ymdOf(s.date) : null;
     const rel = !s.date ? '' : s.done ? (start ? 'Day ' + Math.max(0, Math.round((s.date - start) / 86400000)) : '') : prRelDay(s.date);
     card.classList.add('prd'); row.classList.toggle('prd-next', isNext);
-    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(s.key === 'delivery' && s.done ? 'RECEIVED' : s.done ? 'DONE' : isNext ? 'NEXT' : 'WAITING', '', d, s.done ? 'green' : isNext ? 'amber pulse' : '', rel, '')}</div>`);
+    card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox((s.key === 'delivery' || s.key === 'balance') && s.done ? 'RECEIVED' : s.done ? 'DONE' : isNext ? 'NEXT' : 'WAITING', '', d, s.done ? 'green' : isNext ? 'amber pulse' : '', rel, '')}</div>`);
     head.insertAdjacentHTML('beforeend', `<div class="prd-who">${PRD_PERSON}<span>${escapeHtml(prRowWho(L, s))}</span></div>`);
     const amt = card.querySelector('.pay-amt'), side = document.createElement('div'); side.className = 'prd-side';
     if (amt){ const k = prRowKind(s); side.innerHTML = `<div class="oc-box prd-money ${k.cls}"><div class="k">${k.k}</div></div>`; side.firstChild.appendChild(amt); }
@@ -2300,6 +2303,14 @@ function prLoadBook(orderNumber){
 // THE ACCOUNTS ON THE CARDS (owner approved the drawing 2026-12-12): every amount below is the page's own; js/pr-accounts.js only arranges them.
 // $20 is what each wire that leaves BuenTrade to Summar adds (owner 2026-12-12).
 const SUMMAR_WIRE_FEE = 20;
+// FACTORING ADVANCE, WHAT COMES IN (owner 2026-12-13): the expected sum from the agreement, Summar's files, and the bank's proof
+const prAdvanceExpectedOf = L => typeof prAdvanceExpected === 'function' ? prAdvanceExpected(finBase(L), L.cost, { reservePct: SUMMAR_CONTRACT.reservePct, poFeePct: SUMMAR_RATES.transitFeePct, wireFee: SUMMAR_WIRE_FEE }) : null;
+function prAdvanceOf(L){
+  const adv = recordsFor(L, 'summar_remanente').filter(r => !r.settles).sort((a, b) => String(a.bank_entry_date).localeCompare(String(b.bank_entry_date)))[0], expected = prAdvanceExpectedOf(L);
+  return { order: L.order_number, docs: (prData.summar_docs || []).filter(d => d.shipment_id === L.id),
+    difference: adv && expected != null ? Math.round((Number(adv.amount) - expected) * 100) / 100 : null,
+    bank: (prData.provider_docs || []).filter(d => d.shipment_id === L.id && d.kind === 'bank_statement' && String(d.file_name).startsWith('Bank_Advance_')).pop() || null };
+}
 // DELIVERY DAY, THE RECEPTION (owner 2026-12-13): the documents and readings of the load come from Orders' own search; while they have not arrived (or if it fails) the card shows "—"
 let prOps = [];
 function prReceptionOf(L){
@@ -2344,7 +2355,7 @@ function prFacts(L){
   const qtFee = summar && L.qt_sale != null ? Math.round(L.qt_sale * (SUMMAR_RATES.transitFeePct + SUMMAR_RATES.factoringBaseFeePct + Math.max(0, days - 30) * SUMMAR_RATES.extraDayFeePct)) / 100 : (summar ? null : 0);
   const charges = (prData.charges || []).filter(r => r.order_number === L.order_number).reduce((n, r) => n + Number(r.amount || 0), 0);
   return {
-    order: L.order_number, reception: prReceptionOf(L), fin: L.fin, plant: L.plant, sale: L.sale, qtSale: L.qt_sale, soSale: L.so_sale, qtCost: L.offer_cost != null ? Number(L.offer_cost) : null, purchase: p.purchase,
+    order: L.order_number, advanceExpected: summar ? prAdvanceExpectedOf(L) : null, reception: prReceptionOf(L), fin: L.fin, plant: L.plant, sale: L.sale, qtSale: L.qt_sale, soSale: L.so_sale, qtCost: L.offer_cost != null ? Number(L.offer_cost) : null, purchase: p.purchase,
     plantBilled: L.real_weight != null && L.purchase_price != null ? Math.round(Number(L.real_weight) * Number(L.purchase_price) * 100) / 100 : null,
     plantPaid: L.plant_paid_at ? L.cost : null,
     qtFreight: Number(L.us_freight_amount || 0), freight: p.freight, qtCustoms: Number(L.inspection || 0), customs: p.customs, qtCharges: charges, extras: p.extras || 0,
@@ -2366,6 +2377,8 @@ function prAccountsDraw(L, fl){
   catch (e) { console.error('buttons not drawn', e); }
   try { if (typeof prDrawReception === 'function') prDrawReception(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prReceptionOf(L)); }
   catch (e) { console.error('reception not drawn', e); }
+  try { if (typeof prDrawAdvance === 'function') prDrawAdvance(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prAdvanceOf(L)); }
+  catch (e) { console.error('advance not drawn', e); }
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")
@@ -2952,7 +2965,7 @@ function prDocsFor(L, s){
   const inv = k => { const i = invoiceFor(L, k); return i && i.file_url ? [{ name: `Invoice ${i.invoice_number || ''}.pdf`.replace(' .', '.'), url: i.file_url }] : []; };
   const prov = k => (prData.provider_docs || []).filter(d => d.shipment_id === L.id && d.kind === k).map(d => ({ name: d.file_name, url: d.storage_url }));
   const signed = [L.invoice_url && { name: `INV-${L.order_number}-signed.pdf`, url: L.invoice_url }, L.invoice_certificate_url && { name: `CERT-${L.order_number}.pdf`, url: L.invoice_certificate_url }].filter(Boolean);
-  if (s.key === 'balance') return (prData.summar_docs || []).filter(d => d.shipment_id === L.id && !/\.txt$/i.test(d.file_name)).map(d => ({ name: d.file_name, url: d.storage_url })); // the statement and the wire; the e-mail's own text stays in the folder
+  if (s.key === 'balance') return []; // its two eyes, Summar's e-mail and its report, are drawn by js/pr-advance.js (owner 2026-12-13)
   if (s.key === 'customs') return [...prov('customs_invoice'), ...inv('customs')];
   if (s.key === 'carrier' || s.key === 'freight_bill' || s.key === 'carrier_pay') return [...prov('carrier_invoice'), ...inv('freight')];
   if (s.key === 'reminder') return signed; // the invoice being collected: once, on the Collect cube
