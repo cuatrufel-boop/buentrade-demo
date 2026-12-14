@@ -6054,11 +6054,20 @@ let rqBothBusy = false, rqBothBusyAt = 0;
 const RQ_BOTH_BUSY_MS = 45000;
 // a build that never finished (a call that hung) must not lock the send until the page is reloaded (owner 2026-11-03: "no me deja volver a entrar si ya entré a mandar precios")
 function rqBothBusyExpire(){ if (rqBothBusy && Date.now() - rqBothBusyAt > RQ_BOTH_BUSY_MS) rqBothBusy = false; }
+// An offer that expired on Monday was still RECEIVED (owner 2026-12-14: "actualizar la nueva marca y mandar con lo que ya mandamos"): for the updated list, what went out since this product's Live quote
+// opened counts, expired or not. It changes nothing else: an expired offer still never means "he has this price" (owner 2026-11-17).
+function rqWithReceived(r){
+  const sheet = (rqSheetState.sheets || []).find(x => x.product_id === r.pid && x.status !== 'closed');
+  if (!sheet || !r.sentTo) return r;
+  const since = new Date(sheet.created_at).getTime(), sent = rqSheetState.sentByCustomer || {};
+  const late = Object.keys(sent).filter(id => !r.sentTo.some(y => y.id === id) && new Date(sent[id][r.key + '#expired'] || 0).getTime() >= since).map(id => ({ id }));
+  return late.length ? { ...r, sentTo: r.sentTo.concat(late) } : r;
+}
 // A NEW PRICE GOES WITH THE ONES HE ALREADY HAS (owner 2026-12-14: "el nuevo precio debe mandar junto con los otros que ya mandé, el cliente debe tener la lista de mayor a menor"): a brand whose plant price is older than
 // two days joins the list ONLY for the customers who already received it (rqOnlyFor). An old price sent alone on purpose stays alone.
 function rqWithWhatHeHas(rows, customers, pids){
   if (!rows.some(r => !r.stale)) return [];
-  const had = rqSheetRows().filter(r => r.kind === 'priced' && r.stale && !r.na && !r.proposed && r.calc && r.confirmed && pids.includes(r.pid) && !rows.some(x => x.key === r.key) && customers.some(c => r.sentTo.some(y => y.id === c.id)));
+  const had = rqSheetRows().map(r => rqWithReceived(r)).filter(r => r.kind === 'priced' && r.stale && !r.na && !r.proposed && r.calc && r.confirmed && pids.includes(r.pid) && !rows.some(x => x.key === r.key) && customers.some(c => r.sentTo.some(y => y.id === c.id)));
   return had.map(r => { const e = rqSendEntryFor(r, customers); return e && { ...e, rqOnlyFor: r.sentTo.map(y => y.id) }; }).filter(Boolean);
 }
 async function rqSendReadyRows(channel, rows, customers, linksByCustomer, pids = [...new Set(rows.map(r => r.pid))], opts = {}){
