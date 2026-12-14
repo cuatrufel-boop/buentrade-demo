@@ -6054,6 +6054,13 @@ let rqBothBusy = false, rqBothBusyAt = 0;
 const RQ_BOTH_BUSY_MS = 45000;
 // a build that never finished (a call that hung) must not lock the send until the page is reloaded (owner 2026-11-03: "no me deja volver a entrar si ya entré a mandar precios")
 function rqBothBusyExpire(){ if (rqBothBusy && Date.now() - rqBothBusyAt > RQ_BOTH_BUSY_MS) rqBothBusy = false; }
+// A NEW PRICE GOES WITH THE ONES HE ALREADY HAS (owner 2026-12-14: "el nuevo precio debe mandar junto con los otros que ya mandé, el cliente debe tener la lista de mayor a menor"): a brand whose plant price is older than
+// two days joins the list ONLY for the customers who already received it (rqOnlyFor). An old price sent alone on purpose stays alone.
+function rqWithWhatHeHas(rows, customers, pids){
+  if (!rows.some(r => !r.stale)) return [];
+  const had = rqSheetRows().filter(r => r.kind === 'priced' && r.stale && !r.na && !r.proposed && r.calc && r.confirmed && pids.includes(r.pid) && !rows.some(x => x.key === r.key) && customers.some(c => r.sentTo.some(y => y.id === c.id)));
+  return had.map(r => { const e = rqSendEntryFor(r, customers); return e && { ...e, rqOnlyFor: r.sentTo.map(y => y.id) }; }).filter(Boolean);
+}
 async function rqSendReadyRows(channel, rows, customers, linksByCustomer, pids = [...new Set(rows.map(r => r.pid))], opts = {}){
   if (opts.openPackage !== false){
     try {
@@ -6062,6 +6069,7 @@ async function rqSendReadyRows(channel, rows, customers, linksByCustomer, pids =
   }
   const saved = { plants: rqSelectedPlants, customers: rqMatchedCustomers, links: rqCustomerProductIds };
   rqSelectedPlants = rows.map(r => rqSendEntryFor(r, customers)).filter(Boolean); // the USD QT's line, or a pesos-only line when a pesos customer confirmed his own QT (js/quote-pesos.js)
+  if (typeof rqWithWhatHeHas === 'function') rqSelectedPlants = rqSelectedPlants.concat(rqWithWhatHeHas(rows, customers, pids));
   rqMatchedCustomers = customers;
   rqCustomerProductIds = linksByCustomer;
   // After ANY completed send the recipients are chosen again: whoever still lacks the prices is marked, the one who just got them is not (user 2026-10-14: "cuando envío a un solo cliente… ya no me deja mandar
@@ -10229,7 +10237,7 @@ function rqCustomerOfferPlantsFor(customerId, filterProductIds, filterPlantIds){
   const ownedProductIds = rqCustomerProductIds[customerId];
   // a pesos customer's lines are only the plants confirmed in HIS own QT, in his currency; brands go highest → lowest in that currency
   const lines = rqPricedPlantsSorted(filterProductIds, filterPlantIds).filter(({ plant }) =>
-    !ownedProductIds || ownedProductIds.has(plant.rqProductId)).map(it => rqWithPesos(customerId, it)).filter(Boolean).sort((a, b) => rqLinePrice(b.calc) - rqLinePrice(a.calc));
+    (!plant.rqOnlyFor || plant.rqOnlyFor.includes(customerId)) && (!ownedProductIds || ownedProductIds.has(plant.rqProductId))).map(it => rqWithPesos(customerId, it)).filter(Boolean).sort((a, b) => rqLinePrice(b.calc) - rqLinePrice(a.calc));
   // a special price of ONE customer (see rqApplySpecial) only while a send from the send screen builds its messages; his lines are put in order again in his own currency
   return typeof rqSpecialOn !== 'undefined' && rqSpecialOn ? lines.map(it => rqApplySpecial(customerId, it)).sort((a, b) => rqLinePrice(b.calc) - rqLinePrice(a.calc)) : lines;
 }
