@@ -896,24 +896,23 @@ function todayPendingHtml(list, people){
       + `<div class="pd-ladder">${chips}</div><div class="pd-r"><button type="button" class="pd-send" onclick="event.stopPropagation();${go}">Send together <b>${p.n}</b></button>`
       + `<button type="button" class="pd-ic wa" title="WhatsApp in Quotes" onclick="event.stopPropagation();${go}">${I.wa}</button><button type="button" class="pd-ic ml" title="Email in Quotes" onclick="event.stopPropagation();${go}">${I.mail}</button></div></div>`; }).join('');
 }
-// INCOMING PRICING AS HE APPROVED IT (mockups/DASH-NEW-PRICES-2026-12-14.html, in the thin card): time (NEW and green for the last two hours), price, product with plant and FOB / Delivered, who lacks it, "Send N";
-// today complete, each earlier day shows three and "+ N more".
+// INCOMING PRICING, THE SAME CARD AS LIVE (owner 2026-12-14: "incoming es los precios nuevos más pedidos, demandados… ¿por qué tienen dos diseños?" → "sí, todo igual"): one card per product that is not being quoted and has a new
+// price somebody lacks; the most ordered first (then the most asked, then the newest). Plant prices highest → lowest with the day each came in. The first ten show, the rest fold under "+ N more".
 function todayIncomingHtml(list, people, open){
-  const esc = escapeHtml, money = n => '$' + Number(n).toFixed(2);
-  const dayOf = at => new Date(at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-  const clock = at => new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const esc = escapeHtml, I = TDK_ICO, money = n => '$' + Number(n).toFixed(2);
   const logo = c => `<span class="pd-av" title="${esc(c.n)}">${c.l ? `<img crossorigin="anonymous" src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
-  const row = x => { const go = `location.href='quotes.html?products=${esc(x.product_id)}'`, who = x.lack.map(id => (people || {})[id]).filter(Boolean), isNew = Date.now() - new Date(x.at).getTime() < 2 * 3600000;
-    return `<div class="fd-row tdk-card${isNew ? ' fresh' : ''}" onclick="${go}"><div class="fd-when">${isNew ? '<span class="fd-new">NEW</span><br>' : ''}${clock(x.at)}</div><div class="fd-price">${money(x.price)}<small>/lb</small></div>`
-      + `<div class="fd-tx"><div class="fd-name"><a class="name-link" href="quotes.html?products=${esc(x.product_id)}">${esc(x.product)}</a></div><div class="fd-sub">${esc(x.plant)}<span class="fd-tag">${x.delivered ? 'DELIVERED' : 'FOB'}</span></div></div>`
-      + `<div class="fd-who">${who.slice(0, 4).map(logo).join('')}${x.lack.length > 4 ? `<span class="fd-more">+${x.lack.length - 4}</span>` : ''}</div>`
-      + `<button type="button" class="fd-go" onclick="event.stopPropagation();${go}">Send <b>${x.lack.length}</b> →</button></div>`; };
-  const days = [...new Set(list.map(x => dayOf(x.at)))];
-  return days.map(d => { const rows = list.filter(x => dayOf(x.at) === d), max = d === today ? rows.length : 3;
-    const name = d === today ? 'TODAY' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
-    return `<div class="td-inday"><b>${name}</b> ${rows.length} price${rows.length === 1 ? '' : 's'}</div>` + rows.slice(0, max).map(row).join('')
-      + (rows.length > max ? `<details class="td-more"${(open || {})[d] ? ' open' : ''} ontoggle="if (window.tdkOpen) window.tdkOpen['${d}'] = this.open"><summary>+ ${rows.length - max} more</summary>${rows.slice(max).map(row).join('')}</details>` : ''); }).join('');
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const when = at => { const d = new Date(at), k = d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); return k === today ? 'TODAY' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).toUpperCase(); };
+  const by = new Map();
+  list.forEach(x => { const p = by.get(x.product_id) || { pid: x.product_id, product: x.product, orders: x.orders || 0, asked: x.asked || 0, at: '', lines: [], lack: new Set() };
+    p.lines.push(x); x.lack.forEach(c => p.lack.add(c)); if (String(x.at) > p.at) p.at = String(x.at); by.set(x.product_id, p); });
+  const card = p => { const href = 'quotes.html?products=' + p.pid, go = `location.href='${esc(href)}'`, who = [...p.lack].map(id => (people || {})[id]).filter(Boolean);
+    const chips = p.lines.slice().sort((a, b) => b.price - a.price || a.plant.localeCompare(b.plant)).map(l => `<div class="pd-chip new" title="${esc(l.plant)} · plant price${l.delivered ? ', delivered' : ', FOB'}"><div class="pd-pl">${esc(l.plant)}</div><div class="pd-pr">${money(l.price)}</div><div class="pd-st"><i></i>${when(l.at)}</div></div>`).join('<span class="pd-gt">›</span>');
+    return `<div class="pd-card tdk-card" onclick="${go}"><div class="pd-l"><h3><a class="name-link" href="${esc(href)}">${esc(p.product)}</a></h3><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${p.lack.size > 4 ? `<b>+${p.lack.size - 4}</b>` : ''}</div></div>`
+      + `<div class="pd-ladder">${chips}</div><div class="pd-r"><button type="button" class="pd-send" onclick="event.stopPropagation();${go}">Send together <b>${p.lack.size}</b></button>`
+      + `<button type="button" class="pd-ic wa" title="WhatsApp in Quotes" onclick="event.stopPropagation();${go}">${I.wa}</button><button type="button" class="pd-ic ml" title="Email in Quotes" onclick="event.stopPropagation();${go}">${I.mail}</button></div></div>`; };
+  const all = [...by.values()].sort((a, b) => b.orders - a.orders || b.asked - a.asked || b.at.localeCompare(a.at) || a.product.localeCompare(b.product)), top = 10;
+  return all.slice(0, top).map(card).join('') + (all.length > top ? `<details class="td-more"${(open || {}).incoming ? ' open' : ''} ontoggle="if (window.tdkOpen) window.tdkOpen.incoming = this.open"><summary>+ ${all.length - top} more</summary>${all.slice(top).map(card).join('')}</details>` : '');
 }
 function todayCardsHtml(all){
   const W = typeof window !== 'undefined' ? window : {};
@@ -922,7 +921,7 @@ function todayCardsHtml(all){
   if (W.tdkOpen === undefined && typeof window !== 'undefined') window.tdkOpen = {};
   const d = todayCardsData(all), bar = (t, n) => `<div class="cl-bar"><span class="t">${t}</span><span class="who">${n}</span></div>`;
   const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  return `<div class="tdk">${fresh.length ? bar('Live Pricing', count(fresh.length, 'product')) + todayPendingHtml(fresh, W.tdkPeople) : ''}${incoming.length ? bar('Incoming Pricing', count(incoming.length, 'price')) + todayIncomingHtml(incoming, W.tdkPeople, W.tdkOpen) : ''}${bar('Customers who asked', count(d.asked.length, 'request'))}${d.asked.map(r => todayCardHtml(r, false)).join('')}${bar('Price went down', count(d.drops.length, 'product'))}${d.drops.map(r => todayCardHtml(r, true)).join('')}</div>`;
+  return `<div class="tdk">${fresh.length ? bar('Live Pricing', count(fresh.length, 'product')) + todayPendingHtml(fresh, W.tdkPeople) : ''}${incoming.length ? bar('Incoming Pricing', count(new Set(incoming.map(x => x.product_id)).size, 'product')) + todayIncomingHtml(incoming, W.tdkPeople, W.tdkOpen) : ''}${bar('Customers who asked', count(d.asked.length, 'request'))}${d.asked.map(r => todayCardHtml(r, false)).join('')}${bar('Price went down', count(d.drops.length, 'product'))}${d.drops.map(r => todayCardHtml(r, true)).join('')}</div>`;
 }
 function dashTodayFilter(){
   const inp = document.getElementById('todaySearch'), wrap = document.getElementById('todayWrap'), cnt = document.getElementById('todaySearchCount'); if (!inp || !wrap) return;
