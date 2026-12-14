@@ -5242,7 +5242,12 @@ function rqCleanCardsHtml(c){
     + (readyN > 0 ? `<button type="button" class="more" onclick="rqOpenSendScreen()" title="Change the price of a customer, or send again">✎</button>` : '') + `</div>`
     + (allTicked ? '' : `<div class="sdBm"><button type="button" class="more" onclick="rqReqSelectAll()" title="Mark everyone who buys it">+ everyone who buys it (${order.length})</button></div>`);
   const empty = !cards.length && !aucRows ? '<div class="rq-req-empty">Nothing left to send.</div>' : '';
-  return `<div class="rqcl">${rqCleanSavedNote(pid)}${aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : ''}${cards.join('')}${empty}${sentFold}${bar}</div>`;
+  // ASK ALL, back (owner 2026-12-14: "como pido a todos? eso ya estaba"): the bulk buttons the screen before this one had, same words and same function — one message per plant, you see it first; never N/A plants
+  const idsOf = list => [...new Set(list.map(r => r.plant.id))];
+  const bulk = (ids, label, remind) => ids.length > 1 ? `<button type="button" class="pkg-trigger-btn" style="margin-left:0;" title="One message per plant, you see it first" onclick="rqSheetAsk(${JSON.stringify(ids).replace(/"/g, '&quot;')}${remind ? ', true' : ''})">${label} ${ids.length} plants</button>` : '';
+  const bulks = bulk(idsOf(pending.filter(r => r.kind === 'possible' && !recent(r))), 'Ask') + bulk(idsOf(stale.filter(r => !recent(r))), 'Update') + bulk(idsOf(pending.filter(r => r.kind === 'noreply')), 'Update', true);
+  const askAll = bulks ? `<div class="rqcl-ask" style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:12px;">${bulks}</div>` : '';
+  return `<div class="rqcl">${rqCleanSavedNote(pid)}${askAll}${aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : ''}${cards.join('')}${empty}${sentFold}${bar}</div>`;
 }
 // ===== THE SEND SCREEN (owner 2026-12-02: "no hagas nada distinto, construye sin prisa lo que aprobé"; approved mockups/FIND-PRICE-F-cost-sale-edit.html) =====
 // What the three send buttons of the clean product screen open first: ONE Orders card per group of customers who will receive the same prices — the USD customers with the QT price are ONE card (same price for all), each pesos customer
