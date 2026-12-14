@@ -54,18 +54,23 @@
     // what the drawing shows on the card that was only reachable at its moment or on a box
     if ((key === 'customs' || key === 'carrier') && !done) own.push(button('Pay', LOGO.bank, () => root.prCustomsPay()));
     if (key === 'reminder' && !c.clientDone && !own.some((b) => wordOf(b) === 'Remind')) { const r = button('Remind', c.wa ? LOGO.wa : LOGO.mail, () => root.sendReminder(c.order)); r.style.cssText = GREEN; own.push(r); }
-    const main = own.filter((b) => !isExtra(actionOf(b))).sort((a, b) => rank(a) - rank(b)), extra = own.filter((b) => isExtra(actionOf(b)));
+    // behind "…": what is for when something is wrong, the by-hand e-mail of a document and the copy of the e-mail that brought it; a button that cannot be used yet is not drawn
+    const copy = (b) => b.tagName === 'A' && wordOf(b) === 'E-mail' && !!b.closest('.pr-doc:not(.pr-advance)');
+    const later = (b) => isExtra(actionOf(b)) || copy(b);
+    const main = own.filter((b) => !later(b)).sort((a, b) => rank(a) - rank(b)), extra = own.filter((b) => later(b) && !b.disabled);
     const line = document.createElement('div'); line.className = 'doc-row pr-doc pr-line';
     const holder = document.createElement('span'); holder.className = 'pr-doc-b'; line.appendChild(holder);
     main.forEach((b) => holder.appendChild(b));
-    if (extra.length) {
-      holder.appendChild(button('More', LOGO.more, () => card.classList.toggle('pr-open')));
+    // "…" never stands for one thing, and never stands alone: then the buttons are simply shown
+    if (extra.length === 1 || (extra.length && !main.length)) extra.forEach((b) => holder.appendChild(b));
+    else if (extra.length) {
       extra.forEach((b) => { b.classList.add('pr-ex'); holder.appendChild(b); });
+      holder.appendChild(button('More', LOGO.more, () => card.classList.toggle('pr-open'))); // "…" is always the last one, opened or not
     }
     holder.querySelectorAll('.btn').forEach((b) => {
       const w = wordOf(b), doc = /prMailDoc\(/.test(actionOf(b));
       b.classList.add('pr-named');
-      b.dataset.tip = w === 'More' ? 'Something wrong' : doc ? 'E-mail the document' : w || b.getAttribute('title') || '';
+      b.dataset.tip = w === 'More' ? 'More' : doc ? 'E-mail the document' : w || b.getAttribute('title') || '';
       b.setAttribute('aria-label', b.dataset.tip); b.removeAttribute('title');
     });
     [...docs.children].forEach((e) => { e.style.display = 'none'; });

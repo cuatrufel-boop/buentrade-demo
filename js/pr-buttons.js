@@ -12,12 +12,14 @@
     plus: svg('<path d="M12 5v14M5 12h14"/>'),
     check: svg('<path d="M20 6 9 17l-5-5"/>'),
     flag: svg('<path d="M4 22V4h13l-2 4 2 4H4"/>'),
+    minus: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>'),
+    receipt: svg('<path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3z"/><path d="M9 12h6"/>'),
     back: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
     cal: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),
   };
   const BADGE = '<i class="ord-badge"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i>';
   const GREEN = 'color:#4ADE80 !important;border-color:rgba(74,222,128,.55) !important;background:rgba(74,222,128,.14) !important;';
-  const PR = { charge: ['Charge', 'plus'], dispute: ['Dispute', 'flag'], claim: ['Claim', 'flag'], credit_note: ['Credit', 'doc'], promise: ['Promise', 'cal'], short_pay: ['Short', 'doc'], reverse: ['Reverse', 'back'], close: ['Close', 'check'], reopen: ['Reopen', 'back'], adjustment: ['Adjust', 'plus'] };
+  const PR = { charge: ['Charge', 'plus'], dispute: ['Dispute', 'flag'], claim: ['Claim', 'flag'], credit_note: ['Credit', 'receipt'], promise: ['Promise', 'cal'], short_pay: ['Short', 'minus'], reverse: ['Reverse', 'back'], close: ['Close', 'check'], reopen: ['Reopen', 'back'], adjustment: ['Adjust', 'plus'] };
 
   // what a button does decides its logo and its one word (never its long text)
   function prButtonFace(action, wa) {
@@ -64,14 +66,22 @@
     return b;
   }
 
+  // the copy of the e-mail that brought a document is not the document: it says so (and waits behind "…")
+  const prDocName = (file, name) => (/\.txt$|_links\.pdf$/i.test(String(file)) ? 'E-mail' : name);
+
   // the documents of a card (an eye and a green e-mail each) get their short name under the logo
   function nameDocs(card, key) {
+    const seen = new Set();
     card.querySelectorAll('.doc-row.pr-doc:not(.pr-btns):not(.pr-reception):not(.pr-advance):not(.pr-customs)').forEach((row) => {
       const label = row.querySelector('.doc-row-label'), text = label ? label.textContent.trim() : '';
       const name = text === 'QT' ? null : key === 'carrier' ? 'Bill' : key === 'client' ? 'Proof' : /cert/i.test(text) ? 'Cert' : /proof/i.test(text) ? 'Proof' : /invoice|^inv/i.test(text) ? 'Invoice' : 'Doc';
       if (!name) return; // the QT button already says QT
       const eye = row.querySelector('.pr-doc-b > a.btn'), mail = row.querySelector('.pr-doc-b > button.btn');
-      if (eye && !eye.querySelector('small')) { eye.classList.add('pr-named'); eye.insertAdjacentHTML('beforeend', `<small>${name}</small>`); }
+      const href = eye && eye.getAttribute('href');
+      if (href && seen.has(href)) { row.remove(); return; } // the same file twice: one eye
+      if (href) seen.add(href);
+      const file = (eye && eye.getAttribute('aria-label')) || '';
+      if (eye && !eye.querySelector('small')) { eye.classList.add('pr-named'); eye.insertAdjacentHTML('beforeend', `<small>${prDocName(file, name)}</small>`); }
       if (mail && !mail.querySelector('small')) { mail.classList.add('pr-named'); mail.insertAdjacentHTML('beforeend', '<small>Send</small>'); }
     });
   }
@@ -171,7 +181,7 @@ BuenTrade`;
     rows.forEach((row, i) => dressCard(row, keys[i], c));
   }
 
-  const api = { prButtonFace, prCarrierOf, prCarrierProof, prButtonsOf, prDrawButtons };
+  const api = { prDocName, prButtonFace, prCarrierOf, prCarrierProof, prButtonsOf, prDrawButtons };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);
