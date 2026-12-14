@@ -985,6 +985,8 @@
 .wa-btn.pr-mail-out::before{content:'';display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'/><polyline points='22 6 12 13 2 6'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'/><polyline points='22 6 12 13 2 6'/></svg>") center/contain no-repeat;}
 .wa-btn.pr-mail-out{color:#4ADE80 !important;border-color:rgba(74,222,128,.6) !important;background:rgba(74,222,128,.14) !important;animation:prMailBlink 1.6s ease-in-out infinite;}
 @keyframes prMailBlink{50%{box-shadow:0 0 0 1px rgba(74,222,128,.7),0 0 22px -2px rgba(74,222,128,.7);}}
+  .btn.pr-named.pr-mail-out{animation:prMailBlink 1.2s ease-in-out infinite;}
+@media (min-width:901px){ html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc.prd.prd-tidy.pr-many.pr-many > .prd-docs{position:static !important;left:auto !important;top:auto !important;transform:none !important;grid-area:auto !important;grid-column:1 / -1 !important;grid-row:auto !important;justify-self:center !important;justify-content:center !important;flex-wrap:wrap !important;} }
 .pr-stg{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);}
 .pr-stg span{padding:2px 6px;border-radius:99px;border:1px solid rgba(255,255,255,.16);}
 .pr-stg span.d{color:#3FCB7E;border-color:rgba(63,203,126,.5);}
@@ -1443,6 +1445,7 @@ auth.onAuthStateChanged(user => {
 <script src="js/pr-reception.js"></script>
 <script src="js/pr-advance.js"></script>
 <script src="js/pr-customs.js"></script>
+<script src="js/pr-buttons.js"></script>
 <script src="js/pr-actions.js"></script>
 <script src="js/pr-month.js"></script>
 <script src="js/header-chip.js"></script>
@@ -2463,6 +2466,8 @@ function prAccountsDraw(L, fl){
   catch (e) { console.error('advance not drawn', e); }
   try { if (typeof prDrawCustoms === 'function') prDrawCustoms(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prCustomsOf(L)); }
   catch (e) { console.error('customs not drawn', e); }
+  try { if (typeof prDrawButtons === 'function') prDrawButtons(document.getElementById('orderDetailBox'), prCubes(fl).map(s => s.key), prButtonsOf(L)); } // the same logo buttons on every card (owner 2026-12-13)
+  catch (e) { console.error('logo buttons not drawn', e); }
 }
 function paidOn(x){ if (!x.done) return null; if (x.key === 'plant') return day(x.L.plant_paid_at); if (x.key === 'gap') return day(x.L.summar_payment_sent_at); return recDate(x); }
 // every extra charge of the load as its own profit line (user 2026-09-28: "no me esta discriminando los sobrecostos")
