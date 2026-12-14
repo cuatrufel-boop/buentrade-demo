@@ -43,6 +43,10 @@ BuenTrade`;
     const card = rows.length === keys.length && rows[keys.indexOf('customs')] && rows[keys.indexOf('customs')].querySelector('.oj-jc');
     if (!card || card.dataset.customs) return;
     card.dataset.customs = '1';
+    // tapping the card itself does nothing (owner 2026-12-13: "seguimos con las mismas cosas raras" — any tap opened the old "Customs Bill" window): only Bill, Proof, Ask and Pay act
+    const row = rows[keys.indexOf('customs')];
+    ['onclick', 'role', 'tabindex'].forEach((n) => row.removeAttribute(n));
+    row.style.cursor = 'default';
     const act = card.querySelector('.wf-act button, .pr-act button'); // the current step's own button: it keeps doing exactly what it did
     card.querySelectorAll('.wf-act, .pr-act, .oj-note').forEach((e) => { e.style.setProperty('display', 'none', 'important'); });
     card.querySelectorAll('.pra-note').forEach((n) => { if (n.textContent.indexOf(ASKED) >= 0) n.remove(); });
