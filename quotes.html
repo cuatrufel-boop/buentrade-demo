@@ -877,6 +877,15 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   /* THE CLEAN PRODUCT SCREEN (owner 2026-12-02, approved mockups/FIND-PRODUCT-CLEAN.html): the Orders card, copied from orders.html (the .oc rules above), plus the QT marker, the send icons and the send bar of the mockup */
   .rqcl{--green-bright:#3FCB7E;--amber:#FFC876;--mx:50%;--my:50%;max-width:1240px;margin:0 auto;padding:6px 0 90px;}
   .rqcl .oc{margin-bottom:14px;}
+  .rqcl-ask{display:flex;justify-content:flex-end;margin-bottom:12px;}
+  html body .rqcl .rqcl-all{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 24px;border-radius:999px;cursor:pointer;color:#fff;font:700 15px 'Space Grotesk',sans-serif;border:1.5px solid #3FCB7E;background:linear-gradient(180deg,rgba(63,203,126,.34),rgba(63,203,126,.14));box-shadow:0 0 24px rgba(63,203,126,.38);}
+  .rqcl .rqcl-all svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .rqcl-gh{display:flex;align-items:center;gap:14px;margin:22px 0 12px;}
+  .rqcl-gh b{font:700 16px 'Space Grotesk',sans-serif;color:#fff;}
+  .rqcl-gh i{font:700 13px 'IBM Plex Mono',monospace;font-style:normal;padding:3px 11px;border-radius:999px;border:1px solid;}
+  .rqcl-gh span{flex:1;height:2px;border-radius:2px;}
+  .rqcl-gh.a i{color:#FFC876;border-color:rgba(255,200,118,.6);} .rqcl-gh.a span{background:linear-gradient(90deg,rgba(255,200,118,.55),transparent);}
+  .rqcl-gh.w i{color:#8fc4ff;border-color:rgba(90,170,255,.6);} .rqcl-gh.w span{background:linear-gradient(90deg,rgba(90,170,255,.55),transparent);}
   .rqcl .oc-sg{cursor:pointer;}
   .rqcl .oc-sg:hover{filter:brightness(1.4);}
   .rqcl .oc-sg.w{cursor:default;}
@@ -5205,10 +5214,10 @@ function rqCleanCardsHtml(c){
   const lacks = (r, cu) => (typeof rqReqResendKeys !== 'undefined' && rqReqResendKeys.has(r.key)) || !r.sentTo.some(y => y.id === cu.id);
   // the bar of steps: a step is { k: label, full: its words, done, val, call, w: waiting (not clickable) }; the marker "QT" sits on the first step still to do (on the last one, with a tick, when all are done)
   const ribbon = segs => {
-    const all = segs.length > 0 && segs.every(s => s.done), cur = segs.findIndex(s => !s.done && !s.w), mark = all ? segs.length - 1 : (cur < 0 ? 0 : cur);
+    const all = segs.length > 0 && segs.every(s => s.done), cur = segs.findIndex(s => !s.done && !s.w), mark = all ? segs.length - 1 : (cur < 0 ? Math.max(0, segs.findIndex(s => !s.done)) : cur);
     // the marker says QT only on a step that opens a QT; a step that asks the plant (a message) carries the envelope, so "QT" never leads to messaging (owner 2026-12-02: "el QT me lleva a messaging no al QT")
     const trk = `<div class="oc-rt ${all ? 'ok' : ''}">${!all && segs[mark] && segs[mark].msg ? `<span class="qtt ic">${I.mail}</span>` : '<span class="qtt">QT</span>'}${all ? `<span class="tick">${I.check}</span>` : ''}</div>`;
-    return { all, cur, html: `<div class="oc-rib" style="--n:${segs.length}">${segs.map((s, j) => `<div class="oc-sg ${s.done ? 'd' : j === cur ? 'a' : s.w ? 'e' : ''}${s.w ? ' w' : ''}" data-tip="${esc(s.full + (s.done ? ' · ' + s.val + ' — open its QT again' : s.w ? '' : ' — ' + (s.act || 'open the QT')))}"${s.w ? '' : ` onclick="${s.call}"`}><span>${esc(s.k)}${s.done && s.val ? ' · ' + esc(s.val) : ''}</span>${j === mark ? trk : ''}</div>`).join('')}</div>` };
+    return { all, cur, html: `<div class="oc-rib" style="--n:${segs.length}">${segs.map((s, j) => `<div class="oc-sg ${s.done ? 'd' : j === cur ? 'a' : s.w && !s.later ? 'e' : ''}${s.w ? ' w' : ''}" data-tip="${esc(s.tip || s.full + (s.done ? ' · ' + s.val + ' — open its QT again' : s.w ? '' : ' — ' + (s.act || 'open the QT')))}"${s.w ? '' : ` onclick="${s.call}"`}><span>${esc(s.k)}${s.done && s.val ? ' · ' + esc(s.val) : ''}</span>${j === mark ? trk : ''}</div>`).join('')}</div>` };
   };
   const city = r => r.city ? `<div class="oc-city"><div class="t">${I.pin}<b>${esc(r.city)}</b></div><small>${esc(r.plant.name.trim())}</small></div>` : `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`;
   // THE THIN CARD (owner 2026-12-04, approved mockups/PRODUCT-THIN.html): plant price, plant logo, plant and city, the bar of steps, the sale box, its icons. The state, the next step and who receives it are on hover; nothing else changed.
@@ -5225,8 +5234,20 @@ function rqCleanCardsHtml(c){
   const shadeBox = (k, m) => `<div class="oc-box shade"><div class="k">${k}</div><div class="d">—</div><div class="m">${m}</div></div>`;
   const offSpec = r => `<button type="button" class="qbucket-waiting-row-decline" title="Doesn't produce it — never asked again" onclick="rqSheetDecline('${r.plant.id}','${r.pid}')">✕ Off-Spec</button>`;
   const cards = []; let readyN = 0, readyLines = 0;
+  // HIS ORDER (owner 2026-12-14: "primero debe dejarme update a todos incluyendo los que tienen precio. después mandar precios que tienen más de dos días, después deben quedar esperando precio junto con los que se pidieron";
+  // approved mockups/PRICE-FLOW-2026-12-14.html): an old price goes Update → QT → Send → Waiting for price. Nothing forces the order: every step that can be done can be tapped.
+  const oldCards = [], noPrice = [], waitCards = [];
+  const askSeg = r => recent(r) ? { k: 'Asked', done: true, w: true, msg: true, tip: 'Asked for a new price' }
+    : { k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update', msg: true };
+  const waitSeg = { k: 'Waiting for price', w: true, msg: true, tip: "Waiting for the plant's price" };
+  const sentAll = r => order.length > 0 && !order.some(cu => lacks(r, cu));
+  const oldAll = [...new Map(stale.concat((c.sentRows || []).filter(r => r.stale && !r.na)).map(r => [r.key, r])).values()];
+  const oldSent = oldAll.filter(r => sentAll(r) && ((r.askedAt && String(r.askedAt).slice(0, 10) >= String(r.priceDate).slice(0, 10)) || (typeof rqReqOld !== 'undefined' && rqReqOld.has(r.key))));
+  const offIcons = why => `<div class="sb">${['whatsapp', 'email'].map(ch => `<button type="button" class="" title="${why}" disabled>${ch === 'email' ? I.mail : I.wa}</button>`).join('')}</div>`;
+  const saleBox = (r, m) => r.calc && r.confirmed && !r.proposed ? `<div class="oc-box green"><div class="k">${I.down} SALE</div><div class="d">${lb(r.calc.salePerLb)}</div><div class="m">Confirmed</div></div>` : shadeBox(I.down + ' SALE', m);
   // ----- the plants with a price: one card each, best price first -----
   sorted.forEach(r => {
+    if (oldSent.some(x => x.key === r.key)) return;
     const usdT = order.filter(cu => !isPes(cu) && lacks(r, cu)), pesT = order.filter(cu => isPes(cu) && lacks(r, cu));
     const ready = !!(r.calc && r.confirmed && !r.proposed), usdAll = order.filter(cu => !isPes(cu));
     const segs = [];
@@ -5243,29 +5264,38 @@ function rqCleanCardsHtml(c){
     const emailOn = ready && usdT.some(cu => rqCanEmail(cu, [pid])), waOn = ready && usdT.some(cu => rqCanWhatsApp(cu, [pid]));
     const ic = (on, ch, ico, t) => `<button type="button" class="${on ? 'on' : ''}" title="${on ? t : ready ? 'No ' + (ch === 'email' ? 'email' : 'WhatsApp') + ' on file' : 'Confirm the price in its QT first'}" ${on ? `onclick="rqBrandSend('${ch}','${r.key}')"` : 'disabled'}>${ico}</button>`;
     readyN += segs.filter(s => s.done).length; readyLines += (emailOn || waOn) ? 1 : 0;
-    cards.push(card({ allok: rb.all, left: `<div class="oc-box ${rb.all ? 'green' : 'amber pulse'}"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(),
-      pill: rb.all ? `<span class="oc-pill ok">${I.check} CONFIRMED</span>` : pillAct('NEEDS YOUR PRICE'), sub, extra: ansFor(r), rib: rb.html,
+    // an old price he chose to use keeps its Update and then waits: Update → QT → Send → Waiting for price
+    const goes = emailOn || waOn;
+    const road = r.stale ? ribbon([askSeg(r), ...segs, { k: 'Send', msg: true, w: !goes, later: !goes, full: 'Send this price', call: `rqBrandSend('both','${r.key}')`, act: 'you see it first', tip: goes ? '' : 'Confirm the price in its QT first' }, { ...waitSeg, later: true }]) : rb;
+    (r.stale ? oldCards : cards).push(card({ allok: !r.stale && rb.all, left: `<div class="oc-box ${rb.all ? 'green' : 'amber pulse'}"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(),
+      pill: rb.all ? `<span class="oc-pill ok">${I.check} CONFIRMED</span>` : pillAct('NEEDS YOUR PRICE'), sub, extra: ansFor(r), rib: road.html,
       nx: rb.all ? nxEv('READY · SENT WITH THE TABLE') : nxAct('NEXT · OPEN THE QT OF ' + esc(segs[rb.cur < 0 ? 0 : rb.cur].k.toUpperCase())),
       right: ready ? `<div class="oc-box green"><div class="k">${I.down} SALE</div><div class="d">${lb(r.calc.salePerLb)}</div><div class="m">Confirmed</div></div>` : `<div class="oc-box amber"><div class="k">${I.down} SALE</div><div class="d">—</div><div class="m">Not confirmed</div></div>`,
       rightTxt: `${usdAll.length} USD customers + ${order.filter(isPes).length} pesos`,
       acts: `<div class="sb">${ic(waOn, 'whatsapp', I.wa, 'Send this offer — WhatsApp (you see it first)')}${ic(emailOn, 'email', I.mail, 'Send this offer — email (you see it first)')}</div>` }));
   });
   // ----- an old price: ask the plant for an update, or confirm the old one on purpose in its QT -----
-  stale.filter(r => !order.length || order.some(cu => !r.sentTo.some(y => y.id === cu.id))).forEach(r => {
-    // the QT comes FIRST (and carries the "QT" marker): the first step of a card is the one a tap on the marker reaches (owner 2026-12-02: "el QT me lleva a messaging no al QT")
-    const rb = ribbon([{ k: rqFmtDate(r.priceDate), full: 'Use the price of ' + rqFmtDate(r.priceDate) + ' on purpose: its QT opens', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }, { k: 'Update', full: 'Ask the plant for an updated price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant for an update', msg: true }]);
-    cards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
-      sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · OPEN THE QT TO USE THE PRICE OF ' + esc(String(rqFmtDate(r.priceDate)).toUpperCase())), right: shadeBox(I.down + ' SALE', rqFmtDate(r.priceDate)) }));
+  stale.filter(r => !oldSent.some(x => x.key === r.key) && (!order.length || order.some(cu => !r.sentTo.some(y => y.id === cu.id)))).forEach(r => {
+    // owner 2026-12-14: Update is the FIRST step (replaces "QT first" of 2026-12-02); it carries the envelope, so "QT" still never leads to messaging
+    const rb = ribbon([askSeg(r), { k: rqFmtDate(r.priceDate), full: 'Use the price of ' + rqFmtDate(r.priceDate) + ' on purpose: its QT opens', call: `rqBrandUseOld('${r.key}','${pid}','${r.plant.id}')`, act: 'open its QT to confirm it' }, { k: 'Send', w: true, later: true, msg: true, tip: 'Confirm the price in its QT first' }, { ...waitSeg, later: true }]);
+    oldCards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct('EXPIRED'),
+      sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxAct('NEXT · ASK THE PLANT, OR OPEN THE QT TO USE THE PRICE OF ' + esc(String(rqFmtDate(r.priceDate)).toUpperCase())), right: shadeBox(I.down + ' SALE', rqFmtDate(r.priceDate)), acts: offIcons('Confirm the price in its QT first') }));
+  });
+  // ----- an old price already sent: it waits for the new one, with the plants that were asked -----
+  oldSent.forEach(r => {
+    const rb = ribbon([askSeg(r), { k: 'Confirm in QT', done: true, w: true, val: r.calc ? lb(r.calc.salePerLb) : '', tip: 'Confirmed in its QT' }, { k: 'Sent', done: true, w: true, val: '', tip: 'Sent to every customer' }, waitSeg]);
+    waitCards.push(card({ left: `<div class="oc-box amber"><div class="k">${I.up} PLANT</div><div class="d">${lb(r.price)}</div><div class="m">${dayBox(r.priceDate)}</div></div>`, leftCity: city(r), tip: rowTip(r), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct('WAITING FOR PRICE'),
+      sub: esc((r.link && r.link.freight_included ? 'Delivered' : 'FOB') + ' · ' + rqFmtDate(r.priceDate)), extra: ansFor(r), rib: rb.html, nx: nxEv('SENT · WAITING FOR THE NEW PRICE'), right: saleBox(r, 'Sent'), acts: offIcons('Already sent') }));
   });
   // ----- the plants without a price: ask, ask for a load, remind, or waiting -----
   pending.forEach(r => {
     const line = r.kind === 'na' ? `N/A since ${rqFmtDate(r.naSince)}` : r.kind === 'possible' ? `Not asked yet${r.city ? ' · pickup ' + esc(r.city) : ''}` : r.kind === 'waiting' ? `Asked ${r.hours < 1 ? 'just now' : r.hours + 'h ago'}` : `Asked, no reply in ${r.hours}h`;
     const st = r.kind === 'possible' ? { seg: { k: 'Ask', full: 'Ask the plant for the price', call: `rqSheetAsk(['${r.plant.id}'])`, act: 'ask the plant', msg: true }, pill: 'ASK FOR THE PRICE', nx: nxAct('NEXT · ASK THE PLANT') }
       : r.kind === 'na' ? { seg: { k: 'Ask for a load', full: 'Ask for a load', call: `rqSheetAskLoad('${r.plant.id}','${r.pid}')`, act: 'ask for a load', msg: true }, pill: 'N/A', nx: nxAct('NEXT · ASK FOR A LOAD') }
-      : r.kind === 'waiting' ? { seg: { k: 'Waiting', full: 'Waiting for the plant\'s price', w: true, msg: true }, pill: 'WAITING FOR PRICE', nx: nxEv('WAITING · THE ANSWER COMES BACK THROUGH LIVE QUOTES') }
+      : r.kind === 'waiting' ? { seg: waitSeg, before: { k: 'Asked', done: true, w: true, msg: true, val: '', tip: 'Asked' }, pill: 'WAITING FOR PRICE', nx: nxEv('WAITING · THE ANSWER COMES BACK THROUGH LIVE QUOTES') }
       : { seg: { k: 'Update', full: 'Ask the plant again', call: `rqSheetAsk(['${r.plant.id}'], true)`, act: 'ask the plant again', msg: true }, pill: 'NO REPLY', nx: nxAct('NEXT · ASK THE PLANT AGAIN') };
-    cards.push(card({ left: shadeBox(I.up + ' PLANT', 'No price'), leftCity: `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`, tip: rowTip(r, true), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct(st.pill), sub: line, extra: ansFor(r),
-      rib: ribbon([st.seg]).html, nx: st.nx, right: shadeBox(I.down + ' SALE', 'No price'), acts: offSpec(r) }));
+    (r.kind === 'waiting' || r.kind === 'noreply' ? waitCards : noPrice).push(card({ left: shadeBox(I.up + ' PLANT', 'No price'), leftCity: `<div class="oc-city plant"><small>${esc(r.plant.name.trim())}</small></div>`, tip: rowTip(r, true), plantId: r.plant.id, cityTxt: esc(r.city || ''), name: r.plant.name.trim(), pill: pillAct(st.pill), sub: line, extra: ansFor(r),
+      rib: ribbon(st.before ? [st.before, st.seg] : r.kind === 'noreply' ? [st.seg, waitSeg] : [st.seg]).html, nx: st.nx, right: shadeBox(I.down + ' SALE', 'No price'), acts: offSpec(r) }));
   });
   // ----- the send bar: the same Email / WhatsApp / both of "Send the table" (rqRequestSend), to the customers marked -----
   const tickedN = order.filter(cu => rqReqSel.ids && rqReqSel.ids.has(cu.id)).length, allTicked = order.length > 0 && tickedN === order.length;
@@ -5276,13 +5306,13 @@ function rqCleanCardsHtml(c){
     + `<button type="button" class="sdi both" ${canSend && (emailOk || waOk) && readyLines > 0 ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqSendScreenGo('both')">${I.wa}${I.mail}</button>`
     + (readyN > 0 ? `<button type="button" class="more" onclick="rqOpenSendScreen()" title="Change the price of a customer, or send again">✎</button>` : '') + `</div>`
     + (allTicked ? '' : `<div class="sdBm"><button type="button" class="more" onclick="rqReqSelectAll()" title="Mark everyone who buys it">+ everyone who buys it (${order.length})</button></div>`);
-  const empty = !cards.length && !aucRows ? '<div class="rq-req-empty">Nothing left to send.</div>' : '';
-  // ASK ALL, back (owner 2026-12-14: "como pido a todos? eso ya estaba"): the bulk buttons the screen before this one had, same words and same function — one message per plant, you see it first; never N/A plants
-  const idsOf = list => [...new Set(list.map(r => r.plant.id))];
-  const bulk = (ids, label, remind) => ids.length > 1 ? `<button type="button" class="pkg-trigger-btn" style="margin-left:0;" title="One message per plant, you see it first" onclick="rqSheetAsk(${JSON.stringify(ids).replace(/"/g, '&quot;')}${remind ? ', true' : ''})">${label} ${ids.length} plants</button>` : '';
-  const bulks = bulk(idsOf(pending.filter(r => r.kind === 'possible' && !recent(r))), 'Ask') + bulk(idsOf(stale.filter(r => !recent(r))), 'Update') + bulk(idsOf(pending.filter(r => r.kind === 'noreply')), 'Update', true);
-  const askAll = bulks ? `<div class="rqcl-ask" style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:12px;">${bulks}</div>` : '';
-  return `<div class="rqcl">${rqCleanSavedNote(pid)}${askAll}${aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : ''}${cards.join('')}${empty}${sentFold}${bar}</div>`;
+  const empty = !cards.length && !oldCards.length && !noPrice.length && !waitCards.length && !aucRows ? '<div class="rq-req-empty">Nothing left to send.</div>' : '';
+  // UPDATE ALL (owner 2026-12-14: "como pido a todos? eso ya estaba" · "update a todos incluyendo los que tienen precio"): every plant with an old price, never asked or with no answer — one message per plant, you see it first; never N/A
+  const askIds = [...new Set(pending.filter(r => (r.kind === 'possible' && !recent(r)) || r.kind === 'noreply').concat(oldAll.concat(sorted.filter(r => r.stale)).filter(r => !recent(r))).map(r => r.plant.id))];
+  const askAll = askIds.length > 1 ? `<div class="rqcl-ask"><button type="button" class="rqcl-all" title="One message per plant, you see it first" onclick="rqSheetAsk(${JSON.stringify(askIds).replace(/"/g, '&quot;')})">${I.mail}Update all · ${askIds.length} plants</button></div>` : '';
+  const head = (cls, name, n) => `<div class="rqcl-gh ${cls}"><b>${name}</b><i>${n}</i><span></span></div>`;
+  const top = cards.concat(oldCards), list = (top.length ? head('a', 'To send', top.length) : '') + top.join('') + noPrice.join('') + (waitCards.length ? head('w', 'Waiting for price', waitCards.length) + waitCards.join('') : '');
+  return `<div class="rqcl">${rqCleanSavedNote(pid)}${askAll}${aucRows ? `<div class="rq-cards auc"><table><tbody>${aucRows}</tbody></table></div>` : ''}${list}${empty}${sentFold}${bar}</div>`;
 }
 // ===== THE SEND SCREEN (owner 2026-12-02: "no hagas nada distinto, construye sin prisa lo que aprobé"; approved mockups/FIND-PRICE-F-cost-sale-edit.html) =====
 // What the three send buttons of the clean product screen open first: ONE Orders card per group of customers who will receive the same prices — the USD customers with the QT price are ONE card (same price for all), each pesos customer
@@ -5525,7 +5555,7 @@ function rqBrandCardsHtml(x){
         ${readyLines > 0 ? `<button type="button" class="rqc-both" ${canSend && (emailOk || waOk) ? '' : 'disabled'} title="Send every ready customer — WhatsApp, email or both in one window; you see each message first" onclick="rqRequestSend('both')">Both in one window</button>` : ''}</div></div>` : '';
   const nothing = !todayCards.length && !aucRows ? ((sentFold || oldCards.length || posN || waitN) ? '<div class="rq-req-empty">Nothing left to send.</div>' : '<div class="rq-req-empty">Nothing waiting here — what was sent is in Offers, and no plant is waiting for a price.</div>') : '';
   if (typeof RQ_CLEAN_CARDS !== 'undefined' && RQ_CLEAN_CARDS && rqSendScreen && typeof rqSendScreenHtml === 'function') return rqSendScreenHtml({ pid, order, isPes });
-  if (typeof RQ_CLEAN_CARDS !== 'undefined' && RQ_CLEAN_CARDS && typeof rqCleanCardsHtml === 'function') return rqCleanCardsHtml({ pid, sorted, stale, pending, order, isPes, sheet, ansFor, rowTip, recent, sentFold, aucRows, canSend, emailOk, waOk, noEmail, noWa }); // owner 2026-12-02: the approved clean screen; RQ_CLEAN_CARDS = false brings the screen before it back
+  if (typeof RQ_CLEAN_CARDS !== 'undefined' && RQ_CLEAN_CARDS && typeof rqCleanCardsHtml === 'function') return rqCleanCardsHtml({ pid, sorted, sentRows, stale, pending, order, isPes, sheet, ansFor, rowTip, recent, sentFold, aucRows, canSend, emailOk, waOk, noEmail, noWa }); // owner 2026-12-02: the approved clean screen; RQ_CLEAN_CARDS = false brings the screen before it back
   const numbersHtml = typeof RQ_ASKED_NUMBERS !== 'undefined' && RQ_ASKED_NUMBERS && typeof rqAskedNumbersHtml === 'function' ? rqAskedNumbersHtml(pid, sendRows) : '';
   // "Send to all": the same Email / WhatsApp / both of "Send the table" (same functions, same conditions), on the customers ticked; one tap adds everyone who buys it (rqReqSelectAll) — nothing is sent to anyone he did not tick
   const tickedN = numbersHtml ? order.filter(c => rqReqSel.ids && rqReqSel.ids.has(c.id)).length : 0, allTicked = order.length > 0 && tickedN === order.length;
@@ -5886,6 +5916,7 @@ async function rqSheetAsk(plantIds, remind){
   const targets = remind
     ? rows.filter(r => r.kind === 'noreply' && plantIds.includes(r.plant.id))
     : (plantIds && plantIds.length ? rqSheetAskTargetsFor(rows, plantIds) : rqSheetAskTargets(rows));
+  if (!remind && plantIds && plantIds.length) targets.push(...rows.filter(r => r.kind === 'noreply' && plantIds.includes(r.plant.id))); // "Update all" (owner 2026-12-14): a plant that did not answer is asked again too
   const byPlant = new Map();
   targets.forEach(r => { if (!byPlant.has(r.plant.id)) byPlant.set(r.plant.id, { plant: r.plant, rows: [] }); byPlant.get(r.plant.id).rows.push(r); });
   if (!byPlant.size) return;
@@ -5896,7 +5927,7 @@ async function rqSheetAsk(plantIds, remind){
         await callApi('plant-products-request-price', { actor: currentActor(), plant_id: plant.id, product_id: r.pid });
       } catch (e) { btAlert(`Sent, but couldn't save the "asked" tracking for ${plant.name}: ${e.message}`); }
     }
-    try { await callApi('sent-offers-search', { offer_sheet: { action: 'mark_asked', actor: currentActor(), product_ids: prodRows.map(r => r.pid), plant_id: plant.id, remind: !!remind } }); } catch (e) {}
+    try { await callApi('sent-offers-search', { offer_sheet: { action: 'mark_asked', actor: currentActor(), product_ids: prodRows.map(r => r.pid), plant_id: plant.id, remind: !!remind || prodRows.every(r => r.kind === 'noreply') } }); } catch (e) {}
     rqSheetState.key = '';
     loadPendingPrices();
   };
