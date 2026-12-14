@@ -2101,14 +2101,11 @@ function applyEmbedParams(qp){
 // up — focusing an empty field fills in the known rate, same as reading it off a printed rate
 // sheet. Freight is deliberately excluded: it varies by lane, there's no single "standard" number.
 const RQ_STANDARD_COST_FIELDS = {
-  tramiteAduanal: 'tramite_aduanal', bodegaAmericana: 'bodega_americana', lumperFee: 'lumper_fee', inbondRelease: 'inbond_release',
+  tramiteAduanal: 'tramite_aduanal', bodegaAmericana: 'bodega_americana', inbondRelease: 'inbond_release',
   plasticWrap: 'plastic_wrap', inLieu: 'in_lieu', freshToFrozen: 'fresh_to_frozen',
   storageOvernight: 'storage_overnight', storageWeekend: 'storage_weekend', storageShortTerm: 'storage_short_term',
   storageMidTerm: 'storage_mid_term', storageLongTerm: 'storage_long_term', storageExtraLong: 'storage_extra_long',
-  // Split into its own two real fields (see the Direct Costs HTML above) instead of one field
-  // guessing between two different real rates ($350 cases vs $200 combos) — a load can genuinely
-  // carry both, and calc() already sums them back into one inspection cost either way.
-  inspectionCases: 'inspection_cases', inspectionCombos: 'inspection_combos',
+  // Inspection and Lumper are NOT filled on click (owner 2026-12-13: "puedo cambiar montos o quitarlos y el qt debe tomar el dato"): their default is the QT's cushion; a box he empties stays empty.
 };
 // A load is typically ~1000 cases — Labels prices per case ($0.14), so this multiplies the real
 // per-case rate by that typical count to land on a usable per-load default, same as every other
