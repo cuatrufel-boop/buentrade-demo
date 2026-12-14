@@ -4400,7 +4400,7 @@ function rqSentCoversPrice(sentAt, priceDate, arrivedAt, sentPrice, price){
 function rqSheetFor(productId, ctx = rqSheetState){ return ctx.sheets.find(s => s.product_id === productId) || null; }
 function rqHoursSince(ts){ return ts ? Math.floor((Date.now() - new Date(ts).getTime()) / 3600000) : null; }
 function rqSheetCustomersOwning(productId, ctx = rqSheetState){
-  return ctx.customers.filter(c => { const own = ctx.linksByCustomer[c.id]; return !own || own.has(productId); });
+  return ctx.customers.filter(c => { if (typeof btCustomerMayGet === 'function' && !btCustomerMayGet(c, productId)) return false; const own = ctx.linksByCustomer[c.id]; return !own || own.has(productId); });
 }
 
 // One row per plant × picked product, with everything the table needs.
@@ -11918,9 +11918,10 @@ function rqSkippedReason(c, pid, sentByCustomer, channel){
   const sentAts = Object.entries(sentByCustomer[c.id] || {}).filter(([k]) => k.endsWith('|' + pid)).map(([, at]) => String(at)).sort();
   return `already has these prices${channel ? ' by ' + (channel === 'email' ? 'email' : 'WhatsApp') : ''}${sentAts.length ? ` (sent ${rqFmtDate(sentAts[sentAts.length - 1])})` : ''}`;
 }
-function rqCustomerBuys(c, pid){ const own = rqCustomerProductIds[c.id]; return !own || own.has(pid); }
+function rqCustomerBuys(c, pid){ if (typeof btCustomerMayGet === 'function' && !btCustomerMayGet(c, pid)) return false; const own = rqCustomerProductIds[c.id]; return !own || own.has(pid); }
 // The customer as ONE product sees him (owner 2026-10-21, one company with a buyer per protein): the buyer of that product's protein, else his main contact (js/customer-contact.js decides, in one place).
-function rqCustFor(c, pid){ const p = products.find(x => x.id === pid); return btCustomerFor(c, p && p.category_id); }
+// a product outside a customer's closed list (btCustomerMayGet) has no address to go to
+function rqCustFor(c, pid){ const p = products.find(x => x.id === pid), k = btCustomerFor(c, p && p.category_id); return typeof btCustomerMayGet !== 'function' || btCustomerMayGet(c, pid) ? k : { ...k, email: null, email_cc: null, whatsapp: null, phone: null }; }
 function rqCanEmail(c, pids){ return (pids && pids.length ? pids : [undefined]).some(pid => !!rqCustFor(c, pid).email); }
 function rqCanWhatsApp(c, pids){ return (pids && pids.length ? pids : [undefined]).some(pid => { const k = rqCustFor(c, pid); return !!(k.whatsapp || k.phone); }); }
 function rqSetModalNote(listId, skipped){

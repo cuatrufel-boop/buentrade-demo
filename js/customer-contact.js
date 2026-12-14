@@ -19,6 +19,11 @@ function btCustomerContact(customer, categoryId){
   }
   return Object.assign(main, { by_protein: false });
 }
+// A customer with a closed list (customers.only_product_ids, owner 2026-12-14: "Cedicarnes solo compra pierna con hueso fresca en combo y lomo con hueso fresco en combo… que no mandemos otro producto, blíndalo").
+function btCustomerMayGet(customer, productId){
+  const only = customer && customer.only_product_ids;
+  return !Array.isArray(only) || !only.length || !productId || only.includes(productId);
+}
 function btCustomerFor(customer, categoryId){
   if (!customer) return customer;
   const k = btCustomerContact(customer, categoryId);

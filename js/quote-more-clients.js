@@ -43,7 +43,7 @@ async function qmcLoad(callApi, offerId){
 
   let candidates = [];
   try { candidates = (await callApi('customers-search', { ids: candidateIds })).results || []; } catch (e) {}
-  return { offer, candidates };
+  return { offer, candidates: candidates.filter(c => typeof btCustomerMayGet !== 'function' || btCustomerMayGet(c, offer.product_id)) };
 }
 
 function qmcMessage(offer, customer, buyerCity){
