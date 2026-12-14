@@ -2329,7 +2329,7 @@ function prCustomsOf(L){
   if (typeof prBillDoc !== 'function') return null;
   const inv = invoiceFor(L, 'customs'), st = steps(L).find(z => z.key === 'customs'), paid = !!(st && st.done);
   return { order: L.order_number, bill: prBillDoc((prData.provider_docs || []).filter(d => d.shipment_id === L.id)) || (inv && inv.file_url ? { storage_url: inv.file_url } : null),
-    paid, canProof: paid && !!(inv && inv.mail_from), proofSent: !!flowDone(L, 'customs_proof_sent'),
+    onePay: !!inv && invLoads(inv).length <= 1, paid, canProof: paid && !!(inv && inv.mail_from), proofSent: !!flowDone(L, 'customs_proof_sent'),
     askable: !!(inv && inv.mail_from) && !paid && Number(inv.invoice_total) - Number(L.inspection || 0) >= 0.01,
     asked: eventsOf(L).some(e => e.kind === 'reason' && e.step === 'customs' && String(e.note).indexOf(PR_ASKED_NOTE) === 0) };
 }
@@ -2342,6 +2342,25 @@ async function prCustomsAsk(orderNumber){
     await callApi('shipments-apply-payment', { kind: 'pr_event', event: 'reason', idempotency_key: `pr-ask-${orderNumber}-${Date.now()}`, actor: currentActor(), order_number: orderNumber, step: 'customs', note: PR_ASKED_NOTE, amount: null });
     await loadCollections(); showToast('Question sent', `${orderNumber} — ${inv.payee_name}`);
   } catch (e) { if (!e.cancelled) showToast('Not sent', e.message, true); }
+}
+// "Pay" ON PAY CUSTOMS IN ONE STEP (owner 2026-12-13: "hazlo" — one tap, confirm what he pays, it stays paid for the P&L). His "Yes" is the approval: what the agency billed above the quote goes on this load,
+// their invoice is approved with the same rules as always, and the usual payment window opens with that amount. Nothing is recorded as paid until he presses Record Paid.
+async function prCustomsPay(orderNumber){
+  const L = LOADS.find(x => x.order_number === orderNumber), inv = L && invoiceFor(L, 'customs');
+  if (!inv || invLoads(inv).length > 1) return stepClick(orderNumber, 'customs_pay');
+  if (inv.status === 'approved') return payInvoiceOpen(inv.id);
+  const total = Number(inv.invoice_total), before = invoiceState(inv), diff = Math.round((total - before.ours) * 100) / 100;
+  if (diff < -0.005) return btAlert(`${inv.payee_name} billed ${fmtMoney(total)}, less than the ${fmtMoney(before.ours)} on this load. It cannot be paid in one step: review their invoice first.`);
+  const yes = await btConfirm(`Pay ${inv.payee_name} ${fmtMoney(total)} for ${orderNumber}?` + (diff > 0.005 ? `\nQuoted ${fmtMoney(before.ours)} · billed ${fmtMoney(total)} · the ${fmtMoney(diff)} difference goes on this load.` : ''), 'Yes, pay', 'Not yet');
+  if (!yes) return;
+  try {
+    if (diff > 0.005) await callApi('shipments-apply-payment', { kind: 'surcharge', idempotency_key: `pay-customs-${inv.id}-diff`, actor: currentActor(), order_number: orderNumber, payable_kind: 'customs', cost_type: 'Other', amount: diff, notes: `Billed by the agency above the quote (invoice ${inv.invoice_number})` });
+    await loadCollections();
+    const fresh = invoiceFor(LOADS.find(x => x.order_number === orderNumber), 'customs'), st = invoiceState(fresh);
+    await callApi('shipments-apply-payment', { kind: 'invoice_approve', idempotency_key: `approve-${fresh.id}`, actor: currentActor(), invoice_id: fresh.id, loads: st.items.map(x => ({ shipment_id: x.L.id, amount: Math.round(x.amount * 100) / 100 })) });
+    for (const x of st.items) if (!flowDone(x.L, 'customs_confirmed')) await callApi('shipments-apply-payment', { kind: 'flow_step', step: 'customs_confirmed', idempotency_key: `invapprove-${fresh.id}-${x.L.id}`, actor: currentActor(), order_number: x.L.order_number, detail: { invoice: fresh.invoice_number } });
+    await loadCollections(); payInvoiceOpen(fresh.id);
+  } catch (e) { showToast('Not ready to pay', e.data && e.data.message ? e.data.message : e.message, true); }
 }
 // DELIVERY DAY, THE RECEPTION (owner 2026-12-13): the documents and readings of the load come from Orders' own search; while they have not arrived (or if it fails) the card shows "—"
 let prOps = [];

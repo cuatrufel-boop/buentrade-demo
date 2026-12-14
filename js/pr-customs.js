@@ -1,5 +1,5 @@
 // PAY CUSTOMS = THE MONEY THAT GOES OUT TO THE AGENCY (owner 2026-12-13: "debe recibir respuesta de factura que manda aduana y cruzar con el precio cotizado y la diferencia para pagar el precio real o preguntar por la diferencia"):
-// QT · INVOICE (filled by the agency's e-mail) · DIFFERENCE (tap "Ask") · PAID (tap "Pay": the same windows as before, nothing changes in how it is paid). Two buttons: "Bill" = their invoice,
+// QT · INVOICE (filled by the agency's e-mail) · DIFFERENCE (tap "Ask") · PAID (tap "Pay": one step — confirm, then the usual payment window with that amount). Two buttons: "Bill" = their invoice,
 // "Proof" = the reply to their e-mail with the bank screenshot, once paid. The same size as the other cards.
 (function (root) {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,10 +56,10 @@ BuenTrade`;
       diff.classList.add('pr-tap');
       diff.setAttribute('onclick', `event.stopPropagation();prCustomsAsk('${esc(c.order)}')`);
     }
-    if (paid && !c.paid && act) {
+    if (paid && !c.paid && (act || c.onePay)) {
       paid.insertAdjacentHTML('beforeend', '<div class="s">Pay</div>');
       paid.classList.add('pr-tap');
-      paid.addEventListener('click', (e) => { e.stopPropagation(); act.click(); });
+      paid.addEventListener('click', (e) => { e.stopPropagation(); if (c.onePay) root.prCustomsPay(c.order); else act.click(); }); // one step for their invoice of this load (owner 2026-12-13); else the step's own button
     }
   }
 
