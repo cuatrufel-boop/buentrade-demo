@@ -96,6 +96,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   /* CANCELLED ORDERS (owner 2026-12-09): a dashed card with its reason, a red band inside the order, the Cancel window. Nothing is deleted. */
   .oc.cx{opacity:.82;outline:1px dashed rgba(255,156,138,.55);outline-offset:-1px;}
   .oc.cx h3 .nm{text-decoration:line-through;text-decoration-color:rgba(255,156,138,.7);}
+  .oc-pill.hol{color:#FFC876;border-color:rgba(255,200,118,.65);background:rgba(255,200,118,.12);margin-top:4px;max-width:100%;white-space:normal !important;line-height:1.35;letter-spacing:.04em;border-radius:8px;display:inline-block;}
   .oc-pill.cx{color:#FF9C8A;border-color:rgba(196,67,46,.55);background:rgba(196,67,46,.12);display:inline-flex;margin-top:6px;white-space:nowrap;}
   .cx-banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1.5px solid rgba(255,156,138,.55);background:rgba(196,67,46,.14);border-radius:14px;padding:11px 16px;margin:0 0 12px;color:#fff;}
   .cx-banner b{color:#FF9C8A;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;font-size:15px;}
@@ -1336,6 +1337,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 <script src="js/workflow-road.js"></script>
 <script src="js/eye-names.js"></script>
 <script src="js/icon-look.js"></script>
+<script src="js/holidays.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "demo",
@@ -3558,6 +3560,26 @@ async function ordOpenNext(orderNumber){
   await openOrderDetail(orderNumber);
   setTimeout(() => { const step = document.querySelector('#orderDetailBox .oj-step.prd-next, #orderDetailBox .oj-step.wf-prd-next, #orderDetailBox .oj-step.wf-cur, #orderDetailBox .oj-step.now'); if (step) step.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
 }
+// FORESEE THE HOLIDAYS (owner 2026-12-14: "preveer siempre para que el flujo nunca se pase"): every day of this order still ahead, looked up in js/holidays.js. Nothing is moved; the card only says it.
+function ordHolidayWarnings(o, model, todayYmd){
+  if (!o || !model || o.cancelled_at || o.load_status === 'delivered' || typeof BTHolidays === 'undefined' || typeof BTLoadTimeline === 'undefined') return [];
+  const pick = ocDay(o.pickup_date); if (!pick) return [];
+  const plantDelivers = ocPlantDelivers(o), summar = !!(o.financing && o.financing.financing_method === 'summar');
+  const ahead = n => model.segs.some(g => g.name === n && g.state !== 'd' && !g.na);
+  const day = key => { try { return BTLoadTimeline.dueDay(pick, plantDelivers, key); } catch (e) { return null; } };
+  const days = [];
+  if (ahead('Status')) days.push({ step: 'Load Status', ymd: day('loadStatus'), who: ['US'] });
+  if (ahead('Factoring')) days.push({ step: 'Send 2 Factoring', ymd: day('factoring'), who: ['US'] });
+  if (ahead('Wire')) days.push({ step: summar ? 'Wire to Summar' : 'Pay the plant', ymd: day('wire'), who: ['US'] });
+  if (summar && !o.plant_paid_at) days.push({ step: 'Summar pays the plant', ymd: day('plantPaid'), who: ['US'] });
+  if (ahead('Pickup')) days.push({ step: plantDelivers ? 'Plant ships' : 'Pickup', ymd: day('ship'), who: ['US'] });
+  days.push({ step: 'Delivery', ymd: ocDeliveryDay(o), who: ['US', 'MX'] }); // the customer and the crossing are Mexico's
+  return BTHolidays.btHolidayWarnings(days, todayYmd || BTLoadTimeline.miamiNow().ymd);
+}
+function ordHolidayPill(o, model, todayYmd){
+  const w = ordHolidayWarnings(o, model, todayYmd);
+  return w.length ? `<div><span class="oc-pill hol" title="${escapeHtml(w.map(x => x.text).join('\n'))}">⚠ ${escapeHtml(w[0].text)}${w.length > 1 ? ' · +' + (w.length - 1) : ''}</span></div>` : '';
+}
 function renderOrderRow(o, attentionOrderNumbers){
   const delivered = o.load_status === 'delivered';
   const onRoad = !delivered && o.load_status === 'picked_up'; // the load left the plant: the card says ON ROAD, blinking
@@ -3601,6 +3623,7 @@ function renderOrderRow(o, attentionOrderNumbers){
       <div class="oc-no">${escapeHtml(o.order_number)}</div>
       <h3 onclick="openOrderDetail('${o.order_number}')" title="${escapeHtml(o.order_number)}"><span class="nm">${escapeHtml(o.customer_name || '—')}</span>${word}</h3>
       <div class="sub" title="${escapeHtml(productName || '')}">${escapeHtml(productName || '—')}</div>
+      ${typeof ordHolidayPill === 'function' ? ordHolidayPill(o, ribbonModel) : ''}
       ${o.cancelled_at ? `<div><span class="oc-pill cx">CANCELLED · ${escapeHtml(ordCancelDay(o.cancelled_at))}</span></div><div class="sub" style="color:#FF9C8A">${escapeHtml(o.cancel_reason || '')}</div>` : ''}
     </div>
     <div class="oc-route"><div class="oc-rl">
@@ -4183,6 +4206,12 @@ function ordPhoneAcc(on){
     else if (e.target.closest('.prd-date, .oj-jh') && !st.classList.contains('wf-cur') && !st.getAttribute('onclick')) { btAccOpen.delete(nm); st.classList.remove('bt-open');  redraw(); }
   }, true);
 }
+// inside the order: all of them, in the card of the days
+function ordHolidayInside(o, box){
+  const top = box.querySelector('.ord-days'); if (!top || top.querySelector('.oc-hol-list') || typeof ordHolidayWarnings !== 'function') return;
+  let w = []; try { w = ordHolidayWarnings(o, ocRibbonModel(o, renderUnifiedTimeline(o, new Set()).journey, l => stepName(l))); } catch (e) { return; }
+  if (w.length) top.insertAdjacentHTML('beforeend', `<div class="oc-hol-list" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">${w.map(x => `<span class="oc-pill hol">⚠ ${escapeHtml(x.text)}</span>`).join('')}</div>`);
+}
 function ordDressRows(o){
   const box = document.getElementById('orderDetailBox'); if (!o || !box || !box.classList.contains('wf-road')) return;
   box.querySelectorAll('#orderDetailBody .oj-step').forEach(row => {
@@ -4240,6 +4269,7 @@ function ordDressTop(o, box){
   move(sideEl.querySelector('.oj-orderid span') && sideEl.querySelector('.oj-orderid'), left);
   [...sideEl.querySelectorAll('.oj-fact')].forEach(f => { const k = (f.querySelector('span') || {}).textContent; if (k === 'Product') move(f, left); else if (k === 'Closing') move(f, right); }); // owner 2026-12-11: the QT and the next-step button are NOT on the top card (he never asked for them); the left panel stays hidden, each step keeps its own buttons
   body.insertBefore(top, oj);
+  ordHolidayInside(o, box);
 }
 function findStatusOrder(orderNumber){
   return statusOrders.find(o => o.order_number === orderNumber);
