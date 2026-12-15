@@ -186,7 +186,7 @@
       + `<div class="pra-top">${boxesHtml([box('QT PROFIT', a.plan), box('REAL PROFIT', a.profit, 'profit'), { k: 'DIFFERENCE', v: a.difference === null ? '—' : signed(a.difference), tone }])}</div>`;
   }
 
-  const api = { prAccounts, prDrawAccounts, cardHtml, accountsHtml, headHtml };
+  const api = { prAccounts, prDrawAccounts, cardHtml, accountsHtml, headHtml, otherPayee };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);

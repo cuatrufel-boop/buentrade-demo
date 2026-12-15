@@ -1093,6 +1093,15 @@ html body #orderDetailBox#orderDetailBox#orderDetailBox.wf-road.pr-clean .oj-ste
   .pr3-bx b{font:600 17px/1.1 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;}
   .pr3-bx em{font:500 8.5px 'IBM Plex Mono',monospace;letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase;font-style:normal;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .pr3-bx.hero{padding-bottom:10px;} .pr3-bx.hero b{font-size:22px;line-height:1;margin-top:2px;} .pr3-bx.hero b u{text-decoration:none;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#B9CBE6;margin-left:4px;}
+  /* THE NEXT STEP BOX, as on Orders (owner 2026-12-14): the load's own box, same height, blinking in the colour of its urgency */
+  .pr3-bx.act{cursor:pointer;padding-bottom:9px;transition:transform .15s,filter .15s;--ring:90,170,255;animation:actBlink 1.8s ease-in-out infinite;}
+  .pr3-bx.act:hover{transform:translateY(-1px);filter:brightness(1.14);}
+  .pr3-bx.act.amber{--c:255,200,118;--t:#FFC876;--ring:255,200,118;} .pr3-bx.act.red{--c:255,138,118;--t:#ff8a76;--ring:255,138,118;}
+  .pr3-bx.act small{display:flex;align-items:center;gap:4px;} .pr3-bx.act small svg{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .pr3-bx.act b{font-size:16px;line-height:1.1;} .pr3-bx.act em{font-size:8px;}
+  @keyframes actBlink{0%,100%{border-color:rgba(var(--ring),.45);box-shadow:0 0 0 0 rgba(var(--ring),0),inset 0 1px 0 rgba(255,255,255,.18);}50%{border-color:rgba(var(--ring),1);box-shadow:0 0 0 4px rgba(var(--ring),.22),0 0 22px -2px rgba(var(--ring),.75),inset 0 1px 0 rgba(255,255,255,.3);}}
+  @media (prefers-reduced-motion:reduce){.pr3-bx.act{animation:none;}}
+  .oc-pill.hol{color:#FFC876;border-color:rgba(255,200,118,.65);background:rgba(255,200,118,.12);margin-top:4px;max-width:100%;white-space:normal !important;line-height:1.35;letter-spacing:.04em;border-radius:8px;display:inline-block;}
   .pr3-bx .bar{position:absolute;left:10px;right:10px;bottom:5px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;} .pr3-bx .bar i{display:block;height:100%;background:var(--t);box-shadow:0 0 8px var(--t);border-radius:2px;}
   .pr3-mb{display:flex;flex-direction:column;gap:5px;padding:7px 12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.14);min-width:0;}
   .pr3-mb div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:7px;font:600 11px Inter,sans-serif;color:#B9CBE6;}
@@ -1701,6 +1710,7 @@ function prPhoneAcc(on){
 <script src="js/workflow-road.js"></script>
 <script src="js/eye-names.js"></script>
 <script src="js/icon-look.js"></script>
+<script src="js/holidays.js"></script>
 <script>
 // ============ PAY & RECEIVE — Collections + Payments in one screen (approved 2026-09-28) ============
 // Every load's money comes from Orders (collections-search view:'pay_receive'); nothing is re-asked.
@@ -2320,6 +2330,7 @@ function prDressRows(L, fl){
     card.appendChild(side);
   });
   if (typeof wfTidy === 'function') wfTidy(box);
+  if (typeof prHolidayInside === 'function') setTimeout(() => prHolidayInside(fl), 60);
 }
 // what was written down on a load (claims, reasons, adjustments…) and its payments, as the buttons read them
 const eventsOf = L => (prData.events || []).filter(e => e.shipment_id === L.id);
@@ -2980,6 +2991,56 @@ function prDueFacts(due, delivered, today){
   const left = due ? Math.round((due - today) / 86400000) : null, term = due && delivered ? Math.max(1, Math.round((due - delivered) / 86400000)) : null, d = delivered ? Math.max(0, Math.round((today - delivered) / 86400000)) : 0;
   return { left, d, pct: term ? Math.max(0, Math.min(100, Math.round(d / term * 100))) : 0 };
 }
+// THE SAME AS ORDERS (owner 2026-12-14: "has lo mismo de fecha afuera … debemos levar el flujo en pay and receive ojo con danar el flujo de fechas"): the date box of the load says the NEXT STEP, blinks, and touching it
+// opens the flow on it. No date is counted here: each step's day is the one the flow already gives it (flow(L)); the collection day keeps its line and its bar. A bill that falls on a weekend is paid the Friday before
+// (his rule of 2026-12-12), so the box shows the day to PAY and says the due day under it.
+const PR_NEXT_NAME = { 'Delivery Day': 'Delivery', 'Factoring Advance': 'Advance', 'Collection Day': 'Collect', 'Client Full Payment Confirmation': 'Client Pays', 'Customer Paid': 'Client Pays', 'Factoring Closing Payment': 'Summar Closing', 'BuenTrade Final Profit': 'Final Profit' };
+const PR_NEXT_ICON = { pay: '<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>', mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 7 12 13.5 2 7"/>', money: '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' };
+const prPayDay = d => { const x = new Date(d.getTime()); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; };
+const prIsOut = key => key === 'customs' || key === 'carrier' || key === 'customs_pay' || key === 'carrier_pay';
+function prNextStep(fl){
+  const nx = fl.current || fl.waiting; if (!nx) return null;
+  return prCubes(fl).find(z => (z.act || z) === nx) || nx;
+}
+function prNextBox(L, fl, hero){
+  if (typeof TODAY === 'undefined' || !TODAY || !fl) return '';
+  const cube = prNextStep(fl); if (!cube) return '';
+  const name = PR_NEXT_NAME[cube.label] || cube.label, out = prIsOut(cube.key);
+  const due = cube.date || null, act = due && out ? prPayDay(due) : due;
+  const diff = act ? Math.round((act - TODAY) / 86400000) : null;
+  const near = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff > 1 && diff < 7 ? act.toLocaleDateString('en-US', { weekday: 'long' }) : '';
+  const big = !act ? 'Next' : near || String(act.getDate());
+  const moved = act && due && act.getTime() !== due.getTime();
+  const under = moved ? 'Due ' + due.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : (act && !near ? act.toLocaleDateString('en-US', { month: 'short' }) + ' · ' + act.toLocaleDateString('en-US', { weekday: 'short' }) : '');
+  const line = [under, hero && hero.line].filter(Boolean).join(' · ');
+  // a problem is red, as inside the load: the bill came from an e-mail that is not the payee's (check the bank before paying)
+  const kind = cube.key === 'customs' ? 'customs' : cube.key === 'carrier' ? 'freight' : null, inv = kind && typeof invoiceFor === 'function' ? invoiceFor(L, kind) : null;
+  const warn = inv && typeof otherPayee === 'function' && otherPayee(inv.mail_from, kind === 'customs' ? L.customs_agency : L.freight && L.freight.carrier) ? 'Invoice from another e-mail: check the bank' : '';
+  const cls = warn ? 'red' : diff === null ? '' : diff < 0 ? 'red' : diff <= 1 ? 'amber' : '';
+  const icon = PR_NEXT_ICON[out ? 'pay' : (cube.key === 'reminder' || cube.key === 'client') ? 'mail' : 'money'];
+  return `<div class="pr3-bx act ${cls}" role="button" tabindex="0" aria-label="${escapeHtml('Next step: ' + name)}" title="${escapeHtml([warn, hero && hero.tip].filter(Boolean).join(' · '))}" onclick="event.stopPropagation();prOpenNext('${L.order_number}')"><small><svg viewBox="0 0 24 24">${icon}</svg>${escapeHtml(name)}</small><b>${escapeHtml(big)}</b>${line ? `<em>${escapeHtml(line)}</em>` : ''}<span class="bar"><i style="width:${hero ? hero.pct : 0}%"></i></span></div>`;
+}
+async function prOpenNext(orderNumber){
+  await openDetail(orderNumber);
+  setTimeout(() => { const step = document.querySelector('#orderDetailBox .oj-step.prd-next, #orderDetailBox .oj-step.wf-cur, #orderDetailBox .oj-step.now'); if (step) step.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 400);
+}
+// HOLIDAYS FORESEEN HERE TOO (js/holidays.js): the days of this load still ahead. US for what the banks and Summar move; Mexico too for what the customer does. Nothing is moved.
+function prHolidayWarnings(fl){
+  if (typeof BTHolidays === 'undefined' || typeof TODAY === 'undefined' || !TODAY) return [];
+  const days = prCubes(fl).filter(c => !c.done && c.date && c.key !== 'margin' && c.key !== 'delivery').map(c => ({
+    step: PR_NEXT_NAME[c.label] || c.label, ymd: ymdOf(prIsOut(c.key) ? prPayDay(c.date) : c.date),
+    who: c.key === 'reminder' ? ['MX'] : c.key === 'client' ? ['US', 'MX'] : ['US'] }));
+  return BTHolidays.btHolidayWarnings(days, ymdOf(TODAY));
+}
+function prHolidayPill(fl){
+  const w = prHolidayWarnings(fl);
+  return w.length ? `<div><span class="oc-pill hol" title="${escapeHtml(w.map(x => x.text).join('\n'))}">⚠ ${escapeHtml(w[0].text)}${w.length > 1 ? ' · +' + (w.length - 1) : ''}</span></div>` : '';
+}
+function prHolidayInside(fl){
+  const top = document.querySelector('#orderDetailBox .pr-days'); if (!top || top.querySelector('.oc-hol-list')) return;
+  const w = prHolidayWarnings(fl);
+  if (w.length) top.insertAdjacentHTML('beforeend', `<div class="oc-hol-list" style="grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">${w.map(x => `<span class="oc-pill hol">⚠ ${escapeHtml(x.text)}</span>`).join('')}</div>`);
+}
 function prCard(L){
   const fl = flow(L), m = prRibbonModel(L, fl), c = clock(L), closed = isClosed(L), st = steps(L), cx = st.find(z => z.key === 'client');
   const dl = day(L.delivered_at), due = day(L.payment_due_date) || (cx && cx.due), late = !closed && isLate(L); // the day the customer's 30 days END (the invoice's due date, e.g. 12/23), not the day we start reminding (day 29)
@@ -2998,9 +3059,9 @@ function prCard(L){
   return `<div class="oc thin pr3 ${lvl} ${late ? 'late' : ''}" data-order="${escapeHtml(L.order_number)}" onclick="openDetail('${L.order_number}')" style="cursor:pointer;">
     <i class="oc-bar"></i>
     <div class="oc-meta"><div class="oc-no">${escapeHtml(L.order_number)}</div><h3 title="${escapeHtml(L.order_number)}"><span class="nm">${escapeHtml(L.client || '—')}</span>${pill}</h3>
-      <div class="sub" title="${escapeHtml(L.product || '')}">${escapeHtml(L.product || '—')}</div></div>
+      <div class="sub" title="${escapeHtml(L.product || '')}">${escapeHtml(L.product || '—')}</div>${typeof prHolidayPill === 'function' ? prHolidayPill(fl) : ''}</div>
     <div class="oc-route"><div class="pr3-row">
-      <div class="pr3-bx hero lv" title="${escapeHtml(heroTip)}"><small>${escapeHtml(heroLabel)}</small><b>${heroBig}</b><span class="bar"><i style="width:${closed ? 100 : f.pct}%"></i></span></div>
+      ${(!closed && typeof prNextBox === 'function' && prNextBox(L, fl, { line: n == null ? '' : (f.left < 0 ? 'Late ' + n + 'd · ' : 'Collect ') + mon(due) + (f.left < 0 ? '' : ' · ' + n + 'd'), tip: heroTip, pct: f.pct })) || `<div class="pr3-bx hero lv" title="${escapeHtml(heroTip)}"><small>${escapeHtml(heroLabel)}</small><b>${heroBig}</b><span class="bar"><i style="width:${closed ? 100 : f.pct}%"></i></span></div>`}
       <div class="pr3-bx grn" title="${escapeHtml(cx ? fmtMoney(cx.amount) + ' · ' + (L.fin === 'summar' ? 'the customer pays Summar' : 'the customer pays us') : '')}"><small>CUSTOMER OWES</small><b>${cx ? whole(cx.amount) : '—'}</b><em>${closed ? 'Paid' : L.fin === 'summar' ? 'Pays Summar' : 'Pays us'}</em></div>
       ${ocRibbonHtml(m) || '<div class="oc-lane"></div>'}
       <div class="pr3-mb">
