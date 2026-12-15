@@ -882,35 +882,32 @@ function todayNewForQuotes(live, sentByPid, plantName){
     const seen = new Set(fresh.map(a => a.plant_id));
     offers.filter(o => String(o.sent_at) >= String(s.created_at || '') && clients.includes(o.customer_id)).forEach(o => { if (seen.has(o.plant_id)) return; seen.add(o.plant_id); lines.push({ plant: name(o.plant_id, o), sale: Number(o.sale_per_lb), isNew: false }); });
     lines.sort((x, y) => (y.sale == null ? 1e9 : y.sale) - (x.sale == null ? 1e9 : x.sale) || x.plant.localeCompare(y.plant)); // a new price with no sale yet first: it needs his QT
-    return { pid: s.product_id, href: 'quotes.html?products=' + s.product_id, product: s.product_name, lines, clients, n: new Set(fresh.flatMap(lacks)).size, at: fresh.map(a => String(a.arrived_at)).sort().pop() };
+    return { pid: s.product_id, href: 'quotes.html?products=' + s.product_id, product: s.product_name, lines, clients, asked: [...new Set((s.requested || []).map(x => x.customer_id))], n: new Set(fresh.flatMap(lacks)).size, at: fresh.map(a => String(a.arrived_at)).sort().pop() };
   }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
 }
 // LIVE PRICING AS HE APPROVED IT (owner 2026-12-14: "no hiciste lo que aprobé" — mockups/PENDING-TO-SEND-2026-12-14.html, in the thin card): name and who on the left, each brand with its plant and price highest → lowest
-// (✓ SENT, or NOT SENT blinking), "Send together" and the two icons on the right.
+// (✓ SENT, or NOT SENT blinking). NO BUTTONS (owner 2026-12-14: "suficiente con el precio nuevo blinking sirve de botón"), and only who ASKED, with the name ("es la B").
 function todayPendingHtml(list, people){
-  const esc = escapeHtml, I = TDK_ICO, money = n => '$' + Number(n).toFixed(2);
-  const logo = c => `<span class="pd-av" title="${esc(c.n)}">${c.l ? `<img crossorigin="anonymous" src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
-  return list.map(p => { const who = p.clients.map(id => (people || {})[id]).filter(Boolean), go = `location.href='${esc(p.href)}'`;
+  const esc = escapeHtml, money = n => '$' + Number(n).toFixed(2);
+  const who = c => `<span class="pd-one"><span class="pd-av" title="${esc(c.n)}">${c.l ? `<img crossorigin="anonymous" src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span><span class="pd-nm">${esc(c.n)}</span></span>`;
+  return list.map(p => { const asked = (p.asked || []).map(id => (people || {})[id]).filter(Boolean), go = `location.href='${esc(p.href)}'`;
     const chips = p.lines.map(l => `<div class="pd-chip${l.isNew ? ' new' : ''}" title="${esc(l.plant)}"><div class="pd-pl">${esc(l.plant)}</div><div class="pd-pr">${l.sale != null ? money(l.sale) : 'QT'}</div><div class="pd-st">${l.isNew ? '<i></i>NOT SENT' : '✓ SENT'}</div></div>`).join('<span class="pd-gt">›</span>');
-    return `<div class="pd-card tdk-card" onclick="${go}"><div class="pd-l"><h3><a class="name-link" href="${esc(p.href)}">${esc(p.product)}</a></h3><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${who.length > 4 ? `<b>+${who.length - 4}</b>` : ''}</div></div>`
-      + `<div class="pd-ladder">${chips}</div><div class="pd-r"><button type="button" class="pd-send" onclick="event.stopPropagation();${go}">Send together <b>${p.n}</b></button>`
-      + `<button type="button" class="pd-ic wa" title="WhatsApp in Quotes" onclick="event.stopPropagation();${go}">${I.wa}</button><button type="button" class="pd-ic ml" title="Email in Quotes" onclick="event.stopPropagation();${go}">${I.mail}</button></div></div>`; }).join('');
+    return `<div class="pd-card tdk-card" onclick="${go}"><div class="pd-l"><h3><a class="name-link" href="${esc(p.href)}">${esc(p.product)}</a></h3><div class="pd-who">${asked.map(who).join('')}</div></div>`
+      + `<div class="pd-ladder">${chips}</div></div>`; }).join('');
 }
 // INCOMING PRICING, THE SAME CARD AS LIVE (owner 2026-12-14: "incoming es los precios nuevos más pedidos, demandados… ¿por qué tienen dos diseños?" → "sí, todo igual"): one card per product that is not being quoted and has a new
 // price somebody lacks; the most ordered first (then the most asked, then the newest). Plant prices highest → lowest with the day each came in. The first ten show, the rest fold under "+ N more".
 function todayIncomingHtml(list, people, open){
-  const esc = escapeHtml, I = TDK_ICO, money = n => '$' + Number(n).toFixed(2);
-  const logo = c => `<span class="pd-av" title="${esc(c.n)}">${c.l ? `<img crossorigin="anonymous" src="${esc(c.l)}" alt="">` : esc(String(c.n || '?').charAt(0))}</span>`;
+  const esc = escapeHtml, money = n => '$' + Number(n).toFixed(2);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const when = at => { const d = new Date(at), k = d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); return k === today ? 'TODAY' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).toUpperCase(); };
   const by = new Map();
   list.forEach(x => { const p = by.get(x.product_id) || { pid: x.product_id, product: x.product, orders: x.orders || 0, asked: x.asked || 0, at: '', lines: [], lack: new Set() };
     p.lines.push(x); x.lack.forEach(c => p.lack.add(c)); if (String(x.at) > p.at) p.at = String(x.at); by.set(x.product_id, p); });
-  const card = p => { const href = 'quotes.html?products=' + p.pid, go = `location.href='${esc(href)}'`, who = [...p.lack].map(id => (people || {})[id]).filter(Boolean);
+  const card = p => { const href = 'quotes.html?products=' + p.pid, go = `location.href='${esc(href)}'`;
     const chips = p.lines.slice().sort((a, b) => b.price - a.price || a.plant.localeCompare(b.plant)).map(l => `<div class="pd-chip new" title="${esc(l.plant)} · plant price${l.delivered ? ', delivered' : ', FOB'}"><div class="pd-pl">${esc(l.plant)}</div><div class="pd-pr">${money(l.price)}</div><div class="pd-st"><i></i>${when(l.at)}</div></div>`).join('<span class="pd-gt">›</span>');
-    return `<div class="pd-card tdk-card" onclick="${go}"><div class="pd-l"><h3><a class="name-link" href="${esc(href)}">${esc(p.product)}</a></h3><div class="pd-who">${who.slice(0, 4).map(logo).join('')}${p.lack.size > 4 ? `<b>+${p.lack.size - 4}</b>` : ''}</div></div>`
-      + `<div class="pd-ladder">${chips}</div><div class="pd-r"><button type="button" class="pd-send" onclick="event.stopPropagation();${go}">Send together <b>${p.lack.size}</b></button>`
-      + `<button type="button" class="pd-ic wa" title="WhatsApp in Quotes" onclick="event.stopPropagation();${go}">${I.wa}</button><button type="button" class="pd-ic ml" title="Email in Quotes" onclick="event.stopPropagation();${go}">${I.mail}</button></div></div>`; };
+    return `<div class="pd-card tdk-card" onclick="${go}"><div class="pd-l"><h3><a class="name-link" href="${esc(href)}">${esc(p.product)}</a></h3></div>`
+      + `<div class="pd-ladder">${chips}</div></div>`; };
   const all = [...by.values()].sort((a, b) => b.orders - a.orders || b.asked - a.asked || b.at.localeCompare(a.at) || a.product.localeCompare(b.product)), top = 10;
   return all.slice(0, top).map(card).join('') + (all.length > top ? `<details class="td-more"${(open || {}).incoming ? ' open' : ''} ontoggle="if (window.tdkOpen) window.tdkOpen.incoming = this.open"><summary>+ ${all.length - top} more</summary>${all.slice(top).map(card).join('')}</details>` : '');
 }
