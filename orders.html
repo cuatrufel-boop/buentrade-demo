@@ -197,6 +197,18 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .oc-box.green .k,.oc-box.green .r{color:var(--green-bright);}
   .oc-box.pulse{animation:ocBoxPulse 2.2s infinite;}
   @keyframes ocBoxPulse{0%,100%{box-shadow:0 6px 18px -10px rgba(255,200,118,.5),0 0 0 0 rgba(255,200,118,.4);}50%{box-shadow:0 6px 18px -10px rgba(255,200,118,.5),0 0 0 7px rgba(255,200,118,0);}}
+  /* THE NEXT STEP BOX (owner 2026-12-14, drawing A): his own date box, the same height as its neighbours, blinking in the colour of its urgency (blue later, amber today or tomorrow, red late) */
+  #statusCards .oc.thin .oc-box.act{cursor:pointer;height:58px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s,filter .15s;}
+  #statusCards .oc.thin .oc-box.act:hover{transform:translateY(-1px);filter:brightness(1.14);}
+  html body .oc-box.act{--ring:90,170,255;animation:actBlink 1.8s ease-in-out infinite;cursor:pointer !important;}
+  html body .oc-box.act.amber{--ring:255,200,118;} html body .oc-box.act.red{--ring:255,138,118;}
+  html body .oc-box.act.red{background:linear-gradient(165deg,rgba(255,138,118,.2),rgba(255,138,118,.04) 70%);} html body .oc-box.act.red > .k{color:#ff8a76;}
+  html body #statusCards .oc.thin .oc-box.act > .k{font-size:8px;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;}
+  .oc-box.act .k svg{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  html body #statusCards .oc.thin .oc-box.act > .d{font-size:18px;line-height:1.1;margin:0;white-space:nowrap;}
+  html body #statusCards .oc.thin .oc-box.act > .m{font-size:8.5px;letter-spacing:.14em;margin:0;line-height:1.2;white-space:nowrap;}
+  @keyframes actBlink{0%,100%{border-color:rgba(var(--ring),.45);box-shadow:0 0 0 0 rgba(var(--ring),0),inset 0 1px 0 rgba(255,255,255,.18);}50%{border-color:rgba(var(--ring),1);box-shadow:0 0 0 4px rgba(var(--ring),.22),0 0 22px -2px rgba(var(--ring),.75),inset 0 1px 0 rgba(255,255,255,.3);}}
+  @media (prefers-reduced-motion:reduce){html body .oc-box.act{animation:none;}}
   /* the plant delivers: the pick-up day is the plant's, shaded, with its notice */
   .oc-box.shade{border:1px dashed rgba(255,255,255,.32);background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 7px,rgba(255,255,255,.015) 7px 14px);box-shadow:none;padding-bottom:17px;}
   .oc-box.shade::before{display:none;}
@@ -3515,6 +3527,37 @@ function ocRibbonHtml(m, o){
   const today = (typeof BTLoadTimeline !== 'undefined' && BTLoadTimeline.miamiNow) ? BTLoadTimeline.miamiNow().ymd : null;
   return `<div class="oc-rib" style="--n:${slots ? SLOTS.length : m.segs.length}">${m.segs.map((g, i) => { let c = null; try { c = o && today ? ocSegCard(g, o, today) : null; } catch (e) { c = null; } return `<div class="oc-sg ${g.state}${c ? ' hastip' : ''}${c && i === 0 ? ' tl' : ''}${c && i >= m.segs.length - 2 ? ' tr' : ''}"${slots ? ` style="${slots[i]}"` : ''} data-tip="${escapeHtml(g.tip)}"><span>${escapeHtml(g.name)}</span>${i === m.cur ? trk : ''}${c && c.pip ? `<u class="oc-pip ${c.pip}"></u>` : ''}${c ? c.html : ''}</div>`; }).join('')}${skipped}</div>`;
 }
+// THE NEXT STEP IN THE BOX (owner 2026-12-14, drawing A: "siempre siguiente paso blinking le das click y entras a la accion viendo el flujo"): on the list, the SHIP / PICKUP box says what has to be done now and when
+// (the step the road is on; its day from js/load-timeline.js), with the ship day under it; it blinks, and touching it opens the order's Workflow on that step. Nothing is sent or recorded by the touch.
+const OC_NEXT_NAME = { 'Status': 'Load Status', 'Factoring': '2 Factoring', 'Send 2 Factoring': '2 Factoring', 'SC / PF': 'Proforma', 'Appt.': 'Appointment' };
+const OC_NEXT_ICON = {
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 7 12 13.5 2 7"/>',
+  bank: '<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
+  truck: '<path d="M1 4h14v12H1zM15 9h4l3 3v4h-7z"/><circle cx="5.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+  doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+};
+function ordNextBox(o, model, todayYmd){
+  if (!o || !model || model.allDone || o.cancelled_at || o.load_status === 'delivered' || typeof BTLoadTimeline === 'undefined') return '';
+  const g = model.segs[model.cur]; if (!g) return '';
+  const today = todayYmd || BTLoadTimeline.miamiNow().ymd, plantDelivers = ocPlantDelivers(o), pick = ocDay(o.pickup_date);
+  const at = y => new Date(y + 'T12:00:00'), diff = y => Math.round((at(y) - at(today)) / 864e5);
+  const word = y => { const n = diff(y); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? at(y).toLocaleDateString('en-US', { weekday: 'long' }) : ''; };
+  const dayOf = key => { try { return pick && key ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
+  const due = dayOf(OC_SEG_KEY[g.name]), ship = dayOf('ship'), isShip = g.name === 'Pickup';
+  const name = isShip && plantDelivers ? 'Ship' : (OC_NEXT_NAME[g.name] || g.name);
+  const icon = OC_NEXT_ICON[isShip ? 'truck' : g.name === 'Wire' ? 'bank' : (g.name === 'Status' || /Factoring/.test(g.name) || g.name === 'Release') ? 'mail' : 'doc'];
+  // the ship day under the task: the word when it is near, else the date
+  const shipLine = !ship || isShip ? '' : (plantDelivers ? 'Ships ' : 'Pickup ') + (word(ship) ? (diff(ship) < 2 ? word(ship) : at(ship).toLocaleDateString('en-US', { weekday: 'short' })) : at(ship).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+  const w = due ? word(due) : '';
+  const big = !due ? 'Next' : w || String(at(due).getDate());
+  const small = !due || w ? shipLine : at(due).toLocaleDateString('en-US', { month: 'short' }) + ' · ' + at(due).toLocaleDateString('en-US', { weekday: 'short' });
+  const cls = !due ? '' : diff(due) < 0 ? 'red' : diff(due) <= 1 ? 'amber' : '';
+  return `<div class="oc-box act ${cls}" role="button" tabindex="0" aria-label="${escapeHtml('Next step: ' + name)}" onclick="event.stopPropagation();ordOpenNext('${o.order_number}')"><div class="k"><svg viewBox="0 0 24 24">${icon}</svg>${escapeHtml(name)}</div><div class="d">${escapeHtml(big)}</div>${small ? `<div class="m">${escapeHtml(small)}</div>` : ''}</div>`;
+}
+async function ordOpenNext(orderNumber){
+  await openOrderDetail(orderNumber);
+  setTimeout(() => { const step = document.querySelector('#orderDetailBox .oj-step.prd-next, #orderDetailBox .oj-step.wf-prd-next, #orderDetailBox .oj-step.wf-cur, #orderDetailBox .oj-step.now'); if (step) step.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
+}
 function renderOrderRow(o, attentionOrderNumbers){
   const delivered = o.load_status === 'delivered';
   const onRoad = !delivered && o.load_status === 'picked_up'; // the load left the plant: the card says ON ROAD, blinking
@@ -3562,7 +3605,7 @@ function renderOrderRow(o, attentionOrderNumbers){
     </div>
     <div class="oc-route"><div class="oc-rl">
       <div class="end p" title="${escapeHtml(fromTip)}">${originBox}</div>
-      <div class="oc-tk p">${ocBox(plantDelivers ? 'SHIP' : 'PICKUP', OC_ICO.up, pu, puCls, puRel, '')}</div>
+      <div class="oc-tk p">${(typeof ordNextBox === 'function' && ordNextBox(o, ribbonModel)) || ocBox(plantDelivers ? 'SHIP' : 'PICKUP', OC_ICO.up, pu, puCls, puRel, '')}</div>
       ${ribbon || `<div class="oc-lane"><div class="fill ${fillCls}" style="width:${pct}%"></div><div class="tr ${trCls}" style="left:${pct}%"><div class="b">${delivered ? OC_ICO.check : OC_ICO.truck}</div></div></div>`}
       <div class="oc-tk d">${ocBox('DELIVERY', OC_ICO.down, de, deCls, deRel, '')}</div>
       <div class="end d" title="${escapeHtml(toTip)}"><small>CROSSING</small><span>${escapeHtml(to)}</span>${agencyName ? `<em>${escapeHtml(agencyName)}</em>` : ''}</div>
