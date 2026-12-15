@@ -900,12 +900,13 @@ function todayPendingHtml(list, people){
 function todayIncomingHtml(list, people, open){
   const esc = escapeHtml, money = n => '$' + Number(n).toFixed(2);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-  const when = at => { const d = new Date(at), k = d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); return k === today ? 'TODAY' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).toUpperCase(); };
+  // the day of the PRICE, not of the load: a Pending line matched today from last week keeps its own date (owner 2026-12-14: Tyson's Dec 7 shank read "TODAY")
+  const when = (at, day) => { const k = day || new Date(at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); return k === today ? 'TODAY' : new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase(); };
   const by = new Map();
   list.forEach(x => { const p = by.get(x.product_id) || { pid: x.product_id, product: x.product, orders: x.orders || 0, asked: x.asked || 0, at: '', lines: [], lack: new Set() };
     p.lines.push(x); x.lack.forEach(c => p.lack.add(c)); if (String(x.at) > p.at) p.at = String(x.at); by.set(x.product_id, p); });
   const card = p => { const href = 'quotes.html?products=' + p.pid, go = `location.href='${esc(href)}'`;
-    const chips = p.lines.slice().sort((a, b) => b.price - a.price || a.plant.localeCompare(b.plant)).map(l => `<div class="pd-chip new" title="${esc(l.plant)} · plant price${l.delivered ? ', delivered' : ', FOB'}"><div class="pd-pl">${esc(l.plant)}</div><div class="pd-pr">${money(l.price)}</div><div class="pd-st"><i></i>${when(l.at)}</div></div>`).join('<span class="pd-gt">›</span>');
+    const chips = p.lines.slice().sort((a, b) => b.price - a.price || a.plant.localeCompare(b.plant)).map(l => `<div class="pd-chip new" title="${esc(l.plant)} · plant price${l.delivered ? ', delivered' : ', FOB'}"><div class="pd-pl">${esc(l.plant)}</div><div class="pd-pr">${money(l.price)}</div><div class="pd-st"><i></i>${when(l.at, l.price_date)}</div></div>`).join('<span class="pd-gt">›</span>');
     return `<div class="pd-card tdk-card" onclick="${go}"><div class="pd-l"><h3><a class="name-link" href="${esc(href)}">${esc(p.product)}</a></h3></div>`
       + `<div class="pd-ladder">${chips}</div></div>`; };
   const all = [...by.values()].sort((a, b) => b.orders - a.orders || b.asked - a.asked || b.at.localeCompare(a.at) || a.product.localeCompare(b.product)), top = 10;

@@ -4076,7 +4076,7 @@ function rqPlantOfferObj(plant, link, productId){
     rqPriceDate: hasPrice ? link.price_date : null,
     rqPriceArrivedAt: hasPrice ? link.price_arrived_at || null : null,
     rqLastRequestedAt: link ? link.last_requested_at || null : null,
-    rqDocsOn: plant.docs_included === true,
+    rqDocsOn: plant.docs_included === true || !!(link && link.docs_included === true), // also when THIS price came "with docs" (owner 2026-12-14, Wholestone)
     rqProductLocationId: link ? link.location_id || rqSoleLocationId(plant.id) || null : null,
     rqProductShipRegion: link ? link.ship_region || null : null,
     rqFreightIncluded: link ? link.freight_included === true : false,
