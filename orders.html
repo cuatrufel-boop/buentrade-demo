@@ -4096,6 +4096,15 @@ function ordMarkSent(card, name, o){
   // owner 2026-12-11 ("unas con raya otras no, unas con notificacion otras con check"): ONE rule for every e-mail button of the road: once its e-mail went, it carries the check — Load Status, Send 2 Factoring, Wire (to Summar) and Customs; no "|" bar anywhere
   const sentAt = /^Load Status/.test(name) ? o.pickup_status_sent_at : /^Send 2 Factoring/.test(name) ? o.factoring_docs_sent_at : /^Wire/.test(name) ? o.summar_payment_sent_at : /^Customs/.test(name) ? o.customs_sent_at : null;
   if (sentAt) card.querySelectorAll('.btn, button').forEach(b => { if (/askPlantStatusClick|sendFactoringDocsClick|payEmailToSummarClick|shareCustoms/.test(b.getAttribute('onclick') || '')) { b.classList.add('ord-sent'); if (!b.querySelector('.ord-badge')) b.insertAdjacentHTML('beforeend', `<i class="ord-badge">${ORD_CK}</i>`); } });
+  // owner 2026-12-14 ("Sí, márcalos"): the other e-mails of the order carry it too, read from the history of what went out (order_send_log)
+  const log = o.send_log || []; if (!log.length) return;
+  const went = (step, channel) => log.some(g => g.step === step && (!channel || g.channel === channel));
+  card.querySelectorAll('.btn, button').forEach(b => {
+    const c = b.getAttribute('onclick') || '', any = c.match(/sendDocToAnyEmail\('(\w+)'/);
+    const sent = any ? went('any_' + any[1], 'email') : /requestPickupDocsOnPickup/.test(c) ? went('pickup_docs_request', 'email')
+      : /invoiceCubeAct\(.*'email'\)/.test(c) ? went('invoice', 'email') : /invoiceCubeAct\(.*'customs'\)/.test(c) ? went('invoice_customs_mail', 'email') : false;
+    if (sent) { b.classList.add('ord-sent'); if (!b.querySelector('.ord-badge')) b.insertAdjacentHTML('beforeend', `<i class="ord-badge">${ORD_CK}</i>`); }
+  });
 }
 // The date box of the two cubes that wait for an ANSWER (owner 2026-12-10: "tengo que darme cuenta de si ya mandé, si respondieron y si hay OK" · "no texto"): no words, the box itself says it —
 // SENT + the day it went (amber, waiting), then OK/DONE + the day it was answered (green). Load Status = the plant; Wire on a Summar order = Summar's OK to the breakdown. Only what went through the app and what the readers read.
@@ -4484,7 +4493,7 @@ async function requestPickupDocsOnPickup(orderNumber){
   try {
     await sendEmailApi('logistics', to, subject, body, [], waPhone ? { phone: waPhone, message: body } : null, cc, (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined), true); // the window lets him attach files from his computer (owner 2026-11-27); to the plant: release number / proforma in bold (owner 2026-12-09)
     showToast('Documents requested from the plant', to.join(', '));
-    if (typeof logSends === 'function') await logSends(orderNumber, 'pickup_docs_request');
+    if (typeof logSends === 'function'){ await logSends(orderNumber, 'pickup_docs_request'); await loadStatusOrders(); }
   } catch (e) {
     if (e.cancelled) return;
     showToast('Automatic send failed', e.message + ' — click to finish it in Gmail:', true, gmailFallbackLinkHtml(to, subject, body));
@@ -4838,6 +4847,7 @@ async function sendDocToAnyEmail(kind, orderNumber){
   try {
     await sendEmailApi('logistics', [], base, '', attachments, null);
     showToast('Document sent', base);
+    if (typeof logSends === 'function'){ await logSends(orderNumber, 'any_' + kind); await loadStatusOrders(); }
   } catch (e) {
     if (e.cancelled) return;
     showToast('Automatic send failed', e.message, true);
@@ -6020,6 +6030,7 @@ async function freshInvoiceCustoms(){
     const att = await freshInvoiceAttachment();
     await sendEmailApi('logistics', c.customs.emails, c.customs.subject, c.customs.body, [att], null);
     showToast('Invoice sent to customs', c.customs.emails.join(', '));
+    if (typeof logSends === 'function'){ await logSends(c.orderNumber, 'invoice_customs_mail'); await loadStatusOrders(); }
   } catch (e) {
     if (e.cancelled) return;
     showToast('The invoice could not be sent to customs', e.message, true);
