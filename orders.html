@@ -1121,6 +1121,9 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent{position:relative !important;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent .ord-badge{position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:#1f9d5e;border:1.5px solid #0A2547;display:grid;place-items:center;font-style:normal;}
   html body #orderDetailBox#orderDetailBox.wf-road .oj-step .oj-jc .btn.ord-sent .ord-badge svg{width:8px !important;height:8px !important;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-money.prd-pay .k{font-size:7.5px !important;letter-spacing:0 !important;white-space:nowrap;line-height:1.3;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-side .prd-money.prd-pay .prd-sub{font:600 8px/1.2 'IBM Plex Mono',monospace;color:rgba(255,255,255,.6);min-height:10px;}
+  html body #orderDetailBox#orderDetailBox.wf-road .prd-tidy .wf-mid .pay-amt.prd-why{display:none !important;}
 }
 </style>
 <script>window.WF_PHONE = true;</script>
@@ -4046,6 +4049,15 @@ function ordRowWho(o, name){
   return o.customer_name || '—';
 }
 // the money of a step, only where the card already shows it: its own amount, or the wire's amount inside its sentence
+// TWO PAYMENTS, TWO BOXES ON THE ONE WIRE CARD (owner 2026-12-14: "por que esta el wire buentrade summar y summar planta en la misma card no entiendo ese flujo" · "por que repite numero" → "la b manteniendo tamaños"):
+// your wire to Summar and Summar's payment to the plant, each with its amount and its day; the number is printed once. The boxes are the size of every other right box.
+function ordSummarPays(o, money){
+  const usd = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const day = t => t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).toUpperCase() : '';
+  const box = (k, amt, at, done) => `<div class="oc-box prd-money prd-pay ${done ? 'green' : 'amber'}"><div class="k">${k}</div><div class="prd-amt">${amt}</div><div class="prd-sub">${day(at)}</div></div>`;
+  const wired = !!(o.summar_payment_sent_at || o.plant_paid_at), cost = Number(o.financing && o.financing.total_cost);
+  return (money ? box('YOU → SUMMAR', money.amt, o.summar_payment_sent_at, wired) : '') + (cost > 0 ? box('SUMMAR → PLANT', usd(cost), o.plant_paid_at, !!o.plant_paid_at) : '');
+}
 function ordRowMoney(name, text, done){
   if (!/^Wire/.test(name)) return null;
   const m = String(text || '').match(/\$[\d,]+\.\d{2}/);
@@ -4131,9 +4143,11 @@ function ordDressRows(o){
     if (ans) ymd = BTLoadTimeline.ymdOfDay(new Date(ans.iso));
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
     card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : ans ? ans.cls : next ? 'amber pulse' : '', '', '')}</div>`);
-    head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(ordRowWho(o, name))}</span></div>`);
+    const summarWire = /^Wire/.test(name) && !!(o.financing && o.financing.financing_method === 'summar');
+    head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(summarWire ? 'Summar → ' + String(o.plant_name || 'Plant').trim() : ordRowWho(o, name))}</span></div>`);
     const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
-    if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
+    if (summarWire){ side.innerHTML = ordSummarPays(o, money); card.classList.add('prd-two'); card.querySelectorAll('.pay-amt').forEach(n => n.classList.add('prd-why')); }
+    else if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
     else { const box = ordRowSide(o, name, done); if (box){ side.innerHTML = box.html; if (box.two) card.classList.add('prd-two'); } }
     // the e-mail button that already went gets a check (CSS draws it): Load Status = asked the plant, Send 2 Factoring = breakdown sent to Summar
     ordMarkSent(card, name, o);
