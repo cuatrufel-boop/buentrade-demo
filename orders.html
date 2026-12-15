@@ -3475,7 +3475,7 @@ function ocSegCard(g, o, todayYmd){
   const plannedIso = OC_SEG_KEY[g.name] ? dayOf(OC_SEG_KEY[g.name]) : null;
   const doneIso = !plannedIso && done && /^\d{2}\/\d{2}\/\d{4}$/.test(g.date || '') ? g.date.slice(6) + '-' + g.date.slice(0, 2) + '-' + g.date.slice(3, 5) : null;
   const iso = plannedIso || doneIso, n = plannedIso && !done ? days(plannedIso) : null;
-  const wire = (typeof summarWireAmount === 'function' && summar) ? summarWireAmount(o, Number(o.sale_amount) || 0) : null;
+  const wire = (typeof summarSendAmount === 'function' && summar) ? summarSendAmount(o, Number(o.sale_amount) || 0) : null;
   const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const T = {
     'Orders': o.has_freight_order ? ['PO, SO and FO sent', 'Send the PO, SO and FO'] : ['PO and SO sent', 'Send the PO and SO'],
@@ -4561,11 +4561,13 @@ function summarWireAmount(o, salePrice){
 }
 
 // WHAT BUENTRADE ACTUALLY SENDS SUMMAR (owner 2026-12-13: "al QT no… que vayan en la cuenta a pagar en el email de aprobación del breakdown"): what the advance leaves uncovered plus the $20 of the wire. The QT and the profit are not touched;
-// a load already wired keeps the amount it showed, and a load with no wire has no fee.
+// a load already wired keeps the amount it showed, and a load with no wire has no fee. Owner 2026-12-14 ("Sí, $8,500", the amount on his bank proof for 1001, wired 12-11): from the day Summar asked for the $20 (12-11),
+// a wired load shows what was really sent, fee included, on the Wire card and in the wire e-mail; a load wired before that keeps its number (1002: Summar never received the $20).
 const SUMMAR_WIRE_FEE = 20;
 function summarSendAmount(o, salePrice){
   const w = summarWireAmount(o, salePrice);
-  return w > 0 && !(o && (o.summar_payment_sent_at || o.plant_paid_at)) ? Math.round((w + SUMMAR_WIRE_FEE) * 100) / 100 : w;
+  const wiredAt = o && (o.summar_payment_sent_at || o.plant_paid_at);
+  return w > 0 && !(wiredAt && String(wiredAt) < '2026-12-11') ? Math.round((w + SUMMAR_WIRE_FEE) * 100) / 100 : w;
 }
 
 // Pay Summar (owner 2026-11-23: the same blinking box, no separate payment window): every old button that said "Pay via Summar" now starts the same one click — the bank opens, the app asks "Did you wire it?", yes → the screenshot → the e-mail to Summar.
@@ -4915,7 +4917,7 @@ function payHzHtml(o, open, besideCards, cardsOnly){
   const esc = escapeHtml, on = o.order_number;
   const day = t => t ? new Date(t).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) : '';
   const money = w => w == null ? '' : '$' + w.toLocaleString('en-US', { minimumFractionDigits: 2 });
-  const wire = summarWireAmount(o, Number(o.sale_amount) || 0);
+  const wire = (typeof summarSendAmount === 'function' ? summarSendAmount : summarWireAmount)(o, Number(o.sale_amount) || 0); // with the wire fee; a page piece read on its own keeps the plain number
   const rd = kind => (o.received_documents || []).filter(d => d.kind === kind);
   const eyeOpen = url => `<a class="btn secondary" style="padding:6px 10px;" href="${esc(url)}" target="_blank" rel="noopener" title="Open" onclick="event.stopPropagation()">${PREVIEW_ICON}</a>`;
   const row = (label, eye, btn) => `<div class="doc-row">${eye}${btn}</div>`; // the name is already the title of the card above: only the eye and the buttons (owner 2026-11-23)
