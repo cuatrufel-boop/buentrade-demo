@@ -17,6 +17,9 @@
     const out = [];
     (days || []).forEach((d) => {
       if (!d || !d.ymd || d.ymd < today) return;
+      // weekends are foreseen too (owner 2026-12-14: "siempre previendo festivos fines de semana"): a day that falls on a Saturday or Sunday is said, once
+      const wd = new Date(d.ymd + 'T12:00:00Z').getUTCDay();
+      if (wd === 0 || wd === 6) out.push({ step: d.step, ymd: d.ymd, country: '', name: 'Weekend', text: `${short(d.ymd)} · Weekend · ${d.step}` });
       (d.who || ['US']).forEach((c) => {
         const name = (c === 'MX' ? MX : US)[d.ymd];
         if (name) out.push({ step: d.step, ymd: d.ymd, country: c === 'MX' ? 'Mexico' : 'US', name, text: `${short(d.ymd)} · ${name} (${c === 'MX' ? 'Mexico' : 'US'}) · ${d.step}` });

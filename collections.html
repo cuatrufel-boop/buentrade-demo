@@ -1867,6 +1867,9 @@ function flow(L){
   if (rem) f.push({ key: 'rem', label: 'Factoring Closing Payment', icon: RECEIPT_ICON, x: rem, done: rem.done, date: rem.done ? recDate(rem) : (day(L.payment_due_date) || client.due) });
   const closing = f[f.length - 1]; // the profit is final the day the last money comes in
   f.push({ key: 'margin', label: 'BuenTrade Final Profit', icon: MONEY_ICON, x: null, done: f.every(z => z.done), date: closing.date });
+  // NEVER ON A SUNDAY (owner 2026-12-14: "domingo nunca"): a step still to be done that falls on a weekend is done the Friday before (his rule for bills of 12-12, now for every step of this flow): the day shown AND the day it
+  // opens. The real due day is kept beside it (dueDate); money and lateness of the customer are counted from the records, never from this.
+  if (typeof prPayDay === 'function') f.forEach(z => { if (z.done) return; if (z.date){ const d = prPayDay(z.date); if (d.getTime() !== z.date.getTime()){ z.dueDate = z.date; z.date = d; } } if (z.from) z.from = prPayDay(z.from); });
   const byKey = k => f.find(x => x.key === k), ok = k => !byKey(k) || byKey(k).done;
   // the customs agency has not charged until its invoice is here: no date, no Next, and it holds nothing back (owner 2026-12-05: "aduana no me ha cobrado")
   const customsBilled = customsInvoiced(L);
@@ -2996,7 +2999,7 @@ function prDueFacts(due, delivered, today){
 // (his rule of 2026-12-12), so the box shows the day to PAY and says the due day under it.
 const PR_NEXT_NAME = { 'Delivery Day': 'Delivery', 'Factoring Advance': 'Advance', 'Collection Day': 'Collect', 'Client Full Payment Confirmation': 'Client Pays', 'Customer Paid': 'Client Pays', 'Factoring Closing Payment': 'Summar Closing', 'BuenTrade Final Profit': 'Final Profit' };
 const PR_NEXT_ICON = { pay: '<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>', mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 7 12 13.5 2 7"/>', money: '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' };
-const prPayDay = d => { const x = new Date(d.getTime()); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; };
+function prPayDay(d){ const x = new Date(d.getTime()); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; }
 const prIsOut = key => key === 'customs' || key === 'carrier' || key === 'customs_pay' || key === 'carrier_pay';
 function prNextStep(fl){
   const nx = fl.current || fl.waiting; if (!nx) return null;
@@ -3006,7 +3009,7 @@ function prNextBox(L, fl, hero){
   if (typeof TODAY === 'undefined' || !TODAY || !fl) return '';
   const cube = prNextStep(fl); if (!cube) return '';
   const name = PR_NEXT_NAME[cube.label] || cube.label, out = prIsOut(cube.key);
-  const due = cube.date || null, act = due && out ? prPayDay(due) : due;
+  const due = cube.dueDate || (cube.act && cube.act.dueDate) || cube.date || null, act = due ? prPayDay(due) : null;
   const diff = act ? Math.round((act - TODAY) / 86400000) : null;
   const near = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff > 1 && diff < 7 ? act.toLocaleDateString('en-US', { weekday: 'long' }) : '';
   const big = !act ? 'Next' : near || String(act.getDate());
@@ -3061,7 +3064,7 @@ function prCard(L){
     <div class="oc-meta"><div class="oc-no">${escapeHtml(L.order_number)}</div><h3 title="${escapeHtml(L.order_number)}"><span class="nm">${escapeHtml(L.client || '—')}</span>${pill}</h3>
       <div class="sub" title="${escapeHtml(L.product || '')}">${escapeHtml(L.product || '—')}</div>${typeof prHolidayPill === 'function' ? prHolidayPill(fl) : ''}</div>
     <div class="oc-route"><div class="pr3-row">
-      ${(!closed && typeof prNextBox === 'function' && prNextBox(L, fl, { line: n == null ? '' : (f.left < 0 ? 'Late ' + n + 'd · ' : 'Collect ') + mon(due) + (f.left < 0 ? '' : ' · ' + n + 'd'), tip: heroTip, pct: f.pct })) || `<div class="pr3-bx hero lv" title="${escapeHtml(heroTip)}"><small>${escapeHtml(heroLabel)}</small><b>${heroBig}</b><span class="bar"><i style="width:${closed ? 100 : f.pct}%"></i></span></div>`}
+      ${(!closed && typeof prNextBox === 'function' && prNextBox(L, fl, { line: n == null ? '' : (f.left < 0 ? 'Late ' + n + 'd · ' : 'Collect ') + mon(prPayDay(due)) + (f.left < 0 ? '' : ' · ' + prDueFacts(prPayDay(due), dl, TODAY).left + 'd'), tip: heroTip, pct: f.pct })) || `<div class="pr3-bx hero lv" title="${escapeHtml(heroTip)}"><small>${escapeHtml(heroLabel)}</small><b>${heroBig}</b><span class="bar"><i style="width:${closed ? 100 : f.pct}%"></i></span></div>`}
       <div class="pr3-bx grn" title="${escapeHtml(cx ? fmtMoney(cx.amount) + ' · ' + (L.fin === 'summar' ? 'the customer pays Summar' : 'the customer pays us') : '')}"><small>CUSTOMER OWES</small><b>${cx ? whole(cx.amount) : '—'}</b><em>${closed ? 'Paid' : L.fin === 'summar' ? 'Pays Summar' : 'Pays us'}</em></div>
       ${ocRibbonHtml(m) || '<div class="oc-lane"></div>'}
       <div class="pr3-mb">
