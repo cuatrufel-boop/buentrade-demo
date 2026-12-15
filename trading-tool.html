@@ -591,6 +591,8 @@
 <script src="js/customer-contact.js"></script>
 <script src="js/price-lock.js"></script>
 <script src="js/money-field.js"></script>
+<script src="js/load-timeline.js"></script>
+<script src="js/holidays.js"></script>
 <script src="js/email-modal.js"></script>
 <script src="js/bt-dialogs.js"></script>
 <script src="js/pickup-picker.js"></script>
@@ -1252,6 +1254,7 @@ function showTTDateConfirm(isFob, defaultDate){
   btDpAttach('ttDateConfirmInput');
   const input = document.getElementById('ttDateConfirmInput');
   input.value = defaultDate || '';
+  if (typeof btHolidayHint === 'function') btHolidayHint('ttDateConfirmInput', isFob);
   document.getElementById('ttDateConfirmError').textContent = '';
   document.getElementById('ttDateConfirmOverlay').style.display = 'flex';
   return new Promise(resolve => { ttDateConfirmResolveFn = resolve; });
@@ -3595,6 +3598,7 @@ async function negoSaveDefinitive(overrideCreditCheck, confirmedDeliveryDate, ca
   // priced. Only asked once even through the credit-override retry below (confirmedDeliveryDate
   // threaded through that recursive call), not re-asked on the second pass.
   if (!confirmedDeliveryDate){
+    const dateInput = document.getElementById('ttDateConfirmInput'); if (dateInput && dateInput.dataset) dateInput.dataset.financing = financingMethod || '';
     confirmedDeliveryDate = await showTTDateConfirm(isFob, (negoOffer.delivery_dates && negoOffer.delivery_dates[0]) || '');
     if (!confirmedDeliveryDate) return; // trader cancelled — nothing created
   }

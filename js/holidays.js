@@ -25,7 +25,36 @@
     return out.sort((a, b) => (a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : 0));
   }
 
-  const api = { US, MX, btHolidayWarnings };
+  // WHILE HE IS CHOOSING THE DATE, BEFORE THE ORDER EXISTS (owner 2026-12-14: "Sí, también ahí"): the days that date would give the flow (counted by js/load-timeline.js), the ones on a holiday.
+  // isFob: the date is the pick-up day, else the day the plant delivers at the border. financing: 'summar' | 'direct' | '' (not chosen yet). Nothing is blocked or moved.
+  function btHolidayDays(date, isFob, financing, timeline) {
+    const T = timeline || root.BTLoadTimeline, plantDelivers = !isFob;
+    if (!T || !/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return [];
+    const due = (key) => T.dueDay(date, plantDelivers, key);
+    const days = [{ step: 'Load Status', ymd: due('loadStatus') }, { step: financing === 'summar' ? 'Wire to Summar' : 'Pay the plant', ymd: due('wire') }];
+    if (financing !== 'direct') days.push({ step: financing === 'summar' ? 'Summar pays the plant' : 'Plant is paid', ymd: due('plantPaid') });
+    days.push({ step: plantDelivers ? 'Plant ships' : 'Pickup', ymd: due('ship') });
+    let delivery = date;
+    if (isFob) { const x = new Date(date + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 2); const w = x.getUTCDay(); if (w === 6) x.setUTCDate(x.getUTCDate() + 2); else if (w === 0) x.setUTCDate(x.getUTCDate() + 1); delivery = x.toISOString().slice(0, 10); } // the approved arrival rule
+    days.push({ step: 'Delivery', ymd: delivery, who: ['US', 'MX'] });
+    return days;
+  }
+  function btHolidayHint(inputId, isFob) {
+    const doc = root.document, input = doc && doc.getElementById(inputId); if (!input) return;
+    input.dataset.fob = isFob ? '1' : '';
+    let box = doc.getElementById(inputId + 'Holidays');
+    if (!box) { box = doc.createElement('div'); box.id = inputId + 'Holidays'; box.style.cssText = 'display:none;margin:8px 0 0;padding:8px 10px;border:1px solid rgba(255,200,118,.65);background:rgba(255,200,118,.12);border-radius:8px;color:#FFC876;font:600 12px/1.6 Inter,sans-serif;white-space:pre-line;'; input.insertAdjacentElement('afterend', box); if (inputId === 'dateConfirmInput') { box.style.color = '#7a4a00'; box.style.background = '#fff3da'; box.style.borderColor = '#e0a63a'; } } // the Offers window is light: dark ink, so it reads
+    const draw = () => {
+      const today = root.BTLoadTimeline ? root.BTLoadTimeline.miamiNow().ymd : '';
+      const w = btHolidayWarnings(btHolidayDays(input.value, input.dataset.fob === '1', input.dataset.financing || ''), today);
+      box.textContent = w.map((x) => '⚠ ' + x.text).join('\n'); box.style.display = w.length ? 'block' : 'none';
+    };
+    if (!input.__btHol) { input.__btHol = true; input.addEventListener('change', draw); input.addEventListener('input', draw); }
+    draw();
+  }
+
+  const api = { US, MX, btHolidayWarnings, btHolidayDays, btHolidayHint };
   root.BTHolidays = api;
+  root.btHolidayHint = btHolidayHint;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

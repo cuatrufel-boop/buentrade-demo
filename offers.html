@@ -726,6 +726,8 @@ mark.of-hit{background:rgba(249,180,92,.35);color:#fff;border-radius:4px;padding
 <script src="js/fo-pdf.js"></script>
 <script src="js/so-pdf.js"></script>
 <script src="js/date-picker.js"></script>
+<script src="js/load-timeline.js"></script>
+<script src="js/holidays.js"></script>
 <script src="js/customer-contact.js"></script>
 <script src="js/quote-more-clients.js"></script>
 <script>
@@ -1786,6 +1788,7 @@ function showDateConfirm(isFob, defaultDate){
   btDpAttach('dateConfirmInput');
   const input = document.getElementById('dateConfirmInput');
   input.value = defaultDate || '';
+  if (typeof btHolidayHint === 'function') btHolidayHint('dateConfirmInput', isFob);
   document.getElementById('dateConfirmError').textContent = '';
   document.getElementById('dateConfirmOverlay').style.display = 'flex';
   return new Promise(resolve => { dateConfirmResolveFn = resolve; });
