@@ -1338,6 +1338,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 <script src="js/eye-names.js"></script>
 <script src="js/icon-look.js"></script>
 <script src="js/holidays.js"></script>
+<script src="js/date-change.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "demo",
@@ -3427,6 +3428,7 @@ function ocDateBlock(o){
 function ocDay(s){ return s ? String(s).slice(0, 10) : ''; }
 // a plant-delivered load: the order's date IS the day at the border (the Sales Order says it); the plant picks it up 2 days before (the arrival rule backwards; a weekend day goes back to Friday)
 function ocPickupDay(o){
+  if (o.moved_ship_date) return ocDay(o.moved_ship_date); // the day he set in the dates window (owner 2026-12-18)
   const d = ocDay(o.pickup_date);
   if (!d || !ocPlantDelivers(o)) return d;
   return BTLoadTimeline.shipDay(d, true); // the SHIP day is counted in ONE place (js/load-timeline.js; owner 2026-12-11: frozen), never a second time here
@@ -3434,6 +3436,7 @@ function ocPickupDay(o){
 // the day the load reaches the border: delivered = the day it was delivered; otherwise the pick-up day + 2 calendar days, a Saturday or Sunday rolls to Monday (the approved arrival rule)
 function ocDeliveryDay(o){
   if (o.load_status === 'delivered' && o.delivered_at) return ocDay(o.delivered_at);
+  if (o.moved_delivery_date) return ocDay(o.moved_delivery_date);
   if (ocPlantDelivers(o)) return ocDay(o.pickup_date);
   const p = ocPickupDay(o); if (!p) return '';
   const d = new Date(p + 'T00:00:00'); d.setDate(d.getDate() + 2);
@@ -4357,11 +4360,11 @@ async function askPlantWhatsApp(orderNumber){
 // What the "picked up" message says (owner 2026-11-21, steps 7-8): the real pick-up day, the estimated crossing, the tracking link if there is one, the customs agency of the load.
 function puMessageData(o){
   const c = (o && o.pu_capture) || {};
-  const pu = c.puDate || new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const pu = c.puDate || (o && o.moved_ship_date && String(o.moved_ship_date).slice(0, 10)) || new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   return {
     pu: fmtDateStr(pu),
-    crossing: fmtDateStr(c.crossing || pickupBorderDate(pu)),
-    puEs: fmtDateEsShort(pu), crossingEs: fmtDateEsShort(c.crossing || pickupBorderDate(pu)), // "20 nov 2026" for the customer's WhatsApp
+    crossing: fmtDateStr(c.crossing || (o && o.moved_delivery_date && String(o.moved_delivery_date).slice(0, 10)) || pickupBorderDate(pu)),
+    puEs: fmtDateEsShort(pu), crossingEs: fmtDateEsShort(c.crossing || (o && o.moved_delivery_date && String(o.moved_delivery_date).slice(0, 10)) || pickupBorderDate(pu)), // "20 nov 2026" for the customer's WhatsApp
     link: String(c.link || '').trim(),
     trip: String((o && o.trip_link) || '').trim(), // BuenTrade's own trip page for the customer (the carrier's live link rides inside it)
     customs: String((o && orderCustomsName[o.order_number]) || '').trim() || 'la aduana',
@@ -5372,6 +5375,7 @@ function editPickupDateModalResolve(val){
 async function editPickupDateClick(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
+  if (typeof BTDateChange !== 'undefined' && BTDateChange.open) return BTDateChange.open(orderNumber); // one window for the dates (owner 2026-12-18)
   document.getElementById('editPickupDateModalOrderNum').textContent = orderNumber;
   btDpAttach('editPickupDateModalInput');
   document.getElementById('editPickupDateModalInput').value = o.pickup_date || '';
@@ -6574,6 +6578,7 @@ async function waResendInvoice(orderNumber, fileUrl, filename){
 function customsCrossingDay(s){
   const day = x => x ? String(x).slice(0, 10) : '';
   if (s.load_status === 'delivered' && s.delivered_at) return day(s.delivered_at);
+  if (s.moved_delivery_date) return day(s.moved_delivery_date);
   const p = day(s.pickup_date); if (!p) return '';
   const plantDelivers = !s.has_freight_order && !String((s.pickup_location && s.pickup_location.location_name) || '').trim();
   if (plantDelivers) return p;

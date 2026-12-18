@@ -2221,6 +2221,7 @@ async function shareFO(orderNumber){
 function customsCrossingDay(s){
   const day = x => x ? String(x).slice(0, 10) : '';
   if (s.load_status === 'delivered' && s.delivered_at) return day(s.delivered_at);
+  if (s.moved_delivery_date) return day(s.moved_delivery_date);
   const p = day(s.pickup_date); if (!p) return '';
   const plantDelivers = !s.has_freight_order && !String((s.pickup_location && s.pickup_location.location_name) || '').trim();
   if (plantDelivers) return p;
