@@ -14,7 +14,7 @@
   const es = (s) => day(s).getDate() + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][day(s).getMonth()];
 
   // pure: who is told and with what words, written the way the BOS writes its e-mails (owner 2026-12-18: "mirar la forma en que redactamos los emails en BOS").
-  // Customs only cares about the ARRIVAL day. The plant always gets Exporter, Consignee and the customs agency (the same blocks as its Purchase Order). Summar is not told of a date change.
+  // The CUSTOMER and Customs only care about the ARRIVAL day (owner 2026-12-18: "al cliente no le importa cuando recoge solo cuando entrega"). The plant always gets Exporter, Consignee and the customs agency (the same blocks as its Purchase Order). Summar is not told of a date change.
   // c = { num, ship, delivery, product, quantity, consigneeName, customer:{first, emails, phone}, customs:{name, to}, plant:{name, contact, to, cc}, carrier:{name, to}, blocks:{exporter, consignee, customs} }
   const us = (d) => day(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
   const esLong = (d) => day(d).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
@@ -22,7 +22,7 @@
     const out = [], b = c.blocks || {}, agency = (c.customs && c.customs.name) || '';
     if (c.customer && (c.customer.emails.length || c.customer.phone)) out.push({ key: 'customer', title: 'Customer', alias: 'logistics', to: c.customer.emails, cc: [], subject: `SO-BT-${c.num} | Nueva fecha de llegada`,
       text: `Hola ${c.customer.first},\n\nTe avisamos que tu carga de la Orden SO-BT-${c.num} tiene nueva fecha de llegada.\n\n* Cruce estimado: ${esLong(c.delivery)}\n\nTe avisamos en cuanto llegue${agency ? ' a ' + agency : ''}.\n\nSaludos,`,
-      wa: c.customer.phone ? { phone: c.customer.phone, message: `Hola ${c.customer.first},\n\n✅ Nueva fecha de llegada de Nuestra orden\nSO-BT-${c.num}.\n\n▪ Origen: ${es(c.ship)}\n▪ Destino: ${es(c.delivery)}\n\nTe avisamos en cuanto lleguemos${agency ? ' a ' + agency : ''}.` } : null });
+      wa: c.customer.phone ? { phone: c.customer.phone, message: `Hola ${c.customer.first},\n\n✅ Nueva fecha de llegada de Nuestra orden\nSO-BT-${c.num}.\n\n▪ Llegada a frontera: ${es(c.delivery)}\n\nTe avisamos en cuanto lleguemos${agency ? ' a ' + agency : ''}.` } : null });
     if (c.customs && c.customs.to.length) out.push({ key: 'customs', title: 'Customs', alias: 'logistics', to: c.customs.to, cc: [], subject: `BT-${c.num} | New Arrival Date – ${c.consigneeName}`,
       text: `Hi ${agency} team,\n\nPlease note that the shipment under Order BT-${c.num} is now scheduled to arrive on ${long(c.delivery)}.\n\nKindly confirm receipt.\n\nBest regards,` });
     if (c.plant && c.plant.to.length) out.push({ key: 'plant', title: 'Plant', alias: 'purchasing', to: c.plant.to, cc: c.plant.cc, subject: `PO-BT-${c.num} | New Delivery Date – ${c.plant.name}`,
