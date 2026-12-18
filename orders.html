@@ -2301,7 +2301,7 @@ function renderMilestoneTimeline(o){
   const deliveredIdx = LOAD_STAGES.findIndex(s => s.key === 'delivered');
   const hasAnyPickupDoc = (o.pickup_documents || []).length > 0;
   // documents to send to customs: the plant's pick-up documents, or (no carrier of ours: the plant delivers to the border) the plant's confirmation of the load (owner 2026-11-23)
-  const pendingCustoms = (o.pending_pickup_documents || []).length > 0 || (!(o.carrier && o.carrier.name) && (o.received_documents || []).some(d => d.kind === 'plant_order_confirmation'));
+  const pendingCustoms = (o.pending_pickup_documents || []).length > 0;
 
   // { icon, label, done, date, onClick } — onClick only set when the milestone is actually
   // clickable right now (state 'now'); done/wait render as plain status, not fake buttons.
@@ -2357,7 +2357,7 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
   const deliveredIdx = LOAD_STAGES.findIndex(s => s.key === 'delivered');
   const hasAnyPickupDoc = (o.pickup_documents || []).length > 0;
   // documents to send to customs: the plant's pick-up documents, or (no carrier of ours: the plant delivers to the border) the plant's confirmation of the load (owner 2026-11-23)
-  const pendingCustoms = (o.pending_pickup_documents || []).length > 0 || (!(o.carrier && o.carrier.name) && (o.received_documents || []).some(d => d.kind === 'plant_order_confirmation'));
+  const pendingCustoms = (o.pending_pickup_documents || []).length > 0;
 
   function mainEntry(stageKey){
     const i = LOAD_STAGES.findIndex(s => s.key === stageKey);
@@ -3875,8 +3875,8 @@ function renderJourney(o, attentionOrderNumbers){
   const pickupCubeHtml = !(o.carrier && o.carrier.phone) ? puEyes
     : (o.carrier_picked_up_at || o.pickup_link_sent_at ? `<div class="pay-amt">${escapeHtml(miamiTime(o.carrier_picked_up_at || o.pickup_link_sent_at))}</div>` : '') + puEyes
       ; // owner 2026-11-25: no "Link sent" / "Carrier loaded" text; the cube is like the others: the hour (link sent, then the carrier's) and the eyes; the old "Mark picked up" text button is gone (owner 2026-11-25: no duplicates, no texts): the Customer button does it; the by-hand attach is in the plant e-mail window, not in this cube (owner 2026-11-27)
-  // DOCS TO BORDER fills itself and has ONE green WhatsApp button (owner 2026-11-25: "no quiero tocar el cubo… que llene el cubo automatico con docs (ojo) pero un boton de whatsapp (customs) para mandar a aduana"): one EYE per document the plant/carrier sent (and the plant's load confirmation when there is no carrier of ours), the Customs button sends them to the agency (same action as before); touching the cube does nothing
-  const cuDocs = (typeof withoutDuplicateBols === 'function' ? withoutDuplicateBols : (x => x))((o.pickup_documents || []).filter(d => d.storage_url), o.load_readings).concat(!(o.carrier && o.carrier.name) ? (o.received_documents || []).filter(d => d.kind === 'plant_order_confirmation' && d.storage_url).map(d => ({ storage_url: d.storage_url, filename: d.file_name || "Plant's order confirmation" })) : []);
+  // DOCS TO BORDER fills itself and has ONE green WhatsApp button (owner 2026-11-25: "no quiero tocar el cubo… que llene el cubo automatico con docs (ojo) pero un boton de whatsapp (customs) para mandar a aduana"): one EYE per document the plant/carrier sent, the Customs button sends them to the agency (same action as before); touching the cube does nothing
+  const cuDocs = (typeof withoutDuplicateBols === 'function' ? withoutDuplicateBols : (x => x))((o.pickup_documents || []).filter(d => d.storage_url), o.load_readings);
   // standing on an eye says WHAT the document is (owner 2026-11-26: "no dice que doc es cada uno cuando paso por encima"): its type as the reading found it (BOL, BOL stamped by customs, USDA certificate, other document), then the file name. A document no reading has seen shows only its file name, as before.
   function cuKindLabel(d){ const CU_SHORT = { bol: 'BOL', export_certificate: 'USDA', slaughter_letter: 'SL', truck_manifest: 'Manifest', pod: 'POD', packing_list: 'Packing list' }; const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === (d.rawName || d.filename || d.file_name)); const base = rd && CU_SHORT[rd.doc_kind] ? CU_SHORT[rd.doc_kind] + (rd.doc_kind === 'bol' && rd.customs_stamp ? ' stamped' : '') : 'Doc'; return d.rawName ? base + ' (customs)' : base; } // SHORT names only (owner 2026-11-27: "no quiero todo ese texto. nombre corto ejemplo: BOL, SL, POD"); the kind comes from what the reader saw printed on the document
   const cuEye = d => { const lbl = cuKindLabel(d); return `<a class="btn secondary eye-tip" style="padding:6px 10px;" href="${escapeHtml(d.storage_url)}" target="_blank" rel="noopener" data-tip="${escapeHtml(lbl)}${d.forwarded_to_customs_at ? ' — Sent to Customs' : ''}" aria-label="${escapeHtml(lbl)}" onclick="event.stopPropagation()">${PREVIEW_ICON}</a>`; }; // standing on an eye shows at once WHICH document it is, in a short name (owner 2026-11-27); the file name is never shown
@@ -6617,9 +6617,8 @@ async function shareCustoms(orderNumber){
 
   const pending = shipment.pending_pickup_documents || [];
   const allDocs = withoutDuplicateBols((shipment.pickup_documents || []).filter(d => d.storage_url), shipment.load_readings); // COMPLETE every time, in the order they arrived (owner 2026-11-25: "no pueden salir desordenadamente, tienen que salir completos"): never only what is still pending
-  // Owner 2026-11-23: "la planta manda una confirmación de la carga que hay que mandar a aduana, pero si carrier no hay (delivered border)": a load with no carrier of ours (the plant delivers to the border) sends the plant's confirmation of the load to customs too.
-  const plantConfirmations = !shipment.carrier_name ? (shipment.received_documents || []).filter(d => d.kind === 'plant_order_confirmation' && d.storage_url) : [];
-  if (!allDocs.length && !plantConfirmations.length){ await btAlert('No pickup documents have been received yet for this order (BOL/packing list/photos/USDA). They arrive by email from the plant/carrier after pickup.'); return; }
+  // CUSTOMS GETS ONLY THE DOCUMENTS THEY NEED (owner 2026-12-18: "eran solo los docs que ellos necesitan"): the plant's confirmation of the order carries our cost, so it never goes (it replaces the 2026-11-23 line).
+  if (!allDocs.length){ await btAlert('No pickup documents have been received yet for this order (BOL/packing list/photos/USDA). They arrive by email from the plant/carrier after pickup.'); return; }
 
   const attachments = [], leftOut = [], blocked = new Set();
   for (const doc of allDocs){
@@ -6635,19 +6634,6 @@ async function shareCustoms(orderNumber){
         reader.readAsDataURL(blob);
       });
       attachments.push({ filename: doc.filename, content: base64 });
-    } catch(e){ /* one file failing to fetch never blocks the others */ }
-  }
-  for (const d of plantConfirmations){
-    try {
-      const res = await fetch(d.storage_url);
-      const blob = await res.blob();
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-      attachments.push({ filename: d.file_name || `Plant_Order_Confirmation_BT-${btNum(orderNumber)}.txt`, content: base64 });
     } catch(e){ /* one file failing to fetch never blocks the others */ }
   }
   // owner 2026-11-25: the proforma no longer goes to customs; the e-mail says the commercial invoice follows after their reply
