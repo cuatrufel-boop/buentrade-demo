@@ -3690,7 +3690,7 @@ async function negoSaveDefinitive(overrideCreditCheck, confirmedDeliveryDate, ca
       if (agency.email){
         const phone = (agency.whatsapp || agency.phone || '').replace(/\D/g, '');
         try {
-          await sendEmailApi('logistics', agency.email, 'Nueva carga — BT-' + btNum(orderNumber), msg, [], phone ? { phone, message: msg } : null);
+          await sendEmailApi('logistics', [agency.email, ...String(agency.email_cc || '').split(',')].map(x => String(x).trim()).filter(Boolean), 'Nueva carga — BT-' + btNum(orderNumber), msg, [], phone ? { phone, message: msg } : null);
         } catch (e) { if (!e.cancelled) console.error('Customs agency heads-up failed:', e.message); }
       } else {
         const phone = (agency.whatsapp || agency.phone || '').replace(/\D/g, '');

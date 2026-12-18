@@ -95,6 +95,24 @@
     return '';
   }
 
-  const api = { pdfText, notForCustoms, citedOrders, addressLine, blockLines, customsBlockText, agencyOfFO, appendCustoms, consigneeText, poDelivered, exporterText: () => EXPORTER };
+  // THE SAME RULE FOR EVERY E-MAIL OF THE BOS (owner 2026-12-18: "todos los arreglos no son parches son para todo el BOS"): an e-mail about one order never carries another order's file, whoever it goes to
+  // (customs, plant, carrier, Summar, customer). netlify/functions/send-email.js asks this before anything leaves. An e-mail that names no order is not checked.
+  async function otherLoadFiles(subject, text, attachments) {
+    const about = citedOrders(subject).length ? citedOrders(subject) : citedOrders(text);
+    const wrong = [];
+    if (!about.length) return wrong;
+    for (const a of attachments || []) {
+      let named = citedOrders(String((a && a.filename) || '').replace(/[_.]+/g, ' '));
+      if (!named.some((n) => !about.includes(n))) {
+        let words = '';
+        try { words = await pdfText(Uint8Array.from(atob(String((a && a.content) || '')), (c) => c.charCodeAt(0))); } catch (e) { /* unreadable: the name decides */ }
+        named = citedOrders(words);
+      }
+      if (named.length && !named.some((n) => about.includes(n))) wrong.push({ file: a.filename, order: named[0], about: about.join(', ') });
+    }
+    return wrong;
+  }
+
+  const api = { otherLoadFiles, pdfText, notForCustoms, citedOrders, addressLine, blockLines, customsBlockText, agencyOfFO, appendCustoms, consigneeText, poDelivered, exporterText: () => EXPORTER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BTCustomsBlock = api;
 })(typeof window !== 'undefined' ? window : globalThis);
