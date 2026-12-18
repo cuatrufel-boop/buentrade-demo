@@ -1922,10 +1922,14 @@ async function ordDocsContact(o){
   if (!o || !o.plant || o.plant.contact_name || !o.plant_id || typeof callApi !== 'function') return;
   try { const pl = ((await callApi('plants-search', { id: o.plant_id })).results || [])[0]; if (pl && pl.contact_name) o.plant.contact_name = pl.contact_name; } catch (e) { /* the e-mail says Team */ }
 }
-// the carrier's copy of the request keeps its own short line: the approved text above is written to the plant
+// APPROVED BY THE OWNER 2026-12-18 ("si"): the documents request to the CARRIER, word for word. The carrier gets no slaughter letter (the plant gives it to us, his rule of 11-25).
 function carrierDocsMessage(o){
-  const docsLine = o.docs_on ? 'label photos, Bill of Lading, slaughter letter, packing list, and USDA papers' : 'label photos, Bill of Lading, slaughter letter, and packing list';
-  return `Hi, for order PO-BT-${btNum(o.order_number)} — ${fullProductLabel(o)}, please send us: ${docsLine}. Thank you.`;
+  const agency = ordDocsAgency(o.order_number), city = ordDocsCity(o.order_number);
+  const where = agency ? ` at ${agency}${city ? ` (${city})` : ''}` : city ? ` in ${city}` : ' at the border';
+  const day = typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) : '';
+  const when = day ? ' on ' + new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  const team = String((o.carrier && o.carrier.name) || '').trim().split(/\s+/)[0];
+  return `Hi ${team ? team + ' ' : ''}team,\n\nTo prepare the arrival of order PO-BT-${btNum(o.order_number)}${where}${when}, please send us as soon as you load:\n\n• Bill of Lading\n• Manifest\n• Shipping documents\n\nHaving them ahead avoids delays at the border.\n\nThank you,\n\nBuenTrade`;
 }
 // Real ask 2026-09-14: "debe abrir email primero whatsapp opcional despues de mandar email. el
 // email es mejor para que la lea el api despues" — this used to be WhatsApp-only, which the
