@@ -2255,11 +2255,13 @@ async function shareCustoms(orderNumber){
   const allDocs = ((shipment && shipment.pickup_documents) || []).filter(d => d.storage_url); // COMPLETE every time, in the order they arrived (owner 2026-11-25)
   if (!allDocs.length){ await btAlert('No pickup documents have been received yet for this order (BOL/packing list/photos/USDA). They arrive by email from the plant/carrier after pickup.'); return; }
 
-  const attachments = [];
+  const attachments = [], leftOut = [], blocked = new Set();
   for (const doc of allDocs){
     try {
       const res = await fetch(doc.storage_url);
       const blob = await res.blob();
+      const why = BTCustomsBlock.notForCustoms(doc.filename, await BTCustomsBlock.pdfText(new Uint8Array(await blob.arrayBuffer())), orderNumber);
+      if (why){ leftOut.push(`${doc.filename} — ${why}`); blocked.add(doc.id); continue; }
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(reader.result.split(',')[1]);
@@ -2270,6 +2272,7 @@ async function shareCustoms(orderNumber){
     } catch(e){ /* one file failing to fetch never blocks the others */ }
   }
   // owner 2026-11-25: the proforma no longer goes to customs; the e-mail says the commercial invoice follows after their reply
+  if (leftOut.length) await btAlert('NOT attached to the customs e-mail:\n' + leftOut.join('\n'));
   if (!attachments.length){ await btAlert('No se pudieron cargar los documentos recibidos.'); return; }
 
   const customerName = shipment && shipment.customer_name || '';
@@ -2286,7 +2289,7 @@ async function shareCustoms(orderNumber){
   try {
     await sendEmailApi('logistics', emails, subject, body, attachments, { phone: waPhoneCustoms, message: waMessageCustoms }, undefined, bodyHtml);
     showToast('Documentos reenviados a aduana', emails.join(', '));
-    await callApi('shipment-pickup-documents-mark-forwarded', { actor: currentActor(), document_ids: pending.map(d => d.id) });
+    await callApi('shipment-pickup-documents-mark-forwarded', { actor: currentActor(), document_ids: pending.filter(d => !blocked.has(d.id)).map(d => d.id) });
     markDocSent(orderNumber, 'customs');
   } catch(e){
     if (e.cancelled) return;
@@ -2294,7 +2297,7 @@ async function shareCustoms(orderNumber){
     // send when the automatic one fails (Netlify still paused) — customs_sent_at and the pending
     // documents' forwarded flag stayed unset forever.
     const url = gmailComposeUrl(emails, subject, body + EMAIL_SIGNATURE);
-    const ids = JSON.stringify(pending.map(d => d.id));
+    const ids = JSON.stringify(pending.filter(d => !blocked.has(d.id)).map(d => d.id));
     showToast('Automatic send failed', e.message + ' — click to finish it in Gmail:', true,
       `<br><a href="${escapeHtml(url)}" target="bt_gmail" rel="noopener" onclick='markCustomsSentFallback("${orderNumber}", ${ids})' style="color:var(--blue);text-decoration:underline;font-weight:700;">Open in Gmail →</a>`);
   }

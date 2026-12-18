@@ -61,6 +61,40 @@
     .replace('DELIVER TO — CUSTOMS AGENCY:', () => `${EXPORTER}\n\nConsignee:\n${consigneeText(customer, shipment)}\n\nDELIVER TO — CUSTOMS AGENCY:`)
     .replace(PO_ASKS, () => PO_ASKS_DELIVERED);
 
-  const api = { addressLine, blockLines, customsBlockText, agencyOfFO, appendCustoms, consigneeText, poDelivered, exporterText: () => EXPORTER };
+  // ONE LOAD, ONE AGENCY (owner 2026-12-18: "no puedes mandar cosas de una carga a una aduana incorrecta" · "1005 es una cosa y 1001 es otra cosa"). Live, BT-2026-1005: RG got our Purchase Order of 1001 and Seaboard's
+  // A/R credit report. Customs gets the load's own shipping papers only; a file is judged by its name and, when it can be read, by its own words. A scan or a photo has no words and goes.
+  async function pdfText(bytes) {
+    if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) || bytes.length > 3000000) return '';
+    const raw = Array.from(bytes, (c) => String.fromCharCode(c)).join('');
+    const words = [];
+    const re = /stream\r?\n/g;
+    for (let m; (m = re.exec(raw)); ) {
+      const from = m.index + m[0].length, to = raw.indexOf('endstream', from);
+      if (to < 0) break;
+      let end = to;
+      while (end > from && (bytes[end - 1] === 10 || bytes[end - 1] === 13)) end--;
+      let text = raw.slice(from, end);
+      try { text = await new Response(new Blob([bytes.slice(from, end)]).stream().pipeThrough(new DecompressionStream('deflate'))).text(); } catch (e) { /* not compressed */ }
+      for (const w of text.matchAll(/\(((?:\\.|[^\\()])*)\)/g)) words.push(w[1]);
+      re.lastIndex = to;
+    }
+    return words.join(' ').replace(/\s+/g, ' ');
+  }
+  const SHIPPING_PAPER = /\b(bol|bill of lading|packing (list|slip)|slaughter|usda|certificate|certificado|weight ticket|label)s?\b/i;
+  const citedOrders = (s) => [...new Set([...String(s || '').matchAll(/BT[-_ ]{0,3}(\d{4})[-_ ]{1,3}(\d{3,6})/gi)].map((m) => `BT-${m[1]}-${m[2]}`))];
+  // '' = it may go to this order's customs agency; otherwise the reason it must not
+  function notForCustoms(filename, text, orderNumber) {
+    const name = String(filename || '').replace(/[_.]+/g, ' '), words = String(text || '');
+    const mine = String(orderNumber || '').toUpperCase();
+    for (const cited of [citedOrders(name), citedOrders(words)]) if (cited.length && !cited.includes(mine)) return `belongs to ${cited[0]}`;
+    if (/^\s*(PO|SO|FO|INV)[- ]?BT[- ]?\d{4}[- ]?\d+/i.test(name) && !SHIPPING_PAPER.test(name)) return 'our own order paper';
+    if (/\b(bank(ing)? (instructions|info\w*|details|letter)|wir(e|ing) instructions|remit(tance)? (instructions|info\w*)|w ?9|(new )?customer (packet|app(lication)?)|credit app(lication)?)\b/i.test(name)) return 'bank or customer paperwork';
+    if (/accounts receivable|credit check|credit limit/i.test(words)) return 'plant accounting report';
+    if (!SHIPPING_PAPER.test(name) && !/bill of lading|packing (list|slip)|certificate|slaughter|weight ticket/i.test(words)
+      && /unit (cost|price)|\bPrc\b.{0,40}\bPrice\b|acknowledge?ment|purchase order|sales order|pro ?forma|amount due/i.test(words)) return 'order or price paper';
+    return '';
+  }
+
+  const api = { pdfText, notForCustoms, citedOrders, addressLine, blockLines, customsBlockText, agencyOfFO, appendCustoms, consigneeText, poDelivered, exporterText: () => EXPORTER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BTCustomsBlock = api;
 })(typeof window !== 'undefined' ? window : globalThis);
