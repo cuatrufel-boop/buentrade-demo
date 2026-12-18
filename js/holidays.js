@@ -56,8 +56,16 @@
     draw();
   }
 
-  const api = { US, MX, btHolidayWarnings, btHolidayDays, btHolidayHint };
+  // A SATURDAY OR SUNDAY CANNOT BE CHOSEN as the date of an order (owner 2026-12-14: "Sí, bloquear" · "domingo nunca"): the message to show, or '' when the day is fine
+  function btWeekendBlock(ymd) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return '';
+    const w = new Date(ymd + 'T12:00:00Z').getUTCDay();
+    return w === 0 || w === 6 ? 'That is a ' + (w === 0 ? 'Sunday' : 'Saturday') + ': pick a weekday.' : '';
+  }
+
+  const api = { US, MX, btHolidayWarnings, btHolidayDays, btHolidayHint, btWeekendBlock };
   root.BTHolidays = api;
   root.btHolidayHint = btHolidayHint;
+  root.btWeekendBlock = btWeekendBlock;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

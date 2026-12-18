@@ -1796,6 +1796,7 @@ function showDateConfirm(isFob, defaultDate){
 function dateConfirmSubmit(){
   const value = document.getElementById('dateConfirmInput').value;
   if (!value){ document.getElementById('dateConfirmError').textContent = 'Pick a date to continue.'; return; }
+  const weekend = typeof btWeekendBlock === 'function' ? btWeekendBlock(value) : ''; if (weekend){ document.getElementById('dateConfirmError').textContent = weekend; return; }
   document.getElementById('dateConfirmOverlay').style.display = 'none';
   const resolve = dateConfirmResolveFn;
   dateConfirmResolveFn = null;

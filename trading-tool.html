@@ -1262,6 +1262,7 @@ function showTTDateConfirm(isFob, defaultDate){
 function ttDateConfirmSubmit(){
   const value = document.getElementById('ttDateConfirmInput').value;
   if (!value){ document.getElementById('ttDateConfirmError').textContent = 'Pick a date to continue.'; return; }
+  const weekend = typeof btWeekendBlock === 'function' ? btWeekendBlock(value) : ''; if (weekend){ document.getElementById('ttDateConfirmError').textContent = weekend; return; }
   document.getElementById('ttDateConfirmOverlay').style.display = 'none';
   const resolve = ttDateConfirmResolveFn;
   ttDateConfirmResolveFn = null;
