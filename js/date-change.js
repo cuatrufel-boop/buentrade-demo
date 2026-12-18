@@ -15,8 +15,8 @@
 
   // pure: who is told and with what words. c = { num, ship, delivery, today, customer:{first, text}, customs:{name, to}, plant:{name, to, cc}, summar, carrier:{name, to} }
   function messages(c) {
-    // "picked up" is said only when it did: what he marked, never guessed from today's date
-    const left = c.left != null ? !!c.left : c.ship < c.today, out = [];
+    // "picked up" is said only when it did: recorded on the load or marked by him, never guessed from a date
+    const left = !!c.left, out = [];
     const dates = `Pick-up: ${long(c.ship)}\nDelivery: ${long(c.delivery)}`;
     if (c.customer) out.push({ key: 'customer', channel: 'wa', title: c.customer.label, approved: left,
       text: left ? c.customer.text : `Hola ${c.customer.first},\n\nTe aviso que cambió la fecha de nuestra orden\nSO-BT-${c.num}.\n\n▪ Origen: ${es(c.ship)}\n▪ Destino: ${es(c.delivery)}\n\nCualquier duda me avisas.` });
@@ -98,8 +98,8 @@
       <div class="dc-lbl">Messages — read and edit them here; each one goes only when you press its button</div>
       <div class="dc-left">Has it left the plant? <button class="dc-btn" data-left="1">Yes, picked up</button><button class="dc-btn" data-left="0">Not yet</button></div><div class="dc-msgs"></div>`;
     win.querySelector('.dc-x').onclick = close;
-    let left = null; // null = not told yet: what is on the load, else only a ship day already past
-    const isLeft = () => (left != null ? left : !!(o.picked_up_at || o.carrier_picked_up_at) || ship < today());
+    let left = null; // null = not told yet: only what is recorded on the load
+    const isLeft = () => (left != null ? left : !!(o.picked_up_at || o.carrier_picked_up_at));
     win.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { week = addDays(week, +b.dataset.go); calendar('ship'); calendar('delivery'); }; });
     win.querySelectorAll('[data-left]').forEach((b) => { b.onclick = () => { left = b.dataset.left === '1'; sentKeys.clear(); drawMessages(); }; });
     const changed = () => ship !== saved.ship || delivery !== saved.delivery;
