@@ -38,10 +38,11 @@
   // ---- the window (screen only)
   const CSS = `
 .dc-ov{position:fixed;inset:0;z-index:9000;background:rgba(4,8,18,.74);display:flex;align-items:center;justify-content:center;padding:16px}
-.dc-win{width:min(940px,100%);max-height:94vh;overflow:auto;border:1px solid rgba(120,165,255,.3);border-radius:20px;background:linear-gradient(180deg,#132245,#0b1428);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.55);padding:20px;color:#eaf1ff;font-family:Inter,sans-serif}
+.dc-win{width:min(1180px,100%);max-height:94vh;overflow:auto;border:1px solid rgba(120,165,255,.3);border-radius:20px;background:linear-gradient(180deg,#132245,#0b1428);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.55);padding:20px;color:#eaf1ff;font-family:Inter,sans-serif}
 .dc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.dc-head b{font:700 18px 'Space Grotesk',sans-serif}.dc-head span{display:block;color:#8fa3c8;font-size:12px}
 .dc-x{background:none;border:1px solid rgba(120,165,255,.3);color:#eaf1ff;border-radius:10px;width:34px;height:34px;cursor:pointer}
-.dc-ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dc-bx{border:1px solid rgba(120,165,255,.28);border-radius:14px;padding:12px;text-align:center;background:rgba(10,20,40,.45)}
+.dc-body{display:grid;grid-template-columns:390px 1fr;gap:16px;align-items:start}.dc-ba{display:grid;grid-template-columns:1fr;gap:10px}
+.dc-right{max-height:calc(94vh - 110px);overflow:auto;padding-right:4px}.dc-new{position:sticky;top:0;z-index:2;border:1px solid rgba(74,222,128,.45);border-radius:14px;background:#10291f;padding:10px 14px;margin-bottom:10px;font:700 17px 'Space Grotesk',sans-serif}.dc-new small{display:block;font:500 11px 'IBM Plex Mono',monospace;color:#8fa3c8;margin-top:3px}.dc-bx{border:1px solid rgba(120,165,255,.28);border-radius:14px;padding:12px;text-align:center;background:rgba(10,20,40,.45)}
 .dc-lbl{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#8fa3c8;text-transform:uppercase;margin:14px 0 8px}.dc-bx .dc-lbl{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
 .dc-n{font:700 28px 'Space Grotesk',sans-serif;margin-bottom:10px}.dc-n s{color:#ff8f7a}.dc-n em{font-style:normal;color:#4ade80}
 .dc-cal{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
@@ -52,11 +53,12 @@
 .dc-save{display:flex;justify-content:flex-end;margin-top:10px}.dc-btn{border:1px solid rgba(120,165,255,.4);background:rgba(62,130,255,.16);color:#eaf1ff;border-radius:10px;padding:9px 16px;font:600 13px Inter,sans-serif;cursor:pointer}
 .dc-btn.go{background:linear-gradient(180deg,#3f86ff,#2563d9);border-color:#6ea8ff}.dc-btn:disabled{opacity:.45;cursor:not-allowed}
 .dc-left{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 4px;font-size:13px}.dc-left .dc-btn.on{background:rgba(62,130,255,.45);border-color:#62a3ff;box-shadow:0 0 14px rgba(62,130,255,.4)}
-.dc-msgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.dc-msgs{display:grid;grid-template-columns:1fr;gap:10px}
 .dc-mc{border:1px solid rgba(120,165,255,.28);border-radius:14px;padding:11px;background:rgba(6,12,28,.7);display:flex;flex-direction:column;gap:7px}.dc-mc.wa{border-color:rgba(74,222,128,.5)}.dc-mc.sent{border-color:#4ade80;background:rgba(34,120,70,.2)}
-.dc-mc h4{margin:0;font:700 14px 'Space Grotesk',sans-serif}.dc-to{font:500 10.5px 'IBM Plex Mono',monospace;color:#8fa3c8;word-break:break-all}
+.dc-mc h4{margin:0;font:700 14px 'Space Grotesk',sans-serif}.dc-to{font:500 11px 'IBM Plex Mono',monospace;color:#b9c9ea;word-break:break-all}.dc-rcp{max-height:58px;overflow:auto;border:1px solid rgba(120,165,255,.18);border-radius:8px;padding:5px 8px}
 .dc-mc textarea{width:100%;box-sizing:border-box;height:175px;background:rgba(255,255,255,.04);color:#eaf1ff;border:1px solid rgba(120,165,255,.2);border-radius:8px;padding:8px;font:12.5px/1.45 Inter,sans-serif;resize:vertical}.dc-mc.wa textarea{background:rgba(34,120,70,.2)}
 .oc[data-order] .oc-tk .oc-box:not(.act){cursor:pointer}
+@media (max-width:900px){.dc-body{grid-template-columns:1fr}.dc-right{max-height:none}.dc-n{font-size:24px}}
 @media (max-width:640px){.dc-ba{grid-template-columns:1fr}.dc-n{font-size:24px}}`;
 
   const esc = (t) => String(t == null ? '' : t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -93,10 +95,11 @@
     const sentKeys = new Set();
     const win = ov.firstChild;
     win.innerHTML = `<div class="dc-head"><div><b>${esc(o.order_number)} · ${esc(o.customer_name)}</b><span>${esc(o.plant_name)} · change the dates and tell who is affected</span></div><button class="dc-x" aria-label="Close">✕</button></div>
+      <div class="dc-body"><div>
       <div class="dc-ba">${['ship', 'delivery'].map((k) => `<div class="dc-bx"><div class="dc-lbl"><button class="dc-nav" data-go="-7" aria-label="Previous week">‹</button><span>${k === 'ship' ? 'Ship' : 'Delivery'}</span><button class="dc-nav" data-go="7" aria-label="Next week">›</button></div><div class="dc-n" data-n="${k}"></div><div class="dc-cal" data-cal="${k}"></div></div>`).join('')}</div>
       <div class="dc-warn"></div><div class="dc-save"><button class="dc-btn go" data-save>Save new dates</button></div>
-      <div class="dc-lbl">Messages — read and edit them here; each one goes only when you press its button</div>
-      <div class="dc-left">Has it left the plant? <button class="dc-btn" data-left="1">Yes, picked up</button><button class="dc-btn" data-left="0">Not yet</button></div><div class="dc-msgs"></div>`;
+      <div class="dc-left">Has it left the plant? <button class="dc-btn" data-left="1">Yes, picked up</button><button class="dc-btn" data-left="0">Not yet</button></div></div>
+      <div class="dc-right"><div class="dc-new"></div><div class="dc-lbl" style="margin-top:0">What goes out, and to whom — each one only when you press its button</div><div class="dc-msgs"></div></div></div>`;
     win.querySelector('.dc-x').onclick = close;
     let left = null; // null = not told yet: only what is recorded on the load
     const isLeft = () => (left != null ? left : !!(o.picked_up_at || o.carrier_picked_up_at));
@@ -134,7 +137,8 @@
       win.querySelectorAll('[data-left]').forEach((b) => b.classList.toggle('on', (b.dataset.left === '1') === isLeft()));
       const box = win.querySelector('.dc-msgs'), all = cards(), wait = changed();
       box.innerHTML = all.map((m) => `<div class="dc-mc ${m.channel === 'wa' ? 'wa' : ''}${sentKeys.has(m.key) ? ' sent' : ''}" data-k="${m.key}"><h4>${esc(m.title)}</h4>
-        <div class="dc-to">${m.channel === 'wa' ? esc(info.phones.map((p) => p.name || p.phone).join(', ')) + (m.approved ? ' · your approved text' : ' · new text') : 'To: ' + esc(m.to.length > 3 ? m.to.slice(0, 3).join(', ') + ` +${m.to.length - 3} more` : m.to.join(', ')) + (m.cc && m.cc.length ? '<br>Cc: ' + esc(m.cc.join(', ')) : '') + '<br>Subject: ' + esc(m.subject)}</div>
+        ${m.channel === 'wa' ? `<div class="dc-to">WhatsApp to: ${esc(info.phones.map((p) => [p.name, p.phone].filter(Boolean).join(' ')).join(', '))}<br>${m.approved ? 'Your approved text' : 'New text — check it'}</div>`
+          : `<div class="dc-to">From: logistics@buentradegroup.com</div><div class="dc-to">To (${m.to.length}):</div><div class="dc-to dc-rcp">${esc(m.to.join(', '))}</div>${m.cc && m.cc.length ? `<div class="dc-to">Cc: ${esc(m.cc.join(', '))}</div>` : ''}<div class="dc-to">Subject: ${esc(m.subject)}</div>`}
         <textarea>${esc(m.text)}</textarea><button class="dc-btn"${wait ? ' disabled' : ''}>${sentKeys.has(m.key) ? '✓ Sent — send again' : wait ? 'Save the dates first' : m.channel === 'wa' ? 'Send by WhatsApp' : 'Review and send'}</button></div>`).join('') || '<div class="dc-to">Nobody on file to tell.</div>';
       all.forEach((m) => {
         const card = box.querySelector(`[data-k="${m.key}"]`), button = card.querySelector('button');
@@ -168,6 +172,8 @@
       const warn = typeof BTHolidays !== 'undefined' ? BTHolidays.btHolidayWarnings([{ step: 'Ship', ymd: ship, who: ['US'] }, { step: 'Delivery', ymd: delivery, who: ['US', 'MX'] }], today()) : [];
       win.querySelector('.dc-warn').textContent = warn.map((w) => w.text || w.message || `${w.step}: holiday`).join(' · ');
       win.querySelector('[data-save]').disabled = !changed();
+      const moved = ship !== was.ship || delivery !== was.delivery;
+      win.querySelector('.dc-new').innerHTML = `${moved ? 'New dates' : 'Dates today'}: Ship ${esc(long(ship))} · Delivery ${esc(long(delivery))}<small>${moved ? `Was: ship ${was.ship ? esc(short(was.ship)) : '—'} · delivery ${was.delivery ? esc(short(was.delivery)) : '—'}` : 'Pick another day on the left'}</small>`;
       sentKeys.clear(); drawMessages();
     }
 
