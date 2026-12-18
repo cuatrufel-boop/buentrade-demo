@@ -5255,6 +5255,15 @@ async function confirmPlantPaymentSent(orderNumber){
 // Real ask 2026-09-20: "en caso de que no este el release se debe puede reenviar ese correo" — no
 // bank file to re-attach (it already went out once with the first send), just the same ask again,
 // same resolved recipient, callable any time after the plant's been marked paid.
+// APPROVED BY THE OWNER 2026-12-18 ("ok"): the RESEND that asks the plant for the release number again, word for word (nothing is attached, so it no longer says it is). The first send, with the bank confirmation, keeps its own approved text.
+function releaseResendContent(o, orderNumber){
+  const name = String((o.plant && (o.plant.payments_email ? o.plant.payments_contact_name : o.plant.contact_name)) || '').trim().split(/\s+/)[0] || 'Team';
+  const day = o.pickup_date ? new Date(String(o.pickup_date).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  return {
+    subject: `PO-BT-${btNum(orderNumber)} | Release number needed`,
+    body: `Dear ${name},\n\nFollowing up on the payment for order PO-BT-${btNum(orderNumber)} (${fullProductLabel(o)}).\n\nPlease send us the release number so we can arrange the pick-up${day ? ' on ' + day : ''}.\n\nThank you,\n\nBuenTrade`,
+  };
+}
 async function resendPaymentEmail(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
@@ -5263,7 +5272,8 @@ async function resendPaymentEmail(orderNumber){
     await btAlert('This plant has no email on file at all (neither Payments Contact nor general contact) — add one in Plants.');
     return;
   }
-  const { subject, body } = paymentReleaseEmailContent(o, orderNumber);
+  if (typeof ordDocsContact === 'function') await ordDocsContact(o);
+  const { subject, body } = releaseResendContent(o, orderNumber);
   try {
     await sendEmailApi('purchasing', paymentsEmails, subject, body, [], null, salesEmails, (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // to the plant: bold (owner 2026-12-09)
     showToast('Release number requested again', paymentsEmails.join(', '));
