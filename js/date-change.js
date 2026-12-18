@@ -59,7 +59,8 @@
 .dc-mc textarea{width:100%;box-sizing:border-box;height:175px;background:rgba(255,255,255,.04);color:#eaf1ff;border:1px solid rgba(120,165,255,.2);border-radius:8px;padding:8px;font:12.5px/1.45 Inter,sans-serif;resize:vertical}.dc-mc.wa textarea{background:rgba(34,120,70,.2)}
 .oc[data-order] .oc-tk .oc-box:not(.act){cursor:pointer}
 @media (max-width:900px){.dc-body{grid-template-columns:1fr}.dc-right{max-height:none}.dc-n{font-size:24px}}
-@media (max-width:640px){.dc-ba{grid-template-columns:1fr}.dc-n{font-size:24px}}`;
+@media (max-width:640px){.dc-ba{grid-template-columns:1fr}.dc-n{font-size:24px}}
+@media (max-height:760px){.dc-n{font-size:21px;margin-bottom:5px}.dc-day{padding:1px 0}.dc-day i:last-child{display:none}.dc-day b{font-size:14px}.dc-bx{padding:8px}.dc-save{margin-top:6px}.dc-btn{padding:7px 12px}}`;
 
   const esc = (t) => String(t == null ? '' : t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
