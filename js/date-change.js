@@ -38,23 +38,30 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.BTDateChange = api;
 
-  // ---- the window (screen only): the BOS calendar, then one line per party; each opens the BOS e-mail window ("Review before sending")
+  // ---- the window (screen only), in the look of the Workflow screen (owner 2026-12-18: "eso no es diseño BuenTrade ni nada" · "dame correos… no lo obvies"):
+  // the title and the date boxes of a load, the BOS calendar, and EVERY e-mail in sight with its To, Subject and Message, ready to edit. "Review & send" opens the BOS e-mail window.
   const CSS = `
-.dc-ov{position:fixed;inset:0;z-index:6100;background:rgba(4,8,18,.74);display:flex;align-items:center;justify-content:center;padding:14px}
-.dc-win{width:min(640px,100%);max-height:96vh;overflow:auto;border:1.5px solid rgba(232,181,76,.4);border-radius:18px;background:linear-gradient(180deg,#132245,#0b1428);box-shadow:0 30px 80px rgba(0,0,0,.55);padding:16px 18px;color:#eaf1ff;font-family:Inter,sans-serif}
-.dc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.dc-head b{font:700 16px 'Space Grotesk',sans-serif}.dc-head span{display:block;color:#8fa3c8;font-size:12px}
-.dc-x{background:none;border:1px solid rgba(120,165,255,.3);color:#eaf1ff;border-radius:10px;width:32px;height:32px;cursor:pointer}
-.dc-cals{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dc-cal{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px;background:rgba(15,31,51,.96)}
-.dc-k{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#8fa3c8;text-transform:uppercase}.dc-n{font:700 20px 'Space Grotesk',sans-serif;margin:2px 0 6px}.dc-n s{color:#ff8f7a}.dc-n em{font-style:normal;color:#4ade80}
-.dc-cal .bt-dp-head{margin-bottom:4px}.dc-cal .bt-dp-day{padding:3px 0;font-size:12px;border:1px solid transparent}
-.dc-cal .bt-dp-day.off{opacity:.25;cursor:not-allowed}.dc-cal .bt-dp-day.was{border:1px dashed #ff8f7a}.dc-cal .bt-dp-day.hol{color:#ffd479}
-.dc-warn{color:#ffd479;font-size:11.5px;min-height:14px;margin:6px 0 0}
-.dc-save{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 10px;font-size:12.5px;color:#8fa3c8}
-.dc-btn{border:1px solid rgba(120,165,255,.4);background:rgba(62,130,255,.16);color:#eaf1ff;border-radius:10px;padding:8px 14px;font:600 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
-.dc-btn.go{background:linear-gradient(180deg,#3f86ff,#2563d9);border-color:#6ea8ff}.dc-btn:disabled{opacity:.4;cursor:not-allowed}
-.dc-row{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid rgba(120,165,255,.25);border-radius:12px;background:rgba(10,20,40,.55);padding:8px 10px;margin-top:8px}.dc-row.sent{border-color:#4ade80;background:rgba(34,120,70,.22)}
-.dc-row b{font:700 13px 'Space Grotesk',sans-serif}.dc-row div{min-width:0}.dc-who{font:500 10.5px 'IBM Plex Mono',monospace;color:#b9c9ea;max-height:30px;overflow:auto;word-break:break-all}
+.dc-ov{position:fixed;inset:0;z-index:6100;display:flex;flex-direction:column;color:#eaf1ff;font-family:Inter,sans-serif;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 26px),linear-gradient(180deg,#0E3D8F 0%,#0A2547 18%,#111A2C 45%,#0A0E17 100%)}
+.dc-top{position:relative;display:flex;justify-content:center;align-items:center;padding:12px 56px 8px}.dc-title{font:700 24px 'Space Grotesk',sans-serif;color:#fff}.dc-title span{color:#6EA8FF}
+.dc-top .bt-x{position:absolute;right:16px;top:10px}
+.dc-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:0 16px 10px;padding:10px 16px;border:1px solid rgba(120,165,255,.28);border-radius:16px;background:linear-gradient(165deg,rgba(90,170,255,.14),rgba(90,170,255,.03) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.dc-id span{display:block;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#8fa3c8}.dc-id b{display:block;font:700 18px 'Space Grotesk',sans-serif}.dc-id i{font-style:normal;font-size:12px;color:#b9c9ea}
+.dc-moments{display:flex;gap:14px;justify-content:center}.dc-m{width:104px;text-align:center;cursor:pointer;background:none;border:0;padding:0;color:inherit;font-family:inherit}
+.dc-m .oc-box{display:flex;flex-direction:column;align-items:center;padding:6px 4px}.dc-m.on .oc-box{box-shadow:0 0 0 2px #6EA8FF,0 0 24px rgba(95,168,232,.65)}
+.dc-m .oc-box .d{font:700 24px 'Space Grotesk',sans-serif;line-height:1.1}.dc-m .oc-box .m{font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.dc-m .n{font:700 11.5px Inter,sans-serif;margin-top:4px}.dc-m s{display:block;font:500 10px 'IBM Plex Mono',monospace;color:#ff9c8a;min-height:13px}
+.dc-do{justify-self:end}
+.dc-body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:14px;padding:0 16px 14px}
+.dc-side .bt-dp-panel{position:static;width:auto;z-index:auto;box-shadow:none}.dc-side .bt-dp-day{border:1px solid transparent;text-align:center}
+.dc-side .bt-dp-day.off{opacity:.25;cursor:not-allowed}.dc-side .bt-dp-day.was{border:1px dashed #ff8f7a}.dc-side .bt-dp-day.other-date{border:1px solid #3FCB7E}.dc-side .bt-dp-day.hol{color:#ffd479}
+.dc-warn{color:#ffd479;font-size:11.5px;margin-top:8px}
+.dc-mails{overflow:auto;padding-right:6px}
+.dc-mail{background:rgba(15,31,51,.92);border:1.5px solid rgba(232,181,76,.4);border-radius:14px;padding:14px 18px;margin-bottom:12px;box-shadow:0 18px 40px rgba(4,12,26,.45)}.dc-mail.sent{border-color:#3FCB7E}
+.dc-mail-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dc-mail-head h3{margin:0;font:700 15px 'Space Grotesk',sans-serif;flex:1}.dc-mail-head em{font-style:normal;font:600 11px 'IBM Plex Mono',monospace;color:#E8B54C}
+.dc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dc-mail .email-modal-field{margin-bottom:8px}.dc-mail .email-modal-field textarea{min-height:0;line-height:1.45;overflow:hidden;resize:none}
+.dc-foot{display:flex;justify-content:flex-end;align-items:center;gap:10px}.dc-foot span{font-size:12px;color:#8fa3c8}
 .oc[data-order] .oc-tk .oc-box:not(.act){cursor:pointer}
+@media (max-width:820px){.dc-ov{overflow:auto}.dc-bar{grid-template-columns:1fr}.dc-do{justify-self:center}.dc-body{grid-template-columns:1fr;flex:none}.dc-mails{overflow:visible}.dc-two{grid-template-columns:1fr}}
 @media (max-width:640px){.dc-ba{grid-template-columns:1fr}.dc-n{font-size:24px}}
 @media (max-width:640px){.dc-cals{grid-template-columns:1fr}}`;
 
@@ -70,10 +77,10 @@
     const everyone = typeof customerEveryone === 'function' ? await customerEveryone(o) : null;
     const plant = o.plant_id ? (((await callApi('plants-search', { id: o.plant_id })).results || [])[0] || null) : null;
     const blocked = /andes|mbg/i.test(String(o.customer_name || ''));
-    const phone = everyone && everyone.phones.length ? everyone.phones[0] : { name: o.customer_contact_name, phone: o.customer_whatsapp || o.customer_phone };
-    return { sent, customer, agency, plant, person: phone,
+    const person = everyone && everyone.phones.length ? everyone.phones[0] : { name: o.customer_contact_name, phone: o.customer_whatsapp || o.customer_phone };
+    return { sent, customer, agency, plant, person,
       emails: blocked ? [] : (everyone && everyone.emails.length ? list(everyone.emails.map((e) => (typeof e === 'string' ? e : e.email)).join(',')) : list(o.customer_email, o.customer_email_cc)),
-      phone: blocked ? '' : phone.phone || '' };
+      phone: blocked ? '' : person.phone || '' };
   }
 
   let open_ = false;
@@ -84,38 +91,46 @@
     open_ = true;
     if (typeof btDpEnsureStyles === 'function') btDpEnsureStyles();
     if (!document.getElementById('dcCss')) { const s = document.createElement('style'); s.id = 'dcCss'; s.textContent = CSS; document.head.appendChild(s); }
-    const ov = document.createElement('div'); ov.className = 'dc-ov'; ov.innerHTML = '<div class="dc-win">Loading…</div>';
+    const ov = document.createElement('div'); ov.className = 'dc-ov'; ov.innerHTML = '<div class="dc-top"><div class="dc-title">Change<span>dates</span></div></div>';
     document.body.appendChild(ov);
     const close = () => { ov.remove(); open_ = false; };
     let info;
     try { info = await context(o); } catch (e) { close(); await btAlert('Could not open the dates: ' + e.message); return; }
 
     const was = { ship: ocPickupDay(o), delivery: ocDeliveryDay(o) };
-    let saved = Object.assign({}, was), ship = was.ship || today(), delivery = was.delivery || arrive(ship);
-    const view = { ship: ship.slice(0, 7), delivery: delivery.slice(0, 7) };
+    let saved = Object.assign({}, was), ship = was.ship || today(), delivery = was.delivery || arrive(ship), active = 'ship', view = ship.slice(0, 7);
     const sentKeys = new Set();
-    const win = ov.firstChild;
-    win.innerHTML = `<div class="dc-head"><div><b>${esc(o.order_number)} · ${esc(o.customer_name)}</b><span>${esc(o.plant_name)} · change the dates and tell who is affected</span></div><button class="dc-x" aria-label="Close">✕</button></div>
-      <div class="dc-cals"><div class="dc-cal" data-cal="ship"></div><div class="dc-cal" data-cal="delivery"></div></div>
-      <div class="dc-warn"></div><div class="dc-save"><span></span><button class="dc-btn go" data-save>Save new dates</button></div>
-      <div class="dc-rows"></div>`;
-    win.querySelector('.dc-x').onclick = close;
     const changed = () => ship !== saved.ship || delivery !== saved.delivery;
+    ov.innerHTML = `<div class="dc-top"><div class="dc-title">Change<span>dates</span></div><button type="button" class="bt-x" aria-label="Close">${typeof BT_X_SVG === 'string' ? BT_X_SVG : '✕'}</button></div>
+      <div class="dc-bar"><div class="dc-id"><span>ORDER</span><b>${esc(o.order_number)}</b><i>${esc(o.customer_name)} · ${esc(o.product_spec || o.product_name || '')} · ${esc(o.plant_name)}</i></div><div class="dc-moments"></div><div class="dc-do"><button type="button" class="btn" data-save>Save new dates</button></div></div>
+      <div class="dc-body"><div class="dc-side"></div><div class="dc-mails"></div></div>`;
+    ov.querySelector('.bt-x').onclick = close;
 
-    function calendar(which) {
-      const el = win.querySelector(`[data-cal="${which}"]`), cur = which === 'ship' ? ship : delivery;
-      const first = view[which] + '-01', start = monday(first), month = day(first).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    function moments() {
+      ov.querySelector('.dc-moments').innerHTML = ['ship', 'delivery'].map((k) => {
+        const v = k === 'ship' ? ship : delivery, moved = was[k] && was[k] !== v;
+        return `<button type="button" class="dc-m${active === k ? ' on' : ''}" data-m="${k}"><div class="oc-box ${moved ? 'green' : 'amber'}"><div class="d">${day(v).getDate()}</div><div class="m">${day(v).toLocaleDateString('en-US', { month: 'short' })} · ${day(v).toLocaleDateString('en-US', { weekday: 'short' })}</div></div><div class="n">${k === 'ship' ? 'Pick-up' : 'Delivery'}</div><s>${moved ? short(was[k]) : ''}</s></button>`;
+      }).join('');
+      ov.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { active = b.dataset.m; view = (active === 'ship' ? ship : delivery).slice(0, 7); moments(); calendar(); }; });
+      ov.querySelector('[data-save]').disabled = !changed();
+    }
+
+    function calendar() {
+      const cur = active === 'ship' ? ship : delivery, other = active === 'ship' ? delivery : ship;
+      const first = view + '-01', start = monday(first);
       let cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => `<div class="bt-dp-dow">${d}</div>`).join('');
       for (let i = 0; i < 42; i++) {
-        const d = addDays(start, i), other = d.slice(0, 7) !== view[which];
-        const off = weekend(d) || (which === 'delivery' && d < ship);
-        const hol = typeof BTHolidays !== 'undefined' && !weekend(d) && BTHolidays.btHolidayWarnings([{ step: which, ymd: d, who: which === 'ship' ? ['US'] : ['US', 'MX'] }], d)[0];
-        cells += `<div class="bt-dp-day${other ? ' bt-dp-other' : ''}${off ? ' off' : ''}${d === cur ? ' bt-dp-selected' : ''}${d === was[which] && d !== cur ? ' was' : ''}${hol ? ' hol' : ''}"${off ? '' : ` data-d="${d}"`}${hol ? ` title="${esc(hol.name)}"` : ''}>${day(d).getDate()}</div>`;
+        const d = addDays(start, i), off = weekend(d) || (active === 'delivery' && d < ship);
+        const hol = typeof BTHolidays !== 'undefined' && !weekend(d) && BTHolidays.btHolidayWarnings([{ step: active, ymd: d, who: active === 'ship' ? ['US'] : ['US', 'MX'] }], d)[0];
+        cells += `<div class="bt-dp-day${d.slice(0, 7) !== view ? ' bt-dp-other' : ''}${off ? ' off' : ''}${d === cur ? ' bt-dp-selected' : d === other ? ' other-date' : d === was[active] ? ' was' : ''}${hol ? ' hol' : ''}"${off ? '' : ` data-d="${d}"`}${hol ? ` title="${esc(hol.name)}"` : ''}>${day(d).getDate()}</div>`;
       }
-      const label = was[which] && was[which] !== cur ? `<s>${short(was[which])}</s> → <em>${short(cur)}</em>` : short(cur);
-      el.innerHTML = `<div class="dc-k">${which === 'ship' ? 'Ship' : 'Delivery'}</div><div class="dc-n">${label}</div><div class="bt-dp-head"><div class="bt-dp-month">${month}</div><div class="bt-dp-nav"><button type="button" data-go="-1">‹</button><button type="button" data-go="1">›</button></div></div><div class="bt-dp-grid">${cells}</div>`;
-      el.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { const m = day(view[which] + '-01'); m.setMonth(m.getMonth() + +b.dataset.go); view[which] = ymd(m).slice(0, 7); calendar(which); }; });
-      el.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { if (which === 'ship') { ship = b.dataset.d; delivery = arrive(ship); view.delivery = delivery.slice(0, 7); } else delivery = b.dataset.d; view[which] = b.dataset.d.slice(0, 7); sentKeys.clear(); draw(); }; });
+      const warn = typeof BTHolidays !== 'undefined' ? BTHolidays.btHolidayWarnings([{ step: 'Ship', ymd: ship, who: ['US'] }, { step: 'Delivery', ymd: delivery, who: ['US', 'MX'] }], today()) : [];
+      const side = ov.querySelector('.dc-side');
+      side.innerHTML = `<div class="bt-dp-panel"><div class="bt-dp-head"><div class="bt-dp-month">${day(first).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div><div class="bt-dp-nav"><button type="button" data-go="-1">‹</button><button type="button" data-go="1">›</button></div></div><div class="bt-dp-grid">${cells}</div></div><div class="dc-warn">${esc(warn.map((w) => w.text).join(' · '))}</div>`;
+      side.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { const m = day(view + '-01'); m.setMonth(m.getMonth() + +b.dataset.go); view = ymd(m).slice(0, 7); calendar(); }; });
+      side.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => {
+        if (active === 'ship') { ship = b.dataset.d; delivery = arrive(ship); active = 'delivery'; view = delivery.slice(0, 7); } else delivery = b.dataset.d;
+        sentKeys.clear(); moments(); calendar(); mails(); }; });
     }
 
     function parties() {
@@ -129,43 +144,51 @@
         blocks: { exporter: BTCustomsBlock.exporterText(), consignee: customer ? BTCustomsBlock.consigneeText(customer, o) : '', customs: BTCustomsBlock.customsBlockText(info.agency) } });
     }
 
-    function rows() {
-      const box = win.querySelector('.dc-rows'), all = parties(), wait = changed();
-      box.innerHTML = all.map((m) => `<div class="dc-row${sentKeys.has(m.key) ? ' sent' : ''}" data-k="${m.key}"><div><b>${sentKeys.has(m.key) ? '✓ ' : ''}${m.title}</b><div class="dc-who">${esc([...m.to, ...(m.cc || [])].join(', ') || (m.wa ? 'WhatsApp ' + m.wa.phone : ''))}</div></div>
-        <button class="dc-btn"${wait ? ' disabled' : ''}>${wait ? 'Save first' : sentKeys.has(m.key) ? 'Send again' : 'Review e-mail'}</button></div>`).join('');
+    const fit = (t) => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; };
+    function states() {
+      ov.querySelectorAll('.dc-mail').forEach((card) => {
+        const done = sentKeys.has(card.dataset.k), wait = changed();
+        card.classList.toggle('sent', done);
+        card.querySelector('.dc-foot span').textContent = wait ? 'Save the new dates first' : done ? '✓ Sent' : '';
+        const b = card.querySelector('[data-send]'); b.disabled = wait; b.textContent = done ? 'Send again' : 'Review & send';
+      });
+    }
+    function mails() {
+      const box = ov.querySelector('.dc-mails'), all = parties();
+      const field = (label, k, v) => `<div class="email-modal-field"><label>${label}</label><input type="text" data-f="${k}" value="${esc(v)}"></div>`;
+      box.innerHTML = all.map((m) => `<div class="dc-mail" data-k="${m.key}"><div class="dc-mail-head"><span class="rq-wa-logo rq-em-logo">${typeof BT_MAIL_SVG === 'string' ? BT_MAIL_SVG : ''}</span><h3>${esc(m.title)}</h3><em>From: ${m.alias}@buentradegroup.com</em></div>
+        <div class="dc-two">${field('To', 'to', m.to.join(', '))}${field('CC', 'cc', (m.cc || []).join(', '))}</div>${field('Subject', 'subject', m.subject)}
+        <div class="email-modal-field"><label>Message</label><textarea data-f="text">${esc(m.text)}</textarea></div>
+        ${m.wa ? `<div class="email-modal-field"><label>WhatsApp · ${esc(m.wa.phone)}</label><textarea data-f="wa">${esc(m.wa.message)}</textarea></div>` : ''}
+        <div class="dc-foot"><span></span><button type="button" class="btn" data-send>Review &amp; send</button></div></div>`).join('');
+      box.querySelectorAll('textarea').forEach((t) => { fit(t); t.oninput = () => fit(t); });
       all.forEach((m) => {
-        box.querySelector(`[data-k="${m.key}"] button`).onclick = async () => {
+        const card = box.querySelector(`[data-k="${m.key}"]`), v = (k) => { const el = card.querySelector(`[data-f="${k}"]`); return el ? el.value : ''; };
+        card.querySelector('[data-send]').onclick = async () => {
+          const to = list(v('to')), cc = list(v('cc')), wa = m.wa ? { phone: m.wa.phone, message: v('wa') } : null;
           try {
-            if (m.to.length) await sendEmailApi(m.alias, m.to, m.subject, m.text, [], m.wa || null, m.cc && m.cc.length ? m.cc : undefined);
-            else if (m.wa) await bcConfirmWaSend(m.wa.phone, m.wa.message, null, { label: m.title });
-            sentKeys.add(m.key); rows();
+            if (to.length) await sendEmailApi(m.alias, to, v('subject'), v('text'), [], wa, cc.length ? cc : undefined);
+            else if (wa) await bcConfirmWaSend(wa.phone, wa.message, null, { label: m.title });
+            sentKeys.add(m.key); states();
           } catch (e) { if (!e.cancelled) await btAlert('Not sent: ' + e.message); }
         };
       });
+      states();
     }
 
-    function draw() {
-      calendar('ship'); calendar('delivery');
-      const warn = typeof BTHolidays !== 'undefined' ? BTHolidays.btHolidayWarnings([{ step: 'Ship', ymd: ship, who: ['US'] }, { step: 'Delivery', ymd: delivery, who: ['US', 'MX'] }], today()) : [];
-      win.querySelector('.dc-warn').textContent = warn.map((w) => w.text).join(' · ');
-      win.querySelector('.dc-save span').textContent = changed() ? 'Save, then tell each one' : 'Pick a day on the calendar, or tell them again';
-      win.querySelector('[data-save]').disabled = !changed();
-      rows();
-    }
-
-    win.querySelector('[data-save]').onclick = async (ev) => {
+    ov.querySelector('[data-save]').onclick = async (ev) => {
       const b = ev.currentTarget; b.disabled = true; b.textContent = 'Saving…';
       try {
         await callApi('shipments-set-dates', { actor: currentActor(), order_number: o.order_number, ship_date: ship, delivery_date: delivery });
         saved = { ship, delivery };
         o.moved_ship_date = ship; o.moved_delivery_date = delivery;
         showToast('Dates saved', short(ship) + ' → ' + short(delivery));
-        draw();
+        moments(); states();
         await loadStatusOrders();
       } catch (e) { b.disabled = false; await btAlert('Could not save the dates: ' + e.message); }
       b.textContent = 'Save new dates';
     };
-    draw();
+    moments(); calendar(); mails();
   }
   api.open = open;
 
