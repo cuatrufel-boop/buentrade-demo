@@ -1901,10 +1901,31 @@ function fullProductLabelEs(o){
 }
 function requestCustomsDocsMessage(o){
   const docsLine = o.docs_on ? 'label photos, Bill of Lading, slaughter letter, packing list, and USDA papers' : 'label photos, Bill of Lading, slaughter letter, and packing list';
-  return `Hi, for order PO-BT-${btNum(o.order_number)} — ${fullProductLabel(o)}, please send us: ${docsLine}. Thank you.`;
+  // APPROVED BY THE OWNER 2026-12-18 ("aprobado ponlo no quiero mas versiones viejas"): the plant is told what the documents are for, where the load arrives and when. Word for word; only the order's own data changes.
+  const items = docsLine.split(/,\s*(?:and\s+)?|\s+and\s+/).filter(Boolean); items.push(items.shift()); // Bill of Lading first, the label photos last
+  const list = items.map(x => '• ' + x.charAt(0).toUpperCase() + x.slice(1)).join('\n');
+  const agency = ordDocsAgency(o.order_number), city = ordDocsCity(o.order_number);
+  const where = agency ? ` at ${agency}${city ? ` (${city})` : ''}` : city ? ` in ${city}` : ' at the border';
+  const day = typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) : '';
+  const when = day ? ' on ' + new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  const contact = String((o.plant && o.plant.contact_name) || '').trim().split(/\s+/)[0] || 'Team'; // first name only, as the Purchase Order
+  return `Dear ${contact},\n\nTo prepare the arrival of order PO-BT-${btNum(o.order_number)}${where}${when}, please send us as soon as the load ships:\n\n${list}\n\n${fullProductLabel(o)}\n\nHaving them ahead avoids delays at the border.\n\nThank you,\n\nBuenTrade`;
 }
+function ordDocsAgency(orderNumber){ return (typeof orderCustomsName !== 'undefined' && orderCustomsName[orderNumber]) || ''; }
+function ordDocsCity(orderNumber){ return String((typeof orderCustomsCity !== 'undefined' && orderCustomsCity[orderNumber]) || '').split(',')[0].trim(); }
 function requestCustomsDocsSubject(orderNumber){
-  return `PO-BT-${btNum(orderNumber)} | Documents needed`; // the consecutive always comes first (owner 2026-12-10)
+  const agency = typeof ordDocsAgency === 'function' ? ordDocsAgency(orderNumber) : '';
+  return `PO-BT-${btNum(orderNumber)} | Documents needed` + (agency ? ` to prepare arrival at ${agency}` : ''); // the consecutive always comes first (owner 2026-12-10)
+}
+// the plant's contact name (the order's list does not carry it): read from the plant's own file, never blocking the e-mail
+async function ordDocsContact(o){
+  if (!o || !o.plant || o.plant.contact_name || !o.plant_id || typeof callApi !== 'function') return;
+  try { const pl = ((await callApi('plants-search', { id: o.plant_id })).results || [])[0]; if (pl && pl.contact_name) o.plant.contact_name = pl.contact_name; } catch (e) { /* the e-mail says Team */ }
+}
+// the carrier's copy of the request keeps its own short line: the approved text above is written to the plant
+function carrierDocsMessage(o){
+  const docsLine = o.docs_on ? 'label photos, Bill of Lading, slaughter letter, packing list, and USDA papers' : 'label photos, Bill of Lading, slaughter letter, and packing list';
+  return `Hi, for order PO-BT-${btNum(o.order_number)} — ${fullProductLabel(o)}, please send us: ${docsLine}. Thank you.`;
 }
 // Real ask 2026-09-14: "debe abrir email primero whatsapp opcional despues de mandar email. el
 // email es mejor para que la lea el api despues" — this used to be WhatsApp-only, which the
@@ -1917,18 +1938,20 @@ async function requestCustomsDocsClick(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
   const hasCarrier = !!(o.carrier && (o.carrier.email || o.carrier.phone));
+  if (!hasCarrier && typeof ordDocsContact === 'function') await ordDocsContact(o);
+  const message = hasCarrier ? carrierDocsMessage(o) : requestCustomsDocsMessage(o);
   const toEmail = (hasCarrier && o.carrier.email) || (o.plant && o.plant.email) || null;
   const waPhone = ((hasCarrier && o.carrier.phone) || (o.plant && (o.plant.whatsapp || o.plant.phone)) || '').replace(/\D/g, '');
 
   if (!toEmail){
     if (!waPhone){ await btAlert('No carrier/plant phone or email on file to request customs documents.'); return; }
-    window.open('https://api.whatsapp.com/send?phone=' + waPhone + '&text=' + encodeURIComponent(requestCustomsDocsMessage(o)), '_blank');
+    window.open('https://api.whatsapp.com/send?phone=' + waPhone + '&text=' + encodeURIComponent(message), '_blank');
     return;
   }
 
   const subject = requestCustomsDocsSubject(orderNumber);
-  const body = requestCustomsDocsMessage(o);
-  const waInfo = waPhone ? { phone: waPhone, message: requestCustomsDocsMessage(o) } : null;
+  const body = message;
+  const waInfo = waPhone ? { phone: waPhone, message } : null;
 
   try {
     await sendEmailApi('logistics', [toEmail], subject, body, [], waInfo, undefined, (hasCarrier && o.carrier.email) ? undefined : (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined)); // bold release number / proforma when it goes to the plant (owner 2026-12-09)
@@ -2906,7 +2929,7 @@ function computeAttentionItems(){
     if (stage === 'picked_up' && !(o.pending_pickup_documents && o.pending_pickup_documents.length)){
       const docsLine = o.docs_on ? 'label photos, Bill of Lading, slaughter letter, packing list, and USDA papers' : 'label photos, Bill of Lading, slaughter letter, and packing list';
       items.push({ orderNumber: label, order_number: o.order_number, text: `Request pickup documents (${docsLine}) — ${productName}`,
-        btn: pickupBtns(`Hi, for order PO-BT-${btNum(o.order_number)} — ${productName}, please send us: ${docsLine}. Thank you.`, `PO-BT-${btNum(o.order_number)} — Pickup documents needed`) });
+        btn: plantEmail ? `<button class="wa-btn outline" onclick="requestPickupDocsOnPickup('${o.order_number}')">✉️ Email Plant</button>` : '' });
     }
     if (stage === 'picked_up'){
       const fromDate = o.picked_up_at ? String(o.picked_up_at).slice(0, 10) : o.pickup_date;
@@ -4561,6 +4584,7 @@ async function requestPickupDocsOnPickup(orderNumber){
   if (!to.length){ if (typeof btAlert === 'function') await btAlert('No e-mail on file for the plant to ask for the documents.'); return; } // by hand it is never silent
   const cc = o.carrier ? collectEmails(o.carrier) : [];
   const waPhone = String(o.plant.whatsapp || o.plant.phone || '').replace(/\D/g, '');
+  if (typeof ordDocsContact === 'function') await ordDocsContact(o);
   const subject = requestCustomsDocsSubject(orderNumber);
   const body = requestCustomsDocsMessage(o);
   try {
