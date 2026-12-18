@@ -2187,10 +2187,13 @@ async function confirmPlantStatusSentClick(orderNumber){
 // present at that moment, so this can't fire automatically right then. Instead the "Firma Cliente"
 // milestone becomes the trigger the trader clicks whenever they're back in the app; already-signed
 // now opens the real thank-you flow instead of just reporting the date.
+const ORD_THANK_YOU_ON = false;
 async function signatureInfoClick(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
-  if (o.invoice_signed_at) await sendSignatureThankYou(orderNumber);
+  // THE THANK-YOU IS OFF (owner 2026-12-18: "no lo necesitamos por ahora"): touching a signed Invoice only says when it was signed. The message below stays written; ORD_THANK_YOU_ON = true brings it back.
+  if (o.invoice_signed_at && ORD_THANK_YOU_ON) await sendSignatureThankYou(orderNumber);
+  else if (o.invoice_signed_at) await btAlert('Invoice signed on ' + new Date(o.invoice_signed_at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + '.');
   else {
     // by hand too (owner 2026-11-24, G96): the customer signs by the link by himself; if he signed another way, the trader records it here and the order closes.
     const yes = await btConfirm(`${orderNumber}: did the customer sign the Invoice? He signs by himself from the link; only say yes if he signed another way.`, 'Yes, signed', 'Not yet');
