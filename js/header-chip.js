@@ -691,6 +691,64 @@ window.btFetch = async function(url, opts){
   return btFetchOnce(url, opts, read || record);
 };
 
+// THE BOS LOGO (owner 2026-12-19: "de hoy en adelante el sistema se llama BOS" · "ejecuta k3"): BOS in thin round letters with a blue O, a gold hairline and the full name on three lines,
+// on every screen of the OS. On a computer the logo, the modules and the account chip share ONE line, the modules centred; a window too narrow for that keeps the two-line header of 2026-12-13.
+(function(){
+  if (typeof document === 'undefined' || !document.querySelector || !document.head) return; // the protected tests run this file without a page
+  var font = document.createElement('link');
+  font.rel = 'stylesheet';
+  font.href = 'https://fonts.googleapis.com/css2?family=Jost:wght@300&text=BOS&display=block'; // only the three letters of the mark
+  document.head.appendChild(font);
+  var st = document.createElement('style');
+  st.textContent =
+    '.bt-bos{display:flex;align-items:center;height:34px;}.bt-bos svg{display:block;overflow:visible;height:34px;flex:0 0 auto;}.bt-bos-mark{width:83.6px;}.bt-bos-name{width:67.8px;margin-left:7.8px;font-family:"Space Grotesk",sans-serif;}' +
+    '@media (min-width:761px){' +
+      'html body header.bt-one-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:20px;padding-top:16px;padding-bottom:16px;}' +
+      'html body header.bt-one-row .top-row{grid-column:1;grid-row:1;justify-self:start;min-height:0;}' +
+      'html body header.bt-one-row .top-row > a{position:static !important;transform:none !important;display:block;}' +
+      'html body header.bt-one-row .nav-row{grid-column:2;grid-row:1;justify-self:center;margin-top:0;flex-wrap:nowrap;gap:2px;}' +
+      'html body header.bt-one-row.bt-tight{grid-template-columns:auto 1fr auto;}' + // the sides differ too much to mirror: the modules centre between logo and account
+      'html body header.bt-one-row .nav-pill{padding:7px 9px;}' +
+      'html body header.bt-one-row #userChip{grid-column:3;grid-row:1;justify-self:end;position:static !important;transform:none !important;}' +
+    '}' +
+    // the phone app bar keeps only the mark: the bar is for the work
+    '@media (max-width:760px){html body header .bt-bos,html body header .bt-bos svg{height:24px;}html body header .bt-bos-mark{width:59px;}html body header .bt-bos-name{display:none;}}';
+  document.head.appendChild(st);
+  var blue = '#5AAAFF';
+  var logo = '<span class="bt-bos" role="img" aria-label="BOS — BuenTrade Operating System">' +
+    '<svg class="bt-bos-mark" viewBox="0 0 172 70" aria-hidden="true"><text x="0" y="70" font-family="Jost, sans-serif" font-size="100" font-weight="300" letter-spacing="-4" fill="#fff">B<tspan fill="' + blue + '">O</tspan>S</text></svg>' +
+    '<svg class="bt-bos-name" viewBox="0 0 139.5 70" aria-hidden="true"><rect x="0" y="0" width="2" height="70" fill="#E8B54C" opacity=".8"/>' +
+    '<g font-size="22" font-weight="600" letter-spacing="1" fill="#fff"><text x="17" y="15.4">Buen<tspan fill="' + blue + '">Trade</tspan></text><text x="17" y="42.7"><tspan fill="' + blue + '">O</tspan>perating</text><text x="17" y="70"><tspan fill="' + blue + '">S</tspan>ystem</text></g></svg></span>';
+  var mount = function(){
+    var hdr = document.querySelector('header'), word = hdr && hdr.querySelector('.brand-word');
+    if (!word) return;
+    word.innerHTML = logo;
+    var nav = hdr.querySelector('.nav-row'), brand = hdr.querySelector('.top-row > a'), chip = document.getElementById('userChip');
+    if (!nav || !brand || !chip || !window.matchMedia) return;
+    // one line only when it truly fits: centred on the page when both sides can mirror the wider one, else centred between logo and account
+    var fit = function(){
+      if (!matchMedia('(min-width:761px)').matches) { hdr.classList.remove('bt-one-row', 'bt-tight'); return; }
+      hdr.classList.add('bt-one-row');
+      hdr.classList.remove('bt-tight');
+      var links = nav.children, wide = 0;
+      for (var i = 0; i < links.length; i++) wide += links[i].offsetWidth;
+      wide += 2 * Math.max(0, links.length - 1);
+      var s = getComputedStyle(hdr), room = hdr.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      if (wide + 2 * Math.max(brand.offsetWidth, chip.offsetWidth) + 40 <= room) return;
+      if (wide + brand.offsetWidth + chip.offsetWidth + 40 <= room) hdr.classList.add('bt-tight');
+      else hdr.classList.remove('bt-one-row');
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    if (window.ResizeObserver) { // the chip grows when view-as, the bell or "Enable notifications" arrive; a profile hides modules
+      var watch = new ResizeObserver(fit); watch.observe(chip);
+      for (var k = 0; k < nav.children.length; k++) watch.observe(nav.children[k]);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  };
+  if (document.querySelector('header')) mount(); else if (document.addEventListener) document.addEventListener('DOMContentLoaded', mount);
+})();
+
 // DARK SCROLLBARS (owner 2026-11-23: "esos scrolls están muy feos"): every scroll box of every page uses a thin BuenTrade-blue bar on a transparent track instead of the OS's white one. A page's own scrollbar rule (more specific) still wins.
 (function(){
   if (typeof document === 'undefined') return; // the protected tests run this file without a page
