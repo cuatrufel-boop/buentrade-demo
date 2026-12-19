@@ -3964,6 +3964,7 @@ function renderJourney(o, attentionOrderNumbers){
       const z = x.done ? 'done' : x.now ? 'now' : 'wait';
       const isOpen = z === 'now' || opened.has(i);
       let inner = hzDoc ? docsEyes : (own[x.label] || '');
+      if (hzDoc && typeof ordPlantDataInRow === 'function') inner = ordPlantDataInRow(inner, o);
       if (i === payIdx) inner += rows.payment;
       if (x.label === 'Pay Plant') inner += (rows.summarOk || '') + rows.proforma + (rows.bankReceipt || '');
       if (x.na) inner = `<div class="oj-note">N/A — this load has no ${x.label === 'FO' ? 'freight order' : 'carrier'} of ours.</div>`;
@@ -6307,6 +6308,38 @@ async function sharePO(orderNumber){
     showToast('Automatic send failed', e.message + ' — click to finish it in Gmail:', true,
       gmailFallbackLinkHtml(emails, subject, `${body}\n\nPDF: ${url}`, orderNumber, 'po'));
   }
+}
+
+// THE PLANT ASKS AGAIN FOR EXPORTER, CONSIGNEE AND CUSTOMS (owner 2026-12-19: "no hay forma de hacerlo en orders" · "ojo verde de email que quede checkeado si se envia"):
+// one green e-mail button beside the PO / SO / FO eyes; it opens the e-mail window with those three blocks only, and carries the check once it went. It can be sent again.
+function ordPlantDataInRow(html, o){
+  const at = (o.send_log || []).filter(g => g.step === 'plant_data' && g.channel === 'email').map(g => g.sent_at).sort().pop();
+  const tip = 'Exporter, Consignee & Customs\n' + (at ? 'Sent ' + new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short' }) : 'Not sent');
+  const btn = `<button class="btn secondary eye-tip${at ? ' ord-sent' : ''}" style="padding:6px 10px;" data-tip="${escapeHtml(tip)}" aria-label="E-mail Exporter, Consignee and Customs to the plant" onclick="event.stopPropagation();sendPlantDataClick('${o.order_number}')">${typeof EMAIL_ICON === 'undefined' ? '✉' : EMAIL_ICON}${at ? '<i class="ord-badge"></i>' : ''}</button>`;
+  return String(html || '').replace(/<\/div>$/, () => btn + '</div>');
+}
+async function sendPlantDataClick(orderNumber){
+  let built, shipment, customer, agency;
+  try {
+    built = await buildPODoc(orderNumber);
+    shipment = ((await callApi('shipments-search', { order_number: orderNumber, limit: 1 })).results || [])[0];
+    customer = shipment && shipment.customer_id ? ((await callApi('customers-search', { ids: [shipment.customer_id] })).results || [])[0] : null;
+    // the plant delivers: the agency comes with the PO; we pick up: it comes with this order's Freight Order
+    agency = built.composed.customs_agency || (await buildFODocs(orderNumber)).map(l => BTCustomsBlock.agencyOfFO(l.composed)).find(Boolean);
+  } catch (e) { await btAlert('Not sent: ' + e.message); return; }
+  if (!customer){ await btAlert('The Consignee could not be loaded, so nothing was sent.'); return; }
+  if (!BTCustomsBlock.customsBlockText(agency)){ await btAlert('This order has no customs agency on file, so nothing was sent.'); return; }
+  const emails = collectEmails(built.plant);
+  if (!emails.length){ await btAlert('This plant has no email on file.'); return; }
+  const first = String((built.plant && built.plant.contact_name) || '').trim().split(/\s+/)[0] || 'Team';
+  const subject = `PO-BT-${btNum(orderNumber)} | Exporter, Consignee & Customs – ${(built.plant && built.plant.name) || ''}`;
+  const body = [`Dear ${first},`, BTCustomsBlock.exporterText(), `Consignee:\n${BTCustomsBlock.consigneeText(customer, shipment)}`, BTCustomsBlock.customsBlockText(agency), 'Best regards,'].join('\n\n');
+  try {
+    await sendEmailApi('purchasing', emails, subject, body, [], null, []);
+    showToast('Sent to the plant', emails.join(', '));
+    await logSends(orderNumber, 'plant_data');
+    await loadStatusOrders();
+  } catch (e) { if (!e.cancelled) await btAlert('Not sent: ' + e.message); }
 }
 
 async function buildSODoc(orderNumber){
