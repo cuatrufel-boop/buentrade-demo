@@ -712,6 +712,13 @@ window.btFetch = async function(url, opts){
       'html body header.bt-one-row .nav-pill{padding:7px 9px;}' +
       'html body header.bt-one-row #userChip{grid-column:3;grid-row:1;justify-self:end;position:static !important;transform:none !important;}' +
     '}' +
+    // an order's date box on a phone keeps its whole words ("LOAD STATUS", "DELIVERS TUE" were cut at 94 px)
+    '@media (max-width:760px){html body #statusCards .oc.thin .oc-box .k,html body #statusCards .oc.thin .oc-box .m,html body #orderDetailBox .oc-box .k,html body #orderDetailBox .oc-box .m{letter-spacing:0 !important;gap:2px !important;}}' +
+    // the narrowest phones (320 px): the date box, the client's name, the plant prices and the big total fit instead of being cut
+    '@media (max-width:360px){html body #statusCards .oc.thin .oc-box .d,html body #orderDetailBox .oc-box .d{font-size:16px !important;}' +
+      'html body #statusCards .oc.thin .oc-box .k,html body #statusCards .oc.thin .oc-box .m{white-space:normal !important;}' +
+      'html body #statusCards .oc.thin .oc-meta h3,html body #orderDetailBox .oc-meta h3{white-space:normal !important;flex-wrap:wrap !important;}html body .oc-meta h3 .nm{white-space:normal !important;}' +
+      'html body .pd-chip .pd-pr{font-size:13px !important;letter-spacing:-.02em;}html body #pipelineStats .stat-value{font-size:13px !important;letter-spacing:-.03em;}}' +
     // the phone app bar keeps only the mark: the bar is for the work
     '@media (max-width:760px){html body header .bt-bos,html body header .bt-bos svg{height:24px;}html body header .bt-bos-mark{width:59px;}html body header .bt-bos-name{display:none;}}';
   document.head.appendChild(st);
