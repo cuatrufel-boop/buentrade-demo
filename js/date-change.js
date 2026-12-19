@@ -114,7 +114,7 @@
     function moments() {
       ov.querySelector('.dc-moments').innerHTML = ['ship', 'delivery'].map((k) => {
         const v = k === 'ship' ? ship : delivery, moved = was[k] && was[k] !== v;
-        return `<button type="button" class="dc-m${active === k ? ' on' : ''}" data-m="${k}"><div class="oc-box ${moved ? 'green' : 'amber'}"><div class="d">${day(v).getDate()}</div><div class="m">${day(v).toLocaleDateString('en-US', { month: 'short' })} · ${day(v).toLocaleDateString('en-US', { weekday: 'short' })}</div></div><div class="n">${k === 'ship' ? 'Pick-up' : 'Delivery'}</div><s>${moved ? short(was[k]) : ''}</s></button>`;
+        return `<button type="button" class="dc-m${active === k ? ' on' : ''}" data-m="${k}"><div class="oc-box ${moved ? 'green' : 'amber'}"><div class="d">${day(v).getDate()}</div><div class="m">${day(v).toLocaleDateString('en-US', { month: 'short' })} · ${day(v).toLocaleDateString('en-US', { weekday: 'short' })}</div></div><div class="n">${k === 'ship' ? (typeof ocPlantDelivers === 'function' && ocPlantDelivers(o) ? 'Ship' : 'PU') : 'Delivery'}</div><s>${moved ? short(was[k]) : ''}</s></button>`;
       }).join('');
       ov.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { active = b.dataset.m; view = (active === 'ship' ? ship : delivery).slice(0, 7); moments(); calendar(); }; });
       ov.querySelector('[data-save]').disabled = !changed();
@@ -200,7 +200,7 @@
   // inside the order (the Workflow) the two day boxes at the top open it too (owner 2026-12-18: "no dice delivery" — he was inside the order)
   document.addEventListener('click', (ev) => {
     const moment = ev.target.closest && ev.target.closest('#orderDetailOverlay .pr-moment');
-    if (!moment || !/^(Ship|Delivery)$/.test(String((moment.querySelector('.n') || {}).textContent || '').trim())) return;
+    if (!moment || !/^((Ship|Delivery)|PU)$/.test(String((moment.querySelector('.n') || {}).textContent || '').trim())) return;
     const number = (document.querySelector('#orderDetailOverlay .oj-orderid b') || {}).textContent;
     if (!number) return;
     ev.stopPropagation(); ev.preventDefault();

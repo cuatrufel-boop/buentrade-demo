@@ -3515,7 +3515,7 @@ const OC_SEG_FULL = { 'SC / PF': 'Sales Confirmation / Proforma', 'Appt.': 'Appo
 function ocSegCard(g, o, todayYmd){
   if (!g || !o || g.na || typeof BTLoadTimeline === 'undefined') return null;
   const esc = escapeHtml, summar = !!(o.financing && o.financing.financing_method === 'summar'), plantDelivers = ocPlantDelivers(o), pick = ocDay(o.pickup_date);
-  const dayOf = key => { try { return pick ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
+  const dayOf = key => { try { if (key === 'ship' && o.moved_ship_date) return ocDay(o.moved_ship_date); return pick ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
   const fmt = iso => { const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase() + ' ' + d.getDate() + ' ' + d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(); };
   const days = iso => Math.round((new Date(iso + 'T12:00:00') - new Date(todayYmd + 'T12:00:00')) / 86400000);
   const done = g.state === 'd', waiting = g.state === 'e';
@@ -3580,7 +3580,7 @@ function ordNextBox(o, model, todayYmd){
   const today = todayYmd || BTLoadTimeline.miamiNow().ymd, plantDelivers = ocPlantDelivers(o), pick = ocDay(o.pickup_date);
   const at = y => new Date(y + 'T12:00:00'), diff = y => Math.round((at(y) - at(today)) / 864e5);
   const word = y => { const n = diff(y); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? at(y).toLocaleDateString('en-US', { weekday: 'long' }) : ''; };
-  const dayOf = key => { try { return pick && key ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
+  const dayOf = key => { try { if (key === 'ship' && o.moved_ship_date) return ocDay(o.moved_ship_date); return pick && key ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
   const due = dayOf(OC_SEG_KEY[g.name]), ship = dayOf('ship'), isShip = g.name === 'Pickup';
   const name = isShip && plantDelivers ? 'Ship' : (OC_NEXT_NAME[g.name] || g.name);
   const icon = OC_NEXT_ICON[isShip ? 'truck' : g.name === 'Wire' ? 'bank' : (g.name === 'Status' || /Factoring/.test(g.name) || g.name === 'Release') ? 'mail' : 'doc'];
@@ -3602,7 +3602,7 @@ function ordHolidayWarnings(o, model, todayYmd){
   const pick = ocDay(o.pickup_date); if (!pick) return [];
   const plantDelivers = ocPlantDelivers(o), summar = !!(o.financing && o.financing.financing_method === 'summar');
   const ahead = n => model.segs.some(g => g.name === n && g.state !== 'd' && !g.na);
-  const day = key => { try { return BTLoadTimeline.dueDay(pick, plantDelivers, key); } catch (e) { return null; } };
+  const day = key => { try { if (key === 'ship' && o.moved_ship_date) return ocDay(o.moved_ship_date); return BTLoadTimeline.dueDay(pick, plantDelivers, key); } catch (e) { return null; } };
   const days = [];
   if (ahead('Status')) days.push({ step: 'Load Status', ymd: day('loadStatus'), who: ['US'] });
   if (ahead('Factoring')) days.push({ step: 'Send 2 Factoring', ymd: day('factoring'), who: ['US'] });
@@ -4300,7 +4300,7 @@ function ordDressTop(o, box){
   const payDay = summar && o.pickup_date ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), 'plantPaid') : null;
   const tiles = [nextTile,
     payDay ? tile(payDay, 'Pay Plant', o.plant_paid_at ? 'green' : '') : '',
-    tile(ocPickupDay(o), 'Ship', o.picked_up_at ? 'green' : (nextIsShip ? 'amber pulse' : '')), // the SHIP day (FOB: the pick-up day; the plant delivers: the day it ships): always marked (owner 2026-12-11: "siempre hay que tener en cuenta el día de shipment… esos días deben estar marcados")
+    tile(ocPickupDay(o), ocPlantDelivers(o) ? 'Ship' : 'PU', o.picked_up_at ? 'green' : (nextIsShip ? 'amber pulse' : '')), // the SHIP day (FOB: the pick-up day; the plant delivers: the day it ships): always marked (owner 2026-12-11: "siempre hay que tener en cuenta el día de shipment… esos días deben estar marcados")
     tile(ocDeliveryDay(o), 'Delivery', o.delivered_at ? 'green' : '')].filter(Boolean);
   const top = document.createElement('div'); top.className = 'load-next-action pr-days ord-days';
   top.innerHTML = `<div class="pr-days-h"><div class="ord-days-l"></div><div class="ord-days-r"></div></div><div class="pr-moments">${tiles.join('')}</div>`;

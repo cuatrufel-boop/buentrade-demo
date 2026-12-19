@@ -31,7 +31,7 @@
     'Sales Confirmation / Proforma': 'Get the sales confirmation and proforma', 'SC / PF': 'Get the sales confirmation and proforma',
     'Load Status': 'Ask the plant for the load status', 'Status': 'Ask the plant for the load status', 'Send 2 Factoring': 'Send the documents to Summar', 'Factoring': 'Send the documents to Summar',
     'Wire': 'Wire the payment', 'Pay Plant': 'The plant gets paid', 'Release': 'Send the release number to the carrier', 'Appointment': 'Confirm the pick-up appointment', 'Appt.': 'Confirm the pick-up appointment',
-    'Pickup': 'Confirm the pick-up', 'Ship': 'The load ships', 'Customs': 'Send the documents to customs', 'Invoice': 'Create and send the invoice', 'Delivery': 'The load reaches the border', 'Sign & Close': 'The customer signs the invoice',
+    'Pickup': 'Confirm the pick-up', 'Ship': 'The load ships', 'PU': 'Confirm the pick-up', 'Customs': 'Send the documents to customs', 'Invoice': 'Create and send the invoice', 'Delivery': 'The load reaches the border', 'Sign & Close': 'The customer signs the invoice',
     'Delivery Day': 'Check the reception; claim if short', 'Factoring Advance': 'Record what Summar sent', 'Pay Customs': 'Pay customs, then send the proof', 'Pay Carrier': 'Pay the carrier, then send the proof', 'Carrier': 'Pay the carrier',
     'Collection Day': 'Remind the customer', 'Collect': 'Remind the customer', 'Client Full Payment Confirmation': 'Upload the customer’s proof, tell Summar', 'Client Pays': 'The customer pays',
     'Factoring Closing Payment': 'Record Summar’s last payment', 'BuenTrade Final Profit': 'Close the load',
