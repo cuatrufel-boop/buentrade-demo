@@ -713,7 +713,7 @@ window.btFetch = async function(url, opts){
       'html body header.bt-one-row #userChip{grid-column:3;grid-row:1;justify-self:end;position:static !important;transform:none !important;}' +
     '}' +
     // an order's date box on a phone keeps its whole words ("LOAD STATUS", "DELIVERS TUE" were cut at 94 px)
-    '@media (max-width:760px){html body #statusCards .oc.thin .oc-box .k,html body #statusCards .oc.thin .oc-box .m,html body #orderDetailBox .oc-box .k,html body #orderDetailBox .oc-box .m{letter-spacing:0 !important;gap:2px !important;}}' +
+    '@media (max-width:760px){html body #statusCards .oc.thin .oc-box .k,html body #statusCards .oc.thin .oc-box .m,html body #orderDetailBox .oc-box .k,html body #orderDetailBox .oc-box .m{letter-spacing:0 !important;gap:2px !important;}html body #statusCards .oc.thin .oc-box .m,html body #orderDetailBox .oc-box .m{white-space:normal !important;}html body #statusCards .oc.thin .oc-rl .oc-box,html body #statusCards .oc.thin .oc-box.act{height:auto !important;min-height:58px;}}' +
     // the narrowest phones (320 px): the date box, the client's name, the plant prices and the big total fit instead of being cut
     '@media (max-width:360px){html body #statusCards .oc.thin .oc-box .d,html body #orderDetailBox .oc-box .d{font-size:16px !important;}' +
       'html body #statusCards .oc.thin .oc-box .k,html body #statusCards .oc.thin .oc-box .m{white-space:normal !important;}' +
