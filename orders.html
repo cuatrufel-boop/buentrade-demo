@@ -3584,7 +3584,9 @@ function ordNextBox(o, model, todayYmd){
   const word = y => { const n = diff(y); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? at(y).toLocaleDateString('en-US', { weekday: 'long' }) : ''; };
   const dayOf = key => { try { return pick && key ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
   const arrives = typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null;
-  const due = g.name === 'Invoice' ? arrives : dayOf(OC_SEG_KEY[g.name]), ship = dayOf('ship'), isShip = g.name === 'Pickup'; // Invoice is due the day the load delivers (owner 2026-12-18)
+  // THE BOX ALWAYS SAYS A DAY, never "Next" (owner 2026-12-19: "en esos cubos siempre debe ir la siguiente fecha"): the step's own day (Customs and Invoice = the day the load delivers), else the day of the next step ahead that has one
+  const stepDay = n => (n === 'Invoice' || n === 'Customs') ? arrives : dayOf(OC_SEG_KEY[n]);
+  const due = model.segs.slice(model.cur).map(x => stepDay(x.name)).find(Boolean) || arrives, ship = dayOf('ship'), isShip = g.name === 'Pickup';
   const gone = !!o.picked_up_at || (model.segs || []).some(x => x.name === 'Pickup' && x.state === 'd');
   const name = isShip && plantDelivers ? 'Ship' : (OC_NEXT_NAME[g.name] || g.name);
   const icon = OC_NEXT_ICON[isShip ? 'truck' : g.name === 'Wire' ? 'bank' : (g.name === 'Status' || /Factoring/.test(g.name) || g.name === 'Release') ? 'mail' : 'doc'];

@@ -3009,7 +3009,10 @@ function prNextBox(L, fl, hero){
   if (typeof TODAY === 'undefined' || !TODAY || !fl) return '';
   const cube = prNextStep(fl); if (!cube) return '';
   const name = PR_NEXT_NAME[cube.label] || cube.label, out = prIsOut(cube.key);
-  const due = cube.dueDate || (cube.act && cube.act.dueDate) || cube.date || null, act = due ? prPayDay(due) : null;
+  // THE BOX ALWAYS SAYS A DAY, never "Next" (owner 2026-12-19: "en esos cubos siempre debe ir la siguiente fecha"): the step's own date, else the date of the next step ahead that has one
+  const dateOf = z => z && (z.dueDate || (z.act && z.act.dueDate) || z.date) || null;
+  const cubes = prCubes(fl), from = cubes.indexOf(cube);
+  const due = dateOf(cube) || cubes.slice(from + 1).map(dateOf).find(Boolean) || cubes.map(dateOf).filter(Boolean).pop() || null, act = due ? prPayDay(due) : null;
   const diff = act ? Math.round((act - TODAY) / 86400000) : null;
   const near = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff > 1 && diff < 7 ? act.toLocaleDateString('en-US', { weekday: 'long' }) : '';
   const big = !act ? 'Next' : near || String(act.getDate());
