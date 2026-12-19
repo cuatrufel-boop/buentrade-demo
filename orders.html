@@ -4263,6 +4263,7 @@ function ordDressRows(o){
     if (/^Customs/.test(name) && !done && !ans) ymd = ocDeliveryDay(o) || null; // the Customs cube carries the DELIVERY day (owner 2026-12-18: "donde esta el dia de delivery en el flujo de orders")
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
     card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : ans ? ans.cls : next ? 'amber pulse' : '', '', '')}</div>`);
+    if (/^Pickup/.test(name)) card.querySelector('.prd-date').classList.add('prd-change'); // tapping this date changes it (js/date-change.js; owner 2026-12-18)
     const summarWire = /^Wire/.test(name) && !!(o.financing && o.financing.financing_method === 'summar');
     head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(summarWire ? 'Summar → ' + String(o.plant_name || 'Plant').trim() : ordRowWho(o, name))}${/^Customs/.test(name) && ocDeliveryDay(o) ? ` · <b class="prd-delivery">Delivery ${escapeHtml(ocFmtDay(ocDeliveryDay(o)))}</b>` : ''}</span></div>`);
     const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
