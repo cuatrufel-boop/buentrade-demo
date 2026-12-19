@@ -10,7 +10,7 @@
   // the approved arrival rule: pick-up + 2 calendar days, a Saturday or Sunday rolls to Monday
   const arrive = (s) => { let d = addDays(s, 2); while (weekend(d)) d = addDays(d, 1); return d; };
   const long = (s) => day(s).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const short = (s) => day(s).toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + day(s).getDate();
+  const short = (s) => day(s).toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + day(s).getDate() + ' ' + day(s).toLocaleDateString('en-US', { month: 'short' });
   const es = (s) => day(s).getDate() + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][day(s).getMonth()];
 
   // pure: who is told and with what words, written the way the BOS writes its e-mails (owner 2026-12-18: "mirar la forma en que redactamos los emails en BOS").
@@ -114,7 +114,7 @@
     function moments() {
       ov.querySelector('.dc-moments').innerHTML = ['ship', 'delivery'].map((k) => {
         const v = k === 'ship' ? ship : delivery, moved = was[k] && was[k] !== v;
-        return `<button type="button" class="dc-m${active === k ? ' on' : ''}" data-m="${k}"><div class="oc-box ${moved ? 'green' : 'amber'}"><div class="d">${day(v).getDate()}</div><div class="m">${day(v).toLocaleDateString('en-US', { month: 'short' })} · ${day(v).toLocaleDateString('en-US', { weekday: 'short' })}</div></div><div class="n">${k === 'ship' ? (typeof ocPlantDelivers === 'function' && ocPlantDelivers(o) ? 'Ship' : 'PU') : 'Delivery'}</div><s>${moved ? short(was[k]) : ''}</s></button>`;
+        return `<button type="button" class="dc-m${active === k ? ' on' : ''}" data-m="${k}"><div class="oc-box ${moved ? 'green' : 'amber'}"><div class="d">${day(v).getDate()} ${day(v).toLocaleDateString('en-US', { month: 'short' })}</div><div class="m">${day(v).toLocaleDateString('en-US', { weekday: 'short' })}</div></div><div class="n">${k === 'ship' ? (typeof ocPlantDelivers === 'function' && ocPlantDelivers(o) ? 'Ship' : 'PU') : 'Delivery'}</div><s>${moved ? short(was[k]) : ''}</s></button>`;
       }).join('');
       ov.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { active = b.dataset.m; view = (active === 'ship' ? ship : delivery).slice(0, 7); moments(); calendar(); }; });
       ov.querySelector('[data-save]').disabled = !changed();

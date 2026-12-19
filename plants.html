@@ -2219,7 +2219,7 @@ function plantLastPriceBox(id){
   if (!d) return `<div class="oc-box shade"><div class="k">${PLANT_ICO.down} LAST PRICE</div><div class="d">—</div><div class="m">No price yet</div></div>`;
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const age = Math.round((new Date(today + 'T12:00:00') - new Date(d + 'T12:00:00')) / 86400000);
-  return `<div class="oc-box${age <= PRICE_STALE_DAYS ? ' green' : ''}"><div class="k">${PLANT_ICO.down} LAST PRICE</div><div class="d">${plantDayText(d, { day: 'numeric' })}</div><div class="m">${plantDayText(d, { month: 'short' })} · ${plantDayText(d, { weekday: 'short' })}</div><span class="r">${age <= 0 ? 'Today' : age === 1 ? 'Yesterday' : age + 'd ago'}</span></div>`;
+  return `<div class="oc-box${age <= PRICE_STALE_DAYS ? ' green' : ''}"><div class="k">${PLANT_ICO.down} LAST PRICE</div><div class="d">${plantDayText(d, { day: 'numeric' })} ${plantDayText(d, { month: 'short' })}</div><div class="m">${plantDayText(d, { weekday: 'short' })}</div><span class="r">${age <= 0 ? 'Today' : age === 1 ? 'Yesterday' : age + 'd ago'}</span></div>`;
 }
 function plantPendingBox(id){
   const count = plantPendingMatchCounts[id] || 0;
@@ -4764,8 +4764,8 @@ function productDateBox(p){
   const d = p.current_price == null ? null : toDateOnly(p.price_date);
   if (!d) return `<div class="oc-box shade"><div class="k">PRICE DATE</div><div class="d">—</div><div class="m">${p.current_price == null ? 'never priced' : 'no date'}</div></div>`;
   const age = priceAgeDays(d), day = opts => new Date(d + 'T00:00:00').toLocaleDateString('en-US', opts);
-  if (age <= 0) return `<div class="oc-box green"><div class="k">PRICE DATE</div><div class="d">TODAY</div><div class="m">${day({ month: 'short', day: 'numeric' })} · ${day({ weekday: 'short' })}</div></div>`;
-  return `<div class="oc-box ${age > PRICE_STALE_DAYS ? 'amber' : 'green'}"><div class="k">PRICE DATE</div><div class="d">${day({ day: 'numeric' })}</div><div class="m">${day({ month: 'short' })} · ${day({ weekday: 'short' })}</div><span class="r">${age} day${age === 1 ? '' : 's'} old</span></div>`;
+  if (age <= 0) return `<div class="oc-box green"><div class="k">PRICE DATE</div><div class="d">TODAY</div><div class="m">${day({ day: 'numeric' })} ${day({ month: 'short' })} · ${day({ weekday: 'short' })}</div></div>`;
+  return `<div class="oc-box ${age > PRICE_STALE_DAYS ? 'amber' : 'green'}"><div class="k">PRICE DATE</div><div class="d">${day({ day: 'numeric' })} ${day({ month: 'short' })}</div><div class="m">${day({ weekday: 'short' })}</div><span class="r">${age} day${age === 1 ? '' : 's'} old</span></div>`;
 }
 // right box: the price; with earlier prices it is the button that opens them
 function productPriceBox(p, history){

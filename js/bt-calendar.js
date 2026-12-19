@@ -89,10 +89,15 @@
     if (d && m && /^\d{1,2}$/.test(d.textContent.trim()) && (x = m.textContent.trim().match(/^([A-Za-z]{3})\s*·\s*([A-Za-z]{3})$/))) { // the date box: 14 · Dec · Mon
       offset = btOffset(x[1], d.textContent.trim(), x[2]);
       const w = wordAt(offset); if (w) setWord(box, d, w);
+    } else if (d && m && (x = d.textContent.trim().match(/^(\d{1,2}) ([A-Za-z]{3})$/)) && /^[A-Za-z]{3}$/.test(m.textContent.trim())) { // the date box: "6 Jan" with the weekday under it (owner 2026-12-19)
+      offset = btOffset(x[2], x[1], m.textContent.trim());
+      const w = wordAt(offset); if (w) setWord(box, d, w);
     } else if (d && (x = d.textContent.trim().match(/^([A-Za-z]{3}) (\d{1,2})$/))) { // "Dec 14" as the big line
       const w = wordAt(btOffset(x[1], x[2])); if (w) d.textContent = w;
     } else if (m && (x = m.textContent.trim().match(/^([A-Za-z]{3}) (\d{1,2}) · ([A-Za-z]{3})$/))) { // the small line under a price
       const w = wordAt(btOffset(x[1], x[2], x[3])); if (w) m.textContent = w;
+    } else if (m && (x = m.textContent.trim().match(/^(\d{1,2}) ([A-Za-z]{3}) · ([A-Za-z]{3})$/))) { // the same line, day first
+      const w = wordAt(btOffset(x[2], x[1], x[3])); if (w) m.textContent = w;
     }
     if (k && (x = k.textContent.trim().match(/^FROM ([A-Z]{3}) (\d{1,2})$/))) { const w = wordAt(btOffset(x[1], x[2])); if (w) k.textContent = 'FROM ' + w.toUpperCase(); }
     const ctx = contextOf(box, offset); if (ctx) tell(box, ctx);
@@ -102,7 +107,8 @@
     hero.dataset.bt = '1';
     const small = hero.querySelector('small'), big = hero.querySelector('b'); if (!small || !big) return;
     const x = small.textContent.trim().match(/^(COLLECT|PAY) ([A-Z]{3}) (\d{1,2})$/), card = hero.closest('.oc');
-    if (x) { const w = wordAt(btOffset(x[2], x[3])); if (w) { small.textContent = x[1]; big.textContent = w; hero.classList.add('bt-word'); } }
+    const y = x ? null : small.textContent.trim().match(/^(COLLECT|PAY) (\d{1,2}) ([A-Z]{3})$/); // day first (owner 2026-12-19)
+    if (x || y) { const w = wordAt(x ? btOffset(x[2], x[3]) : btOffset(y[3], y[2])); if (w) { small.textContent = (x || y)[1]; big.textContent = w; hero.classList.add('bt-word'); } }
     const company = card && card.classList.contains('pr-co'), name = company ? 'Pay ' + text(card, '.nm') : '';
     const what = company ? (hero.textContent.includes('✓') ? 'Done' : name) : btWhatToDo(stageOfCard(card), { done: hero.textContent.includes('✓'), late: /^LATE/.test(small.textContent) });
     if (what) hero.dataset.btDo = what;

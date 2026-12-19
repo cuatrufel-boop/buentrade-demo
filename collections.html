@@ -2941,7 +2941,7 @@ const ymdOf = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2
 function ocBox(label, icon, d, cls, rel, flag){
   if (!d) return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">—</div><div class="m">No date</div></div>`;
   const dt = new Date(d + 'T00:00:00');
-  return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">${dt.getDate()}</div><div class="m">${dt.toLocaleDateString('en-US', { month: 'short' })} · ${dt.toLocaleDateString('en-US', { weekday: 'short' })}</div>${rel ? `<span class="r">${escapeHtml(rel)}</span>` : ''}${flag ? `<span class="oc-flag">${flag}</span>` : ''}</div>`;
+  return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">${dt.getDate()} ${dt.toLocaleDateString('en-US', { month: 'short' })}</div><div class="m">${dt.toLocaleDateString('en-US', { weekday: 'short' })}</div>${rel ? `<span class="r">${escapeHtml(rel)}</span>` : ''}${flag ? `<span class="oc-flag">${flag}</span>` : ''}</div>`;
 }
 const prRelDay = d => { if (!d) return ''; const n = Math.round((d - TODAY) / 86400000); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 0 ? Math.abs(n) + ' days late' : 'in ' + n + ' days'; };
 // the stage ribbon (the same drawing as the Orders list): one segment per step of the money flow
@@ -3015,9 +3015,9 @@ function prNextBox(L, fl, hero){
   const due = dateOf(cube) || cubes.slice(from + 1).map(dateOf).find(Boolean) || cubes.map(dateOf).filter(Boolean).pop() || null, act = due ? prPayDay(due) : null;
   const diff = act ? Math.round((act - TODAY) / 86400000) : null;
   const near = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff > 1 && diff < 7 ? act.toLocaleDateString('en-US', { weekday: 'long' }) : '';
-  const big = !act ? 'Next' : near || String(act.getDate());
+  const big = !act ? 'Next' : near || act.getDate() + ' ' + act.toLocaleDateString('en-US', { month: 'short' });
   const moved = act && due && act.getTime() !== due.getTime();
-  const under = moved ? 'Due ' + due.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : (act && !near ? act.toLocaleDateString('en-US', { month: 'short' }) + ' · ' + act.toLocaleDateString('en-US', { weekday: 'short' }) : '');
+  const under = moved ? 'Due ' + due.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : (act && !near ? act.toLocaleDateString('en-US', { weekday: 'short' }) : '');
   const line = [under, hero && hero.line].filter(Boolean).join(' · ');
   // a problem is red, as inside the load: the bill came from an e-mail that is not the payee's (check the bank before paying)
   const kind = cube.key === 'customs' ? 'customs' : cube.key === 'carrier' ? 'freight' : null, inv = kind && typeof invoiceFor === 'function' ? invoiceFor(L, kind) : null;
@@ -3052,7 +3052,7 @@ function prCard(L){
   const dl = day(L.delivered_at), due = day(L.payment_due_date) || (cx && cx.due), late = !closed && isLate(L); // the day the customer's 30 days END (the invoice's due date, e.g. 12/23), not the day we start reminding (day 29)
   const f = prDueFacts(due, dl, TODAY), lvl = prDueLevel(closed, f.left, c && c.lvl);
   const pill = closed ? `<span class="oc-pill ok">${OC_ICO.check} CLOSED</span>` : '';
-  const mon = d => d ? d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() + ' ' + d.getDate() : '';
+  const mon = d => d ? d.getDate() + ' ' + d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() : '';
   const paidOn = closed ? ((fl.f.find(z => z.key === 'client') || {}).date || null) : null;
   const n = f.left == null ? null : Math.abs(f.left);
   const heroLabel = closed ? 'PAID' + (paidOn ? ' ' + mon(paidOn) : '') : (f.left != null && f.left < 0 ? 'LATE ' : 'COLLECT ') + mon(due);

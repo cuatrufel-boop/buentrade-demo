@@ -1024,7 +1024,7 @@ let onlyBids = false;
 function ocBox(label, icon, ymd, cls, rel){
   if (!ymd) return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">—</div><div class="m">No date</div></div>`;
   const dt = new Date(ymd + 'T00:00:00');
-  return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">${dt.getDate()}</div><div class="m">${dt.toLocaleDateString('en-US', { month: 'short' })} · ${dt.toLocaleDateString('en-US', { weekday: 'short' })}</div>${rel ? `<span class="r">${escapeHtml(rel)}</span>` : ''}</div>`;
+  return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">${dt.getDate()} ${dt.toLocaleDateString('en-US', { month: 'short' })}</div><div class="m">${dt.toLocaleDateString('en-US', { weekday: 'short' })}</div>${rel ? `<span class="r">${escapeHtml(rel)}</span>` : ''}</div>`;
 }
 // a plant's margin on the price as it stands now (latest of each side): per lb and for the load
 function plMargin(o){

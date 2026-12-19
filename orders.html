@@ -3423,7 +3423,7 @@ function ocDateBlock(o){
   if (!d) return '<div><div class="oc-dt"><small>No</small><b>—</b><small>date</small></div></div>';
   const dt = new Date(d + 'T00:00:00');
   const cls = o.load_status === 'delivered' ? 'done' : ocIsSoon(o) ? 'soon' : '';
-  return `<div><div class="oc-dt ${cls}"><small>${dt.toLocaleDateString('en-US', { month: 'short' })}</small><b>${dt.getDate()}</b><small>${dt.toLocaleDateString('en-US', { weekday: 'short' })}</small></div><span class="oc-rel ${ocIsSoon(o) ? 'soon' : ''}">${escapeHtml(ocRelative(o))}</span></div>`;
+  return `<div><div class="oc-dt ${cls}"><b>${dt.getDate()} ${dt.toLocaleDateString('en-US', { month: 'short' })}</b><small>${dt.toLocaleDateString('en-US', { weekday: 'short' })}</small></div><span class="oc-rel ${ocIsSoon(o) ? 'soon' : ''}">${escapeHtml(ocRelative(o))}</span></div>`;
 }
 // ===== Pick-up box (left) and Delivery box (right) of every card (owner 2026-11-20, approved mock-up "A") =====
 function ocDay(s){ return s ? String(s).slice(0, 10) : ''; }
@@ -3450,7 +3450,7 @@ function ocDaysBetween(a, b){ return Math.round((new Date(b + 'T00:00:00').getTi
 function ocBox(label, icon, d, cls, rel, flag){
   if (!d) return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">—</div><div class="m">No date</div></div>`;
   const dt = new Date(d + 'T00:00:00');
-  return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">${dt.getDate()}</div><div class="m">${dt.toLocaleDateString('en-US', { month: 'short' })} · ${dt.toLocaleDateString('en-US', { weekday: 'short' })}</div>${rel ? `<span class="r">${escapeHtml(rel)}</span>` : ''}${flag ? `<span class="oc-flag">${flag}</span>` : ''}</div>`;
+  return `<div class="oc-box ${cls}"><div class="k">${icon} ${label}</div><div class="d">${dt.getDate()} ${dt.toLocaleDateString('en-US', { month: 'short' })}</div><div class="m">${dt.toLocaleDateString('en-US', { weekday: 'short' })}</div>${rel ? `<span class="r">${escapeHtml(rel)}</span>` : ''}${flag ? `<span class="oc-flag">${flag}</span>` : ''}</div>`;
 }
 // hover on the plant: the pick-up city; once delivered it says Delivered, the border and the day
 function ocPlantHover(o){
@@ -3596,8 +3596,8 @@ function ordNextBox(o, model, todayYmd){
   // the ship day under the task: the word when it is near, else the date
   const shipLine = gone && arrives ? 'Delivers ' + (word(arrives) ? (diff(arrives) < 2 ? word(arrives) : at(arrives).toLocaleDateString('en-US', { weekday: 'short' })) : at(arrives).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : !ship || isShip ? '' : (plantDelivers ? 'Ships ' : 'Pickup ') + (word(ship) ? (diff(ship) < 2 ? word(ship) : at(ship).toLocaleDateString('en-US', { weekday: 'short' })) : at(ship).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
   const w = due ? word(due) : '';
-  const big = !due ? 'Next' : w || String(at(due).getDate());
-  const small = !due || w ? shipLine : at(due).toLocaleDateString('en-US', { month: 'short' }) + ' · ' + at(due).toLocaleDateString('en-US', { weekday: 'short' });
+  const big = !due ? 'Next' : w || at(due).getDate() + ' ' + at(due).toLocaleDateString('en-US', { month: 'short' });
+  const small = !due || w ? shipLine : at(due).toLocaleDateString('en-US', { weekday: 'short' });
   const cls = !due ? '' : diff(due) < 0 ? 'red' : diff(due) <= 1 ? 'amber' : '';
   return `<div class="oc-box act ${cls}" role="button" tabindex="0" aria-label="${escapeHtml('Next step: ' + name)}" onclick="event.stopPropagation();ordOpenNext('${o.order_number}')"><div class="k"><svg viewBox="0 0 24 24">${icon}</svg>${escapeHtml(name)}</div><div class="d">${escapeHtml(big)}</div>${small ? `<div class="m">${escapeHtml(small)}</div>` : ''}</div>`;
 }

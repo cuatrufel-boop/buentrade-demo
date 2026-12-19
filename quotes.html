@@ -5212,7 +5212,7 @@ function rqCleanCardsHtml(c){
   const esc = escapeHtml, I = RQ_CL_ICO;
   const px = n => Number(n).toFixed(4).replace(/(\.\d\d)0+$/, '$1'), lb = n => '$' + px(n);
   const prodName = esc(String(rqProductName(pid) || '').toUpperCase());
-  const dayBox = d => { if (!d) return 'No date'; const dt = new Date(String(d).slice(0, 10) + 'T00:00:00'); return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + dt.toLocaleDateString('en-US', { weekday: 'short' }); };
+  const dayBox = d => { if (!d) return 'No date'; const dt = new Date(String(d).slice(0, 10) + 'T00:00:00'); return dt.getDate() + ' ' + dt.toLocaleDateString('en-US', { month: 'short' }) + ' · ' + dt.toLocaleDateString('en-US', { weekday: 'short' }); };
   const lacks = (r, cu) => (typeof rqReqResendKeys !== 'undefined' && rqReqResendKeys.has(r.key)) || !r.sentTo.some(y => y.id === cu.id);
   // the bar of steps: a step is { k: label, full: its words, done, val, call, w: waiting (not clickable) }; the marker "QT" sits on the first step still to do (on the last one, with a tick, when all are done)
   const ribbon = segs => {
