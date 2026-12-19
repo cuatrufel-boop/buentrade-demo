@@ -66,6 +66,7 @@
 .dc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dc-mail .email-modal-field{margin-bottom:8px}.dc-mail .email-modal-field textarea{min-height:0;line-height:1.45;overflow:hidden;resize:none}
 .dc-foot{display:flex;justify-content:flex-end;align-items:center;gap:10px}.dc-foot span{font-size:12px;color:#8fa3c8}
 .oc[data-order] .oc-tk .oc-box:not(.act){cursor:pointer}
+#orderDetailOverlay .pr-moment{cursor:pointer}
 @media (max-width:820px){.dc-ov{overflow:auto}.dc-bar{grid-template-columns:1fr}.dc-do{justify-self:center}.dc-body{grid-template-columns:1fr;flex:none}.dc-mails{overflow:visible}.dc-two{grid-template-columns:1fr}}
 @media (max-width:640px){.dc-ba{grid-template-columns:1fr}.dc-n{font-size:24px}}
 @media (max-width:640px){.dc-cals{grid-template-columns:1fr}}`;
@@ -194,6 +195,17 @@
     moments(); calendar(); mails();
   }
   api.open = open;
+  const hint = document.createElement('style'); hint.textContent = '#orderDetailOverlay .pr-moment,.oc[data-order] .oc-tk .oc-box:not(.act){cursor:pointer}'; document.head.appendChild(hint);
+
+  // inside the order (the Workflow) the two day boxes at the top open it too (owner 2026-12-18: "no dice delivery" — he was inside the order)
+  document.addEventListener('click', (ev) => {
+    const moment = ev.target.closest && ev.target.closest('#orderDetailOverlay .pr-moment');
+    if (!moment || !/^(Ship|Delivery)$/.test(String((moment.querySelector('.n') || {}).textContent || '').trim())) return;
+    const number = (document.querySelector('#orderDetailOverlay .oj-orderid b') || {}).textContent;
+    if (!number) return;
+    ev.stopPropagation(); ev.preventDefault();
+    open(number.trim());
+  }, true);
 
   // the card's own boxes open it; the box that is the next step keeps doing its step
   document.addEventListener('click', (ev) => {
