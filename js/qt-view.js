@@ -44,6 +44,10 @@
     const left = document.querySelector('#qbBar > .qb-side-l');
     if (root.classList.contains('qt-view')){ if (fx.parentNode !== mid) mid.insertBefore(fx, mid.firstChild); }
     else if (fx.parentNode === mid && left) left.appendChild(fx);
+    // Create Invoice goes in the middle too, so Terms stays centred over Product(s) as in every QT (owner 2026-12-18: "desalineaste la linea del qt donde esta create")
+    const inv = $('createShareInvoiceWrap'); if (!inv || !left) return;
+    if (root.classList.contains('qt-view')){ if (inv.parentNode !== mid) mid.appendChild(inv); }
+    else if (inv.parentNode === mid) left.appendChild(inv);
   }
   function state(){
     const cols = $('profitCols'), status = $('fxRateStatusText');

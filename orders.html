@@ -5563,7 +5563,7 @@ function ttRenderEyes(on){
   const d = document.getElementById('ttOverlayDocs'), q = document.getElementById('ttOverlayQt');
   const eye = (id, word, view) => `<button class="tt-view-btn" id="${id}" aria-label="${word}" onclick="ttShowView('${view}')">${PREVIEW_ICON}<span>${word}</span></button>`;
   if (d) d.innerHTML = on && ttTabs().length ? eye('ttDocEye', 'Docs', 'doc') : ''; // one at each end of the logo + name, close to the middle (owner 2026-11-27: "los dos en cada extremo pero mas al medio")
-  if (q) q.innerHTML = on ? eye('ttQtEye', 'QT', 'qt') : '';
+  if (q) q.innerHTML = on && ttTabs().length ? eye('ttQtEye', 'QT', 'qt') : ''; // only as the way back from Docs: alone it does nothing (owner 2026-12-18: "un boton que no existe en ningun qt")
 }
 // THE QT KEEPS ITS SHAPE (owner 2026-11-27: "conservar la forma del qt, no dañar el orden de tablas y números, ajustada a la pantalla"): the QT is drawn at its own design width (its tables and numbers collapse into one column below ~920 px) and the whole picture is scaled to the half of the screen it has, never reflowed.
 const TT_QT_DESIGN_W = 1200;
