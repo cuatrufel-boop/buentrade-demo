@@ -3523,7 +3523,9 @@ function ocSegCard(g, o, todayYmd){
   // The late / today / in-days count only runs on a planned day that is not done yet.
   const plannedIso = OC_SEG_KEY[g.name] ? dayOf(OC_SEG_KEY[g.name]) : null;
   const doneIso = !plannedIso && done && /^\d{2}\/\d{2}\/\d{4}$/.test(g.date || '') ? g.date.slice(6) + '-' + g.date.slice(0, 2) + '-' + g.date.slice(3, 5) : null;
-  const iso = plannedIso || doneIso, n = plannedIso && !done ? days(plannedIso) : null;
+  // the Customs stripe carries the DELIVERY day too (owner 2026-12-18: "ya lo hiciste para todo el bos"): it said NO DATE
+  const deliveryIso = g.name === 'Customs' && !done && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null;
+  const iso = plannedIso || doneIso || deliveryIso, n = plannedIso && !done ? days(plannedIso) : null;
   const wire = (typeof summarSendAmount === 'function' && summar) ? summarSendAmount(o, Number(o.sale_amount) || 0) : null;
   const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const T = {
@@ -3538,7 +3540,8 @@ function ocSegCard(g, o, todayYmd){
   }[g.name];
   if (!T) return null;
   const who = g.name === 'Status' ? o.plant_name : (g.name === 'Factoring' || g.name === 'Wire') ? (summar ? 'Summar' : o.plant_name) : g.name === 'Pickup' ? (o.carrier_name || o.plant_name) : '';
-  let note = '';
+  const arrives = g.name === 'Customs' && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null; // said also once the documents went
+  let note = arrives ? 'Delivery ' + fmt(arrives) : '';
   if (g.name === 'Wire' && summar && !done){ const pays = dayOf('plantPaid'); if (pays) note = 'Summar pays the plant ' + fmt(pays); }
   if (g.name === 'Factoring' && waiting) note = 'Waiting for Summar’s OK';
   if (g.name === 'Status' && waiting && o.pickup_status_sent_at) note = 'Waiting for the plant’s answer';
@@ -4251,12 +4254,13 @@ function ordDressRows(o){
     const card = row.querySelector('.oj-jc'), head = card && card.querySelector('.oj-jh'); if (!card || !head || card.classList.contains('prd')) return;
     const nameEl = head.querySelector('.nm-full') || head.querySelector('.nm'), name = nameEl ? nameEl.textContent.trim() : '';
     const done = row.classList.contains('done'), next = row.classList.contains('wf-cur') && !done, chip = head.querySelector('.oj-chip');
-    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = chip && /N\/A/.test(chip.textContent) ? null : md ? `${md[3]}-${md[1]}-${md[2]}` : (/^Customs/.test(name) && !done ? ocDeliveryDay(o) || null : /^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
+    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = chip && /N\/A/.test(chip.textContent) ? null : md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
     // OWNER 2026-12-10 ("debería decir enviado esperando respuesta" · "no texto"): once the e-mail went, the box says SENT with that day; once answered, DONE / OK with that day (ordAnswerBox)
     const ans = !done || /^(Load Status|Send 2 Factoring)/.test(name) ? ordAnswerBox(o, name) : null;
     const customsWaiting = /^Customs/.test(name) && !done && !ans && !!ymd; // the word is written (owner 2026-12-18: "yo no veo donde dice deliver day… solo dice customs")
     const label = customsWaiting ? 'DELIVERY' : ans ? ans.label : (chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '');
     if (ans) ymd = BTLoadTimeline.ymdOfDay(new Date(ans.iso));
+    if (/^Customs/.test(name) && !done && !ans) ymd = ocDeliveryDay(o) || null; // the Customs cube carries the DELIVERY day (owner 2026-12-18: "donde esta el dia de delivery en el flujo de orders")
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
     card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : ans ? ans.cls : next ? 'amber pulse' : '', '', '')}</div>`);
     const summarWire = /^Wire/.test(name) && !!(o.financing && o.financing.financing_method === 'summar');
