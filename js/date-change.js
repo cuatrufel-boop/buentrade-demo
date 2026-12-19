@@ -33,11 +33,8 @@
       text: [`Hi ${agency.replace(/,?\s+(LLC|L\.L\.C\.|Inc\.?|Ltd\.?)$/i, '')} team,`, `Please note that the arrival date of order BT-${c.num} has been updated.`,
         [`Product: ${c.product}`, c.quantity ? `Quantity: ${Number(c.quantity).toLocaleString('en-US')} lbs` : '', `New arrival date: ${long(c.delivery)}, ${day(c.delivery).getFullYear()}`].filter(Boolean).join('\n'),
         b.exporter, b.consignee ? 'Consignee:\n' + b.consignee : '', 'Kindly confirm receipt and let us know if you need anything else for the crossing.', 'Best regards,'].filter(Boolean).join('\n\n') });
-    if (c.plant && c.plant.to.length) out.push({ key: 'plant', title: 'Plant', alias: 'purchasing', to: c.plant.to, cc: c.plant.cc, subject: `PO-BT-${c.num} | New Delivery Date – ${c.plant.name}`,
-      text: [`Dear ${c.plant.contact || 'Team'},`, `Please note the new dates for our Purchase Order PO-BT-${c.num}.`,
-        [`Product: ${c.product}`, c.quantity ? `Quantity: ${Number(c.quantity).toLocaleString('en-US')} lbs` : '', `Ship Date: ${us(c.ship)}`, `Delivery Date: ${us(c.delivery)}`].filter(Boolean).join('\n'),
-        b.exporter, b.consignee ? 'Consignee:\n' + b.consignee : '', b.customs, 'Kindly confirm receipt.', 'Best regards,'].filter(Boolean).join('\n\n') });
-    if (c.carrier && c.carrier.to.length) out.push({ key: 'carrier', title: 'Carrier', alias: 'logistics', to: c.carrier.to, cc: [], subject: `FO-BT-${c.num} | New Dates – ${c.plant.name}`,
+    // THE PLANT IS NOT WRITTEN (owner 2026-12-18: "no necesito ese correo"): the plant is who tells him the date moved.
+    if (c.carrier && c.carrier.to.length) out.push({ key: 'carrier', title: 'Carrier', alias: 'logistics', to: c.carrier.to, cc: [], subject: `FO-BT-${c.num} | New Dates – ${c.consigneeName}`,
       text: `Hi ${c.carrier.name} team,\n\nPlease note the new dates for Order BT-${c.num}:\n\n* Pick-up: ${long(c.ship)}\n* Delivery: ${long(c.delivery)}\n\nKindly confirm receipt.\n\nBest regards,` });
     return out;
   }
@@ -83,10 +80,9 @@
     const agencyId = sent.customs_agency_provider_id || (customer && customer.customs_agency_provider_id);
     const agency = agencyId ? ((await callApi('providers-search', { id: agencyId })).results || [])[0] : null;
     const everyone = typeof customerEveryone === 'function' ? await customerEveryone(o) : null;
-    const plant = o.plant_id ? (((await callApi('plants-search', { id: o.plant_id })).results || [])[0] || null) : null;
     const blocked = /andes|mbg/i.test(String(o.customer_name || ''));
     const person = everyone && everyone.phones.length ? everyone.phones[0] : { name: o.customer_contact_name, phone: o.customer_whatsapp || o.customer_phone };
-    return { sent, customer, agency, plant, person,
+    return { sent, customer, agency, person,
       emails: blocked ? [] : (everyone && everyone.emails.length ? list(everyone.emails.map((e) => (typeof e === 'string' ? e : e.email)).join(',')) : list(o.customer_email, o.customer_email_cc)),
       phone: blocked ? '' : person.phone || '' };
   }
@@ -147,7 +143,6 @@
         consigneeName: (customer && customer.trade_name) || o.customer_name,
         customer: { first: String((info.person && info.person.name) || o.customer_contact_name || o.customer_name || '').trim().split(/\s+/)[0], emails: info.emails, phone: info.phone },
         customs: info.agency ? { name: info.agency.name, city: info.agency.city, to: list(info.agency.email, info.agency.email_cc) } : null,
-        plant: { name: o.plant_name, contact: String((info.plant && info.plant.contact_name) || '').trim().split(/\s+/)[0], to: list(o.plant_email), cc: list(o.plant_email_cc) },
         carrier: carrierHere && o.carrier_email ? { name: o.carrier_name, to: list(o.carrier_email) } : null,
         blocks: { exporter: BTCustomsBlock.exporterText(), consignee: customer ? BTCustomsBlock.consigneeText(customer, o) : '', customs: BTCustomsBlock.customsBlockText(info.agency) } });
     }
