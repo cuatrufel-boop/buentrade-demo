@@ -1574,6 +1574,8 @@ auth.onAuthStateChanged(user => {
 <script src="js/price-lock.js"></script>
 <script src="js/money-field.js"></script>
 <script src="js/email-modal.js"></script>
+<script src="js/customs-block.js"></script>
+<script src="js/plant-data.js"></script>
 <script src="js/bt-dialogs.js"></script>
 <script>window.WF_PHONE = true;</script>
 <script>
@@ -2300,6 +2302,7 @@ function renderDetail(){
   if (typeof prPhoneAcc === 'function') prPhoneAcc(L.order_number);
   prDressRows(L, fl);
   prAccountsDraw(L, fl);
+  if (typeof BTPlantData !== 'undefined') BTPlantData.place(box, L.order_number, (prOps.find(x => x.order_number === L.order_number) || {}).send_log);
 }
 // EACH ROW IS THE PRODUCTS CARD, ON THE ROAD WITH THE WALKING FIGURE (owner 2026-12-05, approved mock-up D: "es la D pero con el muñeco"). LOOKS ONLY, computers only:
 // the date box on the left, the name and who under it, the same buttons and sentences, the amount in its box on the right. Nothing is rebuilt: the same elements are placed.

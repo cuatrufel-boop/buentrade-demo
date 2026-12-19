@@ -1339,6 +1339,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 <script src="js/icon-look.js"></script>
 <script src="js/holidays.js"></script>
 <script src="js/date-change.js"></script>
+<script src="js/plant-data.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "demo",
@@ -3927,7 +3928,8 @@ function renderJourney(o, attentionOrderNumbers){
     const idxs = steps.map((x, i) => i).filter(i => ph.labels.includes(steps[i].label));
     if (!idxs.length) return;
     // owner 2026-11-23 ("quitas orders: antes de llegar ahí ya las habremos enviado"): PO, SO and FO go out when the order is created (Offers); once all of them are sent the Orders row is not shown — it comes back by itself if one is still unsent, so it can be sent
-    if (ph.name === 'Documentation' && idxs.every(i => steps[i].done || steps[i].na)) return;
+    // owner 2026-12-19 ("en todas debe estar ahi"): every order keeps its Orders card; on a Summar order the documents cubes below draw it, so this row steps aside only there
+    if (ph.name === 'Documentation' && idxs.every(i => steps[i].done || steps[i].na) && o.financing && o.financing.financing_method === 'summar') return;
     const isPhaseOpen = wfOpen;
     const hz4 = ph.name === 'Logistics' || ph.name === 'Closing'; // owner 2026-11-24 ("vuelve los 12 pasos igual en diseno todos al lado de los otros"): Confirm PU … Sign & Close are the same cubes, side by side, not stacked rows
     const hzDoc = ph.name === 'Documentation';
@@ -6312,37 +6314,10 @@ async function sharePO(orderNumber){
   }
 }
 
-// THE PLANT ASKS AGAIN FOR EXPORTER, CONSIGNEE AND CUSTOMS (owner 2026-12-19: "no hay forma de hacerlo en orders" · "ojo verde de email que quede checkeado si se envia"):
-// one green e-mail button beside the PO / SO / FO eyes; it opens the e-mail window with those three blocks only, and carries the check once it went. It can be sent again.
+// the Exporter / Consignee / Customs button beside the order's eyes; button, check and e-mail live in js/plant-data.js (one for the whole BOS)
 function ordPlantDataInRow(html, o){
-  const at = (o.send_log || []).filter(g => g.step === 'plant_data' && g.channel === 'email').map(g => g.sent_at).sort().pop();
-  const tip = 'Exporter, Consignee & Customs\n' + (at ? 'Sent ' + new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short' }) : 'Not sent');
-  const btn = `<button class="btn secondary eye-tip${at ? ' ord-sent' : ''}" style="padding:6px 10px;" data-tip="${escapeHtml(tip)}" aria-label="E-mail Exporter, Consignee and Customs to the plant" onclick="event.stopPropagation();sendPlantDataClick('${o.order_number}')">${typeof EMAIL_ICON === 'undefined' ? '✉' : EMAIL_ICON}${at ? '<i class="ord-badge"></i>' : ''}</button>`;
-  return String(html || '').replace(/<\/div>$/, () => btn + '</div>');
-}
-async function sendPlantDataClick(orderNumber){
-  let built, shipment, customer, agency;
-  try {
-    built = await buildPODoc(orderNumber);
-    shipment = ((await callApi('shipments-search', { order_number: orderNumber, limit: 1 })).results || [])[0];
-    customer = shipment && shipment.customer_id ? ((await callApi('customers-search', { ids: [shipment.customer_id] })).results || [])[0] : null;
-    // the plant delivers: the agency comes with the PO; we pick up: it comes with this order's Freight Order
-    agency = built.composed.customs_agency || (await buildFODocs(orderNumber)).map(l => BTCustomsBlock.agencyOfFO(l.composed)).find(Boolean);
-  } catch (e) { await btAlert('Not sent: ' + e.message); return; }
-  if (!customer){ await btAlert('The Consignee could not be loaded, so nothing was sent.'); return; }
-  if (!BTCustomsBlock.customsBlockText(agency)){ await btAlert('This order has no customs agency on file, so nothing was sent.'); return; }
-  const emails = collectEmails(built.plant);
-  if (!emails.length){ await btAlert('This plant has no email on file.'); return; }
-  const first = String((built.plant && built.plant.contact_name) || '').trim().split(/\s+/)[0] || 'Team';
-  const subject = `PO-BT-${btNum(orderNumber)} | Exporter, Consignee & Customs – ${(built.plant && built.plant.name) || ''}`;
-  // APPROVED BY THE OWNER 2026-12-19 ("Aprobado"): word for word; only the order's own data changes.
-  const body = [`Dear ${first},`, `As requested, please find below the Exporter, Consignee and customs agency information for order PO-BT-${btNum(orderNumber)} (${fullProductLabel(shipment)}).`, BTCustomsBlock.exporterText(), `Consignee:\n${BTCustomsBlock.consigneeText(customer, shipment)}`, BTCustomsBlock.customsBlockText(agency), 'Kindly confirm receipt.', 'Best regards,'].join('\n\n');
-  try {
-    await sendEmailApi('purchasing', emails, subject, body, [], null, []);
-    showToast('Sent to the plant', emails.join(', '));
-    await logSends(orderNumber, 'plant_data');
-    await loadStatusOrders();
-  } catch (e) { if (!e.cancelled) await btAlert('Not sent: ' + e.message); }
+  if (typeof BTPlantData === 'undefined') return html;
+  return String(html || '').replace(/<\/div>$/, () => BTPlantData.button(o.order_number, o.send_log) + '</div>');
 }
 
 async function buildSODoc(orderNumber){
