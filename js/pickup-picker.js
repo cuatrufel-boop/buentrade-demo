@@ -55,11 +55,11 @@ function bcAskRender(){
   const list = document.getElementById('bcAskList');
   list.innerHTML = st.options.map((o) => {
     const on = st.selectedId === o.id && !st.adding;
-    return `<button type="button" data-id="${bcEscape(o.id)}" onclick="bcAskSelect('${bcEscape(o.id)}')" style="width:100%;text-align:left;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13.5px;font-family:inherit;background:${on ? 'var(--blue)' : 'var(--card)'};color:${on ? '#fff' : 'var(--blue-bright)'};border:1.5px solid var(--blue);">
-      <strong>${bcEscape(o.label)}</strong><br><span style="opacity:.75;font-size:12.5px;">${o.sub ? bcEscape(o.sub) : 'street address not on file yet'}</span></button>`;
+    return `<button type="button" data-id="${bcEscape(o.id)}" onclick="bcAskSelect('${bcEscape(o.id)}')" style="display:block;width:100%;text-align:left;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13.5px;font-family:inherit;background:${on ? 'var(--blue)' : 'var(--card)'};color:${on ? '#fff' : 'var(--blue-bright)'};border:1.5px solid var(--blue);">
+      <strong>${bcEscape(o.label)}</strong>${o.tag ? ` <span style="font-size:11px;opacity:.8;border:1px solid currentColor;border-radius:6px;padding:0 6px;">${bcEscape(o.tag)}</span>` : ''}<br><span style="opacity:.75;font-size:12.5px;">${o.sub ? bcEscape(o.sub) : 'street address not on file yet'}</span></button>`;
   }).join('');
   const picked = st.options.find((o) => o.id === st.selectedId);
-  const needAddr = st.adding || st.mode === 'address' || (picked && !picked.sub);
+  const needAddr = st.kind !== 'crossing' && (st.adding || st.mode === 'address' || (picked && !picked.sub));
   document.getElementById('bcAskNewWrap').style.display = st.adding ? 'block' : 'none';
   document.getElementById('bcAskAddrWrap').style.display = needAddr ? 'block' : 'none';
   document.getElementById('bcAskNewBtn').style.display = st.canAdd ? 'inline-block' : 'none';
@@ -74,6 +74,10 @@ function bcAskConfirm(){
   const st = bcAskState;
   const address = document.getElementById('bcAskAddr').value.trim();
   const name = document.getElementById('bcAskName').value.trim();
+  if (st.kind === 'crossing'){
+    if (!st.selectedId) return bcAskError('Choose the customs agency.');
+    return bcAskFinish({ crossing: st.selectedId });
+  }
   if (st.kind === 'customs'){
     if (!st.selectedId) return bcAskError('Choose the customs agency.');
     if (st.needAddr && !address) return bcAskError('Type the street address.');
@@ -121,6 +125,49 @@ function bcAskCustoms(info){
   bcAskRender();
   document.getElementById('bcAskOverlay').style.display = 'flex';
   return new Promise((resolve) => { bcAskResolve = resolve; });
+}
+
+// WHERE WILL IT CROSS (owner 2026-12-19: "el sistema me pregunta por donde va a cruzar antes de crear la orden en el qt para poner la aduana correcta y precio correcto"):
+// asked before every order is created, from Offers and from the QT. The customer's usual agency comes marked; any other can be picked.
+const BC_CROSSING_FIELDS = [['inspectionCases', 'inspection_cases', 'inspection'], ['inspectionCombos', 'inspection_combos', 'inspection'], ['tramiteAduanal', 'tramite_aduanal', 'customs processing'], ['bodegaAmericana', 'bodega_americana', 'warehouse'], ['inbondRelease', 'inbond_release', 'in-bond release']];
+
+// What the picked agency changes in the QT's numbers, from its own price list. Docs (inspection 0) stays 0; a price the agency does not have is left as it is and named.
+function bcCrossingCosts(rates, fromId, toId, current){
+  const changes = {}, missing = [];
+  if (!toId || toId === fromId) return { changes, missing };
+  const num = (v) => Number(v) || 0;
+  const price = (type) => { const r = (rates || []).find((x) => x.provider_id === toId && x.service_type === type && num(x.rate) > 0); return r ? num(r.rate) : null; };
+  const imported = num(current.freightMx) > 0 || num(current.tramiteAduanal) > 0 || num(current.bodegaAmericana) > 0;
+  for (const [field, type, label] of BC_CROSSING_FIELDS){
+    const now = num(current[field]), next = price(type);
+    if (type.startsWith('inspection') ? now === 0 : !(imported || now > 0)) continue;
+    if (next === null){ if (now > 0) missing.push(label); }
+    else if (next !== now) changes[field] = next;
+  }
+  return { changes, missing };
+}
+
+// Returns { id, rates, agency } — id '' when the order crosses with none (only offered when we pick up and the customer has no usual one) — or null when cancelled.
+async function bcAskCrossing({ usualId, pricedId, allowNone }){
+  const [list, rateRes] = await Promise.all([callApi('providers-search', { role: 'customs_broker' }), callApi('provider-rates-search', {})]);
+  const agencies = (list && list.results) || [], rates = (rateRes && rateRes.results) || [];
+  if (!agencies.length) return { id: '', rates, agency: null };
+  const price = (id, type) => { const r = rates.find((x) => x.provider_id === id && x.service_type === type && Number(x.rate) > 0); return r ? '$' + Number(r.rate).toLocaleString('en-US') : '—'; };
+  const options = agencies.map((a) => ({ id: a.id, label: a.name, tag: a.id === usualId ? 'default' : '', sub: [a.city, 'Inspection ' + price(a.id, 'inspection_cases') + ' / ' + price(a.id, 'inspection_combos')].filter(Boolean).join(' · ') }));
+  if (allowNone && !usualId && !pricedId) options.push({ id: 'none', label: 'No customs crossing', tag: '', sub: 'This load does not cross' });
+  bcEnsureAskModal();
+  const start = pricedId || usualId || '';
+  bcAskState = { kind: 'crossing', mode: 'agency', options, selectedId: options.some((o) => o.id === start) ? start : null, adding: false, canAdd: false, needAddr: false };
+  document.getElementById('bcAskTitle').textContent = 'Where will it cross?';
+  document.getElementById('bcAskText').textContent = 'The order, its documents and the plant e-mail go with this customs agency.';
+  document.getElementById('bcAskAddr').value = '';
+  bcAskError('');
+  bcAskRender();
+  document.getElementById('bcAskOverlay').style.display = 'flex';
+  const picked = await new Promise((resolve) => { bcAskResolve = resolve; });
+  if (!picked) return null;
+  const id = picked.crossing === 'none' ? '' : picked.crossing;
+  return { id, rates, agency: agencies.find((a) => a.id === id) || null };
 }
 
 const bcCancelled = (what) => Object.assign(new Error(`Nothing was ${what}: the ${what === 'created' ? 'pickup / customs details were' : 'pickup location was'} not confirmed.`), { cancelled: true });

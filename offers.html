@@ -1473,7 +1473,7 @@ async function markOffer(id, status){
 // same provider_rates row the offer itself was built from), and any customs costs charged. This
 // used to be ~55 lines of that same logic duplicated here (and diverging from trading-tool.html's
 // own copy, which only ever handled the US leg) — now there's exactly one implementation.
-async function markWon(id, overrideCreditCheck, confirmedDeliveryDate){
+async function markWon(id, overrideCreditCheck, confirmedDeliveryDate, crossingId){
   const o = offers.find(x => x.id === id);
   if (!o) return;
   // The plant changed its price since this offer went out (sent-offers-search plant_price_now, 2026-10-09): a quick Won here would close
@@ -1489,6 +1489,24 @@ async function markWon(id, overrideCreditCheck, confirmedDeliveryDate){
     const ok = await showConfirm('Create Order?', `${(o.product_spec || o.product_name)} — ${o.plant_name} — ${o.customer_name}`, '✓ Create Order');
     if (!ok) return;
   }
+  // Owner 2026-12-19: before the order exists, where will it cross? When the other agency changes the price, the order is created from its QT, where the new number is seen first.
+  if (crossingId === undefined){
+    let crossing, usualId = '';
+    try {
+      if (o.customer_id) usualId = ((((await callApi('customers-search', { ids: [o.customer_id] })).results || [])[0]) || {}).customs_agency_provider_id || '';
+      const pricedId = (o.qt_state && o.qt_state.customs_agency) || o.customs_agency_provider_id || usualId;
+      crossing = await bcAskCrossing({ usualId, pricedId, allowNone: Number(o.us_freight_amount) > 0 });
+      if (!crossing) return; // trader cancelled — nothing created
+      const inputs = (o.qt_state && o.qt_state.inputs) || { inspectionCases: o.inspection_amount, tramiteAduanal: o.tramite_aduanal_amount, bodegaAmericana: o.bodega_americana_amount, freightMx: o.mexican_freight_mxn };
+      const { changes, missing } = bcCrossingCosts(crossing.rates, pricedId, crossing.id, inputs);
+      if (Object.keys(changes).length || missing.length){
+        const go = await showConfirm('Close it from its QT', `${crossing.agency.name} has another price. Open its QT, press Create Order there and pick it: the order goes out with the right numbers.`, 'Open its QT');
+        if (go) toggleTT(id);
+        return;
+      }
+    } catch (e) { await btAlert('The customs agencies could not be loaded, so nothing was created: ' + e.message); return; }
+    crossingId = crossing.id;
+  }
   // Real ask 2026-09-14: "esa fecha no la puedo dejar al sistema... muy delicado" — asked fresh
   // every time, same gate as trading-tool.html's Create Order, never inherited silently from
   // whatever the quote said when it was priced. Only asked once through the credit-override retry.
@@ -1501,11 +1519,11 @@ async function markWon(id, overrideCreditCheck, confirmedDeliveryDate){
   const wonIdempotencyKey = `sent-offers-mark-won|${id}|${new Date().toISOString().slice(0, 16)}`;
   let result;
   try {
-    result = await bcCallWithAsk('sent-offers-mark-won', { actor: currentActor(), sent_offer_id: id, override_credit_check: !!overrideCreditCheck, confirmed_delivery_date: confirmedDeliveryDate, won_idempotency_key: wonIdempotencyKey });
+    result = await bcCallWithAsk('sent-offers-mark-won', { actor: currentActor(), sent_offer_id: id, override_credit_check: !!overrideCreditCheck, confirmed_delivery_date: confirmedDeliveryDate, won_idempotency_key: wonIdempotencyKey, ...(crossingId ? { customs: { customs_agency_provider_id: crossingId } } : {}) });
   } catch (e) {
     if (e.data && e.data.error === 'credit_limit_exceeded'){
       const choice = await showCreditLimitOverlay(e.data.message);
-      if (choice === 'override') return markWon(id, true, confirmedDeliveryDate);
+      if (choice === 'override') return markWon(id, true, confirmedDeliveryDate, crossingId);
       if (choice === 'collect'){ window.open('collections.html', '_blank'); return; }
       if (choice === 'financials'){
         let customerEmail = null;
