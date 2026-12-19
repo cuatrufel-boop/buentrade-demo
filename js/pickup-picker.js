@@ -55,7 +55,7 @@ function bcAskRender(){
   const list = document.getElementById('bcAskList');
   list.innerHTML = st.options.map((o) => {
     const on = st.selectedId === o.id && !st.adding;
-    return `<button type="button" data-id="${bcEscape(o.id)}" onclick="bcAskSelect('${bcEscape(o.id)}')" style="display:block;width:100%;text-align:left;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13.5px;font-family:inherit;background:${on ? 'var(--blue)' : 'var(--card)'};color:${on ? '#fff' : 'var(--blue-bright)'};border:1.5px solid var(--blue);">
+    return `<button type="button" data-id="${bcEscape(o.id)}" onclick="bcAskSelect('${bcEscape(o.id)}')" style="display:block;width:100%;height:auto !important;line-height:1.35 !important;text-align:left;padding:10px 14px !important;border-radius:8px;cursor:pointer;font-size:13.5px;font-family:inherit;background:${on ? 'var(--blue)' : 'var(--card)'};color:${on ? '#fff' : 'var(--blue-bright)'};border:1.5px solid var(--blue);">
       <strong>${bcEscape(o.label)}</strong>${o.tag ? ` <span style="font-size:11px;opacity:.8;border:1px solid currentColor;border-radius:6px;padding:0 6px;">${bcEscape(o.tag)}</span>` : ''}<br><span style="opacity:.75;font-size:12.5px;">${o.sub ? bcEscape(o.sub) : 'street address not on file yet'}</span></button>`;
   }).join('');
   const picked = st.options.find((o) => o.id === st.selectedId);
