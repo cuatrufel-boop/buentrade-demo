@@ -1,5 +1,5 @@
 // CHANGE THE DATES OF A LOAD AND TELL WHO IS AFFECTED (owner 2026-12-18: "cambiar el dia de pu y el dia de entrega… notificando a involucrados"; approved drawing "es la B").
-// Tap DELIVERY (or SHIP, when it is not the next step) on the card: before → after, weekdays only, and every message in sight, editable. Nothing goes by itself: each one is sent by his own button,
+// Tap SHIP or DELIVERY INSIDE the order (owner 2026-12-18: "debe ser dentro"; a box on the card only enters the order): before → after, weekdays only, and every message in sight, editable. Nothing goes by itself: each one is sent by his own button,
 // through the same e-mail window and WhatsApp step as the rest of the BOS. The customer's text, once the load left the plant, is his approved pick-up WhatsApp, word for word.
 (function (root) {
   const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -207,12 +207,12 @@
     open(number.trim());
   }, true);
 
-  // the card's own boxes open it, and the PICK-UP box of the city too (while the next step sits in the date's place it is the only pick-up box; owner 2026-12-18: "no hace nada ese cuadro");
-  // the box that is the next step keeps doing its step
+  // outside, on the card, a date box (or the PICK-UP box of the city) only ENTERS the order: the dates are changed inside, where the day it had is in sight
+  // (owner 2026-12-18: "pusiste el cambio afuera sin entrar a la orden debe ser dentro"); the box that is the next step keeps doing its step
   document.addEventListener('click', (ev) => {
     const box = ev.target.closest && ev.target.closest('.oc[data-order] .oc-tk .oc-box, .oc[data-order] .end.p');
     if (!box || box.classList.contains('act')) return;
     ev.stopPropagation(); ev.preventDefault();
-    open(box.closest('.oc[data-order]').dataset.order);
+    openOrderDetail(box.closest('.oc[data-order]').dataset.order);
   }, true);
 })(typeof window !== 'undefined' ? window : globalThis);
