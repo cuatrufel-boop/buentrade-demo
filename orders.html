@@ -3528,7 +3528,8 @@ function ocSegCard(g, o, todayYmd){
   const deliveryIso = g.name === 'Customs' && !done && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null;
   const invoiceIso = g.name === 'Invoice' && !done && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null; // Invoice too (owner 2026-12-18)
   // never "NO DATE" (owner 2026-12-19: "que siga saliendo el dia en que pasan las cosas en todo el sistema"): a step with no day of its own takes the next day ahead — Release and Appointment the ship day, the first documents the Load Status day
-  const aheadIso = !done && !plannedIso && !deliveryIso && !invoiceIso ? dayOf({ 'Release': 'ship', 'Appt.': 'ship', 'Orders': 'loadStatus', 'SC / PF': 'loadStatus' }[g.name] || 'ship') : null;
+  const aheadKey = { 'Release': 'ship', 'Appt.': 'ship', 'Orders': 'loadStatus', 'SC / PF': 'loadStatus' }[g.name];
+  const aheadIso = aheadKey && !done && !plannedIso ? dayOf(aheadKey) : null;
   const iso = plannedIso || doneIso || deliveryIso || invoiceIso || aheadIso, n = plannedIso && !done ? days(plannedIso) : null;
   const wire = (typeof summarSendAmount === 'function' && summar) ? summarSendAmount(o, Number(o.sale_amount) || 0) : null;
   const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
