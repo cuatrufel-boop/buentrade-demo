@@ -701,9 +701,10 @@ window.btFetch = async function(url, opts){
   document.head.appendChild(font);
   var st = document.createElement('style');
   st.textContent =
-    '.bt-bos{display:flex;align-items:center;height:34px;}.bt-bos svg{display:block;overflow:visible;height:34px;flex:0 0 auto;}.bt-bos-mark{width:83.6px;}.bt-bos-name{width:67.8px;margin-left:7.8px;font-family:"Space Grotesk",sans-serif;}' +
+    '.bt-bos{display:flex;align-items:center;height:40px;}.bt-bos svg{display:block;overflow:visible;height:40px;flex:0 0 auto;}.bt-bos-mark{width:98.3px;}.bt-bos-name{width:79.7px;margin-left:9.1px;font-family:"Space Grotesk",sans-serif;}' +
     '@media (min-width:761px){' +
-      'html body header.bt-one-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:20px;padding-top:16px;padding-bottom:16px;}' +
+      'html body header::after{display:none;}' + // no gold line under the header (owner 2026-12-19: "esa raya amarilla de borde no me gusta")
+      'html body header.bt-one-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:20px;padding-top:30px;padding-bottom:30px;}' +
       'html body header.bt-one-row .top-row{grid-column:1;grid-row:1;justify-self:start;min-height:0;}' +
       'html body header.bt-one-row .top-row > a{position:static !important;transform:none !important;display:block;}' +
       'html body header.bt-one-row .nav-row{grid-column:2;grid-row:1;justify-self:center;margin-top:0;flex-wrap:nowrap;gap:2px;}' +
