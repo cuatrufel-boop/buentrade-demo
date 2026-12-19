@@ -46,7 +46,7 @@
   // ---- the window (screen only), in the look of the Workflow screen (owner 2026-12-18: "eso no es diseño BuenTrade ni nada" · "dame correos… no lo obvies"):
   // the title and the date boxes of a load, the BOS calendar, and EVERY e-mail in sight with its To, Subject and Message, ready to edit. "Review & send" opens the BOS e-mail window.
   const CSS = `
-.dc-ov{position:fixed;inset:0;z-index:6100;display:flex;flex-direction:column;color:#eaf1ff;font-family:Inter,sans-serif;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 26px),linear-gradient(180deg,#0E3D8F 0%,#0A2547 18%,#111A2C 45%,#0A0E17 100%)}
+.dc-ov{position:fixed;inset:0;z-index:6300;display:flex;flex-direction:column;color:#eaf1ff;font-family:Inter,sans-serif;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 26px),linear-gradient(180deg,#0E3D8F 0%,#0A2547 18%,#111A2C 45%,#0A0E17 100%)}
 .dc-top{position:relative;display:flex;justify-content:center;align-items:center;padding:12px 56px 8px}.dc-title{font:700 24px 'Space Grotesk',sans-serif;color:#fff}.dc-title span{color:#6EA8FF}
 .dc-top .bt-x{position:absolute;right:16px;top:10px}
 .dc-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:0 16px 10px;padding:10px 16px;border:1px solid rgba(120,165,255,.28);border-radius:16px;background:linear-gradient(165deg,rgba(90,170,255,.14),rgba(90,170,255,.03) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
