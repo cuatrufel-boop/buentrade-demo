@@ -195,7 +195,7 @@
     moments(); calendar(); mails();
   }
   api.open = open;
-  const hint = document.createElement('style'); hint.textContent = '#orderDetailOverlay .pr-moment,.oc[data-order] .oc-tk .oc-box:not(.act),.oc[data-order] .end.p,#orderDetailOverlay .prd-date.prd-change .oc-box{cursor:pointer}'; document.head.appendChild(hint);
+  const hint = document.createElement('style'); hint.textContent = '#orderDetailOverlay .pr-moment,.oc[data-order] .oc-tk .oc-box:not(.act),.oc[data-order] .end.p,#orderDetailOverlay .prd-date.prd-change .oc-box,#orderDetailOverlay .pr-moment.prd-change .oc-box{cursor:pointer}'; document.head.appendChild(hint);
 
   // inside the order (the Workflow) the two day boxes at the top open it too (owner 2026-12-18: "no dice delivery" — he was inside the order)
   document.addEventListener('click', (ev) => {
