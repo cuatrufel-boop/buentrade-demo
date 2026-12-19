@@ -6335,7 +6335,8 @@ async function sendPlantDataClick(orderNumber){
   if (!emails.length){ await btAlert('This plant has no email on file.'); return; }
   const first = String((built.plant && built.plant.contact_name) || '').trim().split(/\s+/)[0] || 'Team';
   const subject = `PO-BT-${btNum(orderNumber)} | Exporter, Consignee & Customs – ${(built.plant && built.plant.name) || ''}`;
-  const body = [`Dear ${first},`, BTCustomsBlock.exporterText(), `Consignee:\n${BTCustomsBlock.consigneeText(customer, shipment)}`, BTCustomsBlock.customsBlockText(agency), 'Best regards,'].join('\n\n');
+  // APPROVED BY THE OWNER 2026-12-19 ("Aprobado"): word for word; only the order's own data changes.
+  const body = [`Dear ${first},`, `As requested, please find below the Exporter, Consignee and customs agency information for order PO-BT-${btNum(orderNumber)} (${fullProductLabel(shipment)}).`, BTCustomsBlock.exporterText(), `Consignee:\n${BTCustomsBlock.consigneeText(customer, shipment)}`, BTCustomsBlock.customsBlockText(agency), 'Kindly confirm receipt.', 'Best regards,'].join('\n\n');
   try {
     await sendEmailApi('purchasing', emails, subject, body, [], null, []);
     showToast('Sent to the plant', emails.join(', '));
