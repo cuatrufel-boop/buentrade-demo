@@ -17,12 +17,17 @@
   // The CUSTOMER and Customs only care about the ARRIVAL day (owner 2026-12-18: "al cliente no le importa cuando recoge solo cuando entrega"). The plant always gets Exporter, Consignee and the customs agency (the same blocks as its Purchase Order). Summar is not told of a date change.
   // c = { num, ship, delivery, product, quantity, consigneeName, customer:{first, emails, phone}, customs:{name, to}, plant:{name, contact, to, cc}, carrier:{name, to}, blocks:{exporter, consignee, customs} }
   const us = (d) => day(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-  const esLong = (d) => day(d).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
   function messages(c) {
     const out = [], b = c.blocks || {}, agency = (c.customs && c.customs.name) || '';
-    if (c.customer && (c.customer.emails.length || c.customer.phone)) out.push({ key: 'customer', title: 'Customer', alias: 'logistics', to: c.customer.emails, cc: [], subject: `SO-BT-${c.num} | Nueva fecha de llegada`,
-      text: `Hola ${c.customer.first},\n\nTe avisamos que tu carga de la Orden SO-BT-${c.num} tiene nueva fecha de llegada.\n\n* Cruce estimado: ${esLong(c.delivery)}\n\nTe avisamos en cuanto llegue${agency ? ' a ' + agency : ''}.\n\nSaludos,`,
-      wa: c.customer.phone ? { phone: c.customer.phone, message: `Hola ${c.customer.first},\n\n✅ Nueva fecha de llegada de Nuestra orden\nSO-BT-${c.num}.\n\n▪ Llegada a frontera: ${es(c.delivery)}\n\nTe avisamos en cuanto lleguemos${agency ? ' a ' + agency : ''}.` } : null });
+    // the customer e-mail is the text he approved word for word (owner 2026-12-18: "a cliente aprobado"); the team and the company are greeted, never one person ("no es romina es equipo...... nombre de empresa")
+    const team = `Hola equipo ${c.consigneeName},`;
+    const esFull = day(c.delivery).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
+    const at = c.customs ? [agency, c.customs.city].filter(Boolean).join(', ') : '';
+    if (c.customer && (c.customer.emails.length || c.customer.phone)) out.push({ key: 'customer', title: 'Customer', alias: 'logistics', to: c.customer.emails, cc: [], subject: `SO-BT-${c.num} | Actualización de fecha de entrega – ${c.consigneeName}`,
+      text: [team, `Te informamos que se actualizó la fecha de entrega de la orden SO-BT-${c.num}.`,
+        [`Producto: ${c.productEs || c.product}`, c.quantity ? `Cantidad: ${Number(c.quantity).toLocaleString('en-US')} lbs` : '', `Nueva fecha de llegada a frontera: ${esFull}`, at ? `Aduana: ${at}` : ''].filter(Boolean).join('\n'),
+        'Los mantendremos al tanto del cruce. Quedamos atentos a cualquier duda.', 'Saludos,'].join('\n\n'),
+      wa: c.customer.phone ? { phone: c.customer.phone, message: `${team}\n\n✅ Nueva fecha de llegada de Nuestra orden\nSO-BT-${c.num}.\n\n▪ Llegada a frontera: ${es(c.delivery)}\n\nTe avisamos en cuanto lleguemos${agency ? ' a ' + agency : ''}.` } : null });
     if (c.customs && c.customs.to.length) out.push({ key: 'customs', title: 'Customs', alias: 'logistics', to: c.customs.to, cc: [], subject: `BT-${c.num} | New Arrival Date – ${c.consigneeName}`,
       text: `Hi ${agency} team,\n\nPlease note that the shipment under Order BT-${c.num} is now scheduled to arrive on ${long(c.delivery)}.\n\nKindly confirm receipt.\n\nBest regards,` });
     if (c.plant && c.plant.to.length) out.push({ key: 'plant', title: 'Plant', alias: 'purchasing', to: c.plant.to, cc: c.plant.cc, subject: `PO-BT-${c.num} | New Delivery Date – ${c.plant.name}`,
@@ -135,10 +140,10 @@
 
     function parties() {
       const customer = info.customer, carrierHere = !(typeof ocPlantDelivers === 'function' && ocPlantDelivers(o));
-      return messages({ num: btNum(o.order_number), ship, delivery, product: o.product_spec || o.product_name || '', quantity: info.sent.weight || 0,
+      return messages({ num: btNum(o.order_number), ship, delivery, product: o.product_spec || o.product_name || '', productEs: o.product_spec_es || o.product_name_es || '', quantity: info.sent.weight || 0,
         consigneeName: (customer && customer.trade_name) || o.customer_name,
         customer: { first: String((info.person && info.person.name) || o.customer_contact_name || o.customer_name || '').trim().split(/\s+/)[0], emails: info.emails, phone: info.phone },
-        customs: info.agency ? { name: info.agency.name, to: list(info.agency.email, info.agency.email_cc) } : null,
+        customs: info.agency ? { name: info.agency.name, city: info.agency.city, to: list(info.agency.email, info.agency.email_cc) } : null,
         plant: { name: o.plant_name, contact: String((info.plant && info.plant.contact_name) || '').trim().split(/\s+/)[0], to: list(o.plant_email), cc: list(o.plant_email_cc) },
         carrier: carrierHere && o.carrier_email ? { name: o.carrier_name, to: list(o.carrier_email) } : null,
         blocks: { exporter: BTCustomsBlock.exporterText(), consignee: customer ? BTCustomsBlock.consigneeText(customer, o) : '', customs: BTCustomsBlock.customsBlockText(info.agency) } });
