@@ -195,7 +195,7 @@
     moments(); calendar(); mails();
   }
   api.open = open;
-  const hint = document.createElement('style'); hint.textContent = '#orderDetailOverlay .pr-moment,.oc[data-order] .oc-tk .oc-box:not(.act){cursor:pointer}'; document.head.appendChild(hint);
+  const hint = document.createElement('style'); hint.textContent = '#orderDetailOverlay .pr-moment,.oc[data-order] .oc-tk .oc-box:not(.act),.oc[data-order] .end.p{cursor:pointer}'; document.head.appendChild(hint);
 
   // inside the order (the Workflow) the two day boxes at the top open it too (owner 2026-12-18: "no dice delivery" — he was inside the order)
   document.addEventListener('click', (ev) => {
@@ -207,9 +207,10 @@
     open(number.trim());
   }, true);
 
-  // the card's own boxes open it; the box that is the next step keeps doing its step
+  // the card's own boxes open it, and the PICK-UP box of the city too (while the next step sits in the date's place it is the only pick-up box; owner 2026-12-18: "no hace nada ese cuadro");
+  // the box that is the next step keeps doing its step
   document.addEventListener('click', (ev) => {
-    const box = ev.target.closest && ev.target.closest('.oc[data-order] .oc-tk .oc-box');
+    const box = ev.target.closest && ev.target.closest('.oc[data-order] .oc-tk .oc-box, .oc[data-order] .end.p');
     if (!box || box.classList.contains('act')) return;
     ev.stopPropagation(); ev.preventDefault();
     open(box.closest('.oc[data-order]').dataset.order);
