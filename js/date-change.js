@@ -28,8 +28,11 @@
         [`Producto: ${c.productEs || c.product}`, c.quantity ? `Cantidad: ${Number(c.quantity).toLocaleString('en-US')} lbs` : '', `Nueva fecha de llegada a frontera: ${esFull}`, at ? `Aduana: ${at}` : ''].filter(Boolean).join('\n'),
         'Los mantendremos al tanto del cruce. Quedamos atentos a cualquier duda.', 'Saludos,'].join('\n\n'),
       wa: c.customer.phone ? { phone: c.customer.phone, message: `${team}\n\n✅ Nueva fecha de llegada de Nuestra orden\nSO-BT-${c.num}.\n\n▪ Llegada a frontera: ${es(c.delivery)}\n\nTe avisamos en cuanto lleguemos${agency ? ' a ' + agency : ''}.` } : null });
-    if (c.customs && c.customs.to.length) out.push({ key: 'customs', title: 'Customs', alias: 'logistics', to: c.customs.to, cc: [], subject: `BT-${c.num} | New Arrival Date – ${c.consigneeName}`,
-      text: `Hi ${agency} team,\n\nPlease note that the shipment under Order BT-${c.num} is now scheduled to arrive on ${long(c.delivery)}.\n\nKindly confirm receipt.\n\nBest regards,` });
+    // the customs e-mail is the text he approved word for word (owner 2026-12-18: "aprobado"): only the arrival day, with Exporter and Consignee ("y el exporter?")
+    if (c.customs && c.customs.to.length) out.push({ key: 'customs', title: 'Customs', alias: 'logistics', to: c.customs.to, cc: [], subject: `BT-${c.num} | Updated Arrival Date – ${c.consigneeName}`,
+      text: [`Hi ${agency.replace(/,?\s+(LLC|L\.L\.C\.|Inc\.?|Ltd\.?)$/i, '')} team,`, `Please note that the arrival date of order BT-${c.num} has been updated.`,
+        [`Product: ${c.product}`, c.quantity ? `Quantity: ${Number(c.quantity).toLocaleString('en-US')} lbs` : '', `New arrival date: ${long(c.delivery)}, ${day(c.delivery).getFullYear()}`].filter(Boolean).join('\n'),
+        b.exporter, b.consignee ? 'Consignee:\n' + b.consignee : '', 'Kindly confirm receipt and let us know if you need anything else for the crossing.', 'Best regards,'].filter(Boolean).join('\n\n') });
     if (c.plant && c.plant.to.length) out.push({ key: 'plant', title: 'Plant', alias: 'purchasing', to: c.plant.to, cc: c.plant.cc, subject: `PO-BT-${c.num} | New Delivery Date – ${c.plant.name}`,
       text: [`Dear ${c.plant.contact || 'Team'},`, `Please note the new dates for our Purchase Order PO-BT-${c.num}.`,
         [`Product: ${c.product}`, c.quantity ? `Quantity: ${Number(c.quantity).toLocaleString('en-US')} lbs` : '', `Ship Date: ${us(c.ship)}`, `Delivery Date: ${us(c.delivery)}`].filter(Boolean).join('\n'),
