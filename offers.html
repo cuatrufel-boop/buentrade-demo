@@ -1495,9 +1495,9 @@ async function markWon(id, overrideCreditCheck, confirmedDeliveryDate, crossingI
     try {
       if (o.customer_id) usualId = ((((await callApi('customers-search', { ids: [o.customer_id] })).results || [])[0]) || {}).customs_agency_provider_id || '';
       const pricedId = (o.qt_state && o.qt_state.customs_agency) || o.customs_agency_provider_id || usualId;
-      crossing = await bcAskCrossing({ usualId, pricedId, allowNone: Number(o.us_freight_amount) > 0 });
-      if (!crossing) return; // trader cancelled — nothing created
       const inputs = (o.qt_state && o.qt_state.inputs) || { inspectionCases: o.inspection_amount, tramiteAduanal: o.tramite_aduanal_amount, bodegaAmericana: o.bodega_americana_amount, freightMx: o.mexican_freight_mxn };
+      crossing = await bcAskCrossing({ usualId, pricedId, allowNone: Number(o.us_freight_amount) > 0, current: inputs, who: o.customer_name, what: `${o.product_spec || o.product_name} — ${o.plant_name}` });
+      if (!crossing) return; // trader cancelled — nothing created
       const { changes, missing } = bcCrossingCosts(crossing.rates, pricedId, crossing.id, inputs);
       if (Object.keys(changes).length || missing.length){
         const go = await showConfirm('Close it from its QT', `${crossing.agency.name} has another price. Open its QT, press Create Order there and pick it: the order goes out with the right numbers.`, 'Open its QT');

@@ -3591,21 +3591,16 @@ async function negoSaveDefinitive(overrideCreditCheck, confirmedDeliveryDate, ca
   if (crossingId === undefined){
     const usualId = (negoCustomer && negoCustomer.customs_agency_provider_id) || '';
     const pricedId = ttAgencyId || (negoOffer.qt_state && negoOffer.qt_state.customs_agency) || negoOffer.customs_agency_provider_id || usualId;
+    const current = {}; ['inspectionCases', 'inspectionCombos', 'tramiteAduanal', 'bodegaAmericana', 'inbondRelease', 'freightMx'].forEach(id => { const el = document.getElementById(id); current[id] = el ? el.value : 0; });
     let crossing;
-    try { crossing = await bcAskCrossing({ usualId, pricedId, allowNone: isFob }); }
+    try { crossing = await bcAskCrossing({ usualId, pricedId, allowNone: isFob, current, who: negoOffer.customer_name, what: `${negoOffer.product_spec || negoOffer.product_name} — ${negoOffer.plant_name}` }); }
     catch (e) { await btAlert('The customs agencies could not be loaded, so nothing was created: ' + e.message); return; }
     if (!crossing) return; // trader cancelled — nothing created
-    const current = {}; ['inspectionCases', 'inspectionCombos', 'tramiteAduanal', 'bodegaAmericana', 'inbondRelease', 'freightMx'].forEach(id => { const el = document.getElementById(id); current[id] = el ? el.value : 0; });
-    const { changes, missing } = bcCrossingCosts(crossing.rates, pricedId, crossing.id, current);
+    // the window showed him what this agency does to his profit: its prices go into the QT and the order is created with them
+    const { changes } = bcCrossingCosts(crossing.rates, pricedId, crossing.id, current);
     if (crossing.id){ ttAgencyId = crossing.id; ttRenderAgency(); }
-    if (Object.keys(changes).length || missing.length){
-      Object.entries(changes).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value; });
-      calc();
-      const note = `The price now uses ${crossing.agency.name}.` + (missing.length ? ` It has no ${missing.join(' / ')} price on file: that number was left as it was.` : '') + ' Check it and press Create Order again.';
-      document.getElementById('negoMsg').textContent = note;
-      await btAlert(note);
-      return; // nothing created: he reviews the new numbers first
-    }
+    Object.entries(changes).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value; });
+    if (Object.keys(changes).length) calc();
     crossingId = crossing.id;
   }
   if (crossingId) negoOffer.customs_agency_provider_id = crossingId; // the heads-up and the invoice e-mail after this use the same agency as the order
