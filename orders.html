@@ -4433,11 +4433,11 @@ async function pickupCaptureDone(ok){
 // CREATE INVOICE sends NO message (owner 2026-11-21, steps 7, 10 and 12 are internal; "nada de lo viejo"): the old "carga entregada con éxito" notice to the customer is gone — what the customer gets after delivery is the final invoice with its signature link (Invoice client).
 const STAGE_EMAIL_BODY_ES = {
   // PU 2 Client (owner 2026-11-21, step 8 of the new 12-step flow): his text. The live-tracking line appears only when a link was given; without one it is left out completely.
-  picked_up: (o, contact) => { const d = puMessageData(o); return `Hola ${contact},\n\nTe avisamos que tu carga de la Orden SO-BT-${btNum(o.order_number)} ya recogió en planta y va en camino a ${d.customs}.\n\n* Fecha de recolección: ${d.pu}\n* Cruce estimado: ${d.crossing}\n${d.link ? `* Mírala en vivo en esta liga: ${d.link}\n` : ''}\nTe avisamos en cuanto llegue a ${d.customs}.\n\nSaludos,`; },
+  picked_up: (o, contact) => { const d = puMessageData(o); return `Hola ${contact},\n\nTe avisamos que tu carga de la Orden SO-BT-${btNum(o.order_number)} ya recogió en planta y va en camino a ${d.customs}.\n\n* Cruce estimado: ${d.crossing}\n${d.link ? `* Mírala en vivo en esta liga: ${d.link}\n` : ''}\nTe avisamos en cuanto llegue a ${d.customs}.\n\nSaludos,`; },
 };
 const STAGE_WHATSAPP_ES = {
   // his words (owner 2026-11-25, dictated): the pick-up notice to the customer by WhatsApp; the tracking line only when the CARRIER sent a link — never for our own trip page alone (owner 2026-12-18: "eso lo manda un carrier que a veces manda"); his "(emoji)" for that line is ➡ (no new-plane emoji: they showed as � in his WhatsApp)
-  picked_up: (o, contact) => { const d = puMessageData(o); const link = d.link ? (d.trip || d.link) : ''; return `Hola ${contact},\n\n✅ Vamos en camino a frontera con Nuestra orden\nSO-BT-${btNum(o.order_number)}.\n\n▪ Origen: ${d.puEs}\n▪ Destino: ${d.crossingEs}\n\n${link ? `➡ Síguela aquí: ${link}\n\n` : ''}Te avisamos en cuanto lleguemos a ${d.customs}.`; },
+  picked_up: (o, contact) => { const d = puMessageData(o); const link = d.link ? (d.trip || d.link) : ''; return `Hola ${contact},\n\n✅ Vamos en camino a frontera con Nuestra orden\nSO-BT-${btNum(o.order_number)}.\n\n▪ Destino: ${d.crossingEs}\n\n${link ? `➡ Síguela aquí: ${link}\n\n` : ''}Te avisamos en cuanto lleguemos a ${d.customs}.`; },
 };
 // Real fix 2026-09-20: subject used the raw stored order_number (already carries a "BT-" prefix
 // baked in, e.g. "BT-2026-1002") with no document-type prefix — the customer only ever recognizes
