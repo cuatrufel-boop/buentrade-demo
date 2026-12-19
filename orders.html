@@ -4254,12 +4254,13 @@ function ordDressRows(o){
     const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = chip && /N\/A/.test(chip.textContent) ? null : md ? `${md[3]}-${md[1]}-${md[2]}` : (/^Customs/.test(name) && !done ? ocDeliveryDay(o) || null : /^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
     // OWNER 2026-12-10 ("debería decir enviado esperando respuesta" · "no texto"): once the e-mail went, the box says SENT with that day; once answered, DONE / OK with that day (ordAnswerBox)
     const ans = !done || /^(Load Status|Send 2 Factoring)/.test(name) ? ordAnswerBox(o, name) : null;
-    const label = ans ? ans.label : (chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '');
+    const customsWaiting = /^Customs/.test(name) && !done && !ans && !!ymd; // the word is written (owner 2026-12-18: "yo no veo donde dice deliver day… solo dice customs")
+    const label = customsWaiting ? 'DELIVERY' : ans ? ans.label : (chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '');
     if (ans) ymd = BTLoadTimeline.ymdOfDay(new Date(ans.iso));
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
     card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : ans ? ans.cls : next ? 'amber pulse' : '', '', '')}</div>`);
     const summarWire = /^Wire/.test(name) && !!(o.financing && o.financing.financing_method === 'summar');
-    head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(summarWire ? 'Summar → ' + String(o.plant_name || 'Plant').trim() : ordRowWho(o, name))}</span></div>`);
+    head.insertAdjacentHTML('beforeend', `<div class="prd-who">${ORD_PERSON}<span>${escapeHtml(summarWire ? 'Summar → ' + String(o.plant_name || 'Plant').trim() : ordRowWho(o, name))}${/^Customs/.test(name) && ocDeliveryDay(o) ? ` · <b class="prd-delivery">Delivery ${escapeHtml(ocFmtDay(ocDeliveryDay(o)))}</b>` : ''}</span></div>`);
     const side = document.createElement('div'), money = ordRowMoney(name, (card.querySelector('.oj-jb') || {}).textContent, done); side.className = 'prd-side';
     if (summarWire){ side.innerHTML = ordSummarPays(o, money); card.classList.add('prd-two'); card.querySelectorAll('.pay-amt').forEach(n => n.classList.add('prd-why')); }
     else if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
