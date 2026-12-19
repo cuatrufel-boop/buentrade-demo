@@ -31,6 +31,14 @@
     if (key === 'wire') return ymdOfDay(wire);
     return ymdOfDay(dayBefore(wire)); // 'loadStatus' and 'factoring' (the breakdown goes the day Load Status is answered)
   }
+  // A SHIP DAY THE TRADER SET RULES EVERY COUNT (owner 2026-12-18: "cuando cambio una fecha de recogida TODO el flujo de bos cambia"). `anchor` = the date the counts of this file are fed with for ONE load:
+  // the order's own date; once he moved the ship day, the one that makes shipDay() give exactly that day (FOB: that day; the plant delivers: 2 calendar days after it). No other place decides this.
+  function anchor(load, plantDelivers) {
+    const moved = load && load.moved_ship_date ? String(load.moved_ship_date).slice(0, 10) : '';
+    if (!moved) return load && load.pickup_date ? String(load.pickup_date).slice(0, 10) : null;
+    if (!plantDelivers) return moved;
+    const x = new Date(moved + 'T00:00:00'); x.setDate(x.getDate() + 2); return ymdOfDay(x);
+  }
   // is it already time (today is the due day or later)? todayDate = a Date
   function isDue(pickupYmd, plantDelivers, key, todayDate) { return ymdOfDay(todayDate) >= dueDay(pickupYmd, plantDelivers, key); }
   // Miami (America/New_York) right now: { ymd, hour } — the clock every reminder and every due day uses (owner 2026-12-11: "hora Miami")
@@ -39,7 +47,7 @@
     return { ymd: p.year + '-' + p.month + '-' + p.day, hour: Number(p.hour), date: new Date(Number(p.year), Number(p.month) - 1, Number(p.day)) };
   }
 
-  const api = { DAYS, STEP_KEY, ymdOfDay, shipDay, dueDay, isDue, miamiNow };
+  const api = { DAYS, STEP_KEY, ymdOfDay, shipDay, dueDay, isDue, miamiNow, anchor };
   root.BTLoadTimeline = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

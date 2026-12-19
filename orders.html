@@ -1809,6 +1809,7 @@ async function loadStatusOrders(){
     },
     catalogProduct: o.product_id ? { name: o.catalog_product_name, name_en: o.catalog_product_name_en, photo_url: o.catalog_product_photo_url } : null,
   }));
+  statusOrders.forEach(o => { o.count_date = BTLoadTimeline.anchor(o, ocPlantDelivers(o)); o.ship_day = ocPickupDay(o); }); // worked out once: the date every step is counted from, and the day it is picked up / ships (his moved day included)
 
   renderStatusOrders();
   loadCustomsCities();
@@ -2032,7 +2033,7 @@ function pickupLinkMessage(o, link){
   const c = o.pu_capture || {}, car = o.carrier || {};
   // the carrier's contact by his first name (owner 2026-11-25: "Hi… nombre del carrier"), else the company's name
   const name = String(car.contact_name || '').trim().split(/\s+/)[0] || String(car.name || '').trim();
-  const day = String(c.puDate || o.pickup_date || '').slice(0, 10), today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const day = String(c.puDate || (o.ship_day || o.pickup_date) || '').slice(0, 10), today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const dm = /^\d{4}-(\d{2})-(\d{2})$/.exec(day);
   const dayLabel = !day ? '' : day === today ? 'Today' : dm ? `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+dm[1] - 1]} ${+dm[2]}` : day;
   const lines = [dayLabel ? `▪ Date: ${dayLabel}` : '', c.puTime ? `▪ Time: ${fmtTimeHM(c.puTime)}` : ''].filter(Boolean).join('\n');
@@ -2159,7 +2160,7 @@ async function confirmPlantStatusClick(orderNumber){
   if (!o) return;
   if (o.pickup_status_confirmed_at){ showToast('Already confirmed', fmtDateStr(o.pickup_status_confirmed_at)); return; }
   const plantName = String(o.plant_name || 'The plant').trim();
-  const yes = await btConfirm(`Did ${plantName} confirm that the load is on track for pick-up on ${fmtDateStr(o.pickup_date)}?`, 'Yes, confirmed', 'Not yet');
+  const yes = await btConfirm(`Did ${plantName} confirm that the load is on track for pick-up on ${fmtDateStr((o.ship_day || o.pickup_date))}?`, 'Yes, confirmed', 'Not yet');
   if (!yes) return;
   try { await callApi('shipments-mark-doc-sent', { actor: currentActor(), order_number: orderNumber, doc_type: 'pickup_status_confirmed' }); }
   catch (e) { await btAlert('Could not record the confirmation: ' + e.message); return; }
@@ -2421,9 +2422,9 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
     // showing a date is still informative but a location genuinely isn't decided yet.
     if (s.key === 'pending_pickup' && o.pu_confirmed_at && o.pu_capture && o.pu_capture.puDate) dateStr = fmtDateStr(o.pu_capture.puDate);
     else if (s.key === 'pending_pickup') dateStr = (i === stageIdx)
-      ? (o.pickup_location ? o.pickup_location.location_name : (o.pickup_date ? `FOB ${fmtDateStr(o.pickup_date)}` : ''))
+      ? (o.pickup_location ? o.pickup_location.location_name : (o.pickup_date ? `FOB ${fmtDateStr((o.ship_day || o.pickup_date))}` : ''))
       : '';
-    else if (s.key === 'picked_up') dateStr = o.picked_up_at ? fmtDateStr(o.picked_up_at.slice(0, 10)) : (i === stageIdx + 1 ? fmtDateStr(o.pickup_date) : '');
+    else if (s.key === 'picked_up') dateStr = o.picked_up_at ? fmtDateStr(o.picked_up_at.slice(0, 10)) : (i === stageIdx + 1 ? fmtDateStr((o.ship_day || o.pickup_date)) : '');
     else if (s.key === 'delivered' && o.delivered_at) dateStr = fmtDateStr(o.delivered_at.slice(0, 10));
     const dateHtml = dateStr ? `<div class="u-main-date">${dateStr}</div>` : '';
     // Real correction 2026-09-07 (word-for-word this time): "confirmar pickup con carrier.
@@ -2789,7 +2790,7 @@ function pickupReadinessBadge(o){
   if (stage === 'pending_pickup'){
     if (!o.pickup_date) return '';
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const pickup = new Date(o.pickup_date + 'T00:00:00');
+    const pickup = new Date((o.ship_day || o.pickup_date) + 'T00:00:00');
     const daysUntil = Math.round((pickup - today) / 86400000);
     // Real bugs found live 2026-09-07, both against real orders: (1) this used to gate the FO
     // check on carrier_provider_id, which is null for a real freight_order still waiting on a
@@ -2800,12 +2801,12 @@ function pickupReadinessBadge(o){
     const missingDocs = [];
     if (!o.po_sent_at) missingDocs.push('PO');
     if (o.has_freight_order && !o.fo_sent_at) missingDocs.push('FO');
-    if (daysUntil < 0) return `<span class="payment-badge overdue">⚠ Missed pickup — was ${fmtDateStr(o.pickup_date)}</span>`;
+    if (daysUntil < 0) return `<span class="payment-badge overdue">⚠ Missed pickup — was ${fmtDateStr((o.ship_day || o.pickup_date))}</span>`;
     if (missingDocs.length) return `<span class="payment-badge overdue">⚠ Pickup ${daysUntil === 0 ? 'today' : 'in ' + daysUntil + 'd'} — ${missingDocs.join('/')} not sent</span>`;
     return `<span class="payment-badge ok">Pickup ${daysUntil === 0 ? 'today' : fmtDateStr(o.pickup_date)}</span>`;
   }
   if (stage === 'picked_up'){
-    const fromDate = o.picked_up_at ? o.picked_up_at.slice(0, 10) : o.pickup_date;
+    const fromDate = o.picked_up_at ? o.picked_up_at.slice(0, 10) : (o.ship_day || o.pickup_date);
     const expected = computeBorderArrivalDate(fromDate);
     if (!expected) return '';
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -2863,14 +2864,14 @@ function computeAttentionItems(){
     }
 
     if (stage === 'pending_pickup' && o.pickup_date){
-      const pickup = new Date(o.pickup_date + 'T00:00:00');
+      const pickup = new Date((o.ship_day || o.pickup_date) + 'T00:00:00');
       const daysUntil = Math.round((pickup - today) / 86400000);
       if (daysUntil < 0){
-        items.push({ orderNumber: label, order_number: o.order_number, text: `⚠ Missed pickup — was ${fmtDateStr(o.pickup_date)} — ${productName}`,
+        items.push({ orderNumber: label, order_number: o.order_number, text: `⚠ Missed pickup — was ${fmtDateStr((o.ship_day || o.pickup_date))} — ${productName}`,
           btn: pickupBtns(`Hi, following up on order PO-BT-${btNum(o.order_number)} — ${productName}. This load is past its pickup date, please advise.`, `PO-BT-${btNum(o.order_number)} — Missed pickup`) });
       } else if (daysUntil === 1 && !ocPlantDelivers(o)){ // a border load has no pick-up of ours (its ship day has its own reminder on the server)
         const carrierName = o.carrier && o.carrier.name ? ` with ${o.carrier.name}` : '';
-        items.push({ orderNumber: label, order_number: o.order_number, text: `Pickup tomorrow (${fmtDateStr(o.pickup_date)})${carrierName} — confirm everything is ready — ${productName}`,
+        items.push({ orderNumber: label, order_number: o.order_number, text: `Pickup tomorrow (${fmtDateStr((o.ship_day || o.pickup_date))})${carrierName} — confirm everything is ready — ${productName}`,
           btn: pickupBtns(`Hi, following up on order PO-BT-${btNum(o.order_number)} — ${productName}. Can you confirm everything is ready for tomorrow's pickup?`, `PO-BT-${btNum(o.order_number)} — Pickup tomorrow`) });
       }
     }
@@ -2881,7 +2882,7 @@ function computeAttentionItems(){
     // release number." Timing (1 day after won) is still provisional, per the user ("te confirmo").
     // Owner's rule 2026-12-10 (replaces "3 days before the delivery date", 2026-11-05): the day to pay is P-3 of THIS order's own ship day, from the one timeline of the OS (js/load-timeline.js; same rule as shipment-alerts-poll).
     if (stage === 'pending_pickup' && o.pickup_date && !o.plant_paid_at){
-      if (BTLoadTimeline.isDue(o.pickup_date, ocPlantDelivers(o), 'wire', today)){
+      if (BTLoadTimeline.isDue(o.count_date || o.pickup_date, ocPlantDelivers(o), 'wire', today)){
         // Real bug found live 2026-09-21: this urgent-queue reminder is a THIRD entry point to
         // the same "pay the plant" action (alongside the Documents panel row and the timeline
         // chip, both already fixed) — was unconditionally wired to payPlantClick (direct-pay),
@@ -2900,14 +2901,14 @@ function computeAttentionItems(){
     }
     // Owner 2026-11-19: three days before pick-up, ask the plant for the status of the load (same day-count as shipment-alerts-poll); the email opens for HIS approval.
     if (stage === 'pending_pickup' && o.pickup_date && !o.pickup_status_sent_at && !plantStatusAllowsPayment(o)){
-      if (BTLoadTimeline.isDue(o.pickup_date, ocPlantDelivers(o), 'loadStatus', today)){ // the days of the whole OS live in js/load-timeline.js (owner 2026-12-10)
+      if (BTLoadTimeline.isDue(o.count_date || o.pickup_date, ocPlantDelivers(o), 'loadStatus', today)){ // the days of the whole OS live in js/load-timeline.js (owner 2026-12-10)
         items.push({ orderNumber: label, order_number: o.order_number, text: `Ask the plant for the load status — ${productName}`,
           btn: `<button class="wa-btn" onclick="askPlantStatusClick('${o.order_number}')">Ask Plant Status</button> <button class="wa-btn outline" onclick="confirmPlantStatusSentClick('${o.order_number}')">Did You Send It?</button>` });
       }
     }
     // Asked but not yet confirmed by the plant: the payment waits for it (owner 2026-11-19); he records the confirmation here, or asks again.
     if (stage === 'pending_pickup' && o.pickup_date && o.pickup_status_sent_at && !plantStatusAllowsPayment(o)){
-      if (BTLoadTimeline.isDue(o.pickup_date, ocPlantDelivers(o), 'loadStatus', today)){
+      if (BTLoadTimeline.isDue(o.count_date || o.pickup_date, ocPlantDelivers(o), 'loadStatus', today)){
         items.push({ orderNumber: label, order_number: o.order_number, text: `Waiting for the plant to confirm the load status — ${productName}`,
           btn: `<button class="wa-btn" onclick="confirmPlantStatusClick('${o.order_number}')">Plant Confirmed</button> <button class="wa-btn outline" onclick="askPlantStatusClick('${o.order_number}')">Ask Again</button>` });
       }
@@ -2940,7 +2941,7 @@ function computeAttentionItems(){
         btn: plantEmail ? `<button class="wa-btn outline" onclick="requestPickupDocsOnPickup('${o.order_number}')">✉️ Email Plant</button>` : '' });
     }
     if (stage === 'picked_up'){
-      const fromDate = o.picked_up_at ? String(o.picked_up_at).slice(0, 10) : o.pickup_date;
+      const fromDate = o.picked_up_at ? String(o.picked_up_at).slice(0, 10) : (o.ship_day || o.pickup_date);
       const expected = fromDate ? computeBorderArrivalDate(fromDate) : null;
       if (expected && new Date(expected + 'T00:00:00') < today) items.push({ orderNumber: label, order_number: o.order_number, text: `⚠ Should have reached the border by ${fmtDateStr(expected)} — ${productName}`, btn: '' });
     }
@@ -3394,7 +3395,7 @@ function ocPlantDelivers(o){ return !o.has_freight_order && !ocPickupCity(o); }
 function ocShortDay(o){ const d = ocDate(o); return d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : ''; }
 // the date a load is read by: delivered loads use the delivery day, the rest the pick-up day
 function ocDate(o){
-  const d = o.load_status === 'delivered' ? (o.delivered_at || o.pickup_date) : o.pickup_date;
+  const d = o.load_status === 'delivered' ? (o.delivered_at || o.pickup_date) : (o.ship_day || o.pickup_date);
   return d ? String(d).slice(0, 10) : '';
 }
 function ocDaysFromToday(d){
@@ -3514,8 +3515,8 @@ const OC_SEG_KEY = { Status: 'loadStatus', Factoring: 'factoring', Wire: 'wire',
 const OC_SEG_FULL = { 'SC / PF': 'Sales Confirmation / Proforma', 'Appt.': 'Appointment', 'Status': 'Load Status', 'Factoring': 'Send 2 Factoring' };
 function ocSegCard(g, o, todayYmd){
   if (!g || !o || g.na || typeof BTLoadTimeline === 'undefined') return null;
-  const esc = escapeHtml, summar = !!(o.financing && o.financing.financing_method === 'summar'), plantDelivers = ocPlantDelivers(o), pick = ocDay(o.pickup_date);
-  const dayOf = key => { try { if (key === 'ship' && o.moved_ship_date) return ocDay(o.moved_ship_date); return pick ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
+  const esc = escapeHtml, summar = !!(o.financing && o.financing.financing_method === 'summar'), plantDelivers = ocPlantDelivers(o), pick = ocDay(o.count_date || o.pickup_date);
+  const dayOf = key => { try { return pick ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
   const fmt = iso => { const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase() + ' ' + d.getDate() + ' ' + d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(); };
   const days = iso => Math.round((new Date(iso + 'T12:00:00') - new Date(todayYmd + 'T12:00:00')) / 86400000);
   const done = g.state === 'd', waiting = g.state === 'e';
@@ -3525,7 +3526,8 @@ function ocSegCard(g, o, todayYmd){
   const doneIso = !plannedIso && done && /^\d{2}\/\d{2}\/\d{4}$/.test(g.date || '') ? g.date.slice(6) + '-' + g.date.slice(0, 2) + '-' + g.date.slice(3, 5) : null;
   // the Customs stripe carries the DELIVERY day too (owner 2026-12-18: "ya lo hiciste para todo el bos"): it said NO DATE
   const deliveryIso = g.name === 'Customs' && !done && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null;
-  const iso = plannedIso || doneIso || deliveryIso, n = plannedIso && !done ? days(plannedIso) : null;
+  const invoiceIso = g.name === 'Invoice' && !done && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null; // Invoice too (owner 2026-12-18)
+  const iso = plannedIso || doneIso || deliveryIso || invoiceIso, n = plannedIso && !done ? days(plannedIso) : null;
   const wire = (typeof summarSendAmount === 'function' && summar) ? summarSendAmount(o, Number(o.sale_amount) || 0) : null;
   const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const T = {
@@ -3577,15 +3579,17 @@ const OC_NEXT_ICON = {
 function ordNextBox(o, model, todayYmd){
   if (!o || !model || model.allDone || o.cancelled_at || o.load_status === 'delivered' || typeof BTLoadTimeline === 'undefined') return '';
   const g = model.segs[model.cur]; if (!g) return '';
-  const today = todayYmd || BTLoadTimeline.miamiNow().ymd, plantDelivers = ocPlantDelivers(o), pick = ocDay(o.pickup_date);
+  const today = todayYmd || BTLoadTimeline.miamiNow().ymd, plantDelivers = ocPlantDelivers(o), pick = ocDay(o.count_date || o.pickup_date);
   const at = y => new Date(y + 'T12:00:00'), diff = y => Math.round((at(y) - at(today)) / 864e5);
   const word = y => { const n = diff(y); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? at(y).toLocaleDateString('en-US', { weekday: 'long' }) : ''; };
-  const dayOf = key => { try { if (key === 'ship' && o.moved_ship_date) return ocDay(o.moved_ship_date); return pick && key ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
-  const due = dayOf(OC_SEG_KEY[g.name]), ship = dayOf('ship'), isShip = g.name === 'Pickup';
+  const dayOf = key => { try { return pick && key ? BTLoadTimeline.dueDay(pick, plantDelivers, key) : null; } catch (e) { return null; } };
+  const arrives = typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null;
+  const due = g.name === 'Invoice' ? arrives : dayOf(OC_SEG_KEY[g.name]), ship = dayOf('ship'), isShip = g.name === 'Pickup'; // Invoice is due the day the load delivers (owner 2026-12-18)
+  const gone = !!o.picked_up_at || (model.segs || []).some(x => x.name === 'Pickup' && x.state === 'd');
   const name = isShip && plantDelivers ? 'Ship' : (OC_NEXT_NAME[g.name] || g.name);
   const icon = OC_NEXT_ICON[isShip ? 'truck' : g.name === 'Wire' ? 'bank' : (g.name === 'Status' || /Factoring/.test(g.name) || g.name === 'Release') ? 'mail' : 'doc'];
   // the ship day under the task: the word when it is near, else the date
-  const shipLine = !ship || isShip ? '' : (plantDelivers ? 'Ships ' : 'Pickup ') + (word(ship) ? (diff(ship) < 2 ? word(ship) : at(ship).toLocaleDateString('en-US', { weekday: 'short' })) : at(ship).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+  const shipLine = gone && arrives ? 'Delivers ' + (word(arrives) ? (diff(arrives) < 2 ? word(arrives) : at(arrives).toLocaleDateString('en-US', { weekday: 'short' })) : at(arrives).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : !ship || isShip ? '' : (plantDelivers ? 'Ships ' : 'Pickup ') + (word(ship) ? (diff(ship) < 2 ? word(ship) : at(ship).toLocaleDateString('en-US', { weekday: 'short' })) : at(ship).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
   const w = due ? word(due) : '';
   const big = !due ? 'Next' : w || String(at(due).getDate());
   const small = !due || w ? shipLine : at(due).toLocaleDateString('en-US', { month: 'short' }) + ' · ' + at(due).toLocaleDateString('en-US', { weekday: 'short' });
@@ -3599,10 +3603,10 @@ async function ordOpenNext(orderNumber){
 // FORESEE THE HOLIDAYS (owner 2026-12-14: "preveer siempre para que el flujo nunca se pase"): every day of this order still ahead, looked up in js/holidays.js. Nothing is moved; the card only says it.
 function ordHolidayWarnings(o, model, todayYmd){
   if (!o || !model || o.cancelled_at || o.load_status === 'delivered' || typeof BTHolidays === 'undefined' || typeof BTLoadTimeline === 'undefined') return [];
-  const pick = ocDay(o.pickup_date); if (!pick) return [];
+  const pick = ocDay(o.count_date || o.pickup_date); if (!pick) return [];
   const plantDelivers = ocPlantDelivers(o), summar = !!(o.financing && o.financing.financing_method === 'summar');
   const ahead = n => model.segs.some(g => g.name === n && g.state !== 'd' && !g.na);
-  const day = key => { try { if (key === 'ship' && o.moved_ship_date) return ocDay(o.moved_ship_date); return BTLoadTimeline.dueDay(pick, plantDelivers, key); } catch (e) { return null; } };
+  const day = key => { try { return BTLoadTimeline.dueDay(pick, plantDelivers, key); } catch (e) { return null; } };
   const days = [];
   if (ahead('Status')) days.push({ step: 'Load Status', ymd: day('loadStatus'), who: ['US'] });
   if (ahead('Factoring')) days.push({ step: 'Send 2 Factoring', ymd: day('factoring'), who: ['US'] });
@@ -4254,13 +4258,14 @@ function ordDressRows(o){
     const card = row.querySelector('.oj-jc'), head = card && card.querySelector('.oj-jh'); if (!card || !head || card.classList.contains('prd')) return;
     const nameEl = head.querySelector('.nm-full') || head.querySelector('.nm'), name = nameEl ? nameEl.textContent.trim() : '';
     const done = row.classList.contains('done'), next = row.classList.contains('wf-cur') && !done, chip = head.querySelector('.oj-chip');
-    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = chip && /N\/A/.test(chip.textContent) ? null : md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
+    const dt = head.querySelector('.dt'), md = dt && dt.textContent.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); let ymd = chip && /N\/A/.test(chip.textContent) ? null : md ? `${md[3]}-${md[1]}-${md[2]}` : (/^(Appointment|Pickup)/.test(name) && !done ? ocPickupDay(o) || null : (!done && o.pickup_date && BTLoadTimeline.STEP_KEY[name] ? BTLoadTimeline.dueDay(o.count_date || o.pickup_date, ocPlantDelivers(o), BTLoadTimeline.STEP_KEY[name]) : null)); // owner 2026-12-10 ("debe decir qué fecha es cuando se cumple cada paso"): the due day of a cube comes from js/load-timeline.js, the one timeline of the OS
     // OWNER 2026-12-10 ("debería decir enviado esperando respuesta" · "no texto"): once the e-mail went, the box says SENT with that day; once answered, DONE / OK with that day (ordAnswerBox)
     const ans = !done || /^(Load Status|Send 2 Factoring)/.test(name) ? ordAnswerBox(o, name) : null;
     const customsWaiting = /^Customs/.test(name) && !done && !ans && !!ymd; // the word is written (owner 2026-12-18: "yo no veo donde dice deliver day… solo dice customs")
     const label = customsWaiting ? 'DELIVERY' : ans ? ans.label : (chip ? chip.textContent.replace('✓', '').trim().toUpperCase() : '');
     if (ans) ymd = BTLoadTimeline.ymdOfDay(new Date(ans.iso));
     if (/^Customs/.test(name) && !done && !ans) ymd = ocDeliveryDay(o) || null; // the Customs cube carries the DELIVERY day (owner 2026-12-18: "donde esta el dia de delivery en el flujo de orders")
+    if (/^Invoice/.test(name) && !done && !ans) ymd = ocDeliveryDay(o) || null; // and the Invoice cube (owner 2026-12-18: "invoice deberia tener la misma fecha de delivery")
     card.classList.add('prd'); if (md) card.classList.add('prd-dated'); row.classList.toggle('wf-prd-next', next);
     card.insertAdjacentHTML('afterbegin', `<div class="prd-date">${ocBox(escapeHtml(label), '', ymd, done ? 'green' : ans ? ans.cls : next ? 'amber pulse' : '', '', '')}</div>`);
     if (/^Pickup/.test(name)) card.querySelector('.prd-date').classList.add('prd-change'); // tapping this date changes it (js/date-change.js; owner 2026-12-18)
@@ -4297,7 +4302,7 @@ function ordDressTop(o, box){
     nextTile = `<div class="pr-moment pr-next">${nb.outerHTML}<div class="n">${escapeHtml(SHORT[nextName] || nextName)}</div></div>`;
   }
   const summar = !!(o.financing && o.financing.financing_method === 'summar');
-  const payDay = summar && o.pickup_date ? BTLoadTimeline.dueDay(o.pickup_date, ocPlantDelivers(o), 'plantPaid') : null;
+  const payDay = summar && o.pickup_date ? BTLoadTimeline.dueDay(o.count_date || o.pickup_date, ocPlantDelivers(o), 'plantPaid') : null;
   const tiles = [nextTile,
     payDay ? tile(payDay, 'Pay Plant', o.plant_paid_at ? 'green' : '') : '',
     tile(ocPickupDay(o), ocPlantDelivers(o) ? 'Ship' : 'PU', o.picked_up_at ? 'green' : (nextIsShip ? 'amber pulse' : '')), // the SHIP day (FOB: the pick-up day; the plant delivers: the day it ships): always marked (owner 2026-12-11: "siempre hay que tener en cuenta el día de shipment… esos días deben estar marcados")
