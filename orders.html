@@ -3902,8 +3902,9 @@ function renderJourney(o, attentionOrderNumbers){
       ; // owner 2026-11-25: no "Link sent" / "Carrier loaded" text; the cube is like the others: the hour (link sent, then the carrier's) and the eyes; the old "Mark picked up" text button is gone (owner 2026-11-25: no duplicates, no texts): the Customer button does it; the by-hand attach is in the plant e-mail window, not in this cube (owner 2026-11-27)
   // DOCS TO BORDER fills itself and has ONE green WhatsApp button (owner 2026-11-25: "no quiero tocar el cubo… que llene el cubo automatico con docs (ojo) pero un boton de whatsapp (customs) para mandar a aduana"): one EYE per document the plant/carrier sent, the Customs button sends them to the agency (same action as before); touching the cube does nothing
   const cuDocs = (typeof withoutDuplicateBols === 'function' ? withoutDuplicateBols : (x => x))((o.pickup_documents || []).filter(d => d.storage_url), o.load_readings);
+  // owner 2026-12-20 ("tiene que ser nombre corto de lo que es para saber que es sin abrir"): the name kept on the document (shipment_pickup_documents.label) goes first
   // standing on an eye says WHAT the document is (owner 2026-11-26: "no dice que doc es cada uno cuando paso por encima"): its type as the reading found it (BOL, BOL stamped by customs, USDA certificate, other document), then the file name. A document no reading has seen shows only its file name, as before.
-  function cuKindLabel(d){ const CU_SHORT = { bol: 'BOL', export_certificate: 'USDA', slaughter_letter: 'SL', truck_manifest: 'Manifest', pod: 'POD', packing_list: 'Packing list' }; const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === (d.rawName || d.filename || d.file_name)); const base = rd && CU_SHORT[rd.doc_kind] ? CU_SHORT[rd.doc_kind] + (rd.doc_kind === 'bol' && rd.customs_stamp ? ' stamped' : '') : 'Doc'; return d.rawName ? base + ' (customs)' : base; } // SHORT names only (owner 2026-11-27: "no quiero todo ese texto. nombre corto ejemplo: BOL, SL, POD"); the kind comes from what the reader saw printed on the document
+  function cuKindLabel(d){ const CU_SHORT = { bol: 'BOL', export_certificate: 'USDA', slaughter_letter: 'SL', truck_manifest: 'Manifest', pod: 'POD', packing_list: 'Packing list' }; const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === (d.rawName || d.filename || d.file_name)); const base = d.label ? d.label : rd && CU_SHORT[rd.doc_kind] ? CU_SHORT[rd.doc_kind] + (rd.doc_kind === 'bol' && rd.customs_stamp ? ' stamped' : '') : 'Doc'; return d.rawName ? base + ' (customs)' : base; } // SHORT names only (owner 2026-11-27: "no quiero todo ese texto. nombre corto ejemplo: BOL, SL, POD"); the kind comes from what the reader saw printed on the document
   const cuEye = d => { const lbl = cuKindLabel(d); return `<a class="btn secondary eye-tip" style="padding:6px 10px;" href="${escapeHtml(d.storage_url)}" target="_blank" rel="noopener" data-tip="${escapeHtml(lbl)}${d.forwarded_to_customs_at ? ' — Sent to Customs' : ''}" aria-label="${escapeHtml(lbl)}" onclick="event.stopPropagation()">${PREVIEW_ICON}</a>`; }; // standing on an eye shows at once WHICH document it is, in a short name (owner 2026-11-27); the file name is never shown
   // ONE eye for all the documents; standing on it unfolds the list (owner 2026-11-25: "solo un ojo para todos los docs… si me paro en uno despliegue los otros"); the button is the e-mail logo (it sends the e-mail to the agency)
   const cuStack = docs => docs.length > 1 ? `<span class="eye-stack">${cuEye(docs[0])}<span class="eye-more">${docs.slice(1).map(cuEye).join('')}</span></span>` : docs.map(cuEye).join(''); // unfolds in place (no floating box: the card clips what sticks out)
@@ -6733,20 +6734,23 @@ async function shareCustoms(orderNumber){
   // CUSTOMS GETS ONLY THE DOCUMENTS THEY NEED (owner 2026-12-18: "eran solo los docs que ellos necesitan"): the plant's confirmation of the order carries our cost, so it never goes (it replaces the 2026-11-23 line).
   if (!allDocs.length){ await btAlert('No pickup documents have been received yet for this order (BOL/packing list/photos/USDA). They arrive by email from the plant/carrier after pickup.'); return; }
 
-  const attachments = [], leftOut = [], blocked = new Set();
+  const attachments = [], leftOut = [], blocked = new Set(), sentFrom = new Map();
+  // owner 2026-12-20 ("por que no pone los nombres de los docs en el correo"): each file goes with the short name of what it is; a document with no name kept goes as it came
+  const attName = d => (d.label ? d.label + ((String(d.filename || '').match(/\.[A-Za-z0-9]+$/) || [''])[0]) : d.filename);
   for (const doc of allDocs){
     try {
       const res = await fetch(doc.storage_url);
       const blob = await res.blob();
       const why = BTCustomsBlock.notForCustoms(doc.filename, await BTCustomsBlock.pdfText(new Uint8Array(await blob.arrayBuffer())), orderNumber);
-      if (why){ leftOut.push(`${doc.filename} — ${why}`); blocked.add(doc.id); continue; }
+      if (why){ leftOut.push(`${attName(doc)} — ${why}`); blocked.add(doc.id); continue; }
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(reader.result.split(',')[1]);
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
-      attachments.push({ filename: doc.filename, content: base64 });
+      const att = { filename: attName(doc), content: base64 };
+      attachments.push(att); sentFrom.set(att, doc.id);
     } catch(e){ /* one file failing to fetch never blocks the others */ }
   }
   // owner 2026-11-25: the proforma no longer goes to customs; the e-mail says the commercial invoice follows after their reply
@@ -6767,7 +6771,8 @@ async function shareCustoms(orderNumber){
   try {
     // owner 2026-12-19 ("Sí, hazlo"): each attachment has its ✕, so an outdated paper (a BOL with the wrong address) is left out; what he took off is not marked as sent to customs
     await sendEmailApi('logistics', emails, subject, body, attachments, { phone: waPhoneCustoms, message: waMessageCustoms }, undefined, bodyHtml, true);
-    const left = new Set(allDocs.filter(d => !attachments.some(a => a.filename === d.filename)).map(d => d.id));
+    const went = new Set(attachments.map(a => sentFrom.get(a)));
+    const left = new Set(allDocs.filter(d => !went.has(d.id)).map(d => d.id));
     showToast('Documents resent to customs', emails.join(', '));
     if (pending.length) await callApi('shipment-pickup-documents-mark-forwarded', { actor: currentActor(), document_ids: pending.filter(d => !blocked.has(d.id) && !left.has(d.id)).map(d => d.id) });
     await markDocSent(orderNumber, 'customs');

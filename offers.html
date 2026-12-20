@@ -1961,8 +1961,8 @@ const FROM_DISPLAY = {
 // call now live once in js/email-modal.js (bcOpenEmailModal/bcSendEmailApi) instead of four
 // separate copies. This file's own sendEmailApi keeps its exact original signature and every one
 // of its real call sites is unchanged — it's now a thin wrapper onto the shared implementation.
-async function sendEmailApi(fromAlias, to, subject, text, attachments, waInfo, cc, html){
-  return bcSendEmailApi({ fromAlias, to, subject, text, attachments, waInfo, cc, html, fromDisplay: FROM_DISPLAY[fromAlias] || fromAlias });
+async function sendEmailApi(fromAlias, to, subject, text, attachments, waInfo, cc, html, allowAttach){
+  return bcSendEmailApi({ fromAlias, to, subject, text, attachments, waInfo, cc, html, allowAttach, fromDisplay: FROM_DISPLAY[fromAlias] || fromAlias });
 }
 
 // Opens Gmail's own compose screen instead of a mailto: link — same fix as quotes.html's
@@ -2276,20 +2276,23 @@ async function shareCustoms(orderNumber){
   const allDocs = ((shipment && shipment.pickup_documents) || []).filter(d => d.storage_url); // COMPLETE every time, in the order they arrived (owner 2026-11-25)
   if (!allDocs.length){ await btAlert('No pickup documents have been received yet for this order (BOL/packing list/photos/USDA). They arrive by email from the plant/carrier after pickup.'); return; }
 
-  const attachments = [], leftOut = [], blocked = new Set();
+  const attachments = [], leftOut = [], blocked = new Set(), sentFrom = new Map();
+  // owner 2026-12-20: the same as on Orders — each file goes with the short name of what it is, and each one can be taken off
+  const attName = d => (d.label ? d.label + ((String(d.filename || '').match(/\.[A-Za-z0-9]+$/) || [''])[0]) : d.filename);
   for (const doc of allDocs){
     try {
       const res = await fetch(doc.storage_url);
       const blob = await res.blob();
       const why = BTCustomsBlock.notForCustoms(doc.filename, await BTCustomsBlock.pdfText(new Uint8Array(await blob.arrayBuffer())), orderNumber);
-      if (why){ leftOut.push(`${doc.filename} — ${why}`); blocked.add(doc.id); continue; }
+      if (why){ leftOut.push(`${attName(doc)} — ${why}`); blocked.add(doc.id); continue; }
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(reader.result.split(',')[1]);
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
-      attachments.push({ filename: doc.filename, content: base64 });
+      const att = { filename: attName(doc), content: base64 };
+      attachments.push(att); sentFrom.set(att, doc.id);
     } catch(e){ /* one file failing to fetch never blocks the others */ }
   }
   // owner 2026-11-25: the proforma no longer goes to customs; the e-mail says the commercial invoice follows after their reply
@@ -2308,9 +2311,11 @@ async function shareCustoms(orderNumber){
   const waPhoneCustoms = agency && (agency.whatsapp || agency.phone);
   const waMessageCustoms = `Orden BT-${btNum(orderNumber)}\nHi BT-${btNum(orderNumber)}. I'm sending you the documents here as well.${docsLine ? ' ' + docsLine : ''} Please confirm you have received them and that everything is in order on your end. We'll proceed accordingly. Thank you!`;
   try {
-    await sendEmailApi('logistics', emails, subject, body, attachments, { phone: waPhoneCustoms, message: waMessageCustoms }, undefined, bodyHtml);
+    await sendEmailApi('logistics', emails, subject, body, attachments, { phone: waPhoneCustoms, message: waMessageCustoms }, undefined, bodyHtml, true);
+    const went = new Set(attachments.map(a => sentFrom.get(a)));
+    const left = new Set(allDocs.filter(d => !went.has(d.id)).map(d => d.id));
     showToast('Documentos reenviados a aduana', emails.join(', '));
-    await callApi('shipment-pickup-documents-mark-forwarded', { actor: currentActor(), document_ids: pending.filter(d => !blocked.has(d.id)).map(d => d.id) });
+    await callApi('shipment-pickup-documents-mark-forwarded', { actor: currentActor(), document_ids: pending.filter(d => !blocked.has(d.id) && !left.has(d.id)).map(d => d.id) });
     markDocSent(orderNumber, 'customs');
   } catch(e){
     if (e.cancelled) return;
