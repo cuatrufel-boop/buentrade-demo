@@ -276,7 +276,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   /* Real ask 2026-09-26 ("el close es mediocre", picked option D): icon-only round close in Market Flash's bright blue —
      blue ring + tinted glass, fills solid blue with a glow on hover. Same rule on every page that has it. */
   /* THE TWO VIEW BUTTONS OF THE INVOICE PAGE (owner 2026-11-27: "ojo izquierdo que diga docs, derecho que diga qt, con buen diseno buentrade"): the same blue glass as the close button, an eye and its word; the screen you are on is filled blue with a glow */
-  /* the BOL and the QT together, on a computer (owner 2026-12-20); on a phone one full screen at a time, as before */
+  /* the customs POD and the QT together, on a computer (owner 2026-12-20); on a phone one full screen at a time, as before */
   @media (min-width:761px){
     #ttOverlayBody.tt-split #ttCustomsPane{display:flex !important;right:62% !important;border-right:1px solid rgba(255,255,255,.18);}
     #ttOverlayBody.tt-split #ttQtPane{display:flex !important;left:38% !important;}
@@ -5694,18 +5694,20 @@ function ttInvoiceDownload(){ if (ttInvoice) window.open(ttInvoice.url, '_blank'
 function ttInvoiceEmail(){ if (!ttInvoice) return; return ttInvoice.fresh ? freshInvoiceEmail() : invoiceCubeAct(ttInvoice.orderNumber, ttInvoice.url, ttInvoice.filename, 'email'); }
 function ttInvoiceWhatsApp(){ if (!ttInvoice) return; return ttInvoice.fresh ? freshInvoiceWhatsApp() : invoiceCubeAct(ttInvoice.orderNumber, ttInvoice.url, ttInvoice.filename, 'whatsapp'); }
 function ttInvoiceCustoms(){ if (!ttInvoice) return; return ttInvoice.fresh ? freshInvoiceCustoms() : invoiceCubeAct(ttInvoice.orderNumber, ttInvoice.url, ttInvoice.filename, 'customs'); }
-// THE BOL BESIDE THE QT (owner 2026-12-20: "cuando abra el invoice y abra el qt tambien me abra el bol" / "no puedo poner numeros en ningun otro lado que no sea el qt"): the load's BOL, so he reads it while he types in the QT
-function ttBolOfOrder(o){
-  const docs = (o && o.pickup_documents) || [], reads = (o && o.load_readings) || [];
-  const d = docs.find(x => x.label === 'BOL') || docs.find(x => reads.some(r => r.doc_kind === 'bol' && r.file_name === x.filename)) || docs.find(x => /(^|[^a-z])bol([^a-z]|$)/i.test(x.filename || ''));
-  return d && d.storage_url ? { url: d.storage_url, label: 'BOL' } : null;
+// THE CUSTOMS POD BESIDE THE QT (owner 2026-12-20: "con ese BOL no se hace la factura, ese bol es de planta; se hace con el que manda aduana que es el peso real, POD"): which of the agency's documents is the POD
+function ttPodOfOrder(o){
+  const docs = ((o && o.received_documents) || []).filter(d => d.kind === 'customs_document' && d.storage_url), reads = (o && o.load_readings) || [];
+  const d = docs.find(x => reads.some(r => r.doc_kind === 'pod' && r.file_name === x.file_name)) || docs.find(x => /(^|[^a-z])pod([^a-z]|$)/i.test(x.file_name || ''));
+  return d ? d.storage_url : null;
 }
 function openTTOverlay(sentOfferId, title, opts){
   const o = statusOrders.find(x => x.sent_offer_id === sentOfferId);
-  const bol = opts && opts.invoicePage && typeof ttBolOfOrder === 'function' ? ttBolOfOrder(o) : null;
-  ttCustomsDocs = (bol ? [bol] : []).concat((opts && opts.customsDocs) || []);
+  // only what customs sent is shown beside the QT: the POD first when it can be told apart; with nothing from customs yet the page is the QT as before
+  const fromCustoms = (opts && opts.customsDocs) || [], split = !!(opts && opts.invoicePage && fromCustoms.length);
+  const podUrl = split && typeof ttPodOfOrder === 'function' ? ttPodOfOrder(o) : null;
+  ttCustomsDocs = podUrl ? [{ url: podUrl, label: 'POD' }].concat(fromCustoms.filter(d => d.url !== podUrl)) : fromCustoms;
   const ttBody = document.getElementById('ttOverlayBody');
-  if (ttBody && ttBody.classList) ttBody.classList.toggle('tt-split', !!bol);
+  if (ttBody && ttBody.classList) ttBody.classList.toggle('tt-split', split);
   ttInvoice = (opts && opts.invoice) ? { fresh: null, ...opts.invoice } : null;
   const invoicePage = !!(opts && opts.invoicePage);
   document.getElementById('ttOverlayTitle').textContent = o
@@ -5717,14 +5719,14 @@ function openTTOverlay(sentOfferId, title, opts){
     const logo = plant && (plant.logo_url || plant.logo_url_dark);
     if (logo && document.getElementById('ttOverlay').style.display !== 'none'){ logoEl.src = logo; logoEl.style.display = 'block'; }
   }).catch(() => {});
-  const ttFrameHtml = `<iframe id="ttIframe" src="trading-tool.html?${new URLSearchParams({ offerId: sentOfferId, embed: '1', v: String(Date.now()), ...(bol ? { invoice: '1' } : {}) }).toString()}"></iframe>`;
+  const ttFrameHtml = `<iframe id="ttIframe" src="trading-tool.html?${new URLSearchParams({ offerId: sentOfferId, embed: '1', v: String(Date.now()), ...(invoicePage ? { invoice: '1' } : {}) }).toString()}"></iframe>`;
   document.getElementById('ttOverlayLeft').innerHTML = '';
   const strip = 'display:flex;gap:6px;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;background:rgba(255,255,255,.04);flex-shrink:0;';
   document.getElementById('ttOverlayBody').innerHTML = invoicePage || ttCustomsDocs.length
     ? `<div style="position:relative;height:100%;"><div id="ttCustomsPane" style="position:absolute;inset:0;display:none;flex-direction:column;"><div id="ttCustomsTabs" style="${strip}"></div><iframe id="ttCustomsFrame" style="flex:1;min-height:0;width:100%;border:none;"></iframe></div><div id="ttQtPane" style="position:absolute;inset:0;display:flex;flex-direction:column;"><div id="ttQtBox" style="flex:1;min-height:0;position:relative;overflow:hidden;">${ttFrameHtml.replace('<iframe id="ttIframe"', '<iframe id="ttIframe" style="position:absolute;top:0;left:0;border:none;transform-origin:0 0;"')}</div></div></div>`
     : ttFrameHtml;
   ttRenderEyes(invoicePage || ttCustomsDocs.length > 0);
-  if (invoicePage || ttCustomsDocs.length){ ttRenderLeft(0); ttShowView('doc'); setTimeout(ttFitQt, 0); if (bol) setTimeout(ttFitQt, 400); } // the first shot is the document, complete; the right eye goes to the QT
+  if (invoicePage || ttCustomsDocs.length){ ttRenderLeft(0); ttShowView('doc'); setTimeout(ttFitQt, 0); if (split) setTimeout(ttFitQt, 400); } // the first shot is the document, complete; the right eye goes to the QT
   ttRenderActions();
   document.getElementById('ttOverlay').style.display = 'flex';
   return new Promise(resolve => { ttOverlayResolve = resolve; });
