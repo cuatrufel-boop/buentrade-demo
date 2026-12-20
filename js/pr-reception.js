@@ -73,7 +73,7 @@ BuenTrade LLC`;
 
   // the two buttons of the card: the stamped BOL and the claim e-mail, the name under each logo
   function prReceptionButtons(f) {
-    const eye = f.bol ? `<a class="btn secondary pr-named" href="${esc(f.bol.url)}" target="_blank" rel="noopener" aria-label="${f.bol.stamped ? 'Stamped BOL' : 'BOL'}" onclick="event.stopPropagation()">${EYE}<small>Bol</small></a>` : '';
+    const eye = f.bol ? `<a class="btn secondary pr-named" href="${esc(f.bol.url)}" target="_blank" rel="noopener" aria-label="${f.bol.stamped ? 'POD' : 'BOL'}" onclick="event.stopPropagation()">${EYE}<small>${f.bol.stamped ? 'POD' : 'Bol'}</small></a>` : '';
     const mail = `<button class="btn secondary pr-named${f.sent ? ' ord-sent' : ''}" style="${GREEN}" aria-label="Claim e-mail to the plant" onclick="event.stopPropagation();prClaimSend('${esc(f.order)}')">${MAIL}<small>Claim</small>${f.sent ? `<i class="ord-badge">${CHECK}</i>` : ''}</button>`;
     return `<div class="doc-row pr-doc pr-reception"><span class="pr-doc-b">${eye}${mail}</span></div>`;
   }

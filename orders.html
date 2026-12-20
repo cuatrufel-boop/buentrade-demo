@@ -3909,7 +3909,8 @@ function renderJourney(o, attentionOrderNumbers){
   const cuDocs = (typeof withoutDuplicateBols === 'function' ? withoutDuplicateBols : (x => x))((o.pickup_documents || []).filter(d => d.storage_url), o.load_readings);
   // owner 2026-12-20 ("tiene que ser nombre corto de lo que es para saber que es sin abrir"): the name kept on the document (shipment_pickup_documents.label) goes first
   // standing on an eye says WHAT the document is (owner 2026-11-26: "no dice que doc es cada uno cuando paso por encima"): its type as the reading found it (BOL, BOL stamped by customs, USDA certificate, other document), then the file name. A document no reading has seen shows only its file name, as before.
-  function cuKindLabel(d){ const CU_SHORT = { bol: 'BOL', export_certificate: 'USDA', slaughter_letter: 'SL', truck_manifest: 'Manifest', pod: 'POD', packing_list: 'Packing list' }; const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === (d.rawName || d.filename || d.file_name)); const base = d.label ? d.label : rd && CU_SHORT[rd.doc_kind] ? CU_SHORT[rd.doc_kind] + (rd.doc_kind === 'bol' && rd.customs_stamp ? ' stamped' : '') : 'Doc'; return d.rawName ? base + ' (customs)' : base; } // SHORT names only (owner 2026-11-27: "no quiero todo ese texto. nombre corto ejemplo: BOL, SL, POD"); the kind comes from what the reader saw printed on the document
+  // the BOL stamped by customs is the POD, proof of delivery (owner 2026-12-20: "bol sellado por aduana se llama POD")
+  function cuKindLabel(d){ const CU_SHORT = { bol: 'BOL', export_certificate: 'USDA', slaughter_letter: 'SL', truck_manifest: 'Manifest', pod: 'POD', packing_list: 'Packing list' }; const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === (d.rawName || d.filename || d.file_name)); const base = d.label ? d.label : rd && CU_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : CU_SHORT[rd.doc_kind]) : 'Doc'; return d.rawName ? base + ' (customs)' : base; } // SHORT names only (owner 2026-11-27: "no quiero todo ese texto. nombre corto ejemplo: BOL, SL, POD"); the kind comes from what the reader saw printed on the document
   const cuEye = d => { const lbl = cuKindLabel(d); return `<a class="btn secondary eye-tip" style="padding:6px 10px;" href="${escapeHtml(d.storage_url)}" target="_blank" rel="noopener" data-tip="${escapeHtml(lbl)}${d.forwarded_to_customs_at ? ' — Sent to Customs' : ''}" aria-label="${escapeHtml(lbl)}" onclick="event.stopPropagation()">${PREVIEW_ICON}</a>`; }; // standing on an eye shows at once WHICH document it is, in a short name (owner 2026-11-27); the file name is never shown
   // ONE eye for all the documents; standing on it unfolds the list (owner 2026-11-25: "solo un ojo para todos los docs… si me paro en uno despliegue los otros"); the button is the e-mail logo (it sends the e-mail to the agency)
   const cuStack = docs => docs.length > 1 ? `<span class="eye-stack">${cuEye(docs[0])}<span class="eye-more">${docs.slice(1).map(cuEye).join('')}</span></span>` : docs.map(cuEye).join(''); // unfolds in place (no floating box: the card clips what sticks out)
@@ -5625,7 +5626,7 @@ function customsDocsOfOrder(o){
   if (!o) return [];
   return (o.received_documents || []).filter(d => d.kind === 'customs_document' && d.storage_url).map(d => {
     const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === d.file_name);
-    const base = rd && TT_CUSTOMS_SHORT[rd.doc_kind] ? TT_CUSTOMS_SHORT[rd.doc_kind] + (rd.doc_kind === 'bol' && rd.customs_stamp ? ' stamped' : '') : 'Doc';
+    const base = rd && TT_CUSTOMS_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : TT_CUSTOMS_SHORT[rd.doc_kind]) : 'Doc';
     return { url: d.storage_url, label: base + ' (customs)' };
   }).map((d, i, all) => { const n = all.slice(0, i + 1).filter(x => x.label === d.label).length; return n > 1 ? { ...d, label: d.label.replace(' (customs)', ' ' + n + ' (customs)') } : d; }); // two of the same kind: 'USDA (customs)', 'USDA 2 (customs)'
 }
@@ -5698,20 +5699,24 @@ function ttInvoiceWhatsApp(){ if (!ttInvoice) return; return ttInvoice.fresh ? f
 function ttInvoiceCustoms(){ if (!ttInvoice) return; return ttInvoice.fresh ? freshInvoiceCustoms() : invoiceCubeAct(ttInvoice.orderNumber, ttInvoice.url, ttInvoice.filename, 'customs'); }
 // THE CUSTOMS POD BESIDE THE QT (owner 2026-12-20: "con ese BOL no se hace la factura, ese bol es de planta; se hace con el que manda aduana que es el peso real, POD"): which of the agency's documents is the POD
 function ttPodOfOrder(o){
-  const docs = ((o && o.received_documents) || []).filter(d => d.kind === 'customs_document' && d.storage_url), reads = (o && o.load_readings) || [];
+  const reads = (o && o.load_readings) || [];
+  // the POD: the BOL stamped by customs when the load crossed (order 1002: GLT#SHP 762 - 1659.pdf, stamped 11/23, 612 boxes, 39,978.7 lb), which the carrier uploads
+  const stamped = ((o && o.pickup_documents) || []).find(d => d.storage_url && reads.some(r => r.file_name === d.filename && r.doc_kind === 'bol' && r.customs_stamp));
+  if (stamped) return { url: stamped.storage_url, label: 'POD' };
+  const docs = ((o && o.received_documents) || []).filter(d => d.kind === 'customs_document' && d.storage_url);
   const rd = x => reads.find(r => r.file_name === x.file_name && r.origin === 'customs_document');
-  // the one that carries the real weight and boxes (the agency's certificate after the inspection), else the one marked POD
+  // else the agency's document that carries the real weight and boxes, else the one marked POD
   const d = docs.find(x => { const r = rd(x); return r && !r.read_error && r.boxes != null && r.net_weight_lb != null; })
     || docs.find(x => { const r = rd(x); return r && r.doc_kind === 'pod'; }) || docs.find(x => /(^|[^a-z])pod([^a-z]|$)/i.test(x.file_name || ''));
-  return d ? d.storage_url : null;
+  return d ? { url: d.storage_url } : null;
 }
 function openTTOverlay(sentOfferId, title, opts){
   const o = statusOrders.find(x => x.sent_offer_id === sentOfferId);
   // only what customs sent is shown beside the QT: the POD first when it can be told apart; with nothing from customs yet the page is the QT as before
-  const fromCustoms = (opts && opts.customsDocs) || [], split = !!(opts && opts.invoicePage && fromCustoms.length);
-  const podUrl = split && typeof ttPodOfOrder === 'function' ? ttPodOfOrder(o) : null;
-  const podDoc = podUrl ? fromCustoms.find(d => d.url === podUrl) : null;
-  ttCustomsDocs = podDoc ? [podDoc].concat(fromCustoms.filter(d => d !== podDoc)) : fromCustoms;
+  const fromCustoms = (opts && opts.customsDocs) || [];
+  const pod = opts && opts.invoicePage && typeof ttPodOfOrder === 'function' ? ttPodOfOrder(o) : null, split = !!(opts && opts.invoicePage && (fromCustoms.length || pod));
+  const podDoc = pod ? (fromCustoms.find(d => d.url === pod.url) || { url: pod.url, label: pod.label || 'POD' }) : null;
+  ttCustomsDocs = podDoc ? [podDoc].concat(fromCustoms.filter(d => d.url !== podDoc.url)) : fromCustoms;
   const ttBody = document.getElementById('ttOverlayBody');
   if (ttBody && ttBody.classList) ttBody.classList.toggle('tt-split', split);
   ttInvoice = (opts && opts.invoice) ? { fresh: null, ...opts.invoice } : null;
