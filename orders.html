@@ -5108,7 +5108,10 @@ function payHzHtml(o, open, besideCards, cardsOnly){
   const eyeNamed = (url, t) => eyeOpen(url).replace('class="btn secondary"', `class="btn secondary" aria-label="${t}"`);
   // TWO CARDS, ONE PER WIRE (owner 2026-12-19, drawing B: "son dos wires y no está claro qué hace" → "b" · "además de ojo, email para poder compartir en caso de que haya que reenviar" · "sí"): Your Wire keeps your proof, the bank and the e-mail to Summar; Summar Wire keeps Summar's proof, its own e-mail and the record of Summar's payment.
   const oneRow = html => `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;">${html}</div>`;
-  if (wired && receipt) b1 += `<div class="doc-row">${eyeNamed(receipt.storage_url, 'Your wire to Summar')}</div>`;
+  // Angela's support of the operation (her "Financiación" e-mail to BuenTrade, filed by the mail reader) sits beside your proof (owner 2026-12-19: "esos dos deben subir y estar ya cargados tanto en los ojos como en las carpetas")
+  const advance = rd('summar_advance').slice(-1)[0];
+  const yourEyes = [wired && receipt ? eyeNamed(receipt.storage_url, 'Your wire to Summar') : '', advance ? eyeNamed(advance.storage_url, "Summar's support of the operation") : ''].join('');
+  if (yourEyes) b1 += `<div class="doc-row">${yourEyes}</div>`;
   let b2 = summarPaidDoc ? `<div class="doc-row">${eyeNamed(summarPaidDoc.storage_url, "Summar's wire to the plant")}</div>` : '';
   if (summarPaidDoc) b2 += oneRow(`<button class="btn secondary cube-tip" style="padding:6px 10px;color:#4ADE80 !important;border-color:rgba(74,222,128,.55) !important;background:rgba(74,222,128,.14) !important;" data-tip="E-mail Summar's wire" aria-label="E-mail Summar's wire" onclick="event.stopPropagation();sendDocToAnyEmail('summar_wire','${on}')">${typeof EMAIL_ICON === 'undefined' ? '✉' : EMAIL_ICON}</button>`);
   // OWNER 2026-12-11 ("no hay como accionar ese email"): the Workflow row draws a date box instead of the round check, so the green e-mail of the wire to Summar now sits in the row like every other cube's e-mail (Load Status, Send 2 Factoring): same green button, same action as the check.
