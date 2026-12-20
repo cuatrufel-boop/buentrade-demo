@@ -6765,9 +6765,11 @@ async function shareCustoms(orderNumber){
   const waPhoneCustoms = agency && (agency.whatsapp || agency.phone);
   const waMessageCustoms = `Orden BT-${btNum(orderNumber)}\nHi BT-${btNum(orderNumber)}. I'm sending you the documents here as well.${docsLine ? ' ' + docsLine : ''} Please confirm you have received them and that everything is in order on your end. We'll proceed accordingly. Thank you!`;
   try {
-    await sendEmailApi('logistics', emails, subject, body, attachments, { phone: waPhoneCustoms, message: waMessageCustoms }, undefined, bodyHtml);
+    // owner 2026-12-19 ("Sí, hazlo"): each attachment has its ✕, so an outdated paper (a BOL with the wrong address) is left out; what he took off is not marked as sent to customs
+    await sendEmailApi('logistics', emails, subject, body, attachments, { phone: waPhoneCustoms, message: waMessageCustoms }, undefined, bodyHtml, true);
+    const left = new Set(allDocs.filter(d => !attachments.some(a => a.filename === d.filename)).map(d => d.id));
     showToast('Documents resent to customs', emails.join(', '));
-    if (pending.length) await callApi('shipment-pickup-documents-mark-forwarded', { actor: currentActor(), document_ids: pending.filter(d => !blocked.has(d.id)).map(d => d.id) });
+    if (pending.length) await callApi('shipment-pickup-documents-mark-forwarded', { actor: currentActor(), document_ids: pending.filter(d => !blocked.has(d.id) && !left.has(d.id)).map(d => d.id) });
     await markDocSent(orderNumber, 'customs');
     await loadStatusOrders();
   } catch(e){
