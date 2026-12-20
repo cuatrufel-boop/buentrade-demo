@@ -5095,10 +5095,8 @@ function payHzHtml(o, open, besideCards, cardsOnly){
   // FACTORING WIRE (owner 2026-12-19: "eso no es un ojo debe ser banco, otro logo, no es un doc" · "ojo 2 bien es el wire" · "ojo 3 mal ese doc es el wire de summar a la planta"): the bank button (bank logo, as in Pay & Receive) and your own wire proof.
   const bankBtn = `<button class="btn secondary cube-tip" style="padding:6px 10px;" data-tip="Open the bank" aria-label="Open the bank" onclick="event.stopPropagation();payGoBank('${on}')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg></button>`;
   b1 += `<div class="doc-row">${bankBtn}${wired && receipt ? eyeNamed(receipt.storage_url, 'Your wire to Summar') : ''}</div>`;
-  // Summar's side: its wire to the plant, and Angela's support of that same wire (both filed by the mail reader)
-  const advance = rd('summar_advance').slice(-1)[0];
-  const summarEyes = [summarPaidDoc ? eyeNamed(summarPaidDoc.storage_url, "Summar's wire to the plant") : '', advance ? eyeNamed(advance.storage_url, "Summar's support of its wire") : ''].join('');
-  let b2 = summarEyes ? `<div class="doc-row">${summarEyes}</div>` : '';
+  // PLANT WIRE shows one document only: the payment confirmation that arrives (owner 2026-12-19: "solo necesitamos el que llega de comprobante de pago y ya")
+  let b2 = summarPaidDoc ? `<div class="doc-row">${eyeNamed(summarPaidDoc.storage_url, "Summar's wire to the plant")}</div>` : '';
   // the e-mail to the plant is the one he approved for the bank confirmation (owner 2026-12-19: "correo en blanco cuando ya lo hicimos y aprobamos"), with Summar's wire attached; checked once it went
   const plantSent = (o.send_log || []).some(g => g.step === 'plant_wire' && g.channel === 'email');
   if (summarPaidDoc) b2 += oneRow(`<button class="btn secondary cube-tip${plantSent ? ' ord-sent' : ''}" style="padding:6px 10px;color:#4ADE80 !important;border-color:rgba(74,222,128,.55) !important;background:rgba(74,222,128,.14) !important;" data-tip="E-mail the wire to the plant" aria-label="E-mail the wire to the plant" onclick="event.stopPropagation();sendPlantWireEmail('${on}')">${typeof EMAIL_ICON === 'undefined' ? '✉' : EMAIL_ICON}${plantSent ? '<i class="ord-badge"></i>' : ''}</button>`);
