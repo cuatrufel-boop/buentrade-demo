@@ -509,6 +509,7 @@
      when this page is loaded inside an <iframe> from another BuenTrade OS page (e.g. Quotes,
      one instance per plant). Nothing here touches the calculator itself. */
   html.embed-mode header{display:none;}
+  html.invoice-mode #createShareInvoiceBtn{height:42px !important;padding:0 26px !important;font-size:16px !important;background:#0F8A5F !important;border-color:#3FCB7E !important;color:#fff !important;}
   html.embed-mode .wrap{padding-top:14px;}
   /* Standalone, the quickbar sits flush under the navy top navbar (no gap to round against).
      Embedded, it's the first thing visible inside the rounded card — round its own corners
@@ -1375,6 +1376,8 @@ function ttCarrierModalResolve(val){
 // if the user had typed them in themselves; never touches the calc() formula below.
 const __qp = new URLSearchParams(location.search);
 if (__qp.get('embed') === '1') document.documentElement.classList.add('embed-mode');
+// opened to make the invoice, BOL beside it (owner 2026-12-20: "sin tener yo que buscarlo"): Create Invoice stands out
+if (__qp.get('invoice') === '1') document.documentElement.classList.add('invoice-mode');
 if (__qp.get('confirmPrice') === '1') document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('qbConfirmPriceBtn').style.display = 'inline-flex';
   document.getElementById('qbBar').classList.remove('qb-centered');
@@ -2973,6 +2976,11 @@ async function createAndShareInvoice(){
   const readNote = readLb ? `\nThe documents say ${readLb.toLocaleString('en-US', { minimumFractionDigits: 2 })} lb — confirm or change it.` : ((shipmentRow && (shipmentRow.load_readings || []).some(r => !r.read_error && r.net_weight_lb != null)) ? '\nThe documents differ (see Customs) — type the real one.' : '');
   const realWeight = await btPromptNumber(`Real net weight in lb from the customs document — ${orderNumber}${readNote}`, (so && Number(so.real_weight) > 0 && so.real_weight) || readLb || (so && Number(so.weight) > 0 && so.weight) || '', { decimal: true });
   if (!realWeight){ msgEl.textContent = ''; return; }
+  // owner 2026-12-20 ("y aprobar, debo tener control"): nothing is made until he approves the numbers he just typed
+  const lbPrice = Number(composed.invoice && composed.invoice.line_item && composed.invoice.line_item.price) || 0;
+  const lbTotal = (Math.round(Number(realWeight) * lbPrice * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
+  const approved = await btConfirm('Approve this invoice? ' + orderNumber + '\n' + Number(realBoxes).toLocaleString('en-US') + ' ' + countKind + ' · ' + Number(realWeight).toLocaleString('en-US') + ' lb × $' + lbPrice + ' = $' + lbTotal, 'Approve', 'Cancel');
+  if (!approved){ msgEl.textContent = ''; return; }
   if (composed.invoice && composed.invoice.line_item){ composed.invoice.line_item.count = realBoxes; composed.invoice.line_item.count_kind = countKind; }
 
   let issueRes;
