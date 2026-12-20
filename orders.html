@@ -4684,8 +4684,8 @@ function payPlantClick(orderNumber){
 // cost — confirmed explicitly, the document text alone doesn't spell out the reconciliation)
 // plus what BuenTrade wires them here (cost − 80% of sale; see summarWireAmount below). BuenTrade -> Summar -> Planta, never BuenTrade ->
 // Planta directly for these orders.
-const FACTORING_TO_EMAIL = 'avargas@summar.com'; // owner 2026-12-10: the Send 2 Factoring e-mail goes TO avargas@summar.com, copying achavez@summar.com
-const SUMMAR_EMAIL = BC_SUMMAR_EMAIL; // owner 2026-11-19: achavez@summar.com is the only Summar address (js/email-modal.js)
+const FACTORING_TO_EMAIL = 'avargas@summar.com'; // owner 2026-12-10: the Send 2 Factoring e-mail goes TO avargas@summar.com, copying jramos@summar.com (Jessica Ramos since 2026-12-19)
+const SUMMAR_EMAIL = BC_SUMMAR_EMAIL; // the one copied Summar address lives in js/email-modal.js
 // the number the Docs 2 Factoring WhatsApp goes to: Andres Chavez at Summar, given by the owner 2026-11-23 ("summar whatsapp andres chavez +1 7864067301")
 const SUMMAR_WHATSAPP = '+17864067301';
 // Corrected 2026-09-28 with the user's own examples (cost 60,000 / sale 63,000 → wire 9,600; cost 20,000 / sale
@@ -4731,7 +4731,7 @@ function summarCopyNames(emails){
   return [...emails, ...extra.filter(x => !emails.some(e => e.toLowerCase().includes(x)))];
 }
 function summarPaymentEmailContent(orderNumber, plantName, product, wireAmount, plantPaymentsEmails, pickupAppointment, plantWebsite){
-  // OWNER 2026-12-10 (Wire cube, approved "si"): to Angela (avargas@) copying achavez@, a professional subject, the plant's website next to its name and the 48-hour rule: the plant is paid 48 hours before the pick-up, never earlier (no interest).
+  // OWNER 2026-12-10 (Wire cube, approved "si"): to Angela (avargas@) copying jramos@, a professional subject, the plant's website next to its name and the 48-hour rule: the plant is paid 48 hours before the pick-up, never earlier (no interest).
   // The order number stays in the subject: the mail readers find the order by it (the plant's and Summar's replies come back on this thread).
   const subject = `BT-${btNum(orderNumber)} | Payment Confirmation & Wire Request – ${plantName}`; // the consecutive always comes first (owner 2026-12-10)
   const body = `Dear Angela,\n\nAttached is our payment confirmation for the order below.\n\n`
@@ -4772,7 +4772,7 @@ async function plantBankingInstructionsFiles(plantId, plantName){
     return out;
   } catch (e) { console.warn('plantBankingInstructionsFiles failed (the e-mail goes without them):', e.message); return []; }
 }
-// Sends BuenTrade's payment confirmation to Summar (achavez@summar.com) — same preview-before-send send path as every other document in this file.
+// Sends BuenTrade's payment confirmation to Summar — same preview-before-send send path as every other document in this file.
 async function sendPaymentToSummar(orderNumber){
   if (!orderNumber) return;
   const o = findStatusOrder(orderNumber);

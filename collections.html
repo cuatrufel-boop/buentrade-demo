@@ -3116,7 +3116,7 @@ async function tellSummar(orderNumber){
   const L = LOADS.find(x => x.order_number === orderNumber), proof = L && (prData.provider_docs || []).filter(d => d.shipment_id === L.id && d.kind === 'customer_payment_proof').pop();
   if (!proof) return showToast('Tell Summar', 'Upload the customer’s proof first.', true);
   const monto = fmtMoney(L.sale);
-  const text = `Hola Andrés,
+  const text = `Hola Jessica,
 
 ${L.client} nos confirmó el pago de la factura INV-${L.order_number} por ${monto}. Te adjuntamos el comprobante.
 

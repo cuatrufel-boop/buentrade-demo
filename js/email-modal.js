@@ -557,7 +557,7 @@ async function bcSendEmailApi(opts){
 // Owner 2026-11-19: when the load is paid with Summar factoring, the PO (to the plant) and the SO (to the customer) go copying Summar in the SAME send.
 // The one place that knows Summar's address; the page's own Pay via Summar email uses it too. A load not paid with Summar, or a lookup that fails,
 // gives no copy (the trader still sees the CC line of every email before it goes).
-const BC_SUMMAR_EMAIL = 'achavez@summar.com';
+const BC_SUMMAR_EMAIL = 'jramos@summar.com'; // Jessica Ramos instead of Andres Chavez (owner 2026-12-19)
 async function bcSummarCopy(callApi, orderNumber){
   try {
     const sh = ((await callApi('shipments-search', { order_number: orderNumber, limit: 1 })).results || [])[0];
