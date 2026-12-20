@@ -1874,6 +1874,8 @@ const CONTACT_EMAIL_FO = 'logistics@buentradegroup.com';
 
 function fmtDateStr(d){
   if (!d) return '';
+  // owner 2026-12-19 ("días y fechas sincronizadas"): a moment (with an hour) is written as its Miami day; a plain date stays itself
+  if (typeof d === 'string' && d.length > 10) d = /T00:00:00(\.000)?(Z|\+00(:00)?)?$/.test(d) ? d.slice(0, 10) : new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
 }
 function fmtDatesList(arr){
@@ -2238,7 +2240,7 @@ async function shareFO(orderNumber){
 // Exporter = fixed BuenTrade data as he wrote it; Consignee = the customer's legal name, address and phone from his record (nothing invented: a field the customer does not have is not written).
 function customsCrossingDay(s){
   const day = x => x ? String(x).slice(0, 10) : '';
-  if (s.load_status === 'delivered' && s.delivered_at) return day(s.delivered_at);
+  if (s.load_status === 'delivered' && s.delivered_at) return new Date(s.delivered_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   if (s.moved_delivery_date) return day(s.moved_delivery_date);
   const p = day(s.pickup_date); if (!p) return '';
   const plantDelivers = !s.has_freight_order && !String((s.pickup_location && s.pickup_location.location_name) || '').trim();

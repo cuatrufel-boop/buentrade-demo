@@ -2327,7 +2327,7 @@ function renderMilestoneTimeline(o){
   const html = stops.map((st, i) => {
     const state = st.done ? 'done' : (st.wait ? 'wait' : 'now');
     const clickable = state === 'now' && st.onClick;
-    const dateStr = st.date ? fmtDateStr(String(st.date).slice(0, 10)) : '';
+    const dateStr = st.date ? fmtDateStr(String(st.date)) : '';
     const line = i < stops.length - 1 ? `<div class="mstop-line ${st.done ? 'done' : ''}"></div>` : '';
     return `<div class="mstop m-${state}">
       <button type="button" class="mstop-btn" ${clickable ? `onclick="${st.onClick}"` : 'disabled'} title="${escapeHtml((typeof stepName === 'function' ? stepName : (l => l))(st.label, o))}">${st.icon}</button>
@@ -2430,8 +2430,8 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
     else if (s.key === 'pending_pickup') dateStr = (i === stageIdx)
       ? (o.pickup_location ? o.pickup_location.location_name : (o.pickup_date ? `FOB ${fmtDateStr((o.ship_day || o.pickup_date))}` : ''))
       : '';
-    else if (s.key === 'picked_up') dateStr = o.picked_up_at ? fmtDateStr(o.picked_up_at.slice(0, 10)) : (i === stageIdx + 1 ? fmtDateStr((o.ship_day || o.pickup_date)) : '');
-    else if (s.key === 'delivered' && o.delivered_at) dateStr = fmtDateStr(o.delivered_at.slice(0, 10));
+    else if (s.key === 'picked_up') dateStr = o.picked_up_at ? fmtDateStr(new Date(o.picked_up_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) : (i === stageIdx + 1 ? fmtDateStr((o.ship_day || o.pickup_date)) : '');
+    else if (s.key === 'delivered' && o.delivered_at) dateStr = fmtDateStr(new Date(o.delivered_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }));
     const dateHtml = dateStr ? `<div class="u-main-date">${dateStr}</div>` : '';
     // Real correction 2026-09-07 (word-for-word this time): "confirmar pickup con carrier.
     // ESTE ES EL QUE TIENE QUE IR EN LUGAR DE PENDING" — not an action bolted onto a node still
@@ -2501,7 +2501,7 @@ function renderUnifiedTimeline(o, attentionOrderNumbers){
       ? `btAlert('Use the Next Action button above to continue.')`
       : (state === 'wait' && st.waitReason) ? `btAlert('${st.waitReason.replace(/'/g, "\\'")}')` : st.onClick;
     const clickable = !!effectiveOnClick;
-    const dateStr = st.date ? fmtDateStr(String(st.date).slice(0, 10)) : '';
+    const dateStr = st.date ? fmtDateStr(String(st.date)) : '';
     // Real ask 2026-09-08: "una sola para po so fo curva... si no aplica fo no salga y si si
     // aplica salga arriba" — FO is the only conditional one of the three (has_freight_order), so
     // it's the one that rises into a small curve when it exists; PO/SO never move.
@@ -2812,7 +2812,7 @@ function pickupReadinessBadge(o){
     return `<span class="payment-badge ok">Pickup ${daysUntil === 0 ? 'today' : fmtDateStr(o.pickup_date)}</span>`;
   }
   if (stage === 'picked_up'){
-    const fromDate = o.picked_up_at ? o.picked_up_at.slice(0, 10) : (o.ship_day || o.pickup_date);
+    const fromDate = o.picked_up_at ? new Date(o.picked_up_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : (o.ship_day || o.pickup_date);
     const expected = computeBorderArrivalDate(fromDate);
     if (!expected) return '';
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -2947,7 +2947,7 @@ function computeAttentionItems(){
         btn: plantEmail ? `<button class="wa-btn outline" onclick="requestPickupDocsOnPickup('${o.order_number}')">✉️ Email Plant</button>` : '' });
     }
     if (stage === 'picked_up'){
-      const fromDate = o.picked_up_at ? String(o.picked_up_at).slice(0, 10) : (o.ship_day || o.pickup_date);
+      const fromDate = o.picked_up_at ? new Date(o.picked_up_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : (o.ship_day || o.pickup_date);
       const expected = fromDate ? computeBorderArrivalDate(fromDate) : null;
       if (expected && new Date(expected + 'T00:00:00') < today) items.push({ orderNumber: label, order_number: o.order_number, text: `⚠ Should have reached the border by ${fmtDateStr(expected)} — ${productName}`, btn: '' });
     }
@@ -3442,7 +3442,7 @@ function ocPickupDay(o){
 }
 // the day the load reaches the border: delivered = the day it was delivered; otherwise the pick-up day + 2 calendar days, a Saturday or Sunday rolls to Monday (the approved arrival rule)
 function ocDeliveryDay(o){
-  if (o.load_status === 'delivered' && o.delivered_at) return ocDay(o.delivered_at);
+  if (o.load_status === 'delivered' && o.delivered_at) return new Date(o.delivered_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   if (o.moved_delivery_date) return ocDay(o.moved_delivery_date);
   if (ocPlantDelivers(o)) return ocDay(o.pickup_date);
   const p = ocPickupDay(o); if (!p) return '';
@@ -3496,7 +3496,8 @@ function ocRibbonModel(o, journey, nameOf){
   const pay = by('Pay Plant'), ps = by('Plant status');
   // OWNER 2026-12-10 ("no parches, todo el OS"): the plant's load status is a stage of its own, in the list as in the Workflow
   if (ps) add('Status', st(ps), ps);
-  if (df && o && o.financing && o.financing.financing_method === 'summar') add('Factoring', df.done && !(o.factoring_confirmed_at || o.summar_payment_sent_at || o.plant_paid_at) ? 'e' : st(df), df); // Send 2 Factoring: after Load Status, before Wire (owner 2026-12-11); sent but Summar has not answered = the traveller waits here (blue), "el muñeco no baja hasta tener respuesta a cada email"
+  if (df && o && o.financing && o.financing.financing_method === 'summar') add('Factoring', df.done && !(o.factoring_confirmed_at || o.summar_payment_sent_at || o.plant_paid_at) ? 'e' : st(df), df); if (segs.length && segs[segs.length - 1].name === 'Factoring' && segs[segs.length - 1].state === 'd' && o.factoring_confirmed_at) segs[segs.length - 1].date = new Date(o.factoring_confirmed_at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', timeZone: 'America/New_York' }); // the OK day, as the card says (owner 2026-12-19)
+  // Send 2 Factoring: after Load Status, before Wire (owner 2026-12-11); sent but Summar has not answered = the traveller waits here (blue), "el muñeco no baja hasta tener respuesta a cada email"
   if (pay) add('Wire', st(pay), pay);
   [['Send Release #', 'Release'], ['Confirm PU', 'Appt.'], ['Pick up', 'Pickup'], ['Sent to customs', 'Customs'], ['Invoice', 'Invoice']].forEach(([l, n]) => { const x = by(l); if (x && !x.na) add(n, st(x), x); });
   // THE CURRENT STAGE OF AN ORDER — ONE RULE FOR EVERY SCREEN (owner 2026-12-09: "es todo el sistema… todas las órdenes… debe quedar igual"): the first stage that is not done; a stage that is N/A is passed, one that is waiting is not.
@@ -3531,14 +3532,14 @@ function ocSegCard(g, o, todayYmd){
   // THE DAY EACH ACTION HAS TO BE DONE (owner 2026-12-11: "la fecha en que se tiene que hacer cada accion"), done or not; where the timeline defines no day, a DONE step shows the day it was done / uploaded ("pues solo pones el dia en que se subieron"), a pending one shows NO DATE.
   // The late / today / in-days count only runs on a planned day that is not done yet.
   const plannedIso = OC_SEG_KEY[g.name] ? dayOf(OC_SEG_KEY[g.name]) : null;
-  const doneIso = !plannedIso && done && /^\d{2}\/\d{2}\/\d{4}$/.test(g.date || '') ? g.date.slice(6) + '-' + g.date.slice(0, 2) + '-' + g.date.slice(3, 5) : null;
+  const doneIso = done && /^\d{2}\/\d{2}\/\d{4}$/.test(g.date || '') ? g.date.slice(6) + '-' + g.date.slice(0, 2) + '-' + g.date.slice(3, 5) : null;
   // the Customs stripe carries the DELIVERY day too (owner 2026-12-18: "ya lo hiciste para todo el bos"): it said NO DATE
   const deliveryIso = g.name === 'Customs' && !done && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null;
   const invoiceIso = g.name === 'Invoice' && !done && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null; // Invoice too (owner 2026-12-18)
   // never "NO DATE" (owner 2026-12-19: "que siga saliendo el dia en que pasan las cosas en todo el sistema"): a step with no day of its own takes the next day ahead — Release and Appointment the ship day, the first documents the Load Status day
   const aheadKey = { 'Release': 'ship', 'Appt.': 'ship', 'Orders': 'loadStatus', 'SC / PF': 'loadStatus' }[g.name];
   const aheadIso = aheadKey && !done && !plannedIso ? dayOf(aheadKey) : null;
-  const iso = plannedIso || doneIso || deliveryIso || invoiceIso || aheadIso, n = plannedIso && !done ? days(plannedIso) : null;
+  const iso = doneIso || plannedIso || deliveryIso || invoiceIso || aheadIso, n = plannedIso && !done ? days(plannedIso) : null;
   const wire = (typeof summarSendAmount === 'function' && summar) ? summarSendAmount(o, Number(o.sale_amount) || 0) : null;
   const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const T = {
@@ -3552,6 +3553,7 @@ function ocSegCard(g, o, todayYmd){
     'Customs': ['Docs sent to the border', 'Docs to the border'], 'Invoice': ['Invoiced and signed', 'Invoice and signature'],
   }[g.name];
   if (!T) return null;
+  if (g.name === 'Wire' && done && o.plant_paid_at) T[0] = 'The plant is paid'; // the stripe is named Plant Wire by then: it never says you wired Summar
   const who = g.name === 'Status' ? o.plant_name : (g.name === 'Factoring' || g.name === 'Wire') ? (summar ? 'Summar' : o.plant_name) : g.name === 'Pickup' ? (o.carrier_name || o.plant_name) : '';
   const arrives = g.name === 'Customs' && typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) || null : null; // said also once the documents went
   let note = arrives ? 'Delivery ' + fmt(arrives) : '';
@@ -4326,7 +4328,7 @@ function ordDressTop(o, box){
   const summar = !!(o.financing && o.financing.financing_method === 'summar');
   const payDay = summar && o.pickup_date ? BTLoadTimeline.dueDay(o.count_date || o.pickup_date, ocPlantDelivers(o), 'plantPaid') : null;
   const tiles = [nextTile,
-    payDay ? tile(payDay, 'Pay Plant', o.plant_paid_at ? 'green' : '') : '',
+    payDay ? tile(o.plant_paid_at ? new Date(o.plant_paid_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : payDay, 'Pay Plant', o.plant_paid_at ? 'green' : '') : '',
     tile(ocPickupDay(o), ocPlantDelivers(o) ? 'Ship' : 'PU', o.picked_up_at ? 'green' : (nextIsShip ? 'amber pulse' : '')), // the SHIP day (FOB: the pick-up day; the plant delivers: the day it ships): always marked (owner 2026-12-11: "siempre hay que tener en cuenta el día de shipment… esos días deben estar marcados")
     tile(ocDeliveryDay(o), 'Delivery', o.delivered_at ? 'green' : '')].filter(Boolean);
   const top = document.createElement('div'); top.className = 'load-next-action pr-days ord-days';
@@ -5772,6 +5774,8 @@ const CONTACT_EMAIL_FO = 'logistics@buentradegroup.com';
 
 function fmtDateStr(d){
   if (!d) return '';
+  // owner 2026-12-19 ("días y fechas sincronizadas"): a moment (with an hour) is written as its Miami day; a plain date stays itself
+  if (typeof d === 'string' && d.length > 10) d = /T00:00:00(\.000)?(Z|\+00(:00)?)?$/.test(d) ? d.slice(0, 10) : new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
 }
 function fmtDatesList(arr){
@@ -6680,7 +6684,7 @@ async function waResendInvoice(orderNumber, fileUrl, filename){
 // Exporter = fixed BuenTrade data as he wrote it; Consignee = the customer's legal name, address and phone from his record (nothing invented: a field the customer does not have is not written).
 function customsCrossingDay(s){
   const day = x => x ? String(x).slice(0, 10) : '';
-  if (s.load_status === 'delivered' && s.delivered_at) return day(s.delivered_at);
+  if (s.load_status === 'delivered' && s.delivered_at) return new Date(s.delivered_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   if (s.moved_delivery_date) return day(s.moved_delivery_date);
   const p = day(s.pickup_date); if (!p) return '';
   const plantDelivers = !s.has_freight_order && !String((s.pickup_location && s.pickup_location.location_name) || '').trim();

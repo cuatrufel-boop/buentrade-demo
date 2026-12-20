@@ -1755,7 +1755,7 @@ let prData = null, LOADS = [], TODAY = null, INTEREST_ANNUAL = 0.15;
 
 function fmtMoney(n){ const v = Number(n || 0); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtWhole(n){ const v = Math.round(Number(n || 0)); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US'); }
-function fmtDateStr(d){ if (!d) return ''; const dt = d instanceof Date ? d : new Date(String(d).slice(0, 10) + 'T00:00:00'); return dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }); }
+function fmtDateStr(d){ if (!d) return ''; const dt = d instanceof Date ? d : new Date((String(d).length > 10 && !/T00:00:00(\.000)?(Z|\+00(:00)?)?$/.test(String(d)) ? bizYmd(d) : String(d).slice(0, 10)) + 'T00:00:00'); return dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }); }
 function escapeHtml(str){ return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function jsArg(s){ return escapeHtml(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
 // local calendar date (never toISOString — that shifts the day outside the US time zones)
