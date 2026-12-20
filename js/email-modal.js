@@ -132,6 +132,14 @@ async function bcEmailModalAttachFiles(input){
   }
   bcRenderEmailAttachments();
 }
+// EVERY E-MAIL TO SEABOARD COPIES CYNTHIA AND TONI, from any screen (owner 2026-12-19: "todas las cargas de Seaboard" · "TODO el BOS para seaboard"). No other plant is touched; the trader sees the CC line before sending.
+function bcSeaboardCopy(to, cc){
+  const list = v => (Array.isArray(v) ? v : String(v || '').split(/[,;]/)).map(e => String(e).trim()).filter(Boolean);
+  const main = list(to), copy = list(cc);
+  if (!main.some(e => /@seaboardfoods\.com>?$/i.test(e))) return copy;
+  const have = new Set([...main, ...copy].map(e => e.toLowerCase()));
+  return [...copy, ...['Cynthia.Molina@seaboardfoods.com', 'toni.farrell@seaboardfoods.com'].filter(e => !have.has(e.toLowerCase()))];
+}
 function bcOpenEmailModal(opts){
   opts = opts || {};
   bcEmailModalOpts = opts;
@@ -143,7 +151,7 @@ function bcOpenEmailModal(opts){
   fromEl.textContent = opts.fromDisplay ? `From: ${opts.fromDisplay}` : '';
   fromEl.style.display = opts.fromDisplay ? '' : 'none';
   document.getElementById('emailModalTo').value = joinList(opts.to);
-  document.getElementById('emailModalCc').value = joinList(opts.cc);
+  document.getElementById('emailModalCc').value = joinList(bcSeaboardCopy(opts.to, opts.cc));
   document.getElementById('emailModalSubject').value = opts.subject || '';
   document.getElementById('emailModalBody').value = opts.text || '';
   ['emailModalTo', 'emailModalCc', 'emailModalSubject', 'emailModalBody'].forEach(id => document.getElementById(id).disabled = false);

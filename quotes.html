@@ -10865,6 +10865,11 @@ function rqRateAgeLabel(r){
   return days <= 0 ? 'confirmed today' : days === 1 ? 'confirmed yesterday' : `confirmed ${days} days ago`;
 }
 async function sendEmailApiRaw(fromAlias, to, subject, text, html, attachments, cc){
+  // every e-mail to Seaboard copies Cynthia and Toni (owner 2026-12-19: "TODO el BOS para seaboard"); this page has its own sender
+  if ([].concat(to).some(e => /@seaboardfoods\.com/i.test(String(e)))){
+    const have = [].concat(to, cc || []).join(',').toLowerCase();
+    cc = [...[].concat(cc || []), ...['Cynthia.Molina@seaboardfoods.com', 'toni.farrell@seaboardfoods.com'].filter(e => !have.includes(e.toLowerCase()))].filter(Boolean);
+  }
   const res = await fetch('/.netlify/functions/send-email', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

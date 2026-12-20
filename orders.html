@@ -1902,17 +1902,21 @@ function fullProductLabelEs(o){
   const cp = o.catalogProduct;
   return o.product_spec_es || (cp ? cp.name : null) || o.product_name_es || fullProductLabel(o);
 }
-function requestCustomsDocsMessage(o){
-  const docsLine = o.docs_on ? 'label photos, Bill of Lading, slaughter letter, packing list, and USDA papers' : 'label photos, Bill of Lading, slaughter letter, and packing list';
-  // APPROVED BY THE OWNER 2026-12-18 ("aprobado ponlo no quiero mas versiones viejas"): the plant is told what the documents are for, where the load arrives and when. Word for word; only the order's own data changes.
-  const items = docsLine.split(/,\s*(?:and\s+)?|\s+and\s+/).filter(Boolean); items.push(items.shift()); // Bill of Lading first, the label photos last
-  const list = items.map(x => '• ' + x.charAt(0).toUpperCase() + x.slice(1)).join('\n');
-  const agency = ordDocsAgency(o.order_number), city = ordDocsCity(o.order_number);
-  const where = agency ? ` at ${agency}${city ? ` (${city})` : ''}` : city ? ` in ${city}` : ' at the border';
-  const day = typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) : '';
-  const when = day ? ' on ' + new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
-  const contact = String((o.plant && o.plant.contact_name) || '').trim().split(/\s+/)[0] || 'Team'; // first name only, as the Purchase Order
-  return `Dear ${contact},\n\nTo prepare the arrival of order PO-BT-${btNum(o.order_number)}${where}${when}, please send us as soon as the load ships:\n\n${list}\n\n${fullProductLabel(o)}\n\nHaving them ahead avoids delays at the border.\n\nThank you,\n\nBuenTrade`;
+// The old request to the plant ("To prepare the arrival…") is gone (owner 2026-12-19: "NO QUIERO VER VERSIONES VIEJAS con otras plantas"): every plant gets pickedUpDocsContent.
+// APPROVED BY THE OWNER 2026-12-19 ("ok dejemos esa fecha asi, mejor la fecha, sin today. aprobado"): the load was picked up, on which day, the documents needed and where it is due. Word for word; only the order's own data changes.
+function pickedUpDocsContent(o, agency){
+  const items = (o.docs_on ? ['Bill of Lading', 'Slaughter letter', 'Packing list', 'USDA papers', 'Label photos'] : ['Bill of Lading', 'Slaughter letter', 'Packing list', 'Label photos']).map(x => '• ' + x).join('\n');
+  const long = (d, zone) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', ...(zone ? { timeZone: zone } : {}) });
+  const picked = long(new Date(o.picked_up_at), 'America/New_York');
+  const due = typeof ocDeliveryDay === 'function' ? ocDeliveryDay(o) : '';
+  const team = String((o.plant && o.plant.name) || o.plant_name || '').trim().split(/\s+/)[0];
+  const n = btNum(o.order_number);
+  const place = [agency.name, BTCustomsBlock.addressLine(agency), agency.email ? 'Email: ' + agency.email : ''].filter(Boolean).join('\n');
+  return {
+    subject: `PO-BT-${n} | Load Picked Up – Documents Needed`,
+    body: [`Dear ${team} Team,`, `The load of ${fullProductLabel(o)}, under our Purchase Order PO-BT-${n}, was picked up on ${picked}.`, 'To expedite receiving at the border, we would appreciate receiving the following documents:', items,
+      `The load is due${due ? ' on ' + long(new Date(due + 'T12:00:00')) : ''} at:`, place, 'Thank you for your support.', 'Best regards,', 'BuenTrade'].join('\n\n'),
+  };
 }
 function ordDocsAgency(orderNumber){ return (typeof orderCustomsName !== 'undefined' && orderCustomsName[orderNumber]) || ''; }
 function ordDocsCity(orderNumber){ return String((typeof orderCustomsCity !== 'undefined' && orderCustomsCity[orderNumber]) || '').split(',')[0].trim(); }
@@ -1945,8 +1949,9 @@ async function requestCustomsDocsClick(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
   const hasCarrier = !!(o.carrier && (o.carrier.email || o.carrier.phone));
-  if (!hasCarrier && typeof ordDocsContact === 'function') await ordDocsContact(o);
-  const message = hasCarrier ? carrierDocsMessage(o) : requestCustomsDocsMessage(o);
+  // one e-mail to a plant for its documents, the same for every plant (owner 2026-12-19: "mismo correo para TODAS las plantas")
+  if (!hasCarrier) return requestPickupDocsOnPickup(orderNumber);
+  const message = carrierDocsMessage(o);
   const toEmail = (hasCarrier && o.carrier.email) || (o.plant && o.plant.email) || null;
   const waPhone = ((hasCarrier && o.carrier.phone) || (o.plant && (o.plant.whatsapp || o.plant.phone)) || '').replace(/\D/g, '');
 
@@ -2069,7 +2074,7 @@ async function sendAppointmentToCarrier(orderNumber, capture){
   const loc = o.pickup_location || {};
   const split = v => String(v || '').split(/[,;\s]+/).map(e => e.trim()).filter(Boolean);
   const toLower = new Set(carrierEmails.map(e => e.toLowerCase()));
-  const ccEmails = [...new Set([...split(o.plant_appointments_email || (o.plant && o.plant.appointments_emails) || loc.email), ...split(o.plant && o.plant.email)])].filter(e => !toLower.has(e.toLowerCase()));
+  const ccEmails = [...new Set([...split(o.plant_appointments_email || (o.plant && o.plant.appointments_emails) || loc.email), ...split(o.plant && o.plant.email), ...(typeof plantCopies === 'function' ? plantCopies(o.plant) : [])])].filter(e => !toLower.has(e.toLowerCase()));
   const orderId = `PO-BT-${btNum(orderNumber)}`;
   const plantName = String(o.plant_name || '').trim();
   const carrierName = String((o.carrier && o.carrier.name) || '').trim();
@@ -4613,18 +4618,30 @@ async function resendPickupNoticeClick(orderNumber){
 // PICK UP -> THE DOCUMENTS ARE ASKED FOR AT ONCE (owner 2026-11-22: "inmediatamente después de que confirmamos pickup debe salir ese correo, a los involucrados, en este caso Andrew y Kristi; el botón de picked up manda ese correo
 // pidiendo esos docs; adicionalmente puede llegar del carrier"). The e-mail goes to every e-mail the plant has on file (its sales contact and its other contacts), copying the carrier when one is booked, through the usual preview
 // window (WhatsApp offered after it). The documents that come back — from the plant or from the carrier — are read by the mail reader and filed on the order. No e-mail on file: nothing opens (the Customs docs step is still there).
+// WHO IS COPIED ON EVERY LOAD E-MAIL OF A PLANT (owner 2026-12-19: "copia a cinthia" · "TODO el BOS para seaboard"): its documents contacts who are also in its copied list. Each plant only its own; a plant with none changes nothing.
+function plantCopies(plant){
+  const list = v => String(v || '').split(/[,;\s]+/).map(e => e.trim()).filter(Boolean);
+  const cc = list(plant && plant.email_cc).map(e => e.toLowerCase());
+  return list(plant && plant.docs_emails).filter(e => cc.includes(e.toLowerCase()));
+}
 async function requestPickupDocsOnPickup(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
+  // it says the load was picked up, so it only goes once it was (owner 2026-12-19: "este correo debe ir el mismo día de recogida")
+  if (!o.picked_up_at){ if (typeof btAlert === 'function') await btAlert('This e-mail goes once the load is picked up.'); return; }
   if (!o.plant){ if (typeof btAlert === 'function') await btAlert('No plant on this order to ask for the documents.'); return; }
   // the plant's sales contact and its DOCUMENTS contacts (not its CC list: those get the PO and the price requests) — owner 2026-11-22
   const to = [...new Set([String(o.plant.email || '').trim(), ...String(o.plant.docs_emails || '').split(/[,;\s]+/).map(e => e.trim())].filter(Boolean))];
   if (!to.length){ if (typeof btAlert === 'function') await btAlert('No e-mail on file for the plant to ask for the documents.'); return; } // by hand it is never silent
-  const cc = o.carrier ? collectEmails(o.carrier) : [];
+  // a documents contact who is also one of the plant's copied contacts is copied, not addressed (owner 2026-12-19: "copia a cinthia"; each plant its own)
+  const copied = plantCopies(o.plant).map(e => e.toLowerCase());
+  const cc = [...plantCopies(o.plant), ...(o.carrier ? collectEmails(o.carrier) : [])];
+  for (let i = to.length - 1; i >= 0; i--) if (copied.includes(to[i].toLowerCase())) to.splice(i, 1);
   const waPhone = String(o.plant.whatsapp || o.plant.phone || '').replace(/\D/g, '');
   if (typeof ordDocsContact === 'function') await ordDocsContact(o);
-  const subject = requestCustomsDocsSubject(orderNumber);
-  const body = requestCustomsDocsMessage(o);
+  const got = await BTPlantData.load(orderNumber); // the customs agency of this order
+  if (!got) return;
+  const { subject, body } = pickedUpDocsContent(o, got.agency);
   try {
     await sendEmailApi('logistics', to, subject, body, [], waPhone ? { phone: waPhone, message: body } : null, cc, (typeof btPlantBoldHtml === 'function' ? btPlantBoldHtml(body) : undefined), true); // the window lets him attach files from his computer (owner 2026-11-27); to the plant: release number / proforma in bold (owner 2026-12-09)
     showToast('Documents requested from the plant', to.join(', '));
@@ -5480,7 +5497,7 @@ async function sendReleaseNumberByEmail(o){
   // Owner 2026-11-24 ("siempre hay que copiar a la persona correcta del carrier, pero también al vendedor al que nos vendió la carga… en este caso Andrew"): the CC is the carrier AND the plant's seller (the sales contact the PO goes to), never only the appointments contact.
   const sellerEmails = String((o.plant && o.plant.email) || '').split(/[,;\s]+/).map(e => e.trim()).filter(Boolean);
   const toLower = new Set(copyEmails.map(e => e.toLowerCase()));
-  const ccEmails = [...new Set([...carrierEmails, ...sellerEmails].map(e => e.trim()).filter(e => e && !toLower.has(e.toLowerCase())))];
+  const ccEmails = [...new Set([...carrierEmails, ...sellerEmails, ...(typeof plantCopies === 'function' ? plantCopies(o.plant) : [])].map(e => e.trim()).filter(e => e && !toLower.has(e.toLowerCase())))];
   if (!carrierEmails.length || !copyEmails.length) return false;
   // APPROVED BY THE OWNER 2026-11-24 ("Aprobado, no quiero volver a tocar este tema"): written TO the plant (Dear … team), the carrier and the seller only copied, no plant name in the subject, no "we have copied", and it asks for the confirmation itself: date, time and full address.
   const orderId = `PO-BT-${btNum(o.order_number)}`;
