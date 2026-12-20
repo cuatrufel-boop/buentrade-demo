@@ -2001,7 +2001,7 @@ function steps(L){
   };
   if (L.fin === 'summar'){
     const gap = (L.cost && finBase(L)) ? Math.max(0, Math.round((L.cost - 0.8 * finBase(L)) * 100) / 100) : null;
-    add('gap', 'out', 'orders', 'Wire to Summar', 'Summar', MONEY_ICON, gap, beforePickup, gap === 0 || L.summar_payment_sent_at || L.plant_paid_at, gap === 0 ? 'Not needed — Summar\u2019s 80% covers the cost' : 'Cost − 80% of sale · done in Orders');
+    add('gap', 'out', 'orders', 'Factoring Wire', 'Summar', MONEY_ICON, gap, beforePickup, gap === 0 || L.summar_payment_sent_at || L.plant_paid_at, gap === 0 ? 'Not needed — Summar\u2019s 80% covers the cost' : 'Cost − 80% of sale · done in Orders');
     add('plant', 'info', 'orders', 'Summar pays plant', L.plant || 'Plant', PLANT_ICON, L.cost, beforePickup, L.plant_paid_at, 'Summar\u2019s money, shown for reference');
   } else {
     add('plant', 'out', 'orders', 'Plant payment', L.plant || 'Plant', PLANT_ICON, L.cost, beforePickup, L.plant_paid_at, 'Done in Orders');
@@ -2197,7 +2197,7 @@ function routeHtml(L){
 const MONO = "font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;";
 function moneyItems(L){
   const order = ['plant', 'gap', 'customs', 'freight', 'rem', 'client'];
-  const lab = x => ({ plant: 'Plant', gap: 'Wire to Summar', customs: 'Customs', freight: 'Carrier', rem: 'Factoring Closing Payment', client: L.fin === 'summar' ? 'Customer → Summar' : 'Customer' })[x.key] || x.label;
+  const lab = x => ({ plant: 'Plant', gap: 'Factoring Wire', customs: 'Customs', freight: 'Carrier', rem: 'Factoring Closing Payment', client: L.fin === 'summar' ? 'Customer → Summar' : 'Customer' })[x.key] || x.label;
   return steps(L).filter(x => x.dir !== 'info').sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)).flatMap(x => { const paid = x.done;
     const row = { x, label: lab(x), who: x.who, amt: paid && x.recs.length ? x.recorded : x.amount, paid, d: paid ? paidOn(x) : x.due, late: !paid && x.due && x.due < TODAY, where: x.where, dir: x.dir };
     // what Summar already returned at delivery is its own line, so the money received is never out of sight

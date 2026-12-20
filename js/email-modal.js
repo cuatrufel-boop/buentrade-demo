@@ -23,7 +23,7 @@ let bcSendLog = [];
 // The HTML twin of the plain text (the window sends it only while the text is unedited, like the customs e-mail): escaped, lines kept, the two words wrapped. "proforma invoice" is one bold phrase.
 function btPlantBoldHtml(text){ // the words "proforma" and "release" go in bold (owner 2026-12-10, on the PO e-mail he approved: "proforma and release en negrita")
   const esc = String(text == null ? '' : text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  return esc.replace(/\b(release|proforma)\b/gi, '<b>$1</b>').replace(/\n/g, '<br>');
+  return esc.replace(/\b(release|proforma|payment)\b/gi, '<b>$1</b>').replace(/\n/g, '<br>');
 }
 function bcNoteSend(s){
   bcSendLog = bcSendLog.filter(x => Date.now() - x.at < 120000);

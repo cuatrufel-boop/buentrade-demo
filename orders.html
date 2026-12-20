@@ -3502,7 +3502,7 @@ function ocRibbonModel(o, journey, nameOf){
   const nx = (journey || []).find(x => x.now);
   const next = nx ? (nx.onClickRaw ? { kind: 'act', text: nx.actionTitle || nameOf(nx.label) } : { kind: 'ev', text: nx.info || 'waiting' }) : null;
   const FULL = { 'SC / PF': 'Sales Confirmation / Proforma', 'Appt.': 'Appointment', 'Status': 'Load Status', 'Factoring': 'Factoring Breakdown' }; // the status of the order IS the stage it is in (owner 2026-11-28: "los status de las órdenes… waiting pickup no va con wire")
-  const stage = cur < 0 ? null : { name: FULL[segs[cur].name] || segs[cur].name, state: segs[cur].state };
+  const stage = cur < 0 ? null : { name: segs[cur].name === 'Wire' && typeof ocWireName === 'function' ? ocWireName(o) : (FULL[segs[cur].name] || segs[cur].name), state: segs[cur].state };
   return { segs, cur: cur < 0 ? segs.length - 1 : cur, allDone: cur < 0, next, stage, border: !!(typeof ocPlantDelivers === 'function' && o && ocPlantDelivers(o)) };
 }
 const OC_WALKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4" r="2"/><path d="M12.5 8 10.5 14l3.5 3 1 5"/><path d="M10.5 14 9 18.500 6 21.500"/><path d="M12.500 8 9 9.500 7.500 12.500"/><path d="M12.500 8l2.500 3.500 3.500 1"/></svg>';
@@ -3512,6 +3512,8 @@ function ordStageName(o, journey){ try { const m = ocRibbonModel(o, journey, (ty
 // Every stage has its own slot of the nine; a missing stage leaves its slot empty. The order's own stage names (Docs 2 Factoring, for a non-Summar order) take the Sales Conf. + Proforma slots together.
 // A CARD ON EVERY STRIPE OF THE LIST'S LINE (owner 2026-12-11, approved mock-up ORDERS-DIAS-A2: "me pare en cada raya y me diga la fecha y la accion"): standing on a stripe shows its date (counted in ONE place, js/load-timeline.js), the action, who, and where it stands
 // (DONE · LATE n DAYS · TODAY · IN n DAYS · WAITING). A day exists only where the timeline defines one (Status, Factoring, Wire, Ship/Pickup); the other stripes show the action and their state, never a made-up day.
+// the wire stage is named as its card (owner 2026-12-19: "se llama Factoring Wire" · "Plant Wire"): yours first, then the plant's; a load paid directly keeps Wire
+function ocWireName(o){ return o && o.financing && o.financing.financing_method === 'summar' ? (o.summar_payment_sent_at || o.plant_paid_at ? 'Plant Wire' : 'Factoring Wire') : 'Wire'; }
 const OC_SEG_KEY = { Status: 'loadStatus', Factoring: 'factoring', Wire: 'wire', Pickup: 'ship' };
 const OC_SEG_FULL = { 'SC / PF': 'Sales Confirmation / Proforma', 'Appt.': 'Appointment', 'Status': 'Load Status', 'Factoring': 'Factoring Breakdown' };
 function ocSegCard(g, o, todayYmd){
@@ -3552,7 +3554,7 @@ function ocSegCard(g, o, todayYmd){
   if (g.name === 'Factoring' && waiting) note = 'Waiting for Summar’s OK';
   if (g.name === 'Status' && waiting && o.pickup_status_sent_at) note = 'Waiting for the plant’s answer';
   const chip = done ? `<em class="oc-tc ok">${ORD_CK}DONE</em>` : n == null ? '<em class="oc-tc wait">WAITING</em>' : `<em class="oc-tc ${n < 0 ? 'late' : n === 0 ? 'today' : 'soon'}">${n < 0 ? 'LATE ' + (-n) + ' DAY' + (n < -1 ? 'S' : '') : n === 0 ? 'TODAY' : 'IN ' + n + ' DAY' + (n > 1 ? 'S' : '')}</em>`;
-  const html = `<div class="oc-tip"><div class="tn">${esc(OC_SEG_FULL[g.name] || g.name)}</div>${iso ? `<div class="td">${esc(fmt(iso))}</div>` : '<div class="td nd">NO DATE</div>'}<div class="ta">${esc(done || (waiting && g.name === 'Factoring') ? T[0] : T[1])}</div>${who ? `<div class="tw">${esc(who)}</div>` : ''}${note ? `<div class="tx">${esc(note)}</div>` : ''}${chip}</div>`;
+  const html = `<div class="oc-tip"><div class="tn">${esc(g.name === 'Wire' && typeof ocWireName === 'function' ? ocWireName(o) : (OC_SEG_FULL[g.name] || g.name))}</div>${iso ? `<div class="td">${esc(fmt(iso))}</div>` : '<div class="td nd">NO DATE</div>'}<div class="ta">${esc(done || (waiting && g.name === 'Factoring') ? T[0] : T[1])}</div>${who ? `<div class="tw">${esc(who)}</div>` : ''}${note ? `<div class="tx">${esc(note)}</div>` : ''}${chip}</div>`;
   return { html, pip: plannedIso && !done ? (n < 0 ? 'late' : n === 0 ? 'today' : 'soon') : '' };
 }
 function ocRibbonHtml(m, o){
@@ -3592,7 +3594,7 @@ function ordNextBox(o, model, todayYmd){
   const stepDay = n => (n === 'Invoice' || n === 'Customs') ? arrives : dayOf(OC_SEG_KEY[n]);
   const due = model.segs.slice(model.cur).map(x => stepDay(x.name)).find(Boolean) || arrives, ship = dayOf('ship'), isShip = g.name === 'Pickup';
   const gone = !!o.picked_up_at || (model.segs || []).some(x => x.name === 'Pickup' && x.state === 'd');
-  const name = isShip && plantDelivers ? 'Ship' : (OC_NEXT_NAME[g.name] || g.name);
+  const name = isShip && plantDelivers ? 'Ship' : g.name === 'Wire' && typeof ocWireName === 'function' ? ocWireName(o) : (OC_NEXT_NAME[g.name] || g.name);
   const icon = OC_NEXT_ICON[isShip ? 'truck' : g.name === 'Wire' ? 'bank' : (g.name === 'Status' || /Factoring/.test(g.name) || g.name === 'Release') ? 'mail' : 'doc'];
   // the ship day under the task: the word when it is near, else the date
   const shipLine = gone && arrives ? 'Delivers ' + (word(arrives) ? (diff(arrives) < 2 ? word(arrives) : at(arrives).toLocaleDateString('en-US', { weekday: 'short' })) : at(arrives).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) : !ship || isShip ? '' : (plantDelivers ? 'Ships ' : 'Pickup ') + (word(ship) ? (diff(ship) < 2 ? word(ship) : at(ship).toLocaleDateString('en-US', { weekday: 'short' })) : at(ship).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
@@ -3616,7 +3618,7 @@ function ordHolidayWarnings(o, model, todayYmd){
   const days = [];
   if (ahead('Status')) days.push({ step: 'Load Status', ymd: day('loadStatus'), who: ['US'] });
   if (ahead('Factoring')) days.push({ step: 'Factoring Breakdown', ymd: day('factoring'), who: ['US'] });
-  if (ahead('Wire')) days.push({ step: summar ? 'Wire to Summar' : 'Pay the plant', ymd: day('wire'), who: ['US'] });
+  if (ahead('Wire')) days.push({ step: summar ? 'Factoring Wire' : 'Pay the plant', ymd: day('wire'), who: ['US'] });
   if (summar && !o.plant_paid_at) days.push({ step: 'Summar pays the plant', ymd: day('plantPaid'), who: ['US'] });
   if (ahead('Pickup')) days.push({ step: plantDelivers ? 'Plant ships' : 'Pickup', ymd: day('ship'), who: ['US'] });
   days.push({ step: 'Delivery', ymd: ocDeliveryDay(o), who: ['US', 'MX'] }); // the customer and the crossing are Mexico's
