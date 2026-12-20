@@ -5326,16 +5326,32 @@ async function resendPaymentEmail(orderNumber){
       `<br><a href="${escapeHtml(url)}" target="bt_gmail" rel="noopener" style="color:var(--blue);text-decoration:underline;font-weight:700;">Open in Gmail →</a>`);
   }
 }
-// PLANT WIRE (owner 2026-12-19): the approved "Payment & Release Number" e-mail, word for word, to the plant's payments person with the sales contact in copy, with Summar's wire attached. He reviews it in the e-mail window.
+// PLANT WIRE (owner 2026-12-19: "mal redactado" → "dear seaboard Team. y debe llevar de nuevo la info de exporter consignee y aduana" · "falta copiar a cynthia y a toni, todas las cargas de Seaboard"):
+// the payment confirmation to the plant with Exporter, Consignee and customs again; To is the plant's main contact, its other contacts are copied (each plant its own). He reviews it in the e-mail window.
+function plantWireContent(o, orderNumber, blocks){
+  const team = String((o.plant && o.plant.name) || o.plant_name || '').trim().split(/\s+/)[0];
+  const day = o.pickup_date ? new Date(String(o.pickup_date).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  const release = o.release_number ? '' : `Please send us the release number so we can arrange the pick-up${day ? ' on ' + day : ''}.`;
+  return {
+    subject: `PO-BT-${btNum(orderNumber)} | Payment Confirmation – ${(o.plant && o.plant.name) || o.plant_name || ''}`,
+    body: [`Dear ${team} Team,`, `Please find attached the payment confirmation for our Purchase Order PO-BT-${btNum(orderNumber)} (${fullProductLabel(o)}).`, release, ...blocks, 'Kindly confirm receipt.', 'Best regards,', 'BuenTrade'].filter(Boolean).join('\n\n'),
+  };
+}
+function plantWireRecipients(o){
+  if (o.plant && o.plant.payments_email) return resolvePaymentRecipients(o);
+  return { to: collectEmails({ email: o.plant && o.plant.email }), cc: collectEmails({ email_cc: o.plant && o.plant.email_cc }) };
+}
 async function sendPlantWireEmail(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
   const doc = ordSummarProof(o);
   if (!doc){ await btAlert('No wire from Summar on this order yet.'); return; }
-  const { to, cc } = resolvePaymentRecipients(o);
-  if (!to.length){ await btAlert('This plant has no email on file at all (neither Payments Contact nor general contact) — add one in Plants.'); return; }
-  if (typeof ordDocsContact === 'function') await ordDocsContact(o);
-  const { subject, body } = paymentReleaseEmailContent(o, orderNumber);
+  const got = await BTPlantData.load(orderNumber);
+  if (!got) return;
+  const full = { ...o, plant: got.plant }; // the plant's own contacts, as on file today
+  const { to, cc } = plantWireRecipients(full);
+  if (!to.length){ await btAlert('This plant has no email on file at all — add one in Plants.'); return; }
+  const { subject, body } = plantWireContent(full, orderNumber, BTPlantData.blocksOf(got));
   let content;
   try { content = await readUrlAsBase64(doc.storage_url); } catch (e) { await btAlert('Could not open the wire: ' + e.message); return; }
   const ext = (String(doc.file_name || '').match(/\.[A-Za-z0-9]+$/) || ['.pdf'])[0].toLowerCase();

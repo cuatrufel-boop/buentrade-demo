@@ -22,7 +22,8 @@
     };
   }
 
-  async function send(orderNumber) {
+  // the order's plant, customer and customs agency, as every e-mail to the plant needs them; null (and he is told) when one is missing
+  async function load(orderNumber) {
     // Orders has its own composer (it asks for a missing pick-up place or agency); the other screens ask the server directly
     const compose = (fn) => (typeof bcComposeDocument === 'function' ? bcComposeDocument(fn, orderNumber) : callApi(fn, { order_number: orderNumber }));
     let plant, shipment, customer, agency;
@@ -33,9 +34,17 @@
       customer = shipment && shipment.customer_id ? ((await callApi('customers-search', { ids: [shipment.customer_id] })).results || [])[0] : null;
       // the plant delivers: the agency comes with the PO; we pick up: it comes with this order's Freight Order
       agency = po.document.customs_agency || ((await compose('orders-compose-fo')).documents || []).map((d) => root.BTCustomsBlock.agencyOfFO(d.document)).find(Boolean);
-    } catch (e) { await btAlert('Not sent: ' + e.message); return; }
-    if (!customer) { await btAlert('The Consignee could not be loaded, so nothing was sent.'); return; }
-    if (!root.BTCustomsBlock.customsBlockText(agency)) { await btAlert('This order has no customs agency on file, so nothing was sent.'); return; }
+    } catch (e) { await btAlert('Not sent: ' + e.message); return null; }
+    if (!customer) { await btAlert('The Consignee could not be loaded, so nothing was sent.'); return null; }
+    if (!root.BTCustomsBlock.customsBlockText(agency)) { await btAlert('This order has no customs agency on file, so nothing was sent.'); return null; }
+    return { plant, shipment, customer, agency };
+  }
+  const blocksOf = (f) => [root.BTCustomsBlock.exporterText(), `Consignee:\n${root.BTCustomsBlock.consigneeText(f.customer, f.shipment)}`, root.BTCustomsBlock.customsBlockText(f.agency)];
+
+  async function send(orderNumber) {
+    const got = await load(orderNumber);
+    if (!got) return;
+    const { plant, shipment, customer, agency } = got;
     const emails = emailsOf(plant);
     if (!emails.length) { await btAlert('This plant has no email on file.'); return; }
     const m = message({ orderNumber, plant, shipment, customer, agency, product: shipment.product_spec || shipment.product_name || '' });
@@ -58,7 +67,7 @@
     at.insertAdjacentHTML('beforeend', `<div class="bt-plant-data-row" style="display:flex;justify-content:center;margin-top:6px;">${button(orderNumber, sendLog)}</div>`);
   }
 
-  const api = { button, message, send, place, emailsOf };
+  const api = { button, message, send, place, emailsOf, load, blocksOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.BTPlantData = api;
 })(typeof window !== 'undefined' ? window : globalThis);
