@@ -278,8 +278,8 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   /* THE TWO VIEW BUTTONS OF THE INVOICE PAGE (owner 2026-11-27: "ojo izquierdo que diga docs, derecho que diga qt, con buen diseno buentrade"): the same blue glass as the close button, an eye and its word; the screen you are on is filled blue with a glow */
   /* the customs POD and the QT together, on a computer (owner 2026-12-20); on a phone one full screen at a time, as before */
   @media (min-width:761px){
-    #ttOverlayBody.tt-split #ttCustomsPane{display:flex !important;right:62% !important;border-right:1px solid rgba(255,255,255,.18);}
-    #ttOverlayBody.tt-split #ttQtPane{display:flex !important;left:38% !important;}
+    #ttOverlayBody.tt-split #ttCustomsPane{display:flex !important;right:68% !important;border-right:1px solid rgba(255,255,255,.18);}
+    #ttOverlayBody.tt-split #ttQtPane{display:flex !important;left:32% !important;}
   }
   .tt-view-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px 0 13px;border-radius:999px;cursor:pointer;background:rgba(30,106,219,.25);border:1.5px solid #5AAAFF;color:#8CC4FF;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.02em;transition:background .18s,box-shadow .18s,color .18s;}
   .tt-view-btn svg{width:17px;height:17px;flex-shrink:0;}
@@ -5671,8 +5671,10 @@ function ttFitQt(){
   const box = document.getElementById('ttQtBox'), fr = document.getElementById('ttIframe');
   if (!box || !fr || !box.clientWidth) return;
   const phone = !!(window.matchMedia && window.matchMedia('(max-width:760px)').matches); // on a phone the QT is shown at its real size (its own phone layout), not shrunk like a computer page (owner 2026-12-11: "qt no se ve la data")
-  const w = box.clientWidth, h = box.clientHeight, scale = (phone || w >= TT_QT_DESIGN_W) ? 1 : w / TT_QT_DESIGN_W;
-  fr.style.width = (scale === 1 ? w : TT_QT_DESIGN_W) + 'px';
+  const ov = document.getElementById('ttOverlayBody'), split = !!(ov && ov.classList && typeof ov.classList.contains === 'function' && ov.classList.contains('tt-split')) && !phone;
+  const design = split ? Math.max(TT_QT_DESIGN_W, window.innerWidth || 0) : TT_QT_DESIGN_W; // beside the document the QT keeps the proportions it has full screen (owner 2026-12-20: "no esta bien proporcionado")
+  const w = box.clientWidth, h = box.clientHeight, scale = (phone || w >= design) ? 1 : w / design;
+  fr.style.width = (scale === 1 ? w : design) + 'px';
   fr.style.height = (h / scale) + 'px';
   fr.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
 }
@@ -5697,7 +5699,10 @@ function ttInvoiceCustoms(){ if (!ttInvoice) return; return ttInvoice.fresh ? fr
 // THE CUSTOMS POD BESIDE THE QT (owner 2026-12-20: "con ese BOL no se hace la factura, ese bol es de planta; se hace con el que manda aduana que es el peso real, POD"): which of the agency's documents is the POD
 function ttPodOfOrder(o){
   const docs = ((o && o.received_documents) || []).filter(d => d.kind === 'customs_document' && d.storage_url), reads = (o && o.load_readings) || [];
-  const d = docs.find(x => reads.some(r => r.doc_kind === 'pod' && r.file_name === x.file_name)) || docs.find(x => /(^|[^a-z])pod([^a-z]|$)/i.test(x.file_name || ''));
+  const rd = x => reads.find(r => r.file_name === x.file_name && r.origin === 'customs_document');
+  // the one that carries the real weight and boxes (the agency's certificate after the inspection), else the one marked POD
+  const d = docs.find(x => { const r = rd(x); return r && !r.read_error && r.boxes != null && r.net_weight_lb != null; })
+    || docs.find(x => { const r = rd(x); return r && r.doc_kind === 'pod'; }) || docs.find(x => /(^|[^a-z])pod([^a-z]|$)/i.test(x.file_name || ''));
   return d ? d.storage_url : null;
 }
 function openTTOverlay(sentOfferId, title, opts){
@@ -5705,7 +5710,8 @@ function openTTOverlay(sentOfferId, title, opts){
   // only what customs sent is shown beside the QT: the POD first when it can be told apart; with nothing from customs yet the page is the QT as before
   const fromCustoms = (opts && opts.customsDocs) || [], split = !!(opts && opts.invoicePage && fromCustoms.length);
   const podUrl = split && typeof ttPodOfOrder === 'function' ? ttPodOfOrder(o) : null;
-  ttCustomsDocs = podUrl ? [{ url: podUrl, label: 'POD' }].concat(fromCustoms.filter(d => d.url !== podUrl)) : fromCustoms;
+  const podDoc = podUrl ? fromCustoms.find(d => d.url === podUrl) : null;
+  ttCustomsDocs = podDoc ? [podDoc].concat(fromCustoms.filter(d => d !== podDoc)) : fromCustoms;
   const ttBody = document.getElementById('ttOverlayBody');
   if (ttBody && ttBody.classList) ttBody.classList.toggle('tt-split', split);
   ttInvoice = (opts && opts.invoice) ? { fresh: null, ...opts.invoice } : null;
