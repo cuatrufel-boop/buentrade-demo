@@ -4603,7 +4603,8 @@ async function sendPickupWhatsapps(o, oMsg, waFn){
 async function customerPickupButtonClick(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!o) return;
-  if (!o.carrier_picked_up_at){
+  // owner 2026-12-19 ("cual carrier si es delborder"): a load the plant delivers at the border has no carrier of ours, so it is never asked about one
+  if (!o.carrier_picked_up_at && !(typeof ocPlantDelivers === 'function' && ocPlantDelivers(o))){
     const yes = await btConfirm(`PO-BT-${btNum(orderNumber)} is not loaded yet. Check with the carrier before notifying the client.`, 'Notify anyway', 'Cancel');
     if (!yes) return;
   }
