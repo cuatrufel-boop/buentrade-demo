@@ -15,7 +15,7 @@
   const isPay = el => !!el.closest('.prwf');
   const payIcon = name => ({ 'Delivery Day': OC_ICO.down, 'Pay Customs': OC_ICO.shield, 'Factoring Advance': RECEIPT_ICON, 'Collection Day': EMAIL_ICON_PR, 'Client Full Payment Confirmation': MONEY_ICON, 'Pay Carrier': OC_ICO.truck, 'Factoring Closing Payment': RECEIPT_ICON, 'BuenTrade Final Profit': MONEY_ICON })[name] || MONEY_ICON;
   const truckIcon = () => (typeof STEP_ICONS !== 'undefined' ? STEP_ICONS.picked_up : OC_ICO.truck);
-  const iconFor = name => ({ Orders: DOC_ICON, 'Sales Confirmation': SIGN_ICON, Proforma: CLIP_ICON, Wire: MONEY_ICON, 'Your Wire': MONEY_ICON, 'Summar Wire': MONEY_ICON, Release: STEP_ICONS.pending_pickup, Appointment: PIN_ICON, Pickup: STEP_ICONS.picked_up, Customs: CUSTOMS_ICON, Invoice: RECEIPT_ICON })[name] || DOC_ICON;
+  const iconFor = name => ({ Orders: DOC_ICON, 'Sales Confirmation': SIGN_ICON, Proforma: CLIP_ICON, Wire: MONEY_ICON, 'Factoring Wire': MONEY_ICON, 'Plant Wire': MONEY_ICON, Release: STEP_ICONS.pending_pickup, Appointment: PIN_ICON, Pickup: STEP_ICONS.picked_up, Customs: CUSTOMS_ICON, Invoice: RECEIPT_ICON })[name] || DOC_ICON;
 
   function addIcon(step){
     const card = step.querySelector('.oj-jc'); if (!card || card.querySelector(':scope > .wf-ic')) return;
