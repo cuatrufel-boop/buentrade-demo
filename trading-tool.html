@@ -2983,6 +2983,7 @@ async function createAndSendPreInvoice(){
   const text = [`Estimado equipo de ${name}:`, `Adjuntamos la pre-factura ${num} para agilizar el trámite de su carga.`, 'La factura definitiva se emitirá con el peso confirmado en frontera.', 'Quedamos atentos.', 'Cordialmente,\nEquipo BuenTrade'].join('\n\n');
   try {
     await bcSendEmailApi({ fromAlias: 'offers', to, subject: `${num} | Pre-factura – ${name}`, text, attachments: [{ filename: num + '.pdf', content: pdf }], waInfo: null, fromDisplay: 'Offers BuenTrade <offers@buentradegroup.com>', title: 'Pre-Invoice', allowAttach: true });
+    if (typeof bcTakeSends === 'function') bcTakeSends(orderNumber); // the two are apart (owner 2026-12-21): this send is never written in the real invoice's history
     msg.textContent = 'Pre-Invoice sent';
   } catch (e) { if (!e.cancelled) msg.textContent = 'Not sent: ' + e.message; }
 }
