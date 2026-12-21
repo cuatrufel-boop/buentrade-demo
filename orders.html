@@ -5649,7 +5649,7 @@ function customsDocsOfOrder(o){
   if (!o) return [];
   return (o.received_documents || []).filter(d => d.kind === 'customs_document' && d.storage_url).map(d => {
     const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === d.file_name);
-    const base = rd && TT_CUSTOMS_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : TT_CUSTOMS_SHORT[rd.doc_kind]) : 'Doc';
+    const base = /^INV[-_ ]?BT|invoice/i.test(d.file_name || '') ? 'Invoice' : rd && TT_CUSTOMS_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : TT_CUSTOMS_SHORT[rd.doc_kind]) : 'Doc';
     return { url: d.storage_url, label: base + ' (customs)' };
   }).map((d, i, all) => { const n = all.slice(0, i + 1).filter(x => x.label === d.label).length; return n > 1 ? { ...d, label: d.label.replace(' (customs)', ' ' + n + ' (customs)') } : d; }); // two of the same kind: 'USDA (customs)', 'USDA 2 (customs)'
 }
