@@ -278,8 +278,8 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   /* THE TWO VIEW BUTTONS OF THE INVOICE PAGE (owner 2026-11-27: "ojo izquierdo que diga docs, derecho que diga qt, con buen diseno buentrade"): the same blue glass as the close button, an eye and its word; the screen you are on is filled blue with a glow */
   /* the customs POD and the QT together, on a computer (owner 2026-12-20); on a phone one full screen at a time, as before */
   @media (min-width:761px){
-    #ttOverlayBody.tt-split #ttCustomsPane{display:flex !important;right:68% !important;border-right:1px solid rgba(255,255,255,.18);}
-    #ttOverlayBody.tt-split #ttQtPane{display:flex !important;left:32% !important;}
+    #ttOverlayBody.tt-split #ttCustomsPane{display:flex !important;right:50% !important;border-right:1px solid rgba(255,255,255,.18);}
+    #ttOverlayBody.tt-split #ttQtPane{display:flex !important;left:50% !important;}
   }
   .tt-view-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px 0 13px;border-radius:999px;cursor:pointer;background:rgba(30,106,219,.25);border:1.5px solid #5AAAFF;color:#8CC4FF;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.02em;transition:background .18s,box-shadow .18s,color .18s;}
   .tt-view-btn svg{width:17px;height:17px;flex-shrink:0;}
@@ -5649,7 +5649,9 @@ function customsDocsOfOrder(o){
   if (!o) return [];
   return (o.received_documents || []).filter(d => d.kind === 'customs_document' && d.storage_url).map(d => {
     const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === d.file_name);
-    const base = /^INV[-_ ]?BT|invoice/i.test(d.file_name || '') ? 'Invoice' : rd && TT_CUSTOMS_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : TT_CUSTOMS_SHORT[rd.doc_kind]) : 'Doc';
+    // a picture read as certificate that carries no boxes and no weight is the export LABEL (owner 2026-12-21: "no dice que son"; order 1002)
+    const label = rd && rd.doc_kind === 'export_certificate' && rd.boxes == null && rd.net_weight_lb == null && /\.(png|jpe?g)$/i.test(d.file_name || '');
+    const base = label ? 'Export label' : /^INV[-_ ]?BT|invoice/i.test(d.file_name || '') ? 'Invoice' : rd && TT_CUSTOMS_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : TT_CUSTOMS_SHORT[rd.doc_kind]) : 'Doc';
     return { url: d.storage_url, label: base + ' (customs)' };
   }).map((d, i, all) => { const n = all.slice(0, i + 1).filter(x => x.label === d.label).length; return n > 1 ? { ...d, label: d.label.replace(' (customs)', ' ' + n + ' (customs)') } : d; }); // two of the same kind: 'USDA (customs)', 'USDA 2 (customs)'
 }
@@ -5664,12 +5666,17 @@ function ttRenderLeft(active){
   ttActiveTab = Math.max(0, Math.min(active == null ? ttActiveTab : active, tabs.length - 1));
   const head = document.getElementById('ttCustomsTabs');
   if (head) head.innerHTML = tabs.map((d, k) => `<button class="btn secondary" id="ttCustomsTab${k}" style="padding:4px 10px;font-size:11.5px;${k === ttActiveTab ? '' : 'opacity:.55;'}" onclick="showTtCustomsDoc(${k})">${escapeHtml(d.label)}</button>`).join('');
-  const f = document.getElementById('ttCustomsFrame'); if (f && tabs[ttActiveTab]) f.src = tabs[ttActiveTab].url + '#view=FitH';
+  const f = document.getElementById('ttCustomsFrame'); if (f && tabs[ttActiveTab]){ if (typeof ttShowFile === 'function') ttShowFile(f, tabs[ttActiveTab].url); else f.src = tabs[ttActiveTab].url + '#view=FitH'; }
+}
+// the whole paper, centred and as wide as its half: a PDF without the thumbnail strip, a picture fitted to the width
+function ttShowFile(f, url){
+  if (/\.(png|jpe?g|gif|webp)(\?|$)/i.test(url)){ f.removeAttribute('src'); f.srcdoc = '<body style="margin:0;background:#fff;display:flex;justify-content:center;align-items:flex-start"><img src="' + String(url).replace(/"/g, '%22') + '" style="width:100%;max-width:900px;height:auto;display:block">'; return; }
+  f.removeAttribute('srcdoc'); f.src = url + '#navpanes=0&view=FitH';
 }
 function showTtCustomsDoc(i){
   const tabs = ttTabs(); if (!tabs[i]) return;
   ttActiveTab = i;
-  const f = document.getElementById('ttCustomsFrame'); if (f) f.src = tabs[i].url + '#view=FitH';
+  const f = document.getElementById('ttCustomsFrame'); if (f){ if (typeof ttShowFile === 'function') ttShowFile(f, tabs[i].url); else f.src = tabs[i].url + '#view=FitH'; }
   tabs.forEach((x, k) => { const b = document.getElementById('ttCustomsTab' + k); if (b) b.style.opacity = k === i ? '1' : '.55'; });
 }
 // the two eyes of the head: left = the document, right = the QT; the one you are on is filled
@@ -5691,12 +5698,13 @@ function ttRenderEyes(on){
 }
 // THE QT KEEPS ITS SHAPE (owner 2026-11-27: "conservar la forma del qt, no dañar el orden de tablas y números, ajustada a la pantalla"): the QT is drawn at its own design width (its tables and numbers collapse into one column below ~920 px) and the whole picture is scaled to the half of the screen it has, never reflowed.
 const TT_QT_DESIGN_W = 1200;
+const TT_QT_SPLIT_W = 1101;
 function ttFitQt(){
   const box = document.getElementById('ttQtBox'), fr = document.getElementById('ttIframe');
   if (!box || !fr || !box.clientWidth) return;
   const phone = !!(window.matchMedia && window.matchMedia('(max-width:760px)').matches); // on a phone the QT is shown at its real size (its own phone layout), not shrunk like a computer page (owner 2026-12-11: "qt no se ve la data")
   const ov = document.getElementById('ttOverlayBody'), split = !!(ov && ov.classList && typeof ov.classList.contains === 'function' && ov.classList.contains('tt-split')) && !phone;
-  const design = split ? Math.max(TT_QT_DESIGN_W, window.innerWidth || 0) : TT_QT_DESIGN_W; // beside the document the QT keeps the proportions it has full screen (owner 2026-12-20: "no esta bien proporcionado")
+  const design = split ? TT_QT_SPLIT_W : TT_QT_DESIGN_W; // half and half with the document (owner 2026-12-21: "mitad y mitad... debe poderse leer perfectamente"): the narrowest width that keeps its three columns, so it is shown as large as it can be
   const w = box.clientWidth, h = box.clientHeight, scale = (phone || w >= design) ? 1 : w / design;
   fr.style.width = (scale === 1 ? w : design) + 'px';
   fr.style.height = (h / scale) + 'px';
