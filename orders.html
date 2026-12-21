@@ -4212,6 +4212,16 @@ function ordRowMoney(name, text, done){
 // THE BOX AT THE RIGHT END OF EACH CARD (owner 2026-12-11, approved mock-up WORKFLOW-DERECHA-LISTO): Orders = the PO amount and the SO amount; Sales Confirmation / Proforma, Load Status and Send 2 Factoring = a check box that
 // turns green only when it really happened (documents in · the plant answered · Summar's OK); Wire keeps its own money box (a check once wired, CSS). Only what the order already holds; nothing is decided here.
 const ORD_CK = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+// CUSTOMS: boxes and net weight in their own two boxes, like the other cards (owner 2026-12-21: "por que no lo pones en un cuadro bien puesto como los otros cards"): what the plant's papers say; green, or amber when they differ.
+function ordCustomsBoxes(o){
+  const reads = ((o && o.load_readings) || []).filter(r => r.origin !== 'customs_document' && !r.read_error && r.boxes != null && r.net_weight_lb != null);
+  if (!reads.length) return null;
+  const same = reads.every(r => Number(r.boxes) === Number(reads[0].boxes) && Number(r.net_weight_lb) === Number(reads[0].net_weight_lb));
+  const fmt = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const tip = escapeHtml(reads.map(r => `${r.file_name}: ${fmt(r.boxes)} boxes · ${fmt(r.net_weight_lb)} lb`).join('\n'));
+  const box = (k, v) => `<div class="oc-box ord-rb ${same ? 'green' : 'amber'}" title="${tip}"><div class="k">${k}</div><div class="prd-amt">${same ? fmt(v) : '⚠'}</div></div>`;
+  return { html: box('BOXES', reads[0].boxes) + box('NET LB', reads[0].net_weight_lb), two: true };
+}
 function ordRowSide(o, name, done){
   const usd = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const amt = (k, n) => `<div class="oc-box ord-rb ${done ? 'green' : ''}"><div class="k">${k}</div><div class="prd-amt">${usd(n)}</div></div>`;
@@ -4317,6 +4327,7 @@ function ordDressRows(o){
     if (summarWire){ side.innerHTML = ordSummarPays(o, money, 'you'); card.querySelectorAll('.pay-amt').forEach(n => n.classList.add('prd-why')); }
     else if (name === 'Plant Wire') side.innerHTML = ordSummarPays(o, null, 'plant');
     else if (money) side.innerHTML = `<div class="oc-box prd-money ${done ? 'green' : 'amber'}"><div class="k">${money.k}</div><div class="prd-amt">${money.amt}</div></div>`;
+    else if (/^Customs/.test(name) && ordCustomsBoxes(o)){ side.innerHTML = ordCustomsBoxes(o).html; card.classList.add('prd-two'); card.querySelectorAll('.pay-amt').forEach(n => n.classList.add('prd-why')); } // the boxes say it: the line is not written twice
     else { const box = ordRowSide(o, name, done); if (box){ side.innerHTML = box.html; if (box.two) card.classList.add('prd-two'); } }
     // the e-mail button that already went gets a check (CSS draws it): Load Status = asked the plant, Send 2 Factoring = breakdown sent to Summar
     ordMarkSent(card, name, o);
