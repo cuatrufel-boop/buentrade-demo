@@ -170,7 +170,8 @@ BuenTrade`;
 
   function prButtonsOf(L) {
     const client = steps(L).find((z) => z.key === 'client');
-    return { order: L.order_number, wa: !!(L.payments_contact_whatsapp || L.payments_contact_phone || L.customer_whatsapp || L.customer_phone),
+    return { order: L.order_number, wa: !(L.payments_contact_email || L.customer_email) && !!(L.payments_contact_whatsapp || L.payments_contact_phone || L.customer_whatsapp || L.customer_phone), // the reminder goes by e-mail when there is one (owner 2026-12-21)
+     
       reminded: !!flowDone(L, 'customer_reminder_sent'), told: !!flowDone(L, 'summar_told_paid'), clientDone: !!(client && client.done), carrier: prCarrierOf(L) };
   }
 

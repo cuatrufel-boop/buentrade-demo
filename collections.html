@@ -2639,6 +2639,30 @@ function reminderInfo(L){
   const amount = L.fin === 'summar' ? L.sale : L.sale - L.amount_paid;
   return { x, due, amount };
 }
+// COLLECTION DAY E-MAIL (owner 2026-12-21, "aplica la A"): to the client's team, never a person's name; never a price in the subject; the signed invoice and the banking instructions ALWAYS go attached, or nothing is sent.
+const PR_BANKING_PDF = 'documents/BuenTrade-Banking-Instructions.pdf';
+async function prFileB64(url){
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('could not read ' + url.split('/').pop());
+  const blob = await res.blob();
+  return new Promise((ok, no) => { const rd = new FileReader(); rd.onloadend = () => ok(String(rd.result).split(',')[1]); rd.onerror = no; rd.readAsDataURL(blob); });
+}
+function prCollectEmail(L, r){
+  const name = String(L.client || '').replace(/^Comercializadora\s+/i, '').trim(); // "solo nareci no le pongas comercializadora"
+  const d = new Date(ymd(r.due) + 'T12:00:00'), part = o => d.toLocaleDateString('es-MX', o);
+  const invoice = 'INV-BT-' + String(L.order_number).replace(/^BT-/, '');
+  return {
+    invoice,
+    subject: `${invoice} | Vencimiento ${part({ day: 'numeric' })} de ${part({ month: 'long' })} – ${name}`,
+    text: [`Estimado equipo de ${name}:`, 'Esperamos que se encuentren muy bien.',
+      `Les recordamos que la factura ${invoice}, por USD ${fmtMoney(r.amount)}, vence el ${part({ weekday: 'long' })} ${part({ day: 'numeric' })} de ${part({ month: 'long' })} de ${part({ year: 'numeric' })}.`,
+      'Para nosotros su pago puntual es muy importante: al recibirlo liberamos su cupo y pueden aprovechar más compras.',
+      'Para su comodidad, adjuntamos la factura y las instrucciones bancarias.',
+      'Les agradecemos compartirnos el comprobante de la transferencia.',
+      'Quedamos atentos a cualquier consulta.',
+      'Cordialmente,\nEquipo BuenTrade'].join('\n\n'),
+  };
+}
 async function sendReminder(orderNumber){
   const L = LOADS.find(x => x.order_number === orderNumber), r = L && reminderInfo(L);
   if (!r) return;
@@ -2646,21 +2670,17 @@ async function sendReminder(orderNumber){
   const to = L.payments_contact_email || L.customer_email, cc = L.payments_contact_email && L.customer_email && L.customer_email !== L.payments_contact_email ? [L.customer_email] : [];
   const phone = L.payments_contact_whatsapp || L.payments_contact_phone || L.customer_whatsapp || L.customer_phone;
   const fecha = fmtDateStr(r.due), monto = fmtMoney(r.amount);
-  const subject = `${L.order_number} — Recordatorio de pago`;
-  const text = `Hola ${contact},
-
-Te recordamos que el pago de tu carga ${L.order_number} (${L.product}) por ${monto} vence el ${fecha}.
-
-Si ya lo realizaste, por favor compártenos el comprobante.
-
-Gracias,
-BuenTrade Team`;
   const wa = `Hola ${contact}! Te recordamos que el pago de tu carga ${L.order_number} por ${monto} vence el ${fecha}. Si ya lo hiciste, compártenos el comprobante por favor. ¡Gracias!`;
   try {
     let channel;
-    // the reminder goes by WhatsApp to the person who pays (his payments contact first), owner 2026-11-29; the e-mail is only the way when no WhatsApp / phone is on file
-    if (phone){ const r2 = await bcOpenWaOnlyModal({ phone, message: wa, title: 'Payment reminder' }); if (!r2 || !r2.sent) return; channel = 'whatsapp'; }
-    else if (to){ await bcSendEmailApi({ fromAlias: 'offers', to: [to], cc, subject, text, attachments: [], waInfo: null, fromDisplay: 'Offers BuenTrade <offers@buentradegroup.com>', title: 'Payment reminder' }); channel = 'email'; }
+    // the e-mail goes first (owner 2026-12-21: it carries the two papers); WhatsApp is offered after it, and alone only when there is no e-mail on file
+    if (to){
+      if (!L.invoice_url) return showToast('Reminder not sent', 'The signed invoice is not on this load: it must go attached.', true);
+      const m = prCollectEmail(L, r);
+      const attachments = [{ filename: `${m.invoice}.pdf`, content: await prFileB64(L.invoice_url) }, { filename: 'BuenTrade - Banking Instructions.pdf', content: await prFileB64(PR_BANKING_PDF) }];
+      await bcSendEmailApi({ fromAlias: 'offers', to: [to], cc, subject: m.subject, text: m.text, attachments, waInfo: phone ? { phone, message: wa } : null, fromDisplay: 'Offers BuenTrade <offers@buentradegroup.com>', title: 'Payment reminder', allowAttach: true }); channel = 'email';
+    }
+    else if (phone){ const r2 = await bcOpenWaOnlyModal({ phone, message: wa, title: 'Payment reminder' }); if (!r2 || !r2.sent) return; channel = 'whatsapp'; }
     else return showToast('No contact on file', `${L.client} has no email or WhatsApp in Clients.`, true);
     // step 4 of the flow is done once the reminder actually went out
     await callApi('shipments-apply-payment', { kind: 'flow_step', step: 'customer_reminder_sent', idempotency_key: `rem-${L.order_number}-${Date.now()}`, actor: currentActor(), order_number: L.order_number, detail: { channel, amount: r.amount, due: ymd(r.due) } });
