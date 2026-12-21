@@ -510,6 +510,10 @@
      one instance per plant). Nothing here touches the calculator itself. */
   html.embed-mode header{display:none;}
   html.invoice-mode header{display:none !important;}
+  #preInvoiceWrap{display:none;}
+  html.pre-mode #createShareInvoiceWrap{display:none !important;}
+  html.pre-mode #preInvoiceWrap{display:flex;}
+  html.invoice-mode #preInvoiceBtn{height:42px !important;padding:0 24px !important;font-size:15px !important;font-weight:700;border-radius:10px;cursor:pointer;background:#9A6B16 !important;border:1.5px solid #FFC876 !important;color:#fff !important;white-space:nowrap;}
   html.invoice-mode #createShareInvoiceBtn{height:42px !important;padding:0 26px !important;font-size:16px !important;background:#0F8A5F !important;border-color:#3FCB7E !important;color:#fff !important;}
   html.embed-mode .wrap{padding-top:14px;}
   /* Standalone, the quickbar sits flush under the navy top navbar (no gap to round against).
@@ -829,6 +833,12 @@ if (FIREBASE_READY) {
          Real ask 2026-09-26: "que quede centrado, mira los campos del QT original" — built like the Exchange Rate
          group (group label row + item label row kept invisible) so the button sits on the same line as the input
          boxes, same 27px height. Shown only once the load is Delivered (see realCostsInit). -->
+    <div id="preInvoiceWrap" class="qb-group">
+      <div class="qb-group-row"><div class="qb-item" style="width:auto !important;height:auto !important;">
+        <button type="button" id="preInvoiceBtn" onclick="createAndSendPreInvoice()" title="Pre-Invoice with the weight of the plant's BOL: paperwork only, nothing is recorded">Create &amp; Send Pre-Invoice</button>
+        <div id="preInvoiceMsg" style="font-size:11px;color:#FFC876;text-align:center;"></div>
+      </div></div>
+    </div>
     <div id="createShareInvoiceWrap" class="qb-group" style="display:none;">
       <div class="qb-group-label" style="visibility:hidden;">Invoice</div>
       <div class="qb-group-row">
@@ -1379,6 +1389,9 @@ const __qp = new URLSearchParams(location.search);
 if (__qp.get('embed') === '1') document.documentElement.classList.add('embed-mode');
 // opened to make the invoice, BOL beside it (owner 2026-12-20: "sin tener yo que buscarlo"): Create Invoice stands out
 if (__qp.get('invoice') === '1') document.documentElement.classList.add('invoice-mode');
+if (__qp.get('half') === '1') document.documentElement.classList.add('qt-half'); // beside a paper, in half the screen (owner 2026-12-21)
+if (__qp.get('pre') === '1') document.documentElement.classList.add('pre-mode'); // the Pre-Invoice side: its own button, never the real Create Invoice
+if (Number(__qp.get('preLb')) > 0) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('preInvoiceBtn'); if (b) b.textContent = 'Create & Send Pre-Invoice · ' + Number(__qp.get('preLb')).toLocaleString('en-US') + ' lb'; }); // the BOL weight it will carry, in sight
 if (__qp.get('confirmPrice') === '1') document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('qbConfirmPriceBtn').style.display = 'inline-flex';
   document.getElementById('qbBar').classList.remove('qb-centered');
@@ -2944,6 +2957,34 @@ function bcAgreedReading(readings, field){
   const fromAgency = all.filter(r => r.origin === 'customs_document');
   const v = (fromAgency.length ? fromAgency : all).map(r => Number(r[field]));
   return v.length && v.every(x => x === v[0]) ? v[0] : null;
+}
+// PRE-INVOICE (owner 2026-12-21: "debe poder crearse una factura con el peso del bol de carrier/planta, solo para trámite, y después crear la invoice con peso real"): the boxes and the weight of the plant's BOL,
+// the price of the sale; drawn and put in the e-mail window. NOTHING is recorded: the order, the sale and the real invoice stay as they were.
+async function createAndSendPreInvoice(){
+  if (!negoOffer || !negoOffer.order_number){ await btAlert('No order on this offer yet.'); return; }
+  const orderNumber = negoOffer.order_number, msg = document.getElementById('preInvoiceMsg');
+  let composed;
+  try { msg.textContent = 'Preparing…'; composed = await bcComposeSO(orderNumber); } catch (e) { msg.textContent = 'Error: ' + e.message; return; }
+  msg.textContent = '';
+  const inv = composed.document && composed.document.invoice, customer = composed.customer || {};
+  if (!inv || !inv.line_item){ await btAlert('This order has no sale to invoice yet.'); return; }
+  const boxes = await btPromptNumber(`Box count on the plant's BOL — ${orderNumber}`, Number(__qp.get('preBoxes')) || '');
+  if (!boxes) return;
+  const lb = await btPromptNumber(`Net weight in lb on the plant's BOL — ${orderNumber}`, Number(__qp.get('preLb')) || '', { decimal: true });
+  if (!lb) return;
+  const li = inv.line_item, weight = li.unit === 'kg' ? Math.round(Number(lb) * 0.45359237 * 100) / 100 : Number(lb);
+  li.weight = weight; li.total = Math.round(weight * Number(li.price) * 100) / 100; li.count = Number(boxes); li.count_kind = 'boxes';
+  const money = (li.unit === 'kg' ? 'MX$' : '$') + li.total.toLocaleString('en-US', { minimumFractionDigits: 2 });
+  if (!(await btConfirm('Create this Pre-Invoice? ' + orderNumber + '\n' + Number(boxes).toLocaleString('en-US') + ' boxes · ' + Number(lb).toLocaleString('en-US') + ' lb = ' + money, 'Create', 'Cancel'))) return;
+  const num = 'PRE-INV-BT-' + orderNumber.replace(/^BT-/, '');
+  const name = String(customer.trade_name || customer.legal_name || (inv.customer || [])[0] || '').replace(/^Comercializadora\s+/i, '').trim();
+  const pdf = bcRenderInvoice(inv, orderNumber, null, { pre: true }).output('datauristring').split(',')[1];
+  const to = [customer.email, ...String(customer.email_cc || '').split(',')].map(x => String(x || '').trim()).filter(Boolean);
+  const text = [`Estimado equipo de ${name}:`, `Adjuntamos la pre-factura ${num} para agilizar el trámite de su carga.`, 'La factura definitiva se emitirá con el peso confirmado en frontera.', 'Quedamos atentos.', 'Cordialmente,\nEquipo BuenTrade'].join('\n\n');
+  try {
+    await bcSendEmailApi({ fromAlias: 'offers', to, subject: `${num} | Pre-factura – ${name}`, text, attachments: [{ filename: num + '.pdf', content: pdf }], waInfo: null, fromDisplay: 'Offers BuenTrade <offers@buentradegroup.com>', title: 'Pre-Invoice', allowAttach: true });
+    msg.textContent = 'Pre-Invoice sent';
+  } catch (e) { if (!e.cancelled) msg.textContent = 'Not sent: ' + e.message; }
 }
 async function createAndShareInvoice(){
   if (!negoOffer || !negoOffer.order_number){ await btAlert('No order on this offer yet.'); return; }

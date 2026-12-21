@@ -278,6 +278,10 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   /* THE TWO VIEW BUTTONS OF THE INVOICE PAGE (owner 2026-11-27: "ojo izquierdo que diga docs, derecho que diga qt, con buen diseno buentrade"): the same blue glass as the close button, an eye and its word; the screen you are on is filled blue with a glow */
   /* the customs POD and the QT together, on a computer (owner 2026-12-20); on a phone one full screen at a time, as before */
   @media (min-width:761px){
+    .tt-mode{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:7px 24px;border-radius:14px;cursor:pointer;white-space:nowrap;font:700 15px 'Space Grotesk',sans-serif;color:#9aa6c4;background:transparent;border:1.5px solid rgba(255,255,255,.22);}
+    .tt-mode small{font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;}
+    .tt-mode.on{color:#fff;border-color:var(--c);background:color-mix(in srgb, var(--c) 20%, transparent);box-shadow:0 0 16px -2px var(--c);}
+    .tt-mode:disabled{opacity:.4;cursor:default;}
     #ttOverlayBody.tt-split #ttCustomsPane{display:flex !important;right:50% !important;border-right:1px solid rgba(255,255,255,.18);}
     #ttOverlayBody.tt-split #ttQtPane{display:flex !important;left:50% !important;}
   }
@@ -5671,7 +5675,39 @@ function ttRenderLeft(active){
 // the whole paper, centred and as wide as its half: a PDF without the thumbnail strip, a picture fitted to the width
 function ttShowFile(f, url){
   if (/\.(png|jpe?g|gif|webp)(\?|$)/i.test(url)){ f.removeAttribute('src'); f.srcdoc = '<body style="margin:0;background:#fff;display:flex;justify-content:center;align-items:flex-start"><img src="' + String(url).replace(/"/g, '%22') + '" style="width:100%;max-width:900px;height:auto;display:block">'; return; }
-  f.removeAttribute('srcdoc'); f.src = url + '#navpanes=0&view=FitH';
+  f.removeAttribute('src'); f.srcdoc = ttPdfPage(url);
+}
+// a PDF drawn page by page, each as wide as its half, with no viewer bars (owner 2026-12-21: "que se vean bien... los docs"); if it cannot be drawn, the browser's own viewer opens it
+function ttPdfPage(url){
+  const u = JSON.stringify(encodeURI(decodeURI(String(url))).replace(/#/g, '%23'));
+  const lib = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  return '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#1b2030}canvas{display:block;width:calc(100% - 20px);max-width:980px;margin:10px auto;background:#fff;border-radius:4px;box-shadow:0 3px 16px rgba(0,0,0,.5)}</style><body>'
+    + '<script src="' + lib + 'pdf.min.js"><\/script><script>(async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc="' + lib + 'pdf.worker.min.js";const pdf=await pdfjsLib.getDocument(' + u + ').promise;'
+    + 'for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),v=p.getViewport({scale:2}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;document.body.appendChild(c);await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;}}catch(e){location.replace(' + u + ')}})();<\/script>';
+}
+// THE TWO SIDES OF THE INVOICE (owner 2026-12-21: "entras a invoice y te da dos opciones: QT con BOL (preinvoice, hacer y mandar) o invoice con POD, hacer y mandar"). The plant's BOL: the one named BOL, else what the reader saw, never an old one.
+function ttBolOfOrder(o){
+  const docs = ((o && o.pickup_documents) || []).filter(d => d.storage_url && !/old/i.test(d.label || '')), reads = (o && o.load_readings) || [];
+  const plain = d => reads.find(r => r.file_name === d.filename && r.doc_kind === 'bol' && !r.customs_stamp);
+  const bol = docs.find(d => d.label === 'BOL') || docs.find(plain) || docs.find(d => /(^|[^a-z])bol([^a-z]|$)/i.test(d.filename || ''));
+  if (!bol) return null;
+  const good = r => r.boxes != null && r.net_weight_lb != null && !r.read_error && r.origin !== 'customs_document';
+  const r = reads.find(x => x.file_name === bol.filename && good(x)) || reads.find(good);
+  return { url: bol.storage_url, boxes: r ? Number(r.boxes) : null, lb: r ? Number(r.net_weight_lb) : null };
+}
+let ttMode = null, ttOrderShown = null; // 'pre' = Pre-Invoice with the BOL · 'inv' = Invoice with the POD
+function ttRenderModes(o){
+  const left = document.getElementById('ttOverlayDocs'), right = document.getElementById('ttOverlayQt');
+  if (!left || !right || !o || !ttMode || (window.matchMedia && window.matchMedia('(max-width:760px)').matches)) return; // a phone keeps the two eyes
+  const pod = ttPodOfOrder(o), bol = ttBolOfOrder(o);
+  const pill = (mode, title, sub, colour, off) => `<button type="button" class="tt-mode${ttMode === mode ? ' on' : ''}" style="--c:${colour}" ${off ? 'disabled' : ''} onclick="openInvoiceMode('${o.order_number}','${mode}')">${title}<small>${sub}</small></button>`;
+  left.innerHTML = pill('pre', 'Pre-Invoice', bol ? 'WITH BOL' : 'NO BOL YET', '#FFC876', !bol);
+  right.innerHTML = pill('inv', 'Invoice', pod ? 'WITH POD' : 'NO POD YET', '#3FCB7E', false);
+}
+let ttWanted = null; // the side he pressed
+function openInvoiceMode(orderNumber, mode){
+  const o = findStatusOrder(orderNumber); if (!o) return;
+  ttWanted = mode; openInvoicePage(orderNumber, '', '', '', 'qt');
 }
 function showTtCustomsDoc(i){
   const tabs = ttTabs(); if (!tabs[i]) return;
@@ -5698,7 +5734,7 @@ function ttRenderEyes(on){
 }
 // THE QT KEEPS ITS SHAPE (owner 2026-11-27: "conservar la forma del qt, no dañar el orden de tablas y números, ajustada a la pantalla"): the QT is drawn at its own design width (its tables and numbers collapse into one column below ~920 px) and the whole picture is scaled to the half of the screen it has, never reflowed.
 const TT_QT_DESIGN_W = 1200;
-const TT_QT_SPLIT_W = 1101;
+const TT_QT_SPLIT_W = 780;
 function ttFitQt(){
   const box = document.getElementById('ttQtBox'), fr = document.getElementById('ttIframe');
   if (!box || !fr || !box.clientWidth) return;
@@ -5746,7 +5782,7 @@ function openTTOverlay(sentOfferId, title, opts){
   const o = statusOrders.find(x => x.sent_offer_id === sentOfferId);
   // only what customs sent is shown beside the QT: the POD first when it can be told apart; with nothing from customs yet the page is the QT as before
   const fromCustoms = (opts && opts.customsDocs) || [];
-  const pod = opts && opts.invoicePage && typeof ttPodOfOrder === 'function' ? ttPodOfOrder(o) : null, split = !!(opts && opts.invoicePage && (fromCustoms.length || pod));
+  const pod = opts && opts.invoicePage && !opts.pre && typeof ttPodOfOrder === 'function' ? ttPodOfOrder(o) : null, split = !!(opts && opts.invoicePage && (fromCustoms.length || pod));
   const podDoc = pod ? (fromCustoms.find(d => d.url === pod.url) || { url: pod.url, label: pod.label || 'POD' }) : null;
   ttCustomsDocs = podDoc ? [podDoc].concat(fromCustoms.filter(d => d.url !== podDoc.url)) : fromCustoms;
   const ttBody = document.getElementById('ttOverlayBody');
@@ -5762,7 +5798,7 @@ function openTTOverlay(sentOfferId, title, opts){
     const logo = plant && (plant.logo_url || plant.logo_url_dark);
     if (logo && document.getElementById('ttOverlay').style.display !== 'none'){ logoEl.src = logo; logoEl.style.display = 'block'; }
   }).catch(() => {});
-  const ttFrameHtml = `<iframe id="ttIframe" src="trading-tool.html?${new URLSearchParams({ offerId: sentOfferId, embed: '1', v: String(Date.now()), ...(invoicePage ? { invoice: '1' } : {}) }).toString()}"></iframe>`;
+  const ttFrameHtml = `<iframe id="ttIframe" src="trading-tool.html?${new URLSearchParams({ offerId: sentOfferId, embed: '1', v: String(Date.now()), ...(invoicePage ? { invoice: '1' } : {}), ...(split ? { half: '1' } : {}), ...(opts && opts.pre ? { pre: '1', preBoxes: String(opts.pre.boxes || ''), preLb: String(opts.pre.lb || '') } : {}) }).toString()}"></iframe>`;
   document.getElementById('ttOverlayLeft').innerHTML = '';
   const strip = 'display:flex;gap:6px;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;background:rgba(255,255,255,.04);flex-shrink:0;';
   document.getElementById('ttOverlayBody').innerHTML = invoicePage || ttCustomsDocs.length
@@ -5785,9 +5821,17 @@ function closeTTOverlay(){
 function openInvoicePage(orderNumber, url, filename, startUrl, view){
   const o = findStatusOrder(orderNumber);
   if (!o || !o.sent_offer_id){ return openInvoicePreview(orderNumber, url, filename); }
-  openTTOverlay(o.sent_offer_id, `Factura — ${orderNumber}`, { customsDocs: customsDocsOfOrder(o), invoicePage: true, invoice: url ? { orderNumber, url, filename } : null });
+  // which side opens: the one he pressed; else the Invoice when there is a POD, an invoice already, or a paper he pressed; else the Pre-Invoice when the plant's BOL is in
+  const bol = typeof ttBolOfOrder === 'function' ? ttBolOfOrder(o) : null;
+  const mode = typeof ttWanted === 'undefined' ? null : ttWanted; if (mode) ttWanted = null;
+  const side = mode || ((url || startUrl || (typeof ttPodOfOrder === 'function' && ttPodOfOrder(o))) ? 'inv' : bol ? 'pre' : 'inv');
+  openTTOverlay(o.sent_offer_id, `Factura — ${orderNumber}`, side === 'pre' && bol
+    ? { customsDocs: [{ url: bol.url, label: 'BOL' }], invoicePage: true, pre: { boxes: bol.boxes, lb: bol.lb } }
+    : { customsDocs: customsDocsOfOrder(o), invoicePage: true, invoice: url ? { orderNumber, url, filename } : null });
+  if (typeof ttRenderModes === 'function'){ ttMode = side === 'pre' && bol ? 'pre' : 'inv'; ttOrderShown = o.order_number; }
   const at = startUrl ? ttTabs().findIndex(t => t.url === startUrl) : -1;
   ttRenderEyes(true);
+  if (typeof ttRenderModes === 'function') ttRenderModes(o);
   if (at >= 0) ttRenderLeft(at); else if (url) ttRenderLeft(ttTabs().length - 1); // the eye that was pressed, else the invoice
   ttShowView(view === 'qt' ? 'qt' : 'doc'); // the cube's QT eye opens on the QT
 }

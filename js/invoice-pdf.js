@@ -53,13 +53,15 @@ function bcInvoiceCustomsEmail(f){
 }
 
 // inv = document.invoice of orders-compose-so; signature = { dataUrl, name, at } once the customer signed (at = when, default now), else null.
-function bcRenderInvoice(inv, orderNumber, signature){
-  const num = 'INV-BT-' + String(orderNumber || '').replace(/^BT-/, '');
+// pre = the PRE-INVOICE (owner 2026-12-21: "solo para trámite"): the plant's BOL weight, no wire instructions, no signature, no balance, no terms.
+function bcRenderInvoice(inv, orderNumber, signature, opts){
+  const pre = !!(opts && opts.pre);
+  const num = (pre ? 'PRE-INV-BT-' : 'INV-BT-') + String(orderNumber || '').replace(/^BT-/, '');
   const day = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${m[2]}/${m[3]}/${m[1]}` : null; };
   const pesos = !!(inv.line_item && inv.line_item.unit === 'kg'); // a customer invoiced in pesos: kilos and MX$
   const money = (n) => (pesos ? 'MX$' : '$') + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const doc = pdfDoc();
-  pdfHeader(doc, 'Invoice', num, CONTACT_EMAIL_SO);
+  pdfHeader(doc, pre ? 'Pre-Invoice' : 'Invoice', num, CONTACT_EMAIL_SO);
 
   const blockLook = { labelSize: 9.5, size: 10.5, lineH: 14, gap: 17 };
   const rowLook = { size: 9.5, step: 20, lineH: 12 };
@@ -71,11 +73,10 @@ function bcRenderInvoice(inv, orderNumber, signature){
   y += blockLook.gap + Math.max(linesOf(inv.customer, 260), linesOf(inv.deliver_to, 260)) * blockLook.lineH + 22;
 
   const yLeft = pdfKeyValueRows(doc, 40, y, [
-    ['INVOICE DATE', day(inv.invoice_date)],
+    [pre ? 'DATE' : 'INVOICE DATE', day(inv.invoice_date)],
     ['DELIVERY DATE', day(inv.delivery_date) || 'TBD'],
-    ['DUE DATE', day(inv.due_date) || inv.due_label],
-    ['PAYMENT TERMS', inv.payment_terms],
-    ['INVOICE #', num],
+    ...(pre ? [] : [['DUE DATE', day(inv.due_date) || inv.due_label], ['PAYMENT TERMS', inv.payment_terms]]),
+    [pre ? 'PRE-INVOICE #' : 'INVOICE #', num],
   ], rowLook);
   const yRight = pdfKeyValueRows(doc, 320, y, [
     ['INCOTERMS', inv.incoterms],
@@ -103,14 +104,15 @@ function bcRenderInvoice(inv, orderNumber, signature){
   doc.text('NOTES', 40, ty);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(100, 116, 139);
   notes.forEach((n, i) => doc.text(n, 40, ty + 15 + i * 13));
-  [['Total', inv.line_item.total], ['Payments / Credits', inv.payments], ['Balance Due', inv.balance]].forEach(([label, amt], i) => {
+  (pre ? [['Total', inv.line_item.total]] : [['Total', inv.line_item.total], ['Payments / Credits', inv.payments], ['Balance Due', inv.balance]]).forEach(([label, amt], i) => {
     doc.setFont('helvetica', i === 2 ? 'bold' : 'normal'); doc.setFontSize(10); doc.setTextColor(15, 31, 51);
     doc.text(label, 392, ty + i * 16);
     doc.text(money(amt), 572, ty + i * 16, { align: 'right' });
   });
-  doc.setDrawColor(205, 216, 230); doc.setLineWidth(0.75); doc.line(392, ty + 22, 572, ty + 22);
+  if (!pre){ doc.setDrawColor(205, 216, 230); doc.setLineWidth(0.75); doc.line(392, ty + 22, 572, ty + 22); }
   ty += Math.max(15 + notes.length * 13, 3 * 16) + 22;
 
+  if (pre){ pdfFooter(doc, 'en'); return doc; }
   // WIRE INSTRUCTIONS on the left, the customer's signature on the right.
   doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(30, 106, 219);
   doc.text('WIRE INSTRUCTIONS', 40, ty);
