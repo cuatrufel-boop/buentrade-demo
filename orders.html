@@ -1338,6 +1338,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 <script src="js/email-modal.js"></script>
 <script src="js/pickup-picker.js"></script>
 <script src="js/customs-block.js"></script>
+<script src="js/tmec.js"></script>
 <script src="js/load-timeline.js"></script>
 <script src="js/po-pdf.js"></script>
 <script src="js/fo-pdf.js"></script>
@@ -6867,6 +6868,13 @@ async function shareCustoms(orderNumber){
   // (purchase_orders.docs_on, handed over by shipments-search as docs_on). Unknown (no PO): nothing is said, never guessed.
   const docsLine = shipment.docs_on === true ? 'This load comes WITH its documents from the plant.' : shipment.docs_on === false ? 'This load comes WITHOUT documents: please prepare them.' : '';
   const consigneeCustomer = shipment && shipment.customer_id ? ((await callApi('customers-search', { ids: [shipment.customer_id] })).results || [])[0] : null;
+  // THE T-MEC ALWAYS GOES TO CUSTOMS (owner 2026-12-21: "docs para enviar a aduana siempre adjuntar tmec … sino esta lo hacemos nuevo"): the customer's kept certificate, or a new one (js/tmec.js).
+  if (typeof BTTmec !== 'undefined'){
+    try {
+      if (!consigneeCustomer) throw new Error('the customer could not be loaded');
+      attachments.push(await BTTmec.attachment(consigneeCustomer, currentActor()));
+    } catch(e){ if (!(await btConfirm('The T-MEC could not be attached: ' + e.message + '. Send without it?', 'Send without it', 'Cancel'))) return; }
+  }
   const body = customsEmailBody(agency && agency.name, btNum(orderNumber), shipment, consigneeCustomer);
   const bodyHtml = customsEmailHtml(agency && agency.name, btNum(orderNumber), shipment, consigneeCustomer);
   const waPhoneCustoms = agency && (agency.whatsapp || agency.phone);
