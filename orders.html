@@ -5710,7 +5710,8 @@ function ttPodOfOrder(o){
   // else the agency's document that carries the real weight and boxes, else the one marked POD
   const d = docs.find(x => { const r = rd(x); return r && !r.read_error && r.boxes != null && r.net_weight_lb != null; })
     || docs.find(x => { const r = rd(x); return r && r.doc_kind === 'pod'; }) || docs.find(x => /(^|[^a-z])pod([^a-z]|$)/i.test(x.file_name || ''));
-  return d ? { url: d.storage_url } : null;
+  const r = d && rd(d);
+  return d ? (r && r.doc_kind === 'bol' && r.customs_stamp ? { url: d.storage_url, label: 'POD' } : { url: d.storage_url }) : null;
 }
 function openTTOverlay(sentOfferId, title, opts){
   const o = statusOrders.find(x => x.sent_offer_id === sentOfferId);
