@@ -3357,7 +3357,8 @@ function renderStatusOrders(){
   // actionable stepper icon blinks — regardless of which specific condition triggered it.
   const attentionOrderNumbers = new Set(computeAttentionItems().map(it => it.order_number));
 
-  wrap.innerHTML = filtered.map(o => renderOrderRow(o, attentionOrderNumbers)).join('');
+  // owner 2026-12-21 ("siempre debe aparecer en orden de fecha, por qué aparece tomorrow primero que today"): the list follows the day each card SAYS
+  wrap.innerHTML = ocByShownDay(filtered.map(o => ({ o, html: renderOrderRow(o, attentionOrderNumbers) }))).map(x => x.html).join('');
   // route cards: the light that follows the pointer, and the truck that drives from the plant to the border
   wrap.querySelectorAll('.oc').forEach(el => el.addEventListener('mousemove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
   wrap.querySelectorAll('.oc-lane').forEach(l => { const f = l.querySelector('.fill'), t = l.querySelector('.tr'), w = f.style.width, k = l.closest('.oc').dataset.order; if (ocTruckShown.has(k)) return; ocTruckShown.add(k); f.style.width = '0'; t.style.left = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = w; t.style.left = w; })); });
@@ -3425,6 +3426,14 @@ function ocCompare(a, b){
   const xa = ocDate(a), xb = ocDate(b);
   if (xa && xb) return xa < xb ? -1 : xa > xb ? 1 : 0;
   return xa ? -1 : xb ? 1 : 0;
+}
+// the day a card shows: its next-step box; a card with none, its delivery day once picked up, else its ship day. Same day: the sooner delivery first. Closed orders stay last, no date after the dated ones.
+function ocByShownDay(cards){
+  const closed = o => (o.load_status === 'delivered' && !!o.invoice_signed_at) ? 1 : 0;
+  const delivery = o => (typeof ocDeliveryDay === 'function' && ocDeliveryDay(o)) || '';
+  const shown = x => (String(x.html).match(/data-next-day="(\d{4}-\d{2}-\d{2})"/) || [])[1] || (x.o.load_status === 'picked_up' && delivery(x.o)) || ocDate(x.o);
+  const by = (p, q) => (p && q ? (p < q ? -1 : p > q ? 1 : 0) : p ? -1 : q ? 1 : 0);
+  return cards.map(x => ({ ...x, day: shown(x) })).sort((a, b) => closed(a.o) - closed(b.o) || by(a.day, b.day) || by(delivery(a.o), delivery(b.o)));
 }
 function ocRelative(o){
   const d = ocDate(o); if (!d) return '';
@@ -3618,7 +3627,7 @@ function ordNextBox(o, model, todayYmd){
   const big = !due ? 'Next' : w || at(due).getDate() + ' ' + at(due).toLocaleDateString('en-US', { month: 'short' });
   const small = !due || w ? shipLine : at(due).toLocaleDateString('en-US', { weekday: 'short' });
   const cls = !due ? '' : diff(due) < 0 ? 'red' : diff(due) <= 1 ? 'amber' : '';
-  return `<div class="oc-box act ${cls}" role="button" tabindex="0" aria-label="${escapeHtml('Next step: ' + name)}" onclick="event.stopPropagation();ordOpenNext('${o.order_number}')"><div class="k"><svg viewBox="0 0 24 24">${icon}</svg>${escapeHtml(name)}</div><div class="d">${escapeHtml(big)}</div>${small ? `<div class="m">${escapeHtml(small)}</div>` : ''}</div>`;
+  return `<div class="oc-box act ${cls}" role="button" data-next-day="${due || ''}" tabindex="0" aria-label="${escapeHtml('Next step: ' + name)}" onclick="event.stopPropagation();ordOpenNext('${o.order_number}')"><div class="k"><svg viewBox="0 0 24 24">${icon}</svg>${escapeHtml(name)}</div><div class="d">${escapeHtml(big)}</div>${small ? `<div class="m">${escapeHtml(small)}</div>` : ''}</div>`;
 }
 async function ordOpenNext(orderNumber){
   await openOrderDetail(orderNumber);
