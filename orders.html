@@ -1342,6 +1342,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
 <script src="js/quote-more-clients.js"></script>
 <script src="js/date-picker.js"></script>
 <script src="js/workflow-road.js"></script>
+<script src="js/time-order.js"></script>
 <script src="js/eye-names.js"></script>
 <script src="js/icon-look.js"></script>
 <script src="js/holidays.js"></script>
@@ -3429,11 +3430,9 @@ function ocCompare(a, b){
 }
 // the day a card shows: its next-step box; a card with none, its delivery day once picked up, else its ship day. Same day: the sooner delivery first. Closed orders stay last, no date after the dated ones.
 function ocByShownDay(cards){
-  const closed = o => (o.load_status === 'delivered' && !!o.invoice_signed_at) ? 1 : 0;
-  const delivery = o => (typeof ocDeliveryDay === 'function' && ocDeliveryDay(o)) || '';
-  const shown = x => (String(x.html).match(/data-next-day="(\d{4}-\d{2}-\d{2})"/) || [])[1] || (x.o.load_status === 'picked_up' && delivery(x.o)) || ocDate(x.o);
-  const by = (p, q) => (p && q ? (p < q ? -1 : p > q ? 1 : 0) : p ? -1 : q ? 1 : 0);
-  return cards.map(x => ({ ...x, day: shown(x) })).sort((a, b) => closed(a.o) - closed(b.o) || by(a.day, b.day) || by(delivery(a.o), delivery(b.o)));
+  const delivery = x => (typeof ocDeliveryDay === 'function' && ocDeliveryDay(x.o)) || '';
+  const shown = x => (String(x.html).match(/data-next-day="(\d{4}-\d{2}-\d{2})"/) || [])[1] || (x.o.load_status === 'picked_up' && delivery(x)) || ocDate(x.o);
+  return btByTime(cards, shown, x => x.o.load_status === 'delivered' && !!x.o.invoice_signed_at, delivery);
 }
 function ocRelative(o){
   const d = ocDate(o); if (!d) return '';

@@ -1710,6 +1710,7 @@ function prPhoneAcc(on){
 }
 </style>
 <script src="js/workflow-road.js"></script>
+<script src="js/time-order.js"></script>
 <script src="js/eye-names.js"></script>
 <script src="js/icon-look.js"></script>
 <script src="js/holidays.js"></script>
@@ -2906,14 +2907,14 @@ function closeConfirm(){ document.getElementById('confirmOverlay').style.display
 // The page = one list of loads, like Orders' Active Loads (2026-09-29, the tabs are gone: "no
 // podemos estar metiendo en todas partes... debo llevar un proceso para saber cuándo cierro la
 // carga"). Filters by customer / carrier or customs / delivery dates / status; the cards add up
-// only what is filtered (filter a carrier → what we owe it). Most urgent loads first.
+// only what is filtered (filter a carrier → what we owe it). The soonest day first (owner 2026-12-21).
 let F = { q: '', customer: '', provider: '', status: 'all' };
 // a bill of ours (customs / carrier) past its due date — the load is late even if the customer isn't
 const overdueOut = L => steps(L).some(x => x.dir === 'out' && x.where === 'here' && !x.done && x.amount && x.due && x.due < TODAY);
 const isLate = L => { const c = clock(L); return (c && !c.done && c.lvl === 'red') || overdueOut(L); };
 function filteredLoads(){
-  const q = F.q.trim().toLowerCase(), rank = { red: 0, amber: 1, ok: 2 };
-  return LOADS.filter(L => {
+  const q = F.q.trim().toLowerCase();
+  return btByTime(LOADS.filter(L => {
     const c = clock(L), closed = isClosed(L);
     if (F.status === 'open' && closed) return false;
     if (F.status === 'closed' && !closed) return false;
@@ -2921,7 +2922,7 @@ function filteredLoads(){
     if (F.customer && L.client !== F.customer) return false;
     if (F.provider && (L.freight && L.freight.carrier) !== F.provider && L.customs_agency !== F.provider) return false;
     return !q || [L.order_number, L.client, L.product, L.plant, L.freight && L.freight.carrier, L.customs_agency].some(v => v && String(v).toLowerCase().includes(q));
-  }).sort((a, b) => { const ca = clock(a) || {}, cb = clock(b) || {}, ra = isLate(a) ? 0 : rank[ca.lvl] ?? 3, rb = isLate(b) ? 0 : rank[cb.lvl] ?? 3; return ra - rb || (cb.d || 0) - (ca.d || 0); });
+  }), L => (nextStep(L) || {}).due, isClosed); // owner 2026-12-21: by time, the soonest day first (js/time-order.js)
 }
 function filterSelect(id, key, allLabel, values){
   return `<select id="${id}" style="${id === 'fProv' ? 'flex:1 1 160px;max-width:240px;' : ''}" onchange="F.${key}=this.value;draw()"><option value="">${allLabel}</option>${[...new Set(values.filter(Boolean))].sort().map(v => `<option value="${escapeHtml(v)}"${F[key] === v ? ' selected' : ''}>${escapeHtml(v)}</option>`).join('')}</select>`;

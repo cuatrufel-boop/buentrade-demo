@@ -393,6 +393,7 @@ auth.onAuthStateChanged(user => {
 <script src="js/header-chip.js"></script>
 <script src="js/profile-access.js"></script>
 <script src="js/view-as.js"></script>
+<script src="js/time-order.js"></script>
 <script src="js/eye-names.js"></script>
 <script src="js/icon-look.js"></script>
 <script src="js/auth-reset.js"></script>
@@ -1164,7 +1165,8 @@ async function loadLogistics(){
   if (!wrap) return;
   let rows = [];
   try { rows = (await callApi('shipments-search', { limit: 500 })).results || []; } catch (e) { wrap.innerHTML = `<div class="empty">Could not load: ${escapeHtml(e.message)}</div>`; return; }
-  const open = rows.filter(r => r.status !== 'delivered').sort((a, b) => (a.moved_ship_date || a.pickup_date || '9999') < (b.moved_ship_date || b.pickup_date || '9999') ? -1 : 1);
+  const onWay = rows.filter(r => r.status !== 'delivered').sort((a, b) => (a.moved_ship_date || a.pickup_date || '9999') < (b.moved_ship_date || b.pickup_date || '9999') ? -1 : 1);
+  const open = typeof btByTime === 'function' ? btByTime(onWay, r => r.moved_ship_date || r.pickup_date, null, r => r.moved_delivery_date) : onWay; // owner 2026-12-21: by time (js/time-order.js)
   const light = (done, label) => `<span style="display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;margin:1px;border:1px solid ${done ? 'rgba(63,203,126,.6)' : 'rgba(255,255,255,.2)'};color:${done ? '#3fcb7e' : 'var(--ink-soft)'};">${done ? '✓ ' : ''}${label}</span>`;
   const picked = r => ['picked_up', 'unloading', 'delivered'].includes(r.status) || !!r.picked_up_at;
   wrap.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;"><b>${open.length} load${open.length === 1 ? '' : 's'} on the way</b><a class="name-link" href="orders.html">Open Orders →</a></div>`
@@ -1175,7 +1177,8 @@ async function loadPayments(){
   if (!wrap) return;
   let d;
   try { d = await callApi('collections-search', {}); } catch (e) { wrap.innerHTML = `<div class="empty">Could not load: ${escapeHtml(e.message)}</div>`; return; }
-  const open = (d.shipments || []).filter(r => Number(r.balance) > 0).sort((a, b) => (b.days_overdue || 0) - (a.days_overdue || 0));
+  const owed = (d.shipments || []).filter(r => Number(r.balance) > 0).sort((a, b) => (b.days_overdue || 0) - (a.days_overdue || 0));
+  const open = typeof btByTime === 'function' ? btByTime(owed, r => r.payment_due_date) : owed; // owner 2026-12-21: by due date, the oldest first
   wrap.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;"><b>To collect ${money(d.total_outstanding)} · overdue ${money(d.total_overdue)}</b><a class="name-link" href="collections.html">Open Pay &amp; Receive →</a></div>`
     + pvTable(['Order', 'Customer', 'Invoice', 'Due', 'Balance', 'Overdue', 'Aging'], open.map(r => `<tr><td style="text-align:left;">${escapeHtml(r.order_number || '')}</td><td style="text-align:left;">${escapeHtml(r.customer_trade_name || r.customer_name || '—')}</td><td>${r.invoice_sent_at ? escapeHtml(String(r.invoice_sent_at).slice(0, 10)) : '—'}</td><td>${r.payment_due_date ? escapeHtml(String(r.payment_due_date).slice(0, 10)) : '—'}</td><td class="num">${money(r.balance)}</td><td class="num">${r.days_overdue ? r.days_overdue + ' d' : '—'}</td><td>${escapeHtml(r.aging_bucket || '')}</td></tr>`));
 }

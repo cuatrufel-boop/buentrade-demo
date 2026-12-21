@@ -698,6 +698,7 @@ auth.onAuthStateChanged(user => {
 <script src="js/header-chip.js"></script>
 <script src="js/profile-access.js"></script>
 <script src="js/view-as.js"></script>
+<script src="js/time-order.js"></script>
 <script src="js/eye-names.js"></script>
 <script src="js/icon-look.js"></script>
 <script src="js/auth-reset.js"></script>
@@ -1688,7 +1689,7 @@ async function renderCustomerCredit(id){
   const badge = l => { const n = days(l.due); return !l.due ? '<span class="payment-badge">No date</span>' : n < 0 ? `<span class="payment-badge overdue">${-n}d overdue</span>` : n <= 7 ? `<span class="payment-badge due-soon">Due in ${n}d</span>` : `<span class="payment-badge active">Due ${mdy(l.due)}</span>`; };
   const over = new Set(segs.filter(g => g.over > 0).map(g => g.l.order_number));
   const table = loads.length ? `<div class="table-scroll"><table><thead><tr><th>Order</th><th>Sale</th><th>Delivery</th><th>Due</th><th>Credit</th></tr></thead><tbody>
-      ${loads.map(l => `<tr><td class="order-num">${escapeHtml(l.order_number)}</td><td class="num">${usd(l.amount)}</td><td>${l.delivered ? '<span class="payment-badge ok">Delivered</span>' : '<span class="payment-badge active">In transit</span>'}</td><td>${badge(l)}</td><td>${over.has(l.order_number) ? '<span class="payment-badge overdue">Over limit</span>' : '<span class="payment-badge ok">Within limit</span>'}</td></tr>`).join('')}
+      ${(typeof btByTime === 'function' ? btByTime(loads, l => l.due) : loads).map(l => `<tr><td class="order-num">${escapeHtml(l.order_number)}</td><td class="num">${usd(l.amount)}</td><td>${l.delivered ? '<span class="payment-badge ok">Delivered</span>' : '<span class="payment-badge active">In transit</span>'}</td><td>${badge(l)}</td><td>${over.has(l.order_number) ? '<span class="payment-badge overdue">Over limit</span>' : '<span class="payment-badge ok">Within limit</span>'}</td></tr>`).join('')}
     </tbody></table></div>` : '<div class="empty">No unpaid loads — the full limit is available.</div>';
   top.innerHTML = `<div class="stats-row cr-cards" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px;">${cards}</div>`;
   // 2026-10-10 (user: "deja una por una estas tabs igual que el que acabamos de hacer"): Credit is plain content like the Products tab — no card around it; same 13px / 11.5px text as the list
