@@ -22,6 +22,16 @@
     </div></div>`;
     document.body.appendChild(wrap.firstElementChild);
   }
+  // THE APPROVAL AS ORDERS' CARDS (owner 2026-12-22: "no esta centrado ni bonito mira lo que hemos hecho en orders… con tecnologia"): the same numbers of the question, each in its own card, the total on top of the buttons.
+  // A message of any other shape stays as written.
+  function approvalCards(el, message){
+    const m = message.match(/^(Approve this invoice\?) (BT-\d{4}-\d+)\n([\d,.]+) (boxes|combos) · ([\d,.]+) lb \(the QT's\) × \$([\d.]+) = \$([\d,.]+)$/);
+    if (!m || !el.appendChild) return;
+    const card = (k, v, tone) => `<div class="ap-card${tone || ''}"><div class="k">${k}</div><div class="d">${v}</div></div>`;
+    el.innerHTML = `<div class="ap-title">${m[1]}</div><div class="ap-chip">${m[2]}</div>
+      <div class="ap-row">${card(m[4].toUpperCase(), m[3])}${card('NET LB', m[5])}${card('USD / LB', '$' + m[6])}</div>
+      ${card('TOTAL USD', '$' + m[7], ' total')}`;
+  }
   function open(kind, message, value, okLabel, cancelLabel){
     ensure(); mode = kind;
     document.getElementById('btDlgMsg').textContent = message == null ? '' : String(message);
@@ -31,7 +41,8 @@
     document.getElementById('btDlgCancel').style.display = kind === 'alert' ? 'none' : '';
     document.getElementById('btDlgOk').className = okLabel === 'Approve' ? 'btn win' : 'btn';
     document.getElementById('btDlgOk').textContent = okLabel || 'OK';
-    const box = document.getElementById('btDlgOk').closest?.('.bt-dlg-box'); if (box) box.classList.toggle('approve', okLabel === 'Approve'); document.getElementById('btDlgCancel').textContent = cancelLabel || 'Cancel';
+    const box = document.getElementById('btDlgOk').closest?.('.bt-dlg-box'); if (box) box.classList.toggle('approve', okLabel === 'Approve');
+    if (okLabel === 'Approve') approvalCards(document.getElementById('btDlgMsg'), String(message)); document.getElementById('btDlgCancel').textContent = cancelLabel || 'Cancel';
     document.getElementById('btDlgOverlay').style.display = 'flex';
     setTimeout(() => (kind === 'prompt' ? input : document.getElementById('btDlgOk')).focus(), 30);
     return new Promise(r => { resolveFn = r; });
