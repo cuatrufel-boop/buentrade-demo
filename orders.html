@@ -5656,7 +5656,7 @@ function customsDocsOfOrder(o){
     const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === d.file_name);
     // a picture read as certificate that carries no boxes and no weight is the export LABEL (owner 2026-12-21: "no dice que son"; order 1002)
     const label = rd && rd.doc_kind === 'export_certificate' && rd.boxes == null && rd.net_weight_lb == null && /\.(png|jpe?g)$/i.test(d.file_name || '');
-    const base = label ? 'Export label' : /^INV[-_ ]?BT|invoice/i.test(d.file_name || '') ? 'Invoice' : rd && TT_CUSTOMS_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : TT_CUSTOMS_SHORT[rd.doc_kind]) : 'Doc';
+    const base = /^pedimento/i.test(d.file_name || '') ? 'Pedimento' : label ? 'Export label' : /^INV[-_ ]?BT|invoice/i.test(d.file_name || '') ? 'Invoice' : rd && TT_CUSTOMS_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : TT_CUSTOMS_SHORT[rd.doc_kind]) : 'Doc';
     return { url: d.storage_url, label: base + ' (customs)' };
   }).map((d, i, all) => { const n = all.slice(0, i + 1).filter(x => x.label === d.label).length; return n > 1 ? { ...d, label: d.label.replace(' (customs)', ' ' + n + ' (customs)') } : d; }); // two of the same kind: 'USDA (customs)', 'USDA 2 (customs)'
 }
