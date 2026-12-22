@@ -104,6 +104,16 @@
   }
   /* the top card exactly as the Orders Workflow: the order on the left, the dates in the middle, the profit on the right */
   html body #orderDetailBox#orderDetailBox.wf-road .pr-days.pra-head{display:grid !important;grid-template-columns:auto 1fr auto !important;align-items:center !important;column-gap:14px !important;row-gap:8px !important;}
+  /* the same strip as the Workflow of Orders: the order beside the title, the X lit (owner 2026-12-22: "compáralo con lo que hicimos en Orders… hazlo en Pay and Receive") */
+  html body #orderDetailOverlay .tt-overlay-head{padding:8px 20px;}
+  html body #orderDetailOverlay .tt-overlay-head .tt-overlay-close{width:40px;height:40px;background:rgba(30,106,219,.32);border:1.5px solid #5AAAFF;color:#8CC4FF;box-shadow:0 0 14px 1px rgba(90,170,255,.3),inset 0 1px 0 rgba(255,255,255,.18);}
+  html body #orderDetailOverlay .tt-overlay-head .tt-overlay-close:hover{background:#1E6ADB;color:#fff;box-shadow:0 0 18px 4px rgba(90,170,255,.55);}
+  html body #orderDetailOverlay .tt-overlay-head .tt-overlay-close svg{width:16px;height:16px;}
+  html body #orderDetailOverlay #orderDetailTitle{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;}
+  html body #orderDetailOverlay #orderDetailTitle .oj-orderid{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin:0;padding:0 0 0 16px;border:0;border-left:1.5px solid rgba(90,170,255,.45);background:none;text-align:left;}
+  html body #orderDetailOverlay #orderDetailTitle .oj-orderid::before{content:"ORDER";font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#8CC4FF;}
+  html body #orderDetailOverlay #orderDetailTitle .oj-orderid b{margin:0;font:700 19px/1.15 'Space Grotesk',sans-serif;letter-spacing:.01em;color:#fff;white-space:nowrap;}
+  html body #orderDetailBox .pra-head .pra-order{display:none !important;} /* said once, in the strip */
   .pra-head .pra-days{justify-self:center;}
   @media (max-width:900px){ html body #orderDetailBox#orderDetailBox.wf-road .pr-days.pra-head{grid-template-columns:minmax(0,1fr) !important;justify-items:center;} }
   .pra-order{flex:0 0 auto;text-align:left;} .pra-order small{display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-soft);} .pra-order b{font:700 19px 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;}
@@ -2295,7 +2305,7 @@ function renderDetail(){
   if (!detailOrder) return;
   const L = LOADS.find(x => x.order_number === detailOrder); if (!L) return closeDetail();
   const fl = flow(L);
-  document.getElementById('orderDetailTitle').innerHTML = `<span class="wf-word">Pay &amp; <span>Receive</span></span>`;
+  document.getElementById('orderDetailTitle').innerHTML = `<span class="wf-word">Pay &amp; <span>Receive</span></span><span class="oj-orderid"><b>${escapeHtml(L.order_number)}</b></span>`;
   const box = document.getElementById('orderDetailBox'); box.style.maxWidth = '1180px';
   box.innerHTML = `<div class="pr-flowtop">${clockBand(L)}</div>` + prWorkflowHtml(L, fl) + `<div class="load-detail">${routeHtml(L)}${moneyTable(L)}${profitSection(L)}${docsSection(L)}</div>`;
   prBaton(L.order_number);
