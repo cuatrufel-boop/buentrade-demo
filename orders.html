@@ -701,6 +701,7 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   .cube-tip{position:relative;} .cube-tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px Inter,sans-serif;color:#fff;background:#0b1a36;border:1px solid rgba(90,170,255,.6);border-radius:8px;padding:4px 9px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;} .cube-tip:hover::after{opacity:1;}
   .eye-tip{position:relative;} .eye-tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:170px;white-space:pre-line;text-align:center;overflow-wrap:anywhere;font:600 11px Inter,sans-serif;color:#fff;background:#0b1a36;border:1px solid rgba(90,170,255,.6);border-radius:8px;padding:4px 9px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:9;} .eye-tip:hover::after{opacity:1;}
   .eye-tip:not([data-tip])::after{display:none !important;} /* an eye with no text of its own never draws an empty bubble (owner 2026-12-11: "esa burbuja azul") */
+  html body .btn.summar-due{animation:ocBlink 1.2s infinite !important;}
   .eye-stack{display:inline-flex;gap:4px;align-items:center;} .eye-stack .eye-more{display:none;position:absolute;left:-1px;right:-1px;top:calc(100% + 1px);justify-content:center;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#222630;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;z-index:6;box-shadow:0 12px 18px -8px rgba(0,0,0,.5);} .eye-stack .eye-more::before{content:'';position:absolute;left:0;right:0;top:-17px;height:17px;} .eye-stack:hover .eye-more{display:flex;} .doc-row:has(.eye-stack:hover){border-bottom-left-radius:0;border-bottom-right-radius:0;} /* ONE BOX THAT GROWS (owner 2026-11-27: "los cuadros no son homogeneos… se corta y bordes mal hechos"): the other eyes open as the row's own extension — flush under it, the same width, border, padding and gap, the row's bottom corners squared while open so the two read as one box; an invisible bridge keeps it open on the way down */ /* the other eyes open as a panel UNDER the row, never inside it: opening them in the row moved the eye out from under the mouse and made them jump (owner 2026-11-27: "empiezan a moverse locamente cuando me paro encima"). The row is the panel's frame (position:relative). */
   .oj-hz.hz4 .oj-step.hz .oj-jh{flex-direction:column;align-items:center;text-align:center;} .oj-hz.hz4 .oj-step.hz .oj-jh .dt{margin:0;}
   .oj-hz.hz4 .oj-step.hz .oj-jb{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;} .oj-hz.hz4 .oj-step.hz .oj-jb .doc-row{align-self:stretch;}
@@ -3000,6 +3001,9 @@ async function runUrgentQueueOnLogin(){
   await loadStatusOrders();
   urgentQueue = computeAttentionItems();
   const focus = getFocusOrderNumber();
+  // the "Invoice signed" notification lands on the e-mail to Summar, ready to review (owner 2026-12-22)
+  const signed = focus && findStatusOrder(focus);
+  if (signed && summarInvoiceDue(signed)){ await sendSignedInvoiceToSummar(focus); return; }
   if (focus) urgentQueue = [...urgentQueue.filter(it => it.order_number === focus), ...urgentQueue.filter(it => it.order_number !== focus)];
   urgentQueueIndex = 0;
   autoTriggerFocusedStep = !!(focus && urgentQueue.length && urgentQueue[0].order_number === focus && urgentQueue[0].btn);
@@ -3171,8 +3175,10 @@ function orderDocRows(o, nextActionLabel){
     const cubeSend = (who, what, icon, st) => `<button class="btn secondary cube-tip" style="${st || 'padding:6px 10px;'}" data-tip="${who}" aria-label="${who}" onclick="event.stopPropagation();invoiceCubeAct('${o.order_number}','${cubeInv ? cubeInv.url : ''}','${cubeInv ? cubeInv.name : ''}','${what}')">${icon}</button>`;
     const cubeMails = cubeInv && !o.invoice_signed_at ? [cubeSend('Client', 'email', typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)] : [];
     const cubeWa = cubeInv && !o.invoice_signed_at ? cubeSend('WhatsApp', 'whatsapp', typeof WA_ICON === 'undefined' ? '' : WA_ICON, waG) : '';
+    // THE SIGNED INVOICE TO SUMMAR (owner 2026-12-22: "en el momento en que el cliente la firma… un email a Summar, copiando a Jessica Ramos y a Ángela… con mi aprobación"): a Summar load whose invoice is signed shows this e-mail, blinking until it went; nothing is sent until he presses Send in the window.
+    const cubeSummar = summarInvoiceFits(o) ? `<button class="btn secondary cube-tip${summarInvoiceDue(o) ? ' summar-due' : ''}" style="${waG}" data-tip="Send to Summar" aria-label="Send to Summar" onclick="event.stopPropagation();sendSignedInvoiceToSummar('${o.order_number}')">${typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON}</button>` : '';
     const cubeMailHtml = cubeMails.length > 1 ? `<span class="eye-stack">${cubeMails[0]}<span class="eye-more">${cubeMails.slice(1).join('')}</span></span>` : cubeMails.join('');
-    const invoiceCubeEye = (cubeEyeItems.length || cubeQtEye) ? `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cubeEyeItems.length > 1 ? `<span class="eye-stack">${cubeEyeBtn(cubeEyeItems[0])}<span class="eye-more">${cubeEyeItems.slice(1).map(cubeEyeBtn).join('')}</span></span>` : (cubeEyeItems.length ? cubeEyeBtn(cubeEyeItems[0]) : '')}${cubeQtEye}${cubeMailHtml}${cubeWa}</div>` : '';
+    const invoiceCubeEye = (cubeEyeItems.length || cubeQtEye) ? `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cubeEyeItems.length > 1 ? `<span class="eye-stack">${cubeEyeBtn(cubeEyeItems[0])}<span class="eye-more">${cubeEyeItems.slice(1).map(cubeEyeBtn).join('')}</span></span>` : (cubeEyeItems.length ? cubeEyeBtn(cubeEyeItems[0]) : '')}${cubeQtEye}${cubeMailHtml}${cubeWa}${cubeSummar}</div>` : '';
     const invoiceActions = invoiceFiles.length
       ? `<button class="btn secondary" style="padding:6px 10px;" onclick="openInvoicePreview('${o.order_number}','${invoiceFiles[0].url}','${invoiceFiles[0].name}')" aria-label="Invoice" title="Preview & send">${PREVIEW_ICON}</button>`
       : '';
@@ -4262,7 +4268,7 @@ function ordMarkSent(card, name, o){
   card.querySelectorAll('.btn, button').forEach(b => {
     const c = b.getAttribute('onclick') || '', any = c.match(/sendDocToAnyEmail\('(\w+)'/);
     const sent = any ? went('any_' + any[1], 'email') : /requestPickupDocsOnPickup/.test(c) ? went('pickup_docs_request', 'email')
-      : /invoiceCubeAct\(.*'email'\)/.test(c) ? went('invoice', 'email') : /invoiceCubeAct\(.*'customs'\)/.test(c) ? went('invoice_customs_mail', 'email') : false;
+      : /invoiceCubeAct\(.*'email'\)/.test(c) ? went('invoice', 'email') : /invoiceCubeAct\(.*'customs'\)/.test(c) ? went('invoice_customs_mail', 'email') : /sendSignedInvoiceToSummar/.test(c) ? went('invoice_summar_mail', 'email') : false;
     if (sent) { b.classList.add('ord-sent'); if (!b.querySelector('.ord-badge')) b.insertAdjacentHTML('beforeend', `<i class="ord-badge">${ORD_CK}</i>`); }
   });
 }
@@ -5828,6 +5834,34 @@ async function markDeliveredWithSignature(orderNumber){
   const yes = await btConfirm(`${orderNumber}: confirm the load was delivered? This starts the invoice and the collection clock.`, 'Yes, delivered', 'Not yet');
   if (!yes){ showToast('Not confirmed', `${orderNumber} stays where it was.`); return; }
   await advanceLoadStatus(orderNumber, 'delivered');
+}
+
+// ============ THE SIGNED INVOICE TO SUMMAR (owner 2026-12-22) ============
+// To Angela (avargas@), copying Jessica Ramos (jramos@), the signed invoice attached. It only opens the review window: nothing goes until he presses Send.
+function summarInvoiceFits(o){ return !!(o && o.invoice_signed_at && o.invoice_url && o.financing && o.financing.financing_method === 'summar'); }
+function summarInvoiceDue(o){ return summarInvoiceFits(o) && !(o.send_log || []).some(g => g.step === 'invoice_summar_mail'); }
+function summarSignedInvoiceEmail(o){
+  const num = `BT-${btNum(o.order_number)}`, client = String(o.customer_name || '').trim();
+  return { subject: `${num} | Signed Invoice – ${client}`, body: `Dear Summar Team,\n\nPlease find attached the signed invoice for Order ${num} (${client}).\n\nThank you very much.\n\nBest regards,` };
+}
+async function sendSignedInvoiceToSummar(orderNumber){
+  const o = findStatusOrder(orderNumber);
+  if (!summarInvoiceFits(o)){ await btAlert('This order has no signed invoice to send to Summar.'); return; }
+  const mail = summarSignedInvoiceEmail(o);
+  try {
+    const res = await fetch(o.invoice_url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('The signed invoice could not be downloaded.');
+    const content = await readFileAsBase64(await res.blob());
+    await sendEmailApi('logistics', [FACTORING_TO_EMAIL], mail.subject, mail.body, [{ filename: `INV-BT-${btNum(orderNumber)}.pdf`, content, contentType: 'application/pdf' }], null, [SUMMAR_EMAIL]);
+  } catch (e) {
+    if (e.cancelled) return;
+    await btAlert('The e-mail to Summar was not sent: ' + e.message);
+    return;
+  }
+  showToast('Sent to Summar', `${FACTORING_TO_EMAIL}, ${SUMMAR_EMAIL}`);
+  await logSends(orderNumber, 'invoice_summar_mail');
+  await loadStatusOrders();
+  refreshOpenOrderDetail();
 }
 
 // ============ DOCUMENT ENGINE (subset needed here: Invoice + Customs forwarding) ============
