@@ -593,6 +593,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="js/pdf-base.js"></script>
 <script src="js/invoice-pdf.js"></script>
+<script src="js/customs-package.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/customer-contact.js"></script>
 <script src="js/price-lock.js"></script>
@@ -2895,7 +2896,19 @@ async function negoInit(){
   // card at that moment — but nothing ever called calc() again afterward, so it stayed hidden
   // forever even once negoOffer (above) was genuinely set. One more calc() here, now that
   // negoOffer is real, refreshes every output including the Summar card with the real value.
+  await ttApplyStageWeight();
   if (typeof calc === 'function') calc();
+}
+// The Invoice side opens with the POD's net weight in the QT (owner 2026-12-21: the QT goes to the end and its weight is the one of each stage); he changes it right there. The Pre-Invoice side never takes it: it is the BOL's.
+async function ttApplyStageWeight(){
+  if (__qp.get('invoice') !== '1' || __qp.get('pre') === '1' || !products[0]) return;
+  // the real weight already saved on the order is the QT's final number (owner 2026-12-21: "que el peso real quede grabado en el qt para seguir el proceso de cierre"); before it exists, the POD's
+  let lb = 0;
+  try { const r = await bcComposeSO(negoOffer.order_number); lb = Number(r && r.so && r.so.real_weight) || 0; } catch (e) {}
+  if (!(lb > 0)) lb = Number(__qp.get('podLb')) || 0;
+  if (!(lb > 0)) return;
+  products[0].weight = lb; products[0].weightManual = true;
+  if (typeof buildProductRows === 'function') buildProductRows();
 }
 
 // ===== Real Costs (Won offers only) — reconciles quoted vs. actual freight/extra costs right
@@ -2968,17 +2981,17 @@ async function createAndSendPreInvoice(){
   msg.textContent = '';
   const inv = composed.document && composed.document.invoice, customer = composed.customer || {};
   if (!inv || !inv.line_item){ await btAlert('This order has no sale to invoice yet.'); return; }
-  const boxes = await btPromptNumber(`Box count on the plant's BOL — ${orderNumber}`, Number(__qp.get('preBoxes')) || '');
-  if (!boxes) return;
-  const lb = await btPromptNumber(`Net weight in lb on the plant's BOL — ${orderNumber}`, Number(__qp.get('preLb')) || '', { decimal: true });
-  if (!lb) return;
-  const li = inv.line_item, weight = li.unit === 'kg' ? Math.round(Number(lb) * 0.45359237 * 100) / 100 : Number(lb);
-  li.weight = weight; li.total = Math.round(weight * Number(li.price) * 100) / 100; li.count = Number(boxes); li.count_kind = 'boxes';
-  const money = (li.unit === 'kg' ? 'MX$' : '$') + li.total.toLocaleString('en-US', { minimumFractionDigits: 2 });
-  if (!(await btConfirm('Create this Pre-Invoice? ' + orderNumber + '\n' + Number(boxes).toLocaleString('en-US') + ' boxes · ' + Number(lb).toLocaleString('en-US') + ' lb = ' + money, 'Create', 'Cancel'))) return;
+  // THE PRE-INVOICE IS THE BOL'S (owner 2026-12-21: "la prefactura es solo con el peso del bol… solo preguntando por cajas… debo ver el BOL, que solo sea aceptar"): the BOL on the left, the pre-invoice made from it on the right, one Accept (js/customs-package.js; shown in Orders' window when this QT is inside it, so both have room)
+  const pkg = (window.parent && window.parent !== window && window.parent.BTCustomsPackage) || window.BTCustomsPackage;
+  let shipment = null;
+  try { shipment = ((await callApi('shipments-search', { order_number: orderNumber, limit: 1 })).results || [])[0] || null; } catch (e) {}
+  const bol = pkg && pkg.bolOf(shipment);
+  if (!bol){ await btAlert('There is no BOL on this order yet.'); return; }
+  const accepted = await pkg.review(orderNumber, inv, bol);
+  if (!accepted) return;
   const num = 'PRE-INV-BT-' + orderNumber.replace(/^BT-/, '');
   const name = String(customer.trade_name || customer.legal_name || (inv.customer || [])[0] || '').replace(/^Comercializadora\s+/i, '').trim();
-  const pdf = bcRenderInvoice(inv, orderNumber, null, { pre: true }).output('datauristring').split(',')[1];
+  const pdf = accepted.attachment.content;
   const to = [customer.email, ...String(customer.email_cc || '').split(',')].map(x => String(x || '').trim()).filter(Boolean);
   const text = [`Estimado equipo de ${name}:`, `Adjuntamos la pre-factura ${num} para agilizar el trámite de su carga.`, 'La factura definitiva se emitirá con el peso confirmado en frontera.', 'Quedamos atentos.', 'Cordialmente,\nEquipo BuenTrade'].join('\n\n');
   try {
@@ -3014,15 +3027,13 @@ async function createAndShareInvoice(){
   const realBoxes = await btPromptNumber(`Real box count from the customs document — ${orderNumber}`, (shipmentRow && shipmentRow.real_boxes) || bcAgreedReading(shipmentRow && shipmentRow.load_readings, 'boxes'), { choices: [['boxes', 'Boxes', `Real box count from the customs document — ${orderNumber}`], ['combos', 'Combos', `Real combo count from the customs document — ${orderNumber}`]] });
   if (!realBoxes){ msgEl.textContent = ''; return; }
   const countKind = btNumberChoice === 'combos' ? 'combos' : 'boxes';
-  // Real net weight (owner 2026-11-26: "para la factura nueva con peso real y cajas debo hacerlo en el qt"): asked here, in the QT, with the number the customs documents agree on already written; it is saved on the sales order (real_weight) and the invoice is composed again with it.
-  const readLb = bcAgreedReading(shipmentRow && shipmentRow.load_readings, 'net_weight_lb');
-  const readNote = readLb ? `\nThe documents say ${readLb.toLocaleString('en-US', { minimumFractionDigits: 2 })} lb — confirm or change it.` : ((shipmentRow && (shipmentRow.load_readings || []).some(r => !r.read_error && r.net_weight_lb != null)) ? '\nThe documents differ (see Customs) — type the real one.' : '');
-  const realWeight = await btPromptNumber(`Real net weight in lb from the customs document — ${orderNumber}${readNote}`, (so && Number(so.real_weight) > 0 && so.real_weight) || readLb || (so && Number(so.weight) > 0 && so.weight) || '', { decimal: true });
-  if (!realWeight){ msgEl.textContent = ''; return; }
+  // Real net weight = the one in the QT on screen (owner 2026-12-21: "el peso debe ir en el qt… solo preguntando por cajas"): the QT opens with the POD's weight (Orders passes it) and he changes it there; it is saved on the sales order (real_weight), which is what the invoice, Pay & Receive and the Dashboard read.
+  const realWeight = qtWeightLb();
+  if (!(realWeight > 0)){ await btAlert('The QT has no weight. Type the net weight in the QT and try again.'); msgEl.textContent = ''; return; }
   // owner 2026-12-20 ("y aprobar, debo tener control"): nothing is made until he approves the numbers he just typed
   const lbPrice = Number(composed.invoice && composed.invoice.line_item && composed.invoice.line_item.price) || 0;
   const lbTotal = (Math.round(Number(realWeight) * lbPrice * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
-  const approved = await btConfirm('Approve this invoice? ' + orderNumber + '\n' + Number(realBoxes).toLocaleString('en-US') + ' ' + countKind + ' · ' + Number(realWeight).toLocaleString('en-US') + ' lb × $' + lbPrice + ' = $' + lbTotal, 'Approve', 'Cancel');
+  const approved = await btConfirm('Approve this invoice? ' + orderNumber + '\n' + Number(realBoxes).toLocaleString('en-US') + ' ' + countKind + ' · ' + Number(realWeight).toLocaleString('en-US') + ' lb (the QT\'s) × $' + lbPrice + ' = $' + lbTotal, 'Approve', 'Cancel');
   if (!approved){ msgEl.textContent = ''; return; }
   if (composed.invoice && composed.invoice.line_item){ composed.invoice.line_item.count = realBoxes; composed.invoice.line_item.count_kind = countKind; }
 
@@ -3168,6 +3179,8 @@ function invoiceCompareHtml(ctx){
   return `<div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;"><div style="font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;">Sale (Customer) <span style="opacity:.6;">(QT → Invoice)</span></div>${rows.join('')}</div>`;
 }
 // what the QT says now: the customer's price and the weight, to compare with the invoice
+// THE WEIGHT LIVES IN THE QT (owner 2026-12-21: "el peso debe ir en el qt, ese qt va hasta el final, esos mismos números van hasta pay and receive"): what is on screen now, in lb
+function qtWeightLb(){ return Math.round(products.reduce((n, p) => n + (Number(p.weight) || 0), 0) * 100) / 100; }
 function invoiceQtNumbers(){
   return { price: negoCustomerPriceOf(negoOffer), weight: Number(negoOffer.weight) || (window.__calc && window.__calc.totalWeight) || 0 };
 }

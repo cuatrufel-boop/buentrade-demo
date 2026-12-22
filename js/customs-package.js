@@ -44,6 +44,14 @@
 .pir-b.ok{background:#17402c;border-color:#2f9a68;color:#b9ffd9;font-size:15px}.pir-b[disabled]{opacity:.4;cursor:not-allowed}
 @media (max-width:760px){.pir-grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pir-go{flex-wrap:wrap}.pir-b{flex:1}}`;
 
+  // a PDF drawn page by page (pdf.js), no viewer bars and never a blank pane; if it cannot be drawn, the browser's own viewer opens it (same drawing as Orders' half-and-half)
+  const pagesDoc = (url) => {
+    const u = JSON.stringify(String(url).startsWith('blob:') ? String(url) : encodeURI(decodeURI(String(url))).replace(/#/g, '%23')), lib = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    return '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#1b2030}canvas{display:block;width:calc(100% - 20px);max-width:980px;margin:10px auto;background:#fff;border-radius:4px;box-shadow:0 3px 16px rgba(0,0,0,.5)}</style><body>'
+      + '<script src="' + lib + 'pdf.min.js"><\/script><script>(async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc="' + lib + 'pdf.worker.min.js";const pdf=await pdfjsLib.getDocument(' + u + ').promise;'
+      + 'for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),v=p.getViewport({scale:2}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;document.body.appendChild(c);await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;}}catch(e){location.replace(' + u + ')}})()<\/script>';
+  };
+  const showPdf = (frame, url) => { frame.removeAttribute('src'); frame.srcdoc = pagesDoc(url); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const stat = (label, value) => { const d = el('div'); d.appendChild(el('small', null, label)); d.appendChild(el('b', null, value)); return d; };
   const fmt = (n) => Number(n).toLocaleString('en-US');
@@ -57,7 +65,7 @@
       const top = el('div', 'pir-top'); top.appendChild(el('span', null, 'Pre-invoice for customs · ' + orderNumber));
       const x = el('span', 'pir-x', '✕'); x.title = 'Cancel the whole send'; top.appendChild(x); o.appendChild(top);
       const grid = el('div', 'pir-grid'), c1 = el('div', 'pir-col'), c2 = el('div', 'pir-col');
-      c1.appendChild(el('div', 'pir-cap', '1 · THE PLANT\'S BOL — WHERE THE NUMBERS COME FROM')); const fb = el('iframe'); fb.src = bol.url + '#toolbar=0&navpanes=0&view=FitH'; c1.appendChild(fb);
+      c1.appendChild(el('div', 'pir-cap', '1 · THE PLANT\'S BOL — WHERE THE NUMBERS COME FROM')); const fb = el('iframe'); c1.appendChild(fb); showPdf(fb, bol.url);
       c2.appendChild(el('div', 'pir-cap', '2 · THE PRE-INVOICE MADE FROM IT')); const fp = el('iframe'); c2.appendChild(fp);
       grid.appendChild(c1); grid.appendChild(c2); o.appendChild(grid);
       const src = el('div', 'pir-src'); o.appendChild(src);
@@ -76,7 +84,7 @@
           fp.srcdoc = '<body style="font:16px Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;color:#334;text-align:center;padding:30px">The numbers could not be read from this BOL.<br>Press “Fix a number” and type the boxes and the net weight you see on the left.</body>';
           src.appendChild(stat('BOXES', '—')); src.appendChild(stat('NET WEIGHT', '—')); bOk.disabled = true; fix.hidden = false; return;
         }
-        const d = draw(inv, orderNumber, num(boxes), num(lb)); doc = d.doc; url = doc.output('bloburl').toString(); const shown = url; fp.src = 'about:blank'; setTimeout(() => { if (shown === url) fp.src = shown + '#toolbar=0&navpanes=0&view=FitH'; }, 150); // a PDF set in the same breath as the window sometimes stays blank
+        const d = draw(inv, orderNumber, num(boxes), num(lb)); doc = d.doc; url = doc.output('bloburl').toString(); showPdf(fp, url);
         const unit = d.li.unit === 'kg' ? 'kg' : 'lb';
         src.appendChild(stat('BOXES · FROM THE BOL TOTAL', fmt(num(boxes)))); src.appendChild(stat('NET WEIGHT · FROM THE BOL TOTAL', fmt(num(lb)) + ' lb'));
         src.appendChild(stat('PRICE · FROM THE SALE ORDER', (unit === 'kg' ? 'MX$' : '$') + Number(d.li.price).toFixed(4) + ' / ' + unit));

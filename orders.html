@@ -5769,14 +5769,15 @@ function ttPodOfOrder(o){
   const reads = (o && o.load_readings) || [];
   // the POD: the BOL stamped by customs when the load crossed (order 1002: GLT#SHP 762 - 1659.pdf, stamped 11/23, 612 boxes, 39,978.7 lb), which the carrier uploads
   const stamped = ((o && o.pickup_documents) || []).find(d => d.storage_url && reads.some(r => r.file_name === d.filename && r.doc_kind === 'bol' && r.customs_stamp));
-  if (stamped) return { url: stamped.storage_url, label: 'POD' };
+  const nets = r => (r && !r.read_error && r.net_weight_lb != null ? { boxes: r.boxes != null ? Number(r.boxes) : null, lb: Number(r.net_weight_lb) } : {}); // the POD's own net weight: the QT of the Invoice side opens with it
+  if (stamped) return { url: stamped.storage_url, label: 'POD', ...nets(reads.find(r => r.file_name === stamped.filename && r.doc_kind === 'bol' && r.customs_stamp)) };
   const docs = ((o && o.received_documents) || []).filter(d => d.kind === 'customs_document' && d.storage_url);
   const rd = x => reads.find(r => r.file_name === x.file_name && r.origin === 'customs_document');
   // else the agency's document that carries the real weight and boxes, else the one marked POD
   const d = docs.find(x => { const r = rd(x); return r && !r.read_error && r.boxes != null && r.net_weight_lb != null; })
     || docs.find(x => { const r = rd(x); return r && r.doc_kind === 'pod'; }) || docs.find(x => /(^|[^a-z])pod([^a-z]|$)/i.test(x.file_name || ''));
   const r = d && rd(d);
-  return d ? (r && r.doc_kind === 'bol' && r.customs_stamp ? { url: d.storage_url, label: 'POD' } : { url: d.storage_url }) : null;
+  return d ? (r && r.doc_kind === 'bol' && r.customs_stamp ? { url: d.storage_url, label: 'POD', ...nets(r) } : { url: d.storage_url, ...nets(r) }) : null;
 }
 function openTTOverlay(sentOfferId, title, opts){
   const o = statusOrders.find(x => x.sent_offer_id === sentOfferId);
@@ -5798,7 +5799,7 @@ function openTTOverlay(sentOfferId, title, opts){
     const logo = plant && (plant.logo_url || plant.logo_url_dark);
     if (logo && document.getElementById('ttOverlay').style.display !== 'none'){ logoEl.src = logo; logoEl.style.display = 'block'; }
   }).catch(() => {});
-  const ttFrameHtml = `<iframe id="ttIframe" src="trading-tool.html?${new URLSearchParams({ offerId: sentOfferId, embed: '1', v: String(Date.now()), ...(invoicePage ? { invoice: '1' } : {}), ...(split ? { half: '1' } : {}), ...(opts && opts.pre ? { pre: '1', preBoxes: String(opts.pre.boxes || ''), preLb: String(opts.pre.lb || '') } : {}) }).toString()}"></iframe>`;
+  const ttFrameHtml = `<iframe id="ttIframe" src="trading-tool.html?${new URLSearchParams({ offerId: sentOfferId, embed: '1', v: String(Date.now()), ...(invoicePage ? { invoice: '1' } : {}), ...(split ? { half: '1' } : {}), ...(opts && opts.pre ? { pre: '1', preBoxes: String(opts.pre.boxes || ''), preLb: String(opts.pre.lb || '') } : (invoicePage && typeof ttPodOfOrder === 'function' && ttPodOfOrder(o) && ttPodOfOrder(o).lb > 0 ? { podLb: String(ttPodOfOrder(o).lb) } : {})) }).toString()}"></iframe>`;
   document.getElementById('ttOverlayLeft').innerHTML = '';
   const strip = 'display:flex;gap:6px;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;background:rgba(255,255,255,.04);flex-shrink:0;';
   document.getElementById('ttOverlayBody').innerHTML = invoicePage || ttCustomsDocs.length
