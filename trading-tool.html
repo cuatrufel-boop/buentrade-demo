@@ -3032,6 +3032,8 @@ async function createAndShareInvoice(){
   let shipmentRow = null;
   try { shipmentRow = ((await callApi('shipments-search', { order_number: orderNumber, limit: 1 })).results || [])[0] || null; } catch (e) {}
   // Boxes or combos (owner 2026-11-23): he picks which one the customs document counts, then types how many; it is printed on the invoice itself.
+  // no pedimento, no invoice (owner 2026-12-22: "sin pedimento ¿cómo hacemos invoice? No podemos")
+  if (!((shipmentRow && shipmentRow.load_readings) || []).some(r => /^pedimento/i.test(r.file_name || ''))){ await btAlert('No pedimento on this order yet. The invoice is made after it arrives.'); msgEl.textContent = ''; return; }
   const realBoxes = await btPromptNumber(`Real box count from the customs document — ${orderNumber}`, (shipmentRow && shipmentRow.real_boxes) || bcAgreedReading(shipmentRow && shipmentRow.load_readings, 'boxes'), { choices: [['boxes', 'Boxes', `Real box count from the customs document — ${orderNumber}`], ['combos', 'Combos', `Real combo count from the customs document — ${orderNumber}`]] });
   if (!realBoxes){ msgEl.textContent = ''; return; }
   const countKind = btNumberChoice === 'combos' ? 'combos' : 'boxes';
