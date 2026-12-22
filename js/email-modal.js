@@ -92,6 +92,7 @@ function bcEnsureEmailModal(){
   document.body.appendChild(wrap.firstElementChild);
 }
 
+let emailModalSendText = 'Send'; // the Send button's words for this window (opts.sendLabel)
 // opts: { fromAlias, to, cc, subject, text, attachments, fromDisplay, waInfo, title }
 // to/cc may be an array or a comma-joined string either way — always normalized to a display
 // string for the input, and re-split back into an array before the real send.
@@ -174,7 +175,7 @@ function bcOpenEmailModal(opts){
   document.getElementById('emailModalCancelBtn').style.display = '';
   document.getElementById('emailModalSendBtn').style.display = '';
   document.getElementById('emailModalSendBtn').disabled = false;
-  document.getElementById('emailModalSendBtn').textContent = 'Send';
+  document.getElementById('emailModalSendBtn').textContent = emailModalSendText = (opts && opts.sendLabel) || 'Send';
   document.getElementById('emailModalDoneBtn').style.display = 'none';
 
   document.getElementById('emailModalOverlay').style.display = 'flex';
@@ -233,7 +234,7 @@ async function emailModalConfirm(){
     document.getElementById('emailModalErr').textContent = e.message;
     document.getElementById('emailModalErr').style.display = '';
     document.getElementById('emailModalSendBtn').disabled = false;
-    document.getElementById('emailModalSendBtn').textContent = 'Send';
+    document.getElementById('emailModalSendBtn').textContent = emailModalSendText;
     document.getElementById('emailModalCancelBtn').style.display = '';
     return; // stays open — trader can fix and retry, or Cancel to fall back to Gmail
   }
@@ -551,7 +552,7 @@ async function bcSendEmailApi(opts){
   const outcome = await bcOpenEmailModal({
     fromAlias: opts.fromAlias, to: opts.to, cc: opts.cc, subject: opts.subject, text: opts.text,
     attachments, fromDisplay: opts.fromDisplay, waInfo: waInfoWithFile, title: opts.title, lockPrices: opts.lockPrices,
-    html: opts.html, htmlText: opts.text, allowAttach: opts.allowAttach === true,
+    html: opts.html, htmlText: opts.text, allowAttach: opts.allowAttach === true, sendLabel: opts.sendLabel,
   });
   if (outcome.cancelled){
     const cancelErr = new Error('Cancelled by user');

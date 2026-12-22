@@ -5853,7 +5853,7 @@ async function sendSignedInvoiceToSummar(orderNumber){
     const res = await fetch(o.invoice_url.split('?')[0] + '?v=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('The signed invoice could not be downloaded.');
     const content = await readFileAsBase64(await res.blob());
-    await sendEmailApi('logistics', [FACTORING_TO_EMAIL], mail.subject, mail.body, [{ filename: `INV-BT-${btNum(orderNumber)}.pdf`, content, contentType: 'application/pdf' }], null, [SUMMAR_EMAIL]);
+    await bcSendEmailApi({ fromAlias: 'logistics', fromDisplay: FROM_DISPLAY.logistics || 'logistics', to: [FACTORING_TO_EMAIL], cc: [SUMMAR_EMAIL], subject: mail.subject, text: mail.body, attachments: [{ filename: `INV-BT-${btNum(orderNumber)}.pdf`, content, contentType: 'application/pdf' }], waInfo: null, sendLabel: 'Send & Collect' });
   } catch (e) {
     if (e.cancelled) return;
     await btAlert('The e-mail to Summar was not sent: ' + e.message);
@@ -5861,6 +5861,11 @@ async function sendSignedInvoiceToSummar(orderNumber){
   }
   showToast('Sent to Summar', `${FACTORING_TO_EMAIL}, ${SUMMAR_EMAIL}`);
   await logSends(orderNumber, 'invoice_summar_mail');
+  // ONE button (owner 2026-12-22: "no veo para qué dos botones… ese botón de send debería mandar la orden a pay and receive"): the signature says the customer has it, so the load is delivered; nothing goes to the customer.
+  if (o.load_status !== 'delivered'){
+    try { await callApi('shipments-update-status', { actor: currentActor(), shipment_id: o.id, status: 'delivered', notes: 'Invoice signed and sent to Summar' }); }
+    catch (e) { await btAlert('The e-mail went to Summar, but the order was not moved: ' + e.message); }
+  }
   await loadStatusOrders();
   refreshOpenOrderDetail();
 }
