@@ -5849,7 +5849,8 @@ async function sendSignedInvoiceToSummar(orderNumber){
   if (!summarInvoiceFits(o)){ await btAlert('This order has no signed invoice to send to Summar.'); return; }
   const mail = summarSignedInvoiceEmail(o);
   try {
-    const res = await fetch(o.invoice_url, { cache: 'no-store' });
+    // a fresh address every time: the signed file keeps the name of the unsigned one, and a stored copy of that one must never go to Summar
+    const res = await fetch(o.invoice_url.split('?')[0] + '?v=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('The signed invoice could not be downloaded.');
     const content = await readFileAsBase64(await res.blob());
     await sendEmailApi('logistics', [FACTORING_TO_EMAIL], mail.subject, mail.body, [{ filename: `INV-BT-${btNum(orderNumber)}.pdf`, content, contentType: 'application/pdf' }], null, [SUMMAR_EMAIL]);
