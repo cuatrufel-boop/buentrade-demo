@@ -5856,18 +5856,24 @@ function pedimentoDay(o){ const r = ((o && o.load_readings) || []).find(x => /^p
 function summarInvoiceDue(o){ return summarInvoiceFits(o) && !(o.send_log || []).some(g => g.step === 'invoice_summar_mail'); }
 function summarSignedInvoiceEmail(o){
   const num = `BT-${btNum(o.order_number)}`, client = String(o.customer_name || '').trim();
-  return { subject: `${num} | Signed Invoice – ${client}`, body: `Dear Summar Team,\n\nPlease find attached the signed invoice for Order ${num} (${client}).\n\nThank you very much.\n\nBest regards,` };
+  return { subject: `${num} | Signed Invoice – ${client}`, body: `Dear Summar Team,\n\nPlease find attached the signed invoice and the pedimento for Order ${num} (${client}).\n\nThank you very much.\n\nBest regards,` };
 }
 async function sendSignedInvoiceToSummar(orderNumber){
   const o = findStatusOrder(orderNumber);
   if (!summarInvoiceFits(o)){ await btAlert('This order has no signed invoice to send to Summar.'); return; }
+  // the pedimento ALWAYS goes with it (owner 2026-12-22: "no solamente se le manda la factura real, sino siempre también el pedimento")
+  const ped = (o.received_documents || []).find(d => d.kind === 'customs_document' && /^pedimento/i.test(d.file_name || '') && d.storage_url);
+  if (!ped){ await btAlert('No pedimento on this order. The e-mail to Summar goes with the signed invoice and the pedimento.'); return; }
   const mail = summarSignedInvoiceEmail(o);
   try {
+    const pedRes = await fetch(ped.storage_url, { cache: 'no-store' });
+    if (!pedRes.ok) throw new Error('The pedimento could not be downloaded.');
+    const pedContent = await readFileAsBase64(await pedRes.blob());
     // a fresh address every time: the signed file keeps the name of the unsigned one, and a stored copy of that one must never go to Summar
     const res = await fetch(o.invoice_url.split('?')[0] + '?v=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('The signed invoice could not be downloaded.');
     const content = await readFileAsBase64(await res.blob());
-    await bcSendEmailApi({ fromAlias: 'logistics', fromDisplay: FROM_DISPLAY.logistics || 'logistics', to: [FACTORING_TO_EMAIL], cc: [SUMMAR_EMAIL], subject: mail.subject, text: mail.body, attachments: [{ filename: `INV-BT-${btNum(orderNumber)}.pdf`, content, contentType: 'application/pdf' }], waInfo: null, sendLabel: 'Send & Collect' });
+    await bcSendEmailApi({ fromAlias: 'logistics', fromDisplay: FROM_DISPLAY.logistics || 'logistics', to: [FACTORING_TO_EMAIL], cc: [SUMMAR_EMAIL], subject: mail.subject, text: mail.body, attachments: [{ filename: `INV-BT-${btNum(orderNumber)}.pdf`, content, contentType: 'application/pdf' }, { filename: ped.file_name, content: pedContent, contentType: 'application/pdf' }], waInfo: null, sendLabel: 'Send & Collect' });
   } catch (e) {
     if (e.cancelled) return;
     await btAlert('The e-mail to Summar was not sent: ' + e.message);
