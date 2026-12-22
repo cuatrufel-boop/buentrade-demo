@@ -5899,7 +5899,14 @@ async function sendSignedInvoiceToSummar(orderNumber){
     const res = await fetch(o.invoice_url.split('?')[0] + '?v=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('The signed invoice could not be downloaded.');
     const content = await readFileAsBase64(await res.blob());
-    await bcSendEmailApi({ fromAlias: 'logistics', fromDisplay: FROM_DISPLAY.logistics || 'logistics', to: [FACTORING_TO_EMAIL], cc: [SUMMAR_EMAIL], subject: mail.subject, text: mail.body, attachments: [{ filename: `INV-BT-${btNum(orderNumber)}.pdf`, content, contentType: 'application/pdf' }, { filename: ped.file_name, content: pedContent, contentType: 'application/pdf' }], waInfo: null, sendLabel: 'Send & Collect' });
+    // what the customer approved goes with it: the Certificate of Signature (owner 2026-12-22: "eso me sirve también para enviarle a Summar… con pedimento y la factura")
+    const cert = [];
+    if (o.invoice_certificate_url){
+      const certRes = await fetch(o.invoice_certificate_url, { cache: 'no-store' });
+      if (!certRes.ok) throw new Error('The certificate of signature could not be downloaded.');
+      cert.push({ filename: `CERT-BT-${btNum(orderNumber)}.pdf`, content: await readFileAsBase64(await certRes.blob()), contentType: 'application/pdf' });
+    }
+    await bcSendEmailApi({ fromAlias: 'logistics', fromDisplay: FROM_DISPLAY.logistics || 'logistics', to: [FACTORING_TO_EMAIL], cc: [SUMMAR_EMAIL], subject: mail.subject, text: mail.body, attachments: [{ filename: `INV-BT-${btNum(orderNumber)}.pdf`, content, contentType: 'application/pdf' }, ...cert, { filename: ped.file_name, content: pedContent, contentType: 'application/pdf' }], waInfo: null, sendLabel: 'Send & Collect' });
   } catch (e) {
     if (e.cancelled) return;
     await btAlert('The e-mail to Summar was not sent: ' + e.message);
