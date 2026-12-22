@@ -6198,6 +6198,8 @@ function closeDocPreview(){
 let freshInvoiceCtx = null;
 function openFreshInvoice(ctx){
   freshInvoiceCtx = ctx;
+  // the file list is read again, or the Invoice cube has no eye until the page is reloaded (owner 2026-12-22: "no hay ojo")
+  if (typeof orderDocsFileCache !== 'undefined'){ orderDocsFileCache.delete(ctx.orderNumber); ensureOrderDocsFiles(ctx.orderNumber).then(refreshOpenOrderDetail); }
   ensureInvoicePreview(ctx.orderNumber, ctx.url); // in the background: the card of the WhatsApp link is the invoice itself
   const page = document.getElementById('ttOverlay');
   if (page && page.style.display === 'flex' && document.getElementById('ttCustomsPane')){ // the Create Invoice page is open: the invoice joins it (a tab and its buttons), no second window
