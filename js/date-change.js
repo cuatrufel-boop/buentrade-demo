@@ -195,17 +195,9 @@
     moments(); calendar(); mails();
   }
   api.open = open;
-  const hint = document.createElement('style'); hint.textContent = '#orderDetailOverlay .pr-moment,.oc[data-order] .oc-tk .oc-box:not(.act),.oc[data-order] .end.p,#orderDetailOverlay .prd-date.prd-change .oc-box,#orderDetailOverlay .pr-moment.prd-change .oc-box{cursor:pointer}'; document.head.appendChild(hint);
+  const hint = document.createElement('style'); hint.textContent = '.oc[data-order] .oc-tk .oc-box:not(.act),.oc[data-order] .end.p,#orderDetailOverlay .prd-date.prd-change .oc-box{cursor:pointer}'; document.head.appendChild(hint);
 
-  // inside the order (the Workflow) the two day boxes at the top open it too (owner 2026-12-18: "no dice delivery" — he was inside the order)
-  document.addEventListener('click', (ev) => {
-    const moment = ev.target.closest && ev.target.closest('#orderDetailOverlay .pr-moment');
-    if (!moment || !/^((Ship|Delivery)|PU)$/.test(String((moment.querySelector('.n') || {}).textContent || '').trim())) return;
-    const number = (document.querySelector('#orderDetailOverlay .oj-orderid b') || {}).textContent;
-    if (!number) return;
-    ev.stopPropagation(); ev.preventDefault();
-    open(number.trim());
-  }, true);
+  // the day boxes at the top of the order only SHOW the days (owner 2026-12-22: "déjala solamente en pickup, y no doblemente arriba")
 
   // the date of the PICKUP card in the flow opens it (owner 2026-12-18: "ir a la card del pickup que tenia una fecha darle click y que de la opcion de cambiar la fecha, notificar a involucrados").
   // On a phone a closed step opens first, as every step does.
