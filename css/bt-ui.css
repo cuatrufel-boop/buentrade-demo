@@ -460,3 +460,28 @@ html body .rq-cmp-mail textarea.rq-cmp-mail-body{display:block;width:100%;margin
 .rq-cmp-mail-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap;} .rq-cmp-mail-files{display:flex;gap:6px;flex-wrap:wrap;min-width:0;}
 html body .rq-cmp-mail .rq-em-send{width:auto !important;min-width:0 !important;flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px !important;border-radius:12px !important;font-weight:600;color:var(--bt-blue) !important;background:var(--bt-blue-bg) !important;border:1.5px solid var(--bt-blue-bd) !important;} html body .rq-cmp-mail .rq-em-send:hover{background:var(--bt-blue-hover) !important;}
 html body .rq-cmp-mail .rq-em-send svg{width:16px;height:16px;flex:none;} html body .rq-cmp-mail .rq-em-send span{white-space:nowrap;}
+
+/* ---- THE INVOICE PAGE AND ITS APPROVAL (owner 2026-12-22: "botones hechos de prisa son colores sin bordes no son de BOS hazlo bien… bonito"): the same glass family, one size per row,
+   a clear 1.5px edge, a thin light on the upper rim; no solid fills, no glows. ---- */
+html body :is(#ttOverlayActions, .bt-dlg-actions) :is(.btn, .wa-btn), html.invoice-mode body :is(#createShareInvoiceBtn, #preInvoiceBtn) {
+  border-radius: 10px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12) !important; background-image: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0)) !important;
+}
+html body #ttOverlayActions :is(.btn, .wa-btn) { min-width: 150px; min-height: 42px; font-size: 13.5px !important; gap: 8px !important; }
+html body #ttOverlayActions .btn { border-color: rgba(90, 170, 255, .75) !important; }
+html body #ttOverlayActions .wa-btn, html.invoice-mode body :is(#createShareInvoiceBtn, #preInvoiceBtn) { border-color: rgba(63, 203, 126, .8) !important; background-color: rgba(63, 203, 126, .14) !important; }
+html.invoice-mode body :is(#createShareInvoiceBtn, #preInvoiceBtn):hover:not(:disabled) { background-color: rgba(63, 203, 126, .26) !important; }
+html body .bt-dlg-actions .btn { min-width: 132px; min-height: 40px; }
+html body .bt-dlg-actions .btn.secondary { color: rgba(255, 255, 255, .82) !important; border-color: rgba(255, 255, 255, .34) !important; background-color: rgba(255, 255, 255, .05) !important; }
+html body .bt-dlg-actions .btn.win { border-color: #3FCB7E !important; background-color: rgba(63, 203, 126, .2) !important; }
+/* the document tabs: the selected one is amber glass (the system's tabs), the others a quiet outline, never a faded button */
+html body #ttCustomsTabs .btn { min-height: 32px; padding: 0 14px !important; border-radius: 8px !important; opacity: 1 !important; color: rgba(255, 255, 255, .72) !important; border-color: rgba(255, 255, 255, .28) !important; background: rgba(255, 255, 255, .04) !important; }
+html body #ttCustomsTabs .btn.on { color: #E8B54C !important; border-color: rgba(232, 181, 76, .8) !important; background: rgba(232, 181, 76, .15) !important; }
+/* every step of the invoice, inside its QT: the USD | MXN switch, the box count (Boxes / Combos, Cancel, OK) */
+html.invoice-mode body #pt_sw_thumb { background: rgba(90, 170, 255, .2) !important; border: 1.5px solid #5AAAFF !important; box-sizing: border-box; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12) !important; }
+html.invoice-mode body #btNumberOverlay .email-modal-actions button, html.invoice-mode body #btNumberChoices .btn { min-width: 132px; min-height: 40px; border-radius: 10px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12) !important; }
+html.invoice-mode body #btNumberOverlay .email-modal-actions .btn.secondary, html.invoice-mode body #btNumberChoices .btn.secondary { color: rgba(255, 255, 255, .82) !important; border-color: rgba(255, 255, 255, .34) !important; background: rgba(255, 255, 255, .05) !important; }
+html.invoice-mode body #btNumberChoices .btn:not(.secondary) { color: #E8B54C !important; border-color: rgba(232, 181, 76, .8) !important; background: rgba(232, 181, 76, .15) !important; }
+html.invoice-mode body #btNumberOverlay .email-modal-actions .btn:not(.secondary) { color: #3FCB7E !important; border-color: #3FCB7E !important; background: rgba(63, 203, 126, .2) !important; }
+/* the approval reads at a glance: the question is its title */
+.bt-dlg-box.approve .bt-dlg-msg { font-size: 15px; line-height: 1.8; font-variant-numeric: tabular-nums; }
+.bt-dlg-box.approve .bt-dlg-msg::first-line { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; }

@@ -5670,7 +5670,7 @@ function ttRenderLeft(active){
   if (!document.getElementById('ttCustomsPane')) return;
   ttActiveTab = Math.max(0, Math.min(active == null ? ttActiveTab : active, tabs.length - 1));
   const head = document.getElementById('ttCustomsTabs');
-  if (head) head.innerHTML = tabs.map((d, k) => `<button class="btn secondary" id="ttCustomsTab${k}" style="padding:4px 10px;font-size:11.5px;${k === ttActiveTab ? '' : 'opacity:.55;'}" onclick="showTtCustomsDoc(${k})">${escapeHtml(d.label)}</button>`).join('');
+  if (head) head.innerHTML = tabs.map((d, k) => `<button class="btn secondary${k === ttActiveTab ? ' on' : ''}" id="ttCustomsTab${k}" style="padding:4px 10px;font-size:11.5px;${k === ttActiveTab ? '' : 'opacity:.55;'}" onclick="showTtCustomsDoc(${k})">${escapeHtml(d.label)}</button>`).join('');
   const f = document.getElementById('ttCustomsFrame'); if (f && tabs[ttActiveTab]){ if (typeof ttShowFile === 'function') ttShowFile(f, tabs[ttActiveTab].url); else f.src = tabs[ttActiveTab].url + '#view=FitH'; }
 }
 // the whole paper, centred and as wide as its half: a PDF without the thumbnail strip, a picture fitted to the width
@@ -5690,7 +5690,7 @@ function showTtCustomsDoc(i){
   const tabs = ttTabs(); if (!tabs[i]) return;
   ttActiveTab = i;
   const f = document.getElementById('ttCustomsFrame'); if (f){ if (typeof ttShowFile === 'function') ttShowFile(f, tabs[i].url); else f.src = tabs[i].url + '#view=FitH'; }
-  tabs.forEach((x, k) => { const b = document.getElementById('ttCustomsTab' + k); if (b) b.style.opacity = k === i ? '1' : '.55'; });
+  tabs.forEach((x, k) => { const b = document.getElementById('ttCustomsTab' + k); if (b){ b.style.opacity = k === i ? '1' : '.55'; if (b.classList) b.classList.toggle('on', k === i); } });
 }
 // the two eyes of the head: left = the document, right = the QT; the one you are on is filled
 function ttShowView(v){

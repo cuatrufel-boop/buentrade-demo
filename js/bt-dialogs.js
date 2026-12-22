@@ -29,7 +29,9 @@
     input.style.display = kind === 'prompt' ? 'block' : 'none';
     input.value = value == null ? '' : String(value);
     document.getElementById('btDlgCancel').style.display = kind === 'alert' ? 'none' : '';
-    document.getElementById('btDlgOk').textContent = okLabel || 'OK'; document.getElementById('btDlgCancel').textContent = cancelLabel || 'Cancel';
+    document.getElementById('btDlgOk').className = okLabel === 'Approve' ? 'btn win' : 'btn';
+    document.getElementById('btDlgOk').textContent = okLabel || 'OK';
+    const box = document.getElementById('btDlgOk').closest?.('.bt-dlg-box'); if (box) box.classList.toggle('approve', okLabel === 'Approve'); document.getElementById('btDlgCancel').textContent = cancelLabel || 'Cancel';
     document.getElementById('btDlgOverlay').style.display = 'flex';
     setTimeout(() => (kind === 'prompt' ? input : document.getElementById('btDlgOk')).focus(), 30);
     return new Promise(r => { resolveFn = r; });
