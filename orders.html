@@ -104,6 +104,25 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   body.cx-open #orderDetailBody .oj{opacity:.45;pointer-events:none;}
   .cx-chip{height:34px;border-radius:999px;padding:0 14px;margin:0 6px 6px 0;}
   .cx-chip.on{background:rgba(232,181,76,.16) !important;border-color:rgba(232,181,76,.65) !important;color:#E8B54C !important;}
+  /* cancel behind the three dots + its window (owner 2026-12-22) */
+  .od-more{position:relative;justify-self:start;}
+  html body #orderDetailOverlay .tt-overlay-head .od-dots, html body #orderDetailOverlay .tt-overlay-head .tt-overlay-close{width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
+  html body #orderDetailOverlay .tt-overlay-head :is(.od-dots,.tt-overlay-close):hover{background:rgba(90,170,255,.22);border-color:#5AAAFF;}
+  .od-dots svg{width:16px;height:16px;}
+  /* the two buttons drawn like Orders' cards, not two plain circles (owner 2026-12-22: "la X y los tres punticos no tienen buen diseño") */
+  html body #orderDetailOverlay .tt-overlay-head .od-dots, html body #orderDetailOverlay .tt-overlay-head .tt-overlay-close{width:40px;height:40px;border-radius:13px;border:1px solid rgba(90,170,255,.45);color:#BFDDFF;background:linear-gradient(165deg,rgba(90,170,255,.24),rgba(90,170,255,.03) 72%);box-shadow:0 8px 20px -10px rgba(90,170,255,.6),inset 0 1px 0 rgba(255,255,255,.22);}
+  html body #orderDetailOverlay .tt-overlay-head :is(.od-dots,.tt-overlay-close):hover{background:linear-gradient(165deg,rgba(90,170,255,.42),rgba(90,170,255,.1) 72%);border-color:#8CC4FF;color:#fff;}
+  html body #orderDetailOverlay .tt-overlay-head .tt-overlay-close svg{width:16px;height:16px;}
+  .od-menu{position:absolute;top:44px;left:0;display:none;padding:6px;border-radius:12px;background:rgba(15,31,51,.97);border:1px solid rgba(90,170,255,.35);box-shadow:0 18px 40px rgba(4,12,26,.55);z-index:20;white-space:nowrap;}
+  .od-menu.open{display:block;}
+  html body .bt-dlg-box.approve.cx-win{max-width:500px;max-height:calc(100vh - 40px);overflow:auto;}
+  .cx-who{margin-top:9px;font-size:12px;color:#9FB0CC;}
+  .cx-why{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 12px;}
+  .cx-why.sure{grid-template-columns:1fr;}
+  html body .cx-why .ap-card.cx-chip{height:auto;min-height:84px;margin:0;border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;font:600 12px/1.25 Inter,sans-serif;cursor:pointer;}
+  html body .cx-why .ap-card.cx-chip svg{width:22px;height:22px;color:#8CC4FF;}
+  html body .cx-why .ap-card.cx-chip.on svg{color:#E8B54C;}
+  html body .cx-win textarea{width:100%;box-sizing:border-box;resize:vertical;padding:9px 12px;border-radius:12px;border:1px solid rgba(90,170,255,.4);background:rgba(255,255,255,.05);color:#fff;font:400 13px Inter,sans-serif;text-align:center;}
   .oc{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:22px;align-items:center;padding:16px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 24px 60px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s;}
   .oc:hover{border-color:rgba(90,170,255,.45);}
   .oc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(90,170,255,.16),transparent 70%);}
@@ -1595,7 +1614,7 @@ auth.onAuthStateChanged(user => {
      title, close button pinned right) — reused, not a new header built for this one page. -->
 <div id="orderDetailOverlay">
   <div class="tt-overlay-head">
-    <div></div>
+    <div class="od-more"><button type="button" class="od-dots" id="orderMoreBtn" title="More" aria-label="More" style="display:none" onclick="event.stopPropagation();ordMoreToggle()"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="od-menu" id="orderMoreMenu"></div></div>
     <div class="tt-overlay-title" id="orderDetailTitle" style="text-align:center;"></div>
     <button class="tt-overlay-close" onclick="closeOrderDetail()" title="Close" aria-label="Close" style="justify-self:end;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
@@ -4146,7 +4165,9 @@ function refreshOpenOrderDetail(attentionOrderNumbers){
 
 // ===== CANCEL AN ORDER (owner 2026-12-09: "entrar a la orden y cancelarla, poner la razón y que quede en orden cancelada para que no se pierda") =====
 // Nothing is deleted: orders-cancel keeps the order with its reason, note, who and when, and a CANCELLED PDF in its PC folder. The reasons are the same list the function accepts.
-const ORD_CANCEL_REASONS = ['Customer cancelled', 'Plant could not supply', 'Price or terms changed', 'Carrier problem', 'Other'];
+const ORD_CANCEL_REASONS = ['Customer cancelled', 'Plant could not supply', 'No insurance credit limit', 'Price or terms changed', 'Carrier problem', 'Other'];
+let ordCancelSure = false;
+const ORD_CANCEL_ICONS = { 'Customer cancelled': '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 9l6 6M22 9l-6 6"/>', 'Plant could not supply': '<path d="M3 21V10l6 4v-4l6 4V5h6v16z"/>', 'No insurance credit limit': '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12h6"/>', 'Price or terms changed': '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', 'Carrier problem': '<path d="M2 7h11v10H2zM13 11h5l3 3v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', 'Other': '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>' };
 let ordCancelPick = null;
 function ordCancelDay(iso){ try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }); } catch (e) { return ''; } }
 // inside the order: the Cancel button (bottom right) and, once cancelled, the red band with the reason
@@ -4155,39 +4176,47 @@ function ordCancelDress(o){
   document.body.classList.toggle('cx-open', !!o.cancelled_at);
   body.querySelectorAll('.cx-banner').forEach(n => n.remove());
   document.querySelectorAll('#orderDetailBox .cx-foot').forEach(n => n.remove());
-  // OUTSIDE the Workflow's own body (the road is protected: no control may be added to its cards) — right under it, bottom right
-  if (!o.cancelled_at && o.load_status !== 'delivered') body.insertAdjacentHTML('afterend', `<div class="cx-foot" style="display:flex;justify-content:flex-end;margin:18px 0 6px;"><button class="btn danger" style="height:36px;padding:0 18px;font-size:13px" onclick="ordCancelAsk('${escapeHtml(o.order_number)}')">Cancel order</button></div>`);
+  // CANCEL lives behind the three dots, top left (owner 2026-12-22: "no quiero que ese botón quede ahí"): never one stray click away
+  const more = document.getElementById('orderMoreBtn'), menu = document.getElementById('orderMoreMenu'), can = !o.cancelled_at && o.load_status !== 'delivered';
+  if (menu){ menu.classList.remove('open'); menu.innerHTML = can ? `<button type="button" class="btn danger" onclick="ordCancelAsk('${escapeHtml(o.order_number)}')">Cancel order</button>` : ''; }
+  if (more) more.style.display = can ? '' : 'none';
   if (o.cancelled_at){
     const by = String(o.cancelled_by || '').split('@')[0] || '—';
     body.insertAdjacentHTML('afterbegin', `<div class="cx-banner"><b>CANCELLED</b><span class="cx-f"><i>Reason</i><strong>${escapeHtml(o.cancel_reason || '—')}</strong></span>${o.cancel_note ? `<span class="cx-f"><i>Note</i><strong style="font-weight:500">“${escapeHtml(o.cancel_note)}”</strong></span>` : ''}<span class="cx-f"><i>When / who</i><strong style="font-weight:500">${escapeHtml(ordCancelDay(o.cancelled_at))} · ${escapeHtml(by)}</strong></span></div>`);
   }
 }
+function ordMoreToggle(){ document.getElementById('orderMoreMenu').classList.toggle('open'); }
+document.addEventListener('click', () => { const m = document.getElementById('orderMoreMenu'); if (m) m.classList.remove('open'); });
 function ordCancelAsk(n, keep){
   const o = findStatusOrder(n); if (!o) return;
-  if (!keep) ordCancelPick = null;
+  if (!keep){ ordCancelPick = null; ordCancelSure = false; }
   const prevEl = document.getElementById('ordCancelNote'), prev = prevEl ? prevEl.value : '';
   let ov = document.getElementById('ordCancelAsk');
   if (!ov){ ov = document.createElement('div'); ov.id = 'ordCancelAsk'; ov.className = 'email-modal-overlay'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="email-modal-box" style="max-width:520px"><h3>Cancel ${escapeHtml(n)}</h3>
-    <div class="email-modal-from">${escapeHtml(o.customer_name || '')} · ${escapeHtml(fullProductLabel(o) || '')} · ${escapeHtml(o.plant_name || '')}</div>
-    <div class="email-modal-field"><label>Why?</label><div>${ORD_CANCEL_REASONS.map(r => `<button class="btn secondary small cx-chip${ordCancelPick === r ? ' on' : ''}" onclick="ordCancelSet('${r}','${escapeHtml(n)}')">${r}</button>`).join('')}</div></div>
-    <div class="email-modal-field"><label>Note (optional)</label><textarea id="ordCancelNote" rows="2"></textarea></div>
-    <div class="email-modal-from">It is not deleted: it stays saved as a cancelled order.</div>
-    <div class="email-modal-actions"><button class="btn secondary" onclick="ordCancelClose()">Keep order</button><button class="btn danger" id="ordCancelGo" ${ordCancelPick ? '' : 'disabled style="opacity:.4;cursor:default"'} onclick="ordCancelDo('${escapeHtml(n)}')">Cancel order</button></div></div>`;
+  const icon = r => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ORD_CANCEL_ICONS[r] || ''}</svg>`;
+  const tile = r => `<button type="button" class="ap-card cx-chip${ordCancelPick === r ? ' on' : ''}" onclick="ordCancelSet('${r}','${escapeHtml(n)}')">${icon(r)}<span>${r}</span></button>`;
+  ov.innerHTML = `<div class="bt-dlg-box approve cx-win">
+    <div class="ap-title">${ordCancelSure ? 'Are you sure?' : 'Cancel order'}</div><div class="ap-chip">${escapeHtml(n)}</div>
+    <div class="cx-who">${escapeHtml(o.customer_name || '')} · ${escapeHtml(fullProductLabel(o) || '')} · ${escapeHtml(o.plant_name || '')}</div>
+    <div class="cx-why${ordCancelSure ? ' sure' : ''}">${(ordCancelSure ? [ordCancelPick] : ORD_CANCEL_REASONS).map(tile).join('')}</div>
+    <textarea id="ordCancelNote" rows="2" placeholder="Note (optional)"></textarea>
+    <div class="cx-who">It is not deleted: it stays saved as a cancelled order.</div>
+    <div class="bt-dlg-actions"><button class="btn secondary" onclick="ordCancelClose()">Keep order</button><button class="btn danger" id="ordCancelGo" ${ordCancelPick ? '' : 'disabled style="opacity:.4;cursor:default"'} ${ordCancelSure ? ` onclick="ordCancelDo('${escapeHtml(n)}')"` : ` onclick="ordCancelNext('${escapeHtml(n)}')"`}>${ordCancelSure ? 'Yes, cancel it' : 'Continue'}</button></div></div>`;
   ov.style.display = 'flex';
   document.getElementById('ordCancelNote').value = prev;
 }
-function ordCancelSet(r, n){ ordCancelPick = r; ordCancelAsk(n, true); }
+function ordCancelSet(r, n){ if (ordCancelSure) return; ordCancelPick = r; ordCancelAsk(n, true); }
+function ordCancelNext(n){ if (!ordCancelPick) return; ordCancelSure = true; ordCancelAsk(n, true); } // the second yes (owner 2026-12-22: "debería tener double check")
 function ordCancelClose(){ const ov = document.getElementById('ordCancelAsk'); if (ov) ov.style.display = 'none'; }
 let ordCancelBusy = false;
 async function ordCancelDo(n){
-  if (!ordCancelPick || ordCancelBusy) return;
+  if (!ordCancelPick || !ordCancelSure || ordCancelBusy) return;
   ordCancelBusy = true;
   const go = document.getElementById('ordCancelGo'); if (go){ go.disabled = true; go.textContent = 'Cancelling…'; }
   try {
     await callApi('orders-cancel', { actor: currentActor(), order_number: n, reason: ordCancelPick, note: (document.getElementById('ordCancelNote').value || '').trim() });
   } catch (e) {
-    ordCancelBusy = false; if (go){ go.disabled = false; go.textContent = 'Cancel order'; }
+    ordCancelBusy = false; if (go){ go.disabled = false; go.textContent = 'Yes, cancel it'; }
     await btAlert('Could not cancel: ' + (e.message || e)); return;
   }
   ordCancelBusy = false; ordCancelClose(); closeOrderDetail(); statusView = 'active';
