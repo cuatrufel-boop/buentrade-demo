@@ -2902,6 +2902,12 @@ async function negoInit(){
 }
 // The Invoice side opens with the POD's net weight in the QT (owner 2026-12-21: the QT goes to the end and its weight is the one of each stage); he changes it right there. The Pre-Invoice side never takes it: it is the BOL's.
 async function ttApplyStageWeight(){
+  // the customs window (Send to Customs): the QT opens with the BOL's net weight, which the Pre-Invoice carries; he can change it right there. Never saved.
+  if (__qp.get('pre') === '1' && __qp.get('customs') === '1' && products[0] && Number(__qp.get('preLb')) > 0){
+    products[0].weight = Number(__qp.get('preLb')); products[0].weightManual = true;
+    if (typeof buildProductRows === 'function') buildProductRows();
+    return;
+  }
   if (__qp.get('invoice') !== '1' || __qp.get('pre') === '1' || !products[0]) return;
   // the real weight already saved on the order is the QT's final number (owner 2026-12-21: "que el peso real quede grabado en el qt para seguir el proceso de cierre"); before it exists, the POD's
   let lb = 0;
@@ -2972,34 +2978,35 @@ function bcAgreedReading(readings, field){
   const v = (fromAgency.length ? fromAgency : all).map(r => Number(r[field]));
   return v.length && v.every(x => x === v[0]) ? v[0] : null;
 }
-// PRE-INVOICE (owner 2026-12-21: "debe poder crearse una factura con el peso del bol de carrier/planta, solo para trámite, y después crear la invoice con peso real"): the boxes and the weight of the plant's BOL,
-// the price of the sale; drawn and put in the e-mail window. NOTHING is recorded: the order, the sale and the real invoice stay as they were.
+// PRE-INVOICE FOR CUSTOMS (owner 2026-12-21: "la prefactura es solo con el peso del bol · solo trámite para aduana · no la firma el cliente · cuando le doy enviar a customs me abre el qt con el bol para crear preinv, y al crearla genera el email con todos los ojos"):
+// made here, inside Send to Customs (js/customs-package.js opens this QT with the BOL beside it, with the BOL's weight on the screen). It only asks the boxes (written in from the BOL); the weight is the one on this screen.
+// No signature, no wire instructions, no link: it is not the invoice the client signs. It is KEPT on the order with the pick-up papers (its eye in Customs; a resend carries it again) and handed back to the e-mail.
 async function createAndSendPreInvoice(){
+  const pkg = window.parent && window.parent !== window ? window.parent.BTCustomsPackage : null;
+  const msg = document.getElementById('preInvoiceMsg');
+  if (!pkg || typeof pkg.deliver !== 'function'){ await btAlert('The Pre-Invoice is made from Send to Customs, in Orders.'); return; }
   if (!negoOffer || !negoOffer.order_number){ await btAlert('No order on this offer yet.'); return; }
-  const orderNumber = negoOffer.order_number, msg = document.getElementById('preInvoiceMsg');
+  const orderNumber = negoOffer.order_number;
   let composed;
   try { msg.textContent = 'Preparing…'; composed = await bcComposeSO(orderNumber); } catch (e) { msg.textContent = 'Error: ' + e.message; return; }
   msg.textContent = '';
-  const inv = composed.document && composed.document.invoice, customer = composed.customer || {};
+  const inv = composed.document && composed.document.invoice;
   if (!inv || !inv.line_item){ await btAlert('This order has no sale to invoice yet.'); return; }
-  // THE PRE-INVOICE IS THE BOL'S (owner 2026-12-21: "la prefactura es solo con el peso del bol… solo preguntando por cajas… debo ver el BOL, que solo sea aceptar"): the BOL on the left, the pre-invoice made from it on the right, one Accept (js/customs-package.js; shown in Orders' window when this QT is inside it, so both have room)
-  const pkg = (window.parent && window.parent !== window && window.parent.BTCustomsPackage) || window.BTCustomsPackage;
-  let shipment = null;
-  try { shipment = ((await callApi('shipments-search', { order_number: orderNumber, limit: 1 })).results || [])[0] || null; } catch (e) {}
-  const bol = pkg && pkg.bolOf(shipment);
-  if (!bol){ await btAlert('There is no BOL on this order yet.'); return; }
-  const accepted = await pkg.review(orderNumber, inv, bol);
-  if (!accepted) return;
-  const num = 'PRE-INV-BT-' + orderNumber.replace(/^BT-/, '');
-  const name = String(customer.trade_name || customer.legal_name || (inv.customer || [])[0] || '').replace(/^Comercializadora\s+/i, '').trim();
-  const pdf = accepted.attachment.content;
-  const to = [customer.email, ...String(customer.email_cc || '').split(',')].map(x => String(x || '').trim()).filter(Boolean);
-  const text = [`Estimado equipo de ${name}:`, `Adjuntamos la pre-factura ${num} para agilizar el trámite de su carga.`, 'La factura definitiva se emitirá con el peso confirmado en frontera.', 'Quedamos atentos.', 'Cordialmente,\nEquipo BuenTrade'].join('\n\n');
+  const lb = qtWeightLb();
+  if (!(lb > 0)){ await btAlert('The QT has no weight. Type the net weight in the QT and try again.'); return; }
+  const boxes = await btPromptNumber(`Box count on the plant's BOL — ${orderNumber}`, Number(__qp.get('preBoxes')) || '');
+  if (!boxes) return;
+  pkg.withNumbers(inv, boxes, lb);
+  const filename = 'PRE-INV-' + orderNumber + '.pdf';
+  let content;
+  try { msg.textContent = 'Making the Pre-Invoice…'; content = bcRenderInvoice(inv, orderNumber, null, { pre: true }).output('datauristring').split(',')[1]; } catch (e) { msg.textContent = 'Error: ' + e.message; return; }
+  let docId = null;
   try {
-    await bcSendEmailApi({ fromAlias: 'offers', to, subject: `${num} | Pre-factura – ${name}`, text, attachments: [{ filename: num + '.pdf', content: pdf }], waInfo: null, fromDisplay: 'Offers BuenTrade <offers@buentradegroup.com>', title: 'Pre-Invoice', allowAttach: true });
-    if (typeof bcTakeSends === 'function') bcTakeSends(orderNumber); // the two are apart (owner 2026-12-21): this send is never written in the real invoice's history
-    msg.textContent = 'Pre-Invoice sent';
-  } catch (e) { if (!e.cancelled) msg.textContent = 'Not sent: ' + e.message; }
+    const kept = await callApi('shipments-mark-doc-sent', { actor: currentActor(), order_number: orderNumber, doc_type: 'received_file', kind: 'pickup_document', file_name: filename, file_base64: content, content_type: 'application/pdf', from_party: 'buentrade', from_name: 'BuenTrade (made for customs)' });
+    docId = kept && kept.pickup_document ? kept.pickup_document.id : null;
+  } catch (e) { msg.textContent = 'Not kept on the order: ' + e.message; return; }
+  msg.textContent = '';
+  pkg.deliver({ attachment: { filename, content }, docId });
 }
 async function createAndShareInvoice(){
   if (!negoOffer || !negoOffer.order_number){ await btAlert('No order on this offer yet.'); return; }

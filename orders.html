@@ -278,10 +278,6 @@ try { if ((window.matchMedia('(display-mode: standalone)').matches || window.nav
   /* THE TWO VIEW BUTTONS OF THE INVOICE PAGE (owner 2026-11-27: "ojo izquierdo que diga docs, derecho que diga qt, con buen diseno buentrade"): the same blue glass as the close button, an eye and its word; the screen you are on is filled blue with a glow */
   /* the customs POD and the QT together, on a computer (owner 2026-12-20); on a phone one full screen at a time, as before */
   @media (min-width:761px){
-    .tt-mode{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:7px 24px;border-radius:14px;cursor:pointer;white-space:nowrap;font:700 15px 'Space Grotesk',sans-serif;color:#9aa6c4;background:transparent;border:1.5px solid rgba(255,255,255,.22);}
-    .tt-mode small{font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;}
-    .tt-mode.on{color:#fff;border-color:var(--c);background:color-mix(in srgb, var(--c) 20%, transparent);box-shadow:0 0 16px -2px var(--c);}
-    .tt-mode:disabled{opacity:.4;cursor:default;}
     #ttOverlayBody.tt-split #ttCustomsPane{display:flex !important;right:50% !important;border-right:1px solid rgba(255,255,255,.18);}
     #ttOverlayBody.tt-split #ttQtPane{display:flex !important;left:50% !important;}
   }
@@ -3929,7 +3925,9 @@ function renderJourney(o, attentionOrderNumbers){
   function cuKindLabel(d){ const CU_SHORT = { bol: 'BOL', export_certificate: 'USDA', slaughter_letter: 'SL', truck_manifest: 'Manifest', pod: 'POD', packing_list: 'Packing list' }; const rd = (o.load_readings || []).find(r => r.file_name && r.file_name === (d.rawName || d.filename || d.file_name)); const base = d.label ? d.label : rd && CU_SHORT[rd.doc_kind] ? (rd.doc_kind === 'bol' && rd.customs_stamp ? 'POD' : CU_SHORT[rd.doc_kind]) : 'Doc'; return d.rawName ? base + ' (customs)' : base; } // SHORT names only (owner 2026-11-27: "no quiero todo ese texto. nombre corto ejemplo: BOL, SL, POD"); the kind comes from what the reader saw printed on the document
   const cuEye = d => { const lbl = cuKindLabel(d); return `<a class="btn secondary eye-tip" style="padding:6px 10px;" href="${escapeHtml(d.storage_url)}" target="_blank" rel="noopener" data-tip="${escapeHtml(lbl)}${d.forwarded_to_customs_at ? ' — Sent to Customs' : ''}" aria-label="${escapeHtml(lbl)}" onclick="event.stopPropagation()">${PREVIEW_ICON}</a>`; }; // standing on an eye shows at once WHICH document it is, in a short name (owner 2026-11-27); the file name is never shown
   // ONE eye for all the documents; standing on it unfolds the list (owner 2026-11-25: "solo un ojo para todos los docs… si me paro en uno despliegue los otros"); the button is the e-mail logo (it sends the e-mail to the agency)
-  const cuStack = docs => docs.length > 1 ? `<span class="eye-stack">${cuEye(docs[0])}<span class="eye-more">${docs.slice(1).map(cuEye).join('')}</span></span>` : docs.map(cuEye).join(''); // unfolds in place (no floating box: the card clips what sticks out)
+  // THE T-MEC EYE (owner 2026-12-21: "el ojo del tmec también debe generarse automáticamente"): always among the eyes; it opens the customer's T-MEC, and makes it (and keeps it) when there is none yet — js/tmec.js
+  const cuTmecEye = `<button type="button" class="btn secondary eye-tip" style="padding:6px 10px;" data-tip="T-MEC" aria-label="T-MEC" onclick="event.stopPropagation();openTmecEye('${o.order_number}')">${typeof PREVIEW_ICON === 'undefined' ? '' : PREVIEW_ICON}</button>`;
+  const cuStack = docs => { const eyes = docs.map(cuEye).concat([cuTmecEye]); return eyes.length > 1 ? `<span class="eye-stack">${eyes[0]}<span class="eye-more">${eyes.slice(1).join('')}</span></span>` : eyes.join(''); }; // unfolds in place (no floating box: the card clips what sticks out)
   const cuEyes = cuStack(cuDocs);
   // what the documents SAY about the load (owner 2026-11-26, step 2): boxes + net weight read from the plant's BOL, the stamped BOL and the USDA certificate. ✓ when 2+ documents agree, ⚠ when they differ; one reading alone has no ✓; none = nothing drawn. Readings only, never the invoice's numbers.
   const cuReads = (o.load_readings || []).filter(r => r.origin !== 'customs_document' && !r.read_error && r.boxes != null && r.net_weight_lb != null); // the plant's documents only: what the agency answered fills Create Invoice, not this cube (owner 2026-11-27)
@@ -3942,7 +3940,10 @@ function renderJourney(o, attentionOrderNumbers){
     if (!same) return line('⚠ the documents differ', 'color:#b45309;');
     return line(`${cuFmt(cuReads[0].boxes, 0)} boxes · ${cuFmt(cuReads[0].net_weight_lb, 2)} lb${cuReads.length > 1 ? ' ✓' : ''}`);
   })();
-  const customsCubeHtml = `${cuReadLine}<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cuStack(cuDocs)}${waBtn('Send to Customs', `shareCustoms('${o.order_number}')`, typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)}</div>`; // ONE eye for every document (what we send, then what the agency sent back): standing on it opens the others under the row (owner 2026-11-27: "customs tiene varios ojos, no tiene unfold de una a varios"); the e-mail button on the other side, the e-mail button on the other, like the Pickup cube (owner 2026-11-27)
+  // what his customs e-mail promises and the order does not have yet (owner 2026-12-21): a small amber pill, only once the load was picked up; Send to Customs asks again before it goes
+  const cuGone = o.picked_up_at && typeof BTCustomsPackage !== 'undefined' ? BTCustomsPackage.missing(o) : [];
+  const cuMissing = cuGone.length ? `<div style="display:flex;justify-content:center;margin-bottom:4px;"><span style="font:500 11px 'IBM Plex Mono',monospace;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,200,118,.45);color:#FFC876;white-space:nowrap;" title="Not found yet on this order">Missing: ${escapeHtml(cuGone.join(', '))}</span></div>` : '';
+  const customsCubeHtml = `${cuReadLine}${cuMissing}<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cuStack(cuDocs)}${waBtn('Send to Customs', `shareCustoms('${o.order_number}')`, typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)}</div>`; // ONE eye for every document (what we send, then what the agency sent back): standing on it opens the others under the row (owner 2026-11-27: "customs tiene varios ojos, no tiene unfold de una a varios"); the e-mail button on the other side, the e-mail button on the other, like the Pickup cube (owner 2026-11-27)
   const own = { PO: rows.po, SO: rows.so, FO: rows.fo, Invoice: rows.invoiceCube === undefined ? rows.invoice : rows.invoiceCube, Signature: rows.signature, 'Pick up': pickupCubeHtml, 'Confirm PU': puCaptureHtml + (pc ? '' : rows.date), 'Sent to customs': customsCubeHtml, 'Docs 2 Factoring': rows.salesConfirmation, 'Send Release #': (rows.plantOrder || '') + (rows.appointment || '') };
   // Factoring Breakdown (owner 2026-12-19: "debe llamarse Factoring break down y debe llenar el correo con la respuesta de ellos con el ok" · "el ojo"): the eye opens Summar's OK e-mail, filed by the mail reader; its e-mail button stays beside it
   const summarOkDoc = (o.received_documents || []).find(d => d.kind === 'summar_confirmation');
@@ -5685,30 +5686,6 @@ function ttPdfPage(url){
     + '<script src="' + lib + 'pdf.min.js"><\/script><script>(async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc="' + lib + 'pdf.worker.min.js";const pdf=await pdfjsLib.getDocument(' + u + ').promise;'
     + 'for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),v=p.getViewport({scale:2}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;document.body.appendChild(c);await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;}}catch(e){location.replace(' + u + ')}})();<\/script>';
 }
-// THE TWO SIDES OF THE INVOICE (owner 2026-12-21: "entras a invoice y te da dos opciones: QT con BOL (preinvoice, hacer y mandar) o invoice con POD, hacer y mandar"). The plant's BOL: the one named BOL, else what the reader saw, never an old one.
-function ttBolOfOrder(o){
-  const docs = ((o && o.pickup_documents) || []).filter(d => d.storage_url && !/old/i.test(d.label || '')), reads = (o && o.load_readings) || [];
-  const plain = d => reads.find(r => r.file_name === d.filename && r.doc_kind === 'bol' && !r.customs_stamp);
-  const bol = docs.find(d => d.label === 'BOL') || docs.find(plain) || docs.find(d => /(^|[^a-z])bol([^a-z]|$)/i.test(d.filename || ''));
-  if (!bol) return null;
-  const good = r => r.boxes != null && r.net_weight_lb != null && !r.read_error && r.origin !== 'customs_document';
-  const r = reads.find(x => x.file_name === bol.filename && good(x)) || reads.find(good);
-  return { url: bol.storage_url, boxes: r ? Number(r.boxes) : null, lb: r ? Number(r.net_weight_lb) : null };
-}
-let ttMode = null, ttOrderShown = null; // 'pre' = Pre-Invoice with the BOL · 'inv' = Invoice with the POD
-function ttRenderModes(o){
-  const left = document.getElementById('ttOverlayDocs'), right = document.getElementById('ttOverlayQt');
-  if (!left || !right || !o || !ttMode || (window.matchMedia && window.matchMedia('(max-width:760px)').matches)) return; // a phone keeps the two eyes
-  const pod = ttPodOfOrder(o), bol = ttBolOfOrder(o);
-  const pill = (mode, title, sub, colour, off) => `<button type="button" class="tt-mode${ttMode === mode ? ' on' : ''}" style="--c:${colour}" ${off ? 'disabled' : ''} onclick="openInvoiceMode('${o.order_number}','${mode}')">${title}<small>${sub}</small></button>`;
-  left.innerHTML = pill('pre', 'Pre-Invoice', bol ? 'WITH BOL' : 'NO BOL YET', '#FFC876', !bol);
-  right.innerHTML = pill('inv', 'Invoice', pod ? 'WITH POD' : 'NO POD YET', '#3FCB7E', false);
-}
-let ttWanted = null; // the side he pressed
-function openInvoiceMode(orderNumber, mode){
-  const o = findStatusOrder(orderNumber); if (!o) return;
-  ttWanted = mode; openInvoicePage(orderNumber, '', '', '', 'qt');
-}
 function showTtCustomsDoc(i){
   const tabs = ttTabs(); if (!tabs[i]) return;
   ttActiveTab = i;
@@ -5783,7 +5760,7 @@ function openTTOverlay(sentOfferId, title, opts){
   const o = statusOrders.find(x => x.sent_offer_id === sentOfferId);
   // only what customs sent is shown beside the QT: the POD first when it can be told apart; with nothing from customs yet the page is the QT as before
   const fromCustoms = (opts && opts.customsDocs) || [];
-  const pod = opts && opts.invoicePage && !opts.pre && typeof ttPodOfOrder === 'function' ? ttPodOfOrder(o) : null, split = !!(opts && opts.invoicePage && (fromCustoms.length || pod));
+  const pod = opts && opts.invoicePage && typeof ttPodOfOrder === 'function' ? ttPodOfOrder(o) : null, split = !!(opts && opts.invoicePage && (fromCustoms.length || pod));
   const podDoc = pod ? (fromCustoms.find(d => d.url === pod.url) || { url: pod.url, label: pod.label || 'POD' }) : null;
   ttCustomsDocs = podDoc ? [podDoc].concat(fromCustoms.filter(d => d.url !== podDoc.url)) : fromCustoms;
   const ttBody = document.getElementById('ttOverlayBody');
@@ -5799,7 +5776,7 @@ function openTTOverlay(sentOfferId, title, opts){
     const logo = plant && (plant.logo_url || plant.logo_url_dark);
     if (logo && document.getElementById('ttOverlay').style.display !== 'none'){ logoEl.src = logo; logoEl.style.display = 'block'; }
   }).catch(() => {});
-  const ttFrameHtml = `<iframe id="ttIframe" src="trading-tool.html?${new URLSearchParams({ offerId: sentOfferId, embed: '1', v: String(Date.now()), ...(invoicePage ? { invoice: '1' } : {}), ...(split ? { half: '1' } : {}), ...(opts && opts.pre ? { pre: '1', preBoxes: String(opts.pre.boxes || ''), preLb: String(opts.pre.lb || '') } : (invoicePage && typeof ttPodOfOrder === 'function' && ttPodOfOrder(o) && ttPodOfOrder(o).lb > 0 ? { podLb: String(ttPodOfOrder(o).lb) } : {})) }).toString()}"></iframe>`;
+  const ttFrameHtml = `<iframe id="ttIframe" src="trading-tool.html?${new URLSearchParams({ offerId: sentOfferId, embed: '1', v: String(Date.now()), ...(invoicePage ? { invoice: '1' } : {}), ...(split ? { half: '1' } : {}), ...(invoicePage && typeof ttPodOfOrder === 'function' && ttPodOfOrder(o) && ttPodOfOrder(o).lb > 0 ? { podLb: String(ttPodOfOrder(o).lb) } : {}) }).toString()}"></iframe>`;
   document.getElementById('ttOverlayLeft').innerHTML = '';
   const strip = 'display:flex;gap:6px;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;background:rgba(255,255,255,.04);flex-shrink:0;';
   document.getElementById('ttOverlayBody').innerHTML = invoicePage || ttCustomsDocs.length
@@ -5822,17 +5799,9 @@ function closeTTOverlay(){
 function openInvoicePage(orderNumber, url, filename, startUrl, view){
   const o = findStatusOrder(orderNumber);
   if (!o || !o.sent_offer_id){ return openInvoicePreview(orderNumber, url, filename); }
-  // which side opens: the one he pressed; else the Invoice when there is a POD, an invoice already, or a paper he pressed; else the Pre-Invoice when the plant's BOL is in
-  const bol = typeof ttBolOfOrder === 'function' ? ttBolOfOrder(o) : null;
-  const mode = typeof ttWanted === 'undefined' ? null : ttWanted; if (mode) ttWanted = null;
-  const side = mode || ((url || startUrl || (typeof ttPodOfOrder === 'function' && ttPodOfOrder(o))) ? 'inv' : bol ? 'pre' : 'inv');
-  openTTOverlay(o.sent_offer_id, `Factura — ${orderNumber}`, side === 'pre' && bol
-    ? { customsDocs: [{ url: bol.url, label: 'BOL' }], invoicePage: true, pre: { boxes: bol.boxes, lb: bol.lb } }
-    : { customsDocs: customsDocsOfOrder(o), invoicePage: true, invoice: url ? { orderNumber, url, filename } : null });
-  if (typeof ttRenderModes === 'function'){ ttMode = side === 'pre' && bol ? 'pre' : 'inv'; ttOrderShown = o.order_number; }
+  openTTOverlay(o.sent_offer_id, `Factura — ${orderNumber}`, { customsDocs: customsDocsOfOrder(o), invoicePage: true, invoice: url ? { orderNumber, url, filename } : null });
   const at = startUrl ? ttTabs().findIndex(t => t.url === startUrl) : -1;
   ttRenderEyes(true);
-  if (typeof ttRenderModes === 'function') ttRenderModes(o);
   if (at >= 0) ttRenderLeft(at); else if (url) ttRenderLeft(ttTabs().length - 1); // the eye that was pressed, else the invoice
   ttShowView(view === 'qt' ? 'qt' : 'doc'); // the cube's QT eye opens on the QT
 }
@@ -6814,6 +6783,19 @@ function customsEmailMarked(agencyName, num, shipment, customer, extras){
 function customsEmailBody(agencyName, num, shipment, customer, extras){ return customsEmailMarked(agencyName, num, shipment, customer, extras).replace(/[\u0001\u0002]/g, ''); }
 // the same text with the arrival day and "we will send over the commercial invoice" in bold (owner 2026-11-25); the e-mail window sends it only while the trader has not edited the text
 function customsEmailHtml(agencyName, num, shipment, customer, extras){ return escapeHtml(customsEmailMarked(agencyName, num, shipment, customer, extras)).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>').replace(/\n/g, '<br>'); }
+// the T-MEC eye of the Customs cube: opens the customer's T-MEC in a new tab; if the customer has none, it is made now (with his certificate's wording and his signature) and kept — js/tmec.js
+async function openTmecEye(orderNumber){
+  const tab = window.open('', '_blank');
+  try {
+    const o = findStatusOrder(orderNumber);
+    const customer = o && o.customer_id ? ((await callApi('customers-search', { ids: [o.customer_id] })).results || [])[0] : null;
+    if (!customer) throw new Error('the customer could not be loaded');
+    const a = await BTTmec.attachment(customer, currentActor());
+    const bytes = Uint8Array.from(atob(a.content), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    if (tab) tab.location = url; else window.open(url, '_blank');
+  } catch (e) { if (tab) tab.close(); await btAlert('The T-MEC could not be opened: ' + e.message); }
+}
 async function shareCustoms(orderNumber){
   const shipment = ((await callApi('shipments-search', { order_number: orderNumber, limit: 1 })).results || [])[0];
   if (!shipment){ await btAlert('Order not found.'); return; }
@@ -6869,9 +6851,10 @@ async function shareCustoms(orderNumber){
   const docsLine = shipment.docs_on === true ? 'This load comes WITH its documents from the plant.' : shipment.docs_on === false ? 'This load comes WITHOUT documents: please prepare them.' : '';
   const consigneeCustomer = shipment && shipment.customer_id ? ((await callApi('customers-search', { ids: [shipment.customer_id] })).results || [])[0] : null;
   // ONE COMPLETE E-MAIL, SENT EARLY (owner 2026-12-21: "quiero mandar todo con tiempo · no quiero ir y venir con emails a aduanas · esta debe ir a todas las aduanas · default · con tmec etc"):
-  // the customer's T-MEC and the pre-invoice made from the BOL (he sees both side by side and accepts) ride with the plant's papers — js/customs-package.js.
-  const pack = typeof BTCustomsPackage !== 'undefined' ? await BTCustomsPackage.attach(orderNumber, shipment, consigneeCustomer, attachments) : { extras: [] };
+  // the customer's T-MEC and the pre-invoice (made in the QT with the BOL beside it) ride with the plant's papers — js/customs-package.js.
+  const pack = typeof BTCustomsPackage !== 'undefined' ? await BTCustomsPackage.attach(orderNumber, shipment, consigneeCustomer, attachments, { sentOfferId: shipment.sent_offer_id }) : { extras: [] };
   if (pack.cancelled) return;
+  if (pack.filed){ pending.push({ id: pack.filed }); sentFrom.set(pack.attachment, pack.filed); } // the pre-invoice just made is kept with the pick-up papers: it goes out now, so it is marked as sent to customs like them
   const body = customsEmailBody(agency && agency.name, btNum(orderNumber), shipment, consigneeCustomer, pack.extras);
   const bodyHtml = customsEmailHtml(agency && agency.name, btNum(orderNumber), shipment, consigneeCustomer, pack.extras);
   const waPhoneCustoms = agency && (agency.whatsapp || agency.phone);

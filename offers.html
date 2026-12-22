@@ -2307,9 +2307,10 @@ async function shareCustoms(orderNumber){
   const docsLine = shipment.docs_on === true ? 'This load comes WITH its documents from the plant.' : shipment.docs_on === false ? 'This load comes WITHOUT documents: please prepare them.' : '';
   const consigneeCustomer = shipment && shipment.customer_id ? ((await callApi('customers-search', { ids: [shipment.customer_id] })).results || [])[0] : null;
   // ONE COMPLETE E-MAIL, SENT EARLY (owner 2026-12-21: "quiero mandar todo con tiempo · no quiero ir y venir con emails a aduanas · esta debe ir a todas las aduanas · default · con tmec etc"):
-  // the customer's T-MEC and the pre-invoice made from the BOL (he sees both side by side and accepts) ride with the plant's papers — js/customs-package.js.
-  const pack = typeof BTCustomsPackage !== 'undefined' ? await BTCustomsPackage.attach(orderNumber, shipment, consigneeCustomer, attachments) : { extras: [] };
+  // the customer's T-MEC and the pre-invoice (made in the QT with the BOL beside it) ride with the plant's papers — js/customs-package.js.
+  const pack = typeof BTCustomsPackage !== 'undefined' ? await BTCustomsPackage.attach(orderNumber, shipment, consigneeCustomer, attachments, { sentOfferId: shipment.sent_offer_id }) : { extras: [] };
   if (pack.cancelled) return;
+  if (pack.filed){ pending.push({ id: pack.filed }); sentFrom.set(pack.attachment, pack.filed); } // the pre-invoice just made is kept with the pick-up papers: it goes out now, so it is marked as sent to customs like them
   const body = customsEmailBody(agency && agency.name, btNum(orderNumber), shipment, consigneeCustomer, pack.extras);
   const bodyHtml = customsEmailHtml(agency && agency.name, btNum(orderNumber), shipment, consigneeCustomer, pack.extras);
   const waPhoneCustoms = agency && (agency.whatsapp || agency.phone);
