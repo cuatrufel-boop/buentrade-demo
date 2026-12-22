@@ -513,8 +513,7 @@
   #preInvoiceWrap{display:none;}
   html.pre-mode #createShareInvoiceWrap{display:none !important;}
   html.pre-mode #preInvoiceWrap{display:flex;}
-  html.invoice-mode #preInvoiceBtn{height:42px !important;padding:0 24px !important;font-size:15px !important;font-weight:700;border-radius:10px;cursor:pointer;background:#9A6B16 !important;border:1.5px solid #FFC876 !important;color:#fff !important;white-space:nowrap;}
-  html.invoice-mode #createShareInvoiceBtn{height:42px !important;padding:0 26px !important;font-size:16px !important;background:#0F8A5F !important;border-color:#3FCB7E !important;color:#fff !important;}
+  html.invoice-mode #createShareInvoiceBtn, html.invoice-mode #preInvoiceBtn{height:42px !important;padding:0 26px !important;font-size:16px !important;background:#0F8A5F !important;border-color:#3FCB7E !important;color:#fff !important;}
   html.embed-mode .wrap{padding-top:14px;}
   /* Standalone, the quickbar sits flush under the navy top navbar (no gap to round against).
      Embedded, it's the first thing visible inside the rounded card — round its own corners
@@ -836,7 +835,10 @@ if (FIREBASE_READY) {
          boxes, same 27px height. Shown only once the load is Delivered (see realCostsInit). -->
     <div id="preInvoiceWrap" class="qb-group">
       <div class="qb-group-row"><div class="qb-item" style="width:auto !important;height:auto !important;">
-        <button type="button" id="preInvoiceBtn" onclick="createAndSendPreInvoice()" title="Pre-Invoice with the weight of the plant's BOL: paperwork only, nothing is recorded">Create &amp; Send Pre-Invoice</button>
+        <button type="button" id="preInvoiceBtn" class="wa-btn" onclick="createAndSendPreInvoice()" title="Pre-Invoice with the weight of the plant's BOL: you see the BOL beside it and accept; paperwork only, nothing is recorded" style="display:inline-flex;height:27px;padding:0 12px;font-size:11.5px;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Create Pre-Invoice
+        </button>
         <div id="preInvoiceMsg" style="font-size:11px;color:#FFC876;text-align:center;"></div>
       </div></div>
     </div>
@@ -845,7 +847,7 @@ if (FIREBASE_READY) {
       <div class="qb-group-row">
         <div class="qb-item" style="width:auto;">
           <label style="visibility:hidden;">Invoice</label>
-          <button id="createShareInvoiceBtn" class="wa-btn" onclick="createAndShareInvoice()" title="Create Invoice: asks the boxes and the weight, then makes the invoice" style="display:inline-flex;height:27px;padding:0 12px;font-size:11.5px;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0;">
+          <button id="createShareInvoiceBtn" class="wa-btn" onclick="createAndShareInvoice()" title="Create Invoice: asks the boxes (the weight is the one in the QT), then makes the invoice" style="display:inline-flex;height:27px;padding:0 12px;font-size:11.5px;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0;">
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
       Create Invoice
     </button>
@@ -1392,7 +1394,6 @@ if (__qp.get('embed') === '1') document.documentElement.classList.add('embed-mod
 if (__qp.get('invoice') === '1') document.documentElement.classList.add('invoice-mode');
 if (__qp.get('half') === '1') document.documentElement.classList.add('qt-half'); // beside a paper, in half the screen (owner 2026-12-21)
 if (__qp.get('pre') === '1') document.documentElement.classList.add('pre-mode'); // the Pre-Invoice side: its own button, never the real Create Invoice
-if (Number(__qp.get('preLb')) > 0) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('preInvoiceBtn'); if (b) b.textContent = 'Create & Send Pre-Invoice · ' + Number(__qp.get('preLb')).toLocaleString('en-US') + ' lb'; }); // the BOL weight it will carry, in sight
 if (__qp.get('confirmPrice') === '1') document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('qbConfirmPriceBtn').style.display = 'inline-flex';
   document.getElementById('qbBar').classList.remove('qb-centered');
