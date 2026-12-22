@@ -5839,6 +5839,8 @@ async function markDeliveredWithSignature(orderNumber){
 // ============ THE SIGNED INVOICE TO SUMMAR (owner 2026-12-22) ============
 // To Angela (avargas@), copying Jessica Ramos (jramos@), the signed invoice attached. It only opens the review window: nothing goes until he presses Send.
 function summarInvoiceFits(o){ return !!(o && o.invoice_signed_at && o.invoice_url && o.financing && o.financing.financing_method === 'summar'); }
+// the delivery day is ALWAYS the pedimento's (owner 2026-12-22)
+function pedimentoDay(o){ const r = ((o && o.load_readings) || []).find(x => /^pedimento/i.test(x.file_name || '') && x.stamp_date); return r ? String(r.stamp_date).slice(0, 10) : ''; }
 function summarInvoiceDue(o){ return summarInvoiceFits(o) && !(o.send_log || []).some(g => g.step === 'invoice_summar_mail'); }
 function summarSignedInvoiceEmail(o){
   const num = `BT-${btNum(o.order_number)}`, client = String(o.customer_name || '').trim();
@@ -5862,8 +5864,10 @@ async function sendSignedInvoiceToSummar(orderNumber){
   showToast('Sent to Summar', `${FACTORING_TO_EMAIL}, ${SUMMAR_EMAIL}`);
   await logSends(orderNumber, 'invoice_summar_mail');
   // ONE button (owner 2026-12-22: "no veo para qué dos botones… ese botón de send debería mandar la orden a pay and receive"): the signature says the customer has it, so the load is delivered; nothing goes to the customer.
-  if (o.load_status !== 'delivered'){
-    try { await callApi('shipments-update-status', { actor: currentActor(), shipment_id: o.id, status: 'delivered', notes: 'Invoice signed and sent to Summar' }); }
+  const day = pedimentoDay(o);
+  if (o.load_status !== 'delivered' && !day) await btAlert('The e-mail went to Summar. The order was not moved: there is no pedimento date on it.');
+  else if (o.load_status !== 'delivered'){
+    try { await callApi('shipments-update-status', { actor: currentActor(), shipment_id: o.id, status: 'delivered', delivered_date: day, notes: 'Invoice signed and sent to Summar' }); }
     catch (e) { await btAlert('The e-mail went to Summar, but the order was not moved: ' + e.message); }
   }
   await loadStatusOrders();
