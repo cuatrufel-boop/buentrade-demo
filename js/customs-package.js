@@ -28,21 +28,27 @@
   // "the BOL, Slaughter Letter (SL), T-MEC, pre-invoice and crossing instructions": his approved sentence, with what else goes
   const extrasText = (extras) => (extras && extras.length ? extras.join(', ') + ' and ' : 'and ');
 
-  const CSS = `.pir{position:fixed;inset:0;z-index:100000;background:#070d1a;color:#dbe4f5;font:14px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
-.pir-top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #1a2745;font-weight:700}
-.pir-x{cursor:pointer;border:1px solid #5a3a46;color:#ff9aa8;border-radius:999px;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
-.pir-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
-.pir-col{display:flex;flex-direction:column;min-height:0}.pir-cap{font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#7ea4ff;margin:0 0 8px}
-.pir iframe{flex:1;border:0;border-radius:10px;background:#fff;min-height:0}
-.pir-src{background:#0e1628;border:1px solid #223357;border-radius:12px;padding:10px 16px;margin:0 14px;display:flex;gap:26px;flex-wrap:wrap;align-items:center}
-.pir-src small{display:block;color:#7f93bd;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.12em}.pir-src b{color:#9df0c2;font-size:15px}
-.pir-fix{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 14px 0;padding:10px 16px;border:1px dashed #b88a2a;border-radius:12px;background:#201a08}
+  // THE BOS LOOK (owner 2026-12-21: "esto no es diseño BOS · botones colores bordes"): the overlay background and header of the invoice window, glass tiles like the QT's, pills and labels in IBM Plex Mono, and the shared buttons of css/bt-ui.css (.btn, .btn.secondary, .btn.green)
+  const CSS = `.pir{position:fixed;inset:0;z-index:100000;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 26px) fixed,linear-gradient(180deg,#0E3D8F 0%,#0A2547 18%,#111A2C 45%,#0A0E17 100%) fixed;color:#fff;font-family:Inter,sans-serif;display:flex;flex-direction:column}
+.pir-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:12px 20px;background:linear-gradient(135deg,#0A2547 0%,#123766 100%);box-shadow:0 2px 10px rgba(10,37,71,.25);flex-shrink:0}
+.pir-title{grid-column:2;font:700 14.5px 'Space Grotesk',sans-serif;color:#fff;text-align:center}
+.pir-x{grid-column:3;justify-self:end;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(229,72,77,.16);border:1.5px solid rgba(255,138,142,.75);color:#FF9DA1;font-size:15px}
+.pir-x:hover{background:linear-gradient(135deg,#F0555A,#D83A40);border-color:#FFB3B6;color:#fff}
+.pir-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 20px 0}
+.pir-col{display:flex;flex-direction:column;min-height:0}.pir-cap{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:rgba(255,255,255,.6);margin:0 0 8px}
+.pir-doc{flex:1;min-height:0;display:flex;border:1px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;background:#1b2030}
+.pir-doc iframe{flex:1;border:0;min-height:0;width:100%}
+.pir-src{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;justify-content:center;padding:12px 20px 0}
+.pir-tile{min-width:150px;padding:9px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);text-align:center}
+.pir-tile small{display:block;font:500 9.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(255,255,255,.6)}.pir-tile b{display:block;margin-top:2px;font:700 20px 'Space Grotesk',sans-serif;color:#fff}
+.pir-tile.hot{border-color:rgba(63,203,126,.5);background:rgba(63,203,126,.08)}.pir-tile.hot small{color:#7CF0AE}
+.pir-from{align-self:center;font:500 11px 'IBM Plex Mono',monospace;padding:4px 12px;border-radius:999px;border:1px solid rgba(90,170,255,.4);color:#5AAAFF}
+.pir-fix{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 20px 0;padding:10px 16px;border:1px solid rgba(255,200,118,.45);border-radius:14px;background:rgba(255,200,118,.06)}
 .pir-fix[hidden]{display:none}
-.pir-fix label{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#ffd978}.pir-fix input{width:130px;background:#0a1224;border:1px solid #6b5a2a;border-radius:8px;color:#fff;padding:8px 10px;font:600 14px 'IBM Plex Mono',monospace}
-.pir-go{display:flex;gap:10px;justify-content:flex-end;padding:12px 14px;border-top:1px solid #1a2745;margin-top:12px}
-.pir-b{border:1px solid #2c4a86;border-radius:10px;padding:11px 22px;color:#9db8ff;background:transparent;cursor:pointer;font:600 14px Inter,sans-serif}
-.pir-b.ok{background:#17402c;border-color:#2f9a68;color:#b9ffd9;font-size:15px}.pir-b[disabled]{opacity:.4;cursor:not-allowed}
-@media (max-width:760px){.pir-grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pir-go{flex-wrap:wrap}.pir-b{flex:1}}`;
+.pir-fix label{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#FFC876}
+.pir-fix input{width:140px;height:38px;box-sizing:border-box;background:rgba(255,255,255,.05);border:1.5px solid rgba(90,170,255,.4);border-radius:10px;color:#fff;padding:0 12px;font:600 14px 'IBM Plex Mono',monospace;text-align:right}
+.pir-go{display:flex;gap:12px;justify-content:center;align-items:center;padding:14px 20px}
+@media (max-width:760px){.pir-grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pir-go{flex-wrap:wrap}.pir-go .btn{flex:1}.pir-title{font-size:12.5px}}`;
 
   // a PDF drawn page by page (pdf.js), no viewer bars and never a blank pane; if it cannot be drawn, the browser's own viewer opens it (same drawing as Orders' half-and-half)
   const pagesDoc = (url) => {
@@ -53,7 +59,7 @@
   };
   const showPdf = (frame, url) => { frame.removeAttribute('src'); frame.srcdoc = pagesDoc(url); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const stat = (label, value) => { const d = el('div'); d.appendChild(el('small', null, label)); d.appendChild(el('b', null, value)); return d; };
+  const stat = (label, value, hot) => { const d = el('div', 'pir-tile' + (hot ? ' hot' : '')); d.appendChild(el('small', null, label)); d.appendChild(el('b', null, value)); return d; };
   const fmt = (n) => Number(n).toLocaleString('en-US');
   const money = (n, unit) => (unit === 'kg' ? 'MX$' : '$') + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 });
 
@@ -62,18 +68,18 @@
     return new Promise((resolve) => {
       if (!document.getElementById('pirStyle')) { const st = el('style'); st.id = 'pirStyle'; st.textContent = CSS; document.head.appendChild(st); }
       const o = el('div', 'pir'); o.id = 'pirOverlay';
-      const top = el('div', 'pir-top'); top.appendChild(el('span', null, 'Pre-invoice for customs · ' + orderNumber));
-      const x = el('span', 'pir-x', '✕'); x.title = 'Cancel the whole send'; top.appendChild(x); o.appendChild(top);
+      const top = el('div', 'pir-top'); top.appendChild(el('span', 'pir-title', 'Pre-invoice for customs · ' + orderNumber));
+      const x = el('button', 'pir-x', '✕'); x.type = 'button'; x.title = 'Cancel the whole send'; top.appendChild(x); o.appendChild(top);
       const grid = el('div', 'pir-grid'), c1 = el('div', 'pir-col'), c2 = el('div', 'pir-col');
-      c1.appendChild(el('div', 'pir-cap', '1 · THE PLANT\'S BOL — WHERE THE NUMBERS COME FROM')); const fb = el('iframe'); c1.appendChild(fb); showPdf(fb, bol.url);
-      c2.appendChild(el('div', 'pir-cap', '2 · THE PRE-INVOICE MADE FROM IT')); const fp = el('iframe'); c2.appendChild(fp);
+      c1.appendChild(el('div', 'pir-cap', '1 · THE PLANT\'S BOL — WHERE THE NUMBERS COME FROM')); const d1 = el('div', 'pir-doc'), fb = el('iframe'); d1.appendChild(fb); c1.appendChild(d1); showPdf(fb, bol.url);
+      c2.appendChild(el('div', 'pir-cap', '2 · THE PRE-INVOICE MADE FROM IT')); const d2 = el('div', 'pir-doc'), fp = el('iframe'); d2.appendChild(fp); c2.appendChild(d2);
       grid.appendChild(c1); grid.appendChild(c2); o.appendChild(grid);
       const src = el('div', 'pir-src'); o.appendChild(src);
       const fix = el('div', 'pir-fix'); fix.hidden = true;
-      const lb1 = el('label', null, 'BOXES'), in1 = el('input'), lb2 = el('label', null, 'NET WEIGHT (LB)'), in2 = el('input'), upd = el('button', 'pir-b', 'Update');
+      const lb1 = el('label', null, 'BOXES'), in1 = el('input'), lb2 = el('label', null, 'NET WEIGHT (LB)'), in2 = el('input'), upd = el('button', 'btn secondary small', 'Update');
       in1.setAttribute('inputmode', 'numeric'); in2.setAttribute('inputmode', 'decimal'); upd.type = 'button';
       [lb1, in1, lb2, in2, upd].forEach((n) => fix.appendChild(n)); o.appendChild(fix);
-      const go = el('div', 'pir-go'), bFix = el('button', 'pir-b', 'Fix a number'), bOk = el('button', 'pir-b ok', '✓ Accept — continue to the e-mail'); bFix.type = bOk.type = 'button';
+      const go = el('div', 'pir-go'), bFix = el('button', 'btn secondary', 'Fix a number'), bOk = el('button', 'btn green', '✓ Accept — continue to the e-mail'); bOk.style.minHeight = '44px'; bFix.type = bOk.type = 'button';
       go.appendChild(bFix); go.appendChild(bOk); o.appendChild(go);
       document.body.appendChild(o);
 
@@ -88,8 +94,8 @@
         const unit = d.li.unit === 'kg' ? 'kg' : 'lb';
         src.appendChild(stat('BOXES · FROM THE BOL TOTAL', fmt(num(boxes)))); src.appendChild(stat('NET WEIGHT · FROM THE BOL TOTAL', fmt(num(lb)) + ' lb'));
         src.appendChild(stat('PRICE · FROM THE SALE ORDER', (unit === 'kg' ? 'MX$' : '$') + Number(d.li.price).toFixed(4) + ' / ' + unit));
-        src.appendChild(stat('TOTAL', fmt(d.li.weight) + ' ' + unit + ' × ' + Number(d.li.price).toFixed(4) + ' = ' + money(d.li.total, d.li.unit)));
-        const f = el('div'); f.style.color = '#7f93bd'; f.appendChild(document.createTextNode('Read from ')); f.appendChild(el('b', null, bol.name)); src.appendChild(f);
+        src.appendChild(stat('TOTAL', fmt(d.li.weight) + ' ' + unit + ' × ' + Number(d.li.price).toFixed(4) + ' = ' + money(d.li.total, d.li.unit), true));
+        src.appendChild(el('span', 'pir-from', 'READ FROM ' + String(bol.name).toUpperCase()));
         bOk.disabled = false;
       };
       const close = (r) => { document.removeEventListener('keydown', onKey); if (url) URL.revokeObjectURL(url); o.remove(); resolve(r); };
