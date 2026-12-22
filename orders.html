@@ -3169,7 +3169,7 @@ function orderDocRows(o, nextActionLabel){
     // THE SENDS BY HAND, IN THE CUBE (owner 2026-11-27: "el de email manual también · todo lo que es automático debe ser manual"): once the invoice is made, the client's e-mail, the agency's e-mail and the WhatsApp with the signature link are buttons of the cube, each one on its own; the guided flow after Create Invoice does the same three in a row. ONE e-mail shows, the other opens under it, like the other cubes.
     const waG = 'padding:6px 10px;color:#4ADE80 !important;border-color:rgba(74,222,128,.55) !important;background:rgba(74,222,128,.14) !important;';
     const cubeSend = (who, what, icon, st) => `<button class="btn secondary cube-tip" style="${st || 'padding:6px 10px;'}" data-tip="${who}" aria-label="${who}" onclick="event.stopPropagation();invoiceCubeAct('${o.order_number}','${cubeInv ? cubeInv.url : ''}','${cubeInv ? cubeInv.name : ''}','${what}')">${icon}</button>`;
-    const cubeMails = cubeInv && !o.invoice_signed_at ? [cubeSend('Client', 'email', typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON), cubeSend('Customs', 'customs', typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)] : [];
+    const cubeMails = cubeInv && !o.invoice_signed_at ? [cubeSend('Client', 'email', typeof EMAIL_ICON === 'undefined' ? '' : EMAIL_ICON)] : [];
     const cubeWa = cubeInv && !o.invoice_signed_at ? cubeSend('WhatsApp', 'whatsapp', typeof WA_ICON === 'undefined' ? '' : WA_ICON, waG) : '';
     const cubeMailHtml = cubeMails.length > 1 ? `<span class="eye-stack">${cubeMails[0]}<span class="eye-more">${cubeMails.slice(1).join('')}</span></span>` : cubeMails.join('');
     const invoiceCubeEye = (cubeEyeItems.length || cubeQtEye) ? `<div class="doc-row" data-keep="1" style="justify-content:center;flex-wrap:wrap;gap:4px;position:relative;">${cubeEyeItems.length > 1 ? `<span class="eye-stack">${cubeEyeBtn(cubeEyeItems[0])}<span class="eye-more">${cubeEyeItems.slice(1).map(cubeEyeBtn).join('')}</span></span>` : (cubeEyeItems.length ? cubeEyeBtn(cubeEyeItems[0]) : '')}${cubeQtEye}${cubeMailHtml}${cubeWa}</div>` : '';
@@ -5732,7 +5732,6 @@ function ttRenderActions(){
   const signedAlready = (() => { const o = findStatusOrder(ttInvoice.orderNumber); return !!(o && o.invoice_signed_at); })(); // a signed invoice has nothing left to send for signature
   el.innerHTML = `<button class="btn secondary" style="display:inline-flex;align-items:center;gap:7px;" onclick="ttInvoiceDownload()">${DOWNLOAD_ICON}Download</button>
     ${signedAlready ? '' : `<button class="btn secondary" style="display:inline-flex;align-items:center;gap:7px;" onclick="ttInvoiceEmail()">${EMAIL_ICON}Email</button>`}
-    ${(c ? c.customs : true) ? `<button class="btn secondary" style="display:inline-flex;align-items:center;gap:7px;" onclick="ttInvoiceCustoms()">${EMAIL_ICON}Customs</button>` : ''}
     ${signedAlready ? '' : `<button class="wa-btn" style="display:inline-flex;align-items:center;gap:7px;" onclick="ttInvoiceWhatsApp()">${WA_ICON}WhatsApp</button>`}`;
   el.style.display = 'flex';
 }
@@ -5740,7 +5739,6 @@ function ttInvoiceDownload(){ if (ttInvoice) window.open(ttInvoice.url, '_blank'
 // ONE PROCESS FOR EVERY INVOICE (owner 2026-11-27: "todo lo que hicimos en la 1002… para todas las órdenes… no quiero cosas viejas en orders"): an invoice that already exists is sent with the SAME functions and texts as the one just made (the old resend buttons and their old copy are no longer reachable from here).
 function ttInvoiceEmail(){ if (!ttInvoice) return; return ttInvoice.fresh ? freshInvoiceEmail() : invoiceCubeAct(ttInvoice.orderNumber, ttInvoice.url, ttInvoice.filename, 'email'); }
 function ttInvoiceWhatsApp(){ if (!ttInvoice) return; return ttInvoice.fresh ? freshInvoiceWhatsApp() : invoiceCubeAct(ttInvoice.orderNumber, ttInvoice.url, ttInvoice.filename, 'whatsapp'); }
-function ttInvoiceCustoms(){ if (!ttInvoice) return; return ttInvoice.fresh ? freshInvoiceCustoms() : invoiceCubeAct(ttInvoice.orderNumber, ttInvoice.url, ttInvoice.filename, 'customs'); }
 // THE CUSTOMS POD BESIDE THE QT (owner 2026-12-20: "con ese BOL no se hace la factura, ese bol es de planta; se hace con el que manda aduana que es el peso real, POD"): which of the agency's documents is the POD
 function ttPodOfOrder(o){
   const reads = (o && o.load_readings) || [];
@@ -6270,7 +6268,6 @@ async function invoiceCubeAct(orderNumber, url, filename, what){
   catch (e) { await btAlert(e.message); return; }
   freshInvoiceCtx = c;
   if (what === 'email'){ if (!c.emails.length){ await btAlert('This customer has no email on file.'); return; } return freshInvoiceEmail(); }
-  if (what === 'customs'){ if (!c.customs){ await btAlert('This customer has no customs agency e-mail on file.'); return; } return freshInvoiceCustoms(); }
   return freshInvoiceWhatsApp(true);
 }
 // Saves a file that lives on another site WITHOUT leaving the page (a plain link with "download" is ignored across sites: the browser opens the file in its own window instead). Never blocks the step it is part of.
@@ -6314,21 +6311,7 @@ async function freshInvoiceWhatsApp(single){ // single = a button of the cube: o
   const sent = await waDone;
   if (!sent) return; // the invoice counts as sent only when he says he sent it on WhatsApp
   try { await freshInvoiceMarkSent(); showToast('Invoice sent — pending customer signature', c.customerName || ''); } catch (e) { /* the WhatsApp itself already went out */ }
-  // THE FLOW LEADS TO THE END (owner 2026-11-27: "al cliente solo a la persona correcta a whatsapp y no al correo"): the client gets the invoice ONLY by WhatsApp (to the right person); then the agency's own e-mail (its own editable window). The client's e-mail stays a button for doing it by hand.
-  if (!single && c.customs){ try { await freshInvoiceCustoms(); } catch (e2) { /* the WhatsApp already went out */ } }
-}
-async function freshInvoiceCustoms(){
-  const c = freshInvoiceCtx;
-  if (!c || !c.customs) return;
-  try {
-    const att = await freshInvoiceAttachment();
-    await sendEmailApi('logistics', c.customs.emails, c.customs.subject, c.customs.body, [att], null);
-    showToast('Invoice sent to customs', c.customs.emails.join(', '));
-    if (typeof logSends === 'function'){ await logSends(c.orderNumber, 'invoice_customs_mail'); await loadStatusOrders(); }
-  } catch (e) {
-    if (e.cancelled) return;
-    showToast('The invoice could not be sent to customs', e.message, true);
-  }
+  // THE FLOW ENDS AT THE CLIENT (owner 2026-12-22: "la factura real ya no hay que mandarla a aduana… eso no lo necesitamos"): the client gets the invoice ONLY by WhatsApp; nothing goes to the customs agency (it gets the Pre-Invoice for the POD).
 }
 async function openInvoicePreview(orderNumber, fileUrl, filename, fresh){
   document.getElementById('docPreviewTitle').textContent = 'Invoice';
@@ -6352,7 +6335,6 @@ async function openInvoicePreview(orderNumber, fileUrl, filename, fresh){
     ${withCompare ? `<button class="btn secondary" id="docPreviewCompareBtn" style="margin-right:auto;" onclick="toggleQtCompare()">Compare to QT</button>` : ''}
     <button class="btn secondary" style="display:inline-flex;align-items:center;gap:7px;" onclick="window.open('${fileUrl}', '_blank')">${DOWNLOAD_ICON}Download</button>
     ${fresh ? `<button class="btn secondary" style="display:inline-flex;align-items:center;gap:7px;" onclick="freshInvoiceEmail()">${EMAIL_ICON}Email</button>` : `<button class="btn secondary" style="display:inline-flex;align-items:center;gap:7px;" onclick="invoiceCubeAct('${orderNumber}','${fileUrl}','${filename}','email')">${EMAIL_ICON}Email</button>`}
-    ${fresh ? (freshInvoiceCtx && freshInvoiceCtx.customs ? `<button class="btn secondary" style="display:inline-flex;align-items:center;gap:7px;" onclick="freshInvoiceCustoms()">${EMAIL_ICON}Customs</button>` : '') : `<button class="btn secondary" style="display:inline-flex;align-items:center;gap:7px;" onclick="invoiceCubeAct('${orderNumber}','${fileUrl}','${filename}','customs')">${EMAIL_ICON}Customs</button>`}
     ${fresh ? `<button class="wa-btn" style="display:inline-flex;align-items:center;gap:7px;" onclick="freshInvoiceWhatsApp()">${WA_ICON}WhatsApp</button>` : `<button class="wa-btn" style="display:inline-flex;align-items:center;gap:7px;" onclick="invoiceCubeAct('${orderNumber}','${fileUrl}','${filename}','whatsapp')">${WA_ICON}WhatsApp</button>`}`;
   document.getElementById('docPreviewActions').innerHTML = actionsHtml(false);
   if (fresh) return; // the invoice just made is the RESULT of comparing the customs document with the QT (owner 2026-11-27): no Compare to QT on it; an invoice that already exists keeps it

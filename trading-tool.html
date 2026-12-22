@@ -3117,20 +3117,6 @@ async function markInvoiceSentFallback(){
   if (msgEl) msgEl.innerHTML = 'Invoice marked sent — pending customer signature. <a href="collections.html" target="_blank" style="color:var(--blue);font-weight:700;">View in Pay &amp; Receive →</a>';
 }
 // The same invoice to the customs agency (owner 2026-11-21, step 11): its own e-mail, in English, from logistics@; sending it records nothing (the invoice counts as sent when the client has it).
-async function sendInvoicePreviewCustoms(){
-  const ctx = invoicePreviewCtx;
-  if (!ctx || !ctx.customs) return false;
-  const msgEl = document.getElementById('invoiceMsg');
-  try {
-    await sendEmailApi('logistics', ctx.customs.emails, ctx.customs.subject, ctx.customs.body, [pdfAttachment(ctx.doc, ctx.filename)], null);
-    msgEl.textContent = `Invoice sent to customs (${ctx.customs.emails.join(', ')}).`;
-    return true;
-  } catch (e) {
-    if (e.cancelled) return false;
-    msgEl.textContent = 'The invoice could not be sent to customs: ' + e.message;
-    return false;
-  }
-}
 async function sendInvoicePreviewEmail(){
   const ctx = invoicePreviewCtx;
   if (!ctx) return;
@@ -3204,7 +3190,6 @@ async function sendInvoiceToAll(){
     if (!emailOk){ msgEl.textContent = 'Nothing else was sent: the client\'s e-mail was not sent.'; return; }
     done.push('client e-mail');
     if (ctx.waPhone && await sendInvoicePreviewWhatsApp()) done.push('client WhatsApp');
-    if (ctx.customs && await sendInvoicePreviewCustoms()) done.push('customs');
     msgEl.innerHTML = 'Invoice sent (' + done.join(' · ') + ') — pending customer signature. <a href="collections.html" target="_blank" style="color:var(--blue);font-weight:700;">View in Pay &amp; Receive →</a>';
     closeDocPreview(); // the client has it: the window closes; if the first e-mail was cancelled or failed it stays open so he can try again
   } finally {
