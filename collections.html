@@ -114,6 +114,10 @@
   html body #orderDetailOverlay #orderDetailTitle .oj-orderid::before{content:"ORDER";font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#8CC4FF;}
   html body #orderDetailOverlay #orderDetailTitle .oj-orderid b{margin:0;font:700 19px/1.15 'Space Grotesk',sans-serif;letter-spacing:.01em;color:#fff;white-space:nowrap;}
   html body #orderDetailBox .pra-head .pra-order{display:none !important;} /* said once, in the strip */
+  /* no card on top: the days are on each step and the profit on its last row (owner 2026-12-22: "lo de arriba no lo necesitamos, entre menos scroll mejor"). A holiday warning still shows. */
+  html body #orderDetailBox#orderDetailBox .pr-flowtop .pr-days:not(:has(.oc-hol-list)){display:none !important;}
+  html body #orderDetailBox#orderDetailBox .pr-flowtop .pr-days.pr-days > :not(.oc-hol-list){display:none !important;}
+  html body #orderDetailBox#orderDetailBox .pr-flowtop .pr-days.pr-days:has(.oc-hol-list){border:0 !important;background:none !important;box-shadow:none !important;padding:0 !important;display:flex !important;justify-content:center;}
   .pra-head .pra-days{justify-self:center;}
   @media (max-width:900px){ html body #orderDetailBox#orderDetailBox.wf-road .pr-days.pra-head{grid-template-columns:minmax(0,1fr) !important;justify-items:center;} }
   .pra-order{flex:0 0 auto;text-align:left;} .pra-order small{display:block;font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--ink-soft);} .pra-order b{font:700 19px 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;}
